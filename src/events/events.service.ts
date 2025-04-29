@@ -2,12 +2,99 @@ import { Injectable } from '@nestjs/common';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DrizzleService } from '../db/drizzle.service';
 import * as schema from '../db/schema';
-import { CreateEventDto } from './dto/create-event.dto';
-import { and, eq } from 'drizzle-orm';
+
 import {
   BadRequestException,
   InternalServerErrorException,
 } from '@nestjs/common';
+import {
+  AudioDevicesDTO,
+  BotRiskAnalysisDTO,
+  BrowserLanguagesDTO,
+  BrowserPluginsDTO,
+  CanvasSupportedDTO,
+  ClipboardEventDTO,
+  CookiesEnabledDTO,
+  DeviceMemoryEventsDTO,
+  DisplaySettingsDTO,
+  DoNotTrackDTO,
+  FontsDTO,
+  FormTimeDTO,
+  GraphicCardDataDTO,
+  GyroDataDTO,
+  HtmlElementsDTO,
+  IpDataDTO,
+  KeyEventsDTO,
+  LinearAccelerationDataDTO,
+  LocalStorageEventsDTO,
+  LocationDataDTO,
+  LongPressEventsDTO,
+  MediaDevicesDTO,
+  MouseEventsDTO,
+  NetInfoEventsDTO,
+  NumberOfCoresDTO,
+  OperatingSystemDTO,
+  otpAttemptDTO,
+  permissionsEnabledDTO,
+  PinchZoomEventsDTO,
+  PrintDialogEventsDTO,
+  PrivateBrowsingInfoDTO,
+  ScreenOrientationDTO,
+  ScriptLoadedDTO,
+  SessionStorageEventsDTO,
+  SpecialKeyEventsDTO,
+  TabEventsDTO,
+  TimeSpentReportDTO,
+  TimeZoneDTO,
+  TouchEventsDTO,
+  UserAgentDTO,
+  WindowEventsDTO,
+} from './dto/events.dto';
+import { CreateEventDTO } from './dto/create-event.dto';
+
+const eventTypeHandlers = {
+  botRiskAnalysis: (data: any) => data as BotRiskAnalysisDTO,
+  scriptLoaded: (data: any) => data as ScriptLoadedDTO,
+  gyroData: (data: any) => data as GyroDataDTO,
+  linearAccelerationData: (data: any) => data as LinearAccelerationDataDTO,
+  windowEvents: (data: any) => data as WindowEventsDTO,
+  userAgent: (data: any) => data as UserAgentDTO,
+  timeZone: (data: any) => data as TimeZoneDTO,
+  touchEvents: (data: any) => data as TouchEventsDTO,
+  timeSpentReport: (data: any) => data as TimeSpentReportDTO,
+  tabEvents: (data: any) => data as TabEventsDTO,
+  specialKeyEvents: (data: any) => data as SpecialKeyEventsDTO,
+  privateBrowsingInfo: (data: any) => data as PrivateBrowsingInfoDTO,
+  printDialogEvents: (data: any) => data as PrintDialogEventsDTO,
+  browserPlugins: (data: any) => data as BrowserPluginsDTO,
+  pinchZoomEvents: (data: any) => data as PinchZoomEventsDTO,
+  permissionsEnabled: (data: any) => data as permissionsEnabledDTO,
+  otpAttempt: (data: any) => data as otpAttemptDTO,
+  mediaDevices: (data: any) => data as MediaDevicesDTO,
+  operatingSystem: (data: any) => data as OperatingSystemDTO,
+  screenOrientation: (data: any) => data as ScreenOrientationDTO,
+  numberOfCores: (data: any) => data as NumberOfCoresDTO,
+  netInfoEvents: (data: any) => data as NetInfoEventsDTO,
+  longPressEvents: (data: any) => data as LongPressEventsDTO,
+  locationData: (data: any) => data as LocationDataDTO,
+  sessionStorageEvents: (data: any) => data as SessionStorageEventsDTO,
+  localStorageEvents: (data: any) => data as LocalStorageEventsDTO,
+  browserLanguages: (data: any) => data as BrowserLanguagesDTO,
+  ipData: (data: any) => data as IpDataDTO,
+  graphicCardData: (data: any) => data as GraphicCardDataDTO,
+  formTime: (data: any) => data as FormTimeDTO,
+  fonts: (data: any) => data as FontsDTO,
+  displaySettings: (data: any) => data as DisplaySettingsDTO,
+  deviceMemoryEvents: (data: any) => data as DeviceMemoryEventsDTO,
+  cookiesEnabled: (data: any) => data as CookiesEnabledDTO,
+  canvasSupported: (data: any) => data as CanvasSupportedDTO,
+  mouseEvents: (data: any) => data as MouseEventsDTO,
+  keyEvents: (data: any) => data as KeyEventsDTO,
+  doNotTrack: (data: any) => data as DoNotTrackDTO,
+  clipboardEvent: (data: any) => data as ClipboardEventDTO,
+  htmlElements: (data: any) => data as HtmlElementsDTO,
+  audioDevices: (data: any) => data as AudioDevicesDTO,
+};
 
 @Injectable()
 export class EventsService {
@@ -15,7 +102,16 @@ export class EventsService {
 
   constructor(private readonly drizzleService: DrizzleService) {}
 
-  async createEvent(createEventDto: CreateEventDto) {
+  mapToCorrectDTO(webMain: any) {
+    const handler = eventTypeHandlers[webMain.eventName];
+    if (handler) {
+      return handler(webMain);
+    } else {
+      throw new Error(`Unknown eventName: ${webMain.eventName}`);
+    }
+  }
+
+  async createEvent(createEventDto: CreateEventDTO) {
     // Validate required fields
     if (
       !createEventDto.uniqueId ||
@@ -28,125 +124,42 @@ export class EventsService {
     }
 
     try {
-      await this.drizzleService.db!.transaction(async (tx) => {
-        // Web Main Block
-        const webMainDetails: CreateEventDto = {
-          uniqueId: createEventDto.uniqueId,
-          visitorId: createEventDto.visitorId,
-          sessionId: createEventDto.sessionId,
-          name: createEventDto.webMain?.eventName,
-        };
+      if (createEventDto.webMain) {
+        // 1. First, process the webMain object
+        const processedWebMain = this.mapToCorrectDTO(createEventDto.webMain);
 
-        if (createEventDto.webMain) {
-          await tx.insert(schema.event).values(webMainDetails);
+        // 2. Fix timestamp if needed
+        if (typeof processedWebMain.timestamp === 'number') {
+          processedWebMain.timestamp = new Date(processedWebMain.timestamp);
         }
 
-        // Audio Devices
-        // if (createEventDto.audioDevices?.length) {
-        //   await tx.insert(schema.audioDevicesTable).values(
-        //     createEventDto.audioDevices.map((device) => ({
-        //       uniqueId: createEventDto.uniqueId,
-        //       visitorId: createEventDto.visitorId,
-        //       sessionId: createEventDto.sessionId,
-        //       groupId: device.groupId,
-        //       audioDeviceId: device.audioDeviceId,
-        //       audioLabel: device.AudioLabel,
-        //     })),
-        //   );
-        // }
-
-        // HTML Elements
-        // if (createEventDto.htmlElements?.length) {
-        //   await tx.insert(schema.htmlElementsTable).values(
-        //     createEventDto.htmlElements.map((element) => ({
-        //       uniqueId: createEventDto.uniqueId,
-        //       visitorId: createEventDto.visitorId,
-        //       sessionId: createEventDto.sessionId,
-        //       tagName: element.tagName,
-        //       src: element.src,
-        //       className: element.className,
-        //       htmlId: element.htmlId,
-        //     })),
-        //   );
-        // }
-
-        // Media Devices
-        // if (createEventDto.mediaDevices?.length) {
-        //   await tx.insert(schema.mediaDevicesTable).values(
-        //     createEventDto.mediaDevices.map((device) => ({
-        //       uniqueId: createEventDto.uniqueId,
-        //       visitorId: createEventDto.visitorId,
-        //       sessionId: createEventDto.sessionId,
-        //       kind: device.kind,
-        //       deviceId: device.deviceId,
-        //       label: device.label,
-        //     })),
-        //   );
-        // }
-
-        // Fonts
-        if (createEventDto.fonts?.length) {
-          await tx.insert(schema.event).values(
-            createEventDto.fonts.map((font) => ({
-              uniqueId: createEventDto.uniqueId,
-              visitorId: createEventDto.visitorId,
-              sessionId: createEventDto.sessionId,
-              fontName: font.fontName,
-              unicodeRange: font.unicodeRange,
-              weight: font.weight,
-              stretch: font.stretch,
-              style: font.style,
-            })),
-          );
+        // 3. Handle mediaDevices if present
+        if (
+          processedWebMain.eventName === 'mediaDevices' &&
+          createEventDto.mediaDevices
+        ) {
+          processedWebMain.mediaDevices = createEventDto.mediaDevices;
         }
 
-        // Pinch Zoom Events
-        // if (createEventDto.pinchZoomEvents?.length) {
-        //   await tx.insert(schema.pinchZoomTable).values(
-        //     createEventDto.pinchZoomEvents.map((event) => ({
-        //       uniqueId: createEventDto.uniqueId,
-        //       visitorId: createEventDto.visitorId,
-        //       sessionId: createEventDto.sessionId,
-        //       zoomType: event.zoomType,
-        //       pinchStartX1: event.pinchStartX1,
-        //       pinchStartX2: event.pinchStartX2,
-        //       pinchStartY1: event.pinchStartY1,
-        //       pinchStartY2: event.pinchStartY2,
-        //       pinchEndX1: event.pinchEndX1,
-        //       pinchEndX2: event.pinchEndX2,
-        //       pinchEndY1: event.pinchEndY1,
-        //       pinchEndY2: event.pinchEndY2,
-        //       pinchDistance: event.pinchDistance,
-        //       scale: event.scale,
-        //       clientX: event.clientX,
-        //       clientY: event.clientY,
-        //     })),
-        //   );
-        // }
-
-        // Android Main Block
-        // if (createEventDto.androidMain) {
-        //   await tx.insert(schema.androidMainTable).values({
-        //     uniqueId: createEventDto.uniqueId,
-        //     visitorId: createEventDto.visitorId,
-        //     sessionId: createEventDto.sessionId,
-        //     ...createEventDto.androidMain,
-        //   });
-        // }
-
-        // Wi-Fi Interfaces
-        if (createEventDto.wifiInterfaces?.length) {
-          await tx.insert(schema.event).values(
-            createEventDto.wifiInterfaces.map((interfaceData) => ({
-              uniqueId: createEventDto.uniqueId,
-              visitorId: createEventDto.visitorId,
-              sessionId: createEventDto.sessionId,
-              wifiInterface: interfaceData.wifiInterface,
-              wifiHardwareAddress: interfaceData.WifiHardwareAddress,
-            })),
-          );
+        if (processedWebMain.eventName === 'fonts' && createEventDto.fonts) {
+          processedWebMain.fonts = createEventDto.fonts;
         }
-      });
+
+        // 4. Destructure the webMain object safely
+        const { eventName, timestamp, ...webMainWithoutInfo } =
+          processedWebMain;
+
+        const result = await this.drizzleService
+          .db!.insert(schema.event)
+          .values({
+            uniqueId: createEventDto.uniqueId,
+            visitorId: createEventDto.visitorId,
+            sessionId: createEventDto.sessionId,
+            name: eventName,
+            webMain: webMainWithoutInfo,
+            timestamp: timestamp,
+          });
+      }
 
       return {
         statusCode: 200,
@@ -155,62 +168,6 @@ export class EventsService {
     } catch (error) {
       console.error('Error processing event:', error);
       throw new InternalServerErrorException('Error in processing the request');
-    }
-  }
-
-  // async getEventsBySession(sessionId: string) {
-  //   try {
-  //     const webEvents = await this.db
-  //       .select()
-  //       .from(schema.event)
-  //       .where(eq(schema.event.sessionId, sessionId));
-
-  //     const androidEvents = await this.db
-  //       .select()
-  //       .from(schema.androidMainTable)
-  //       .where(eq(schema.androidMainTable.sessionId, sessionId));
-
-  //     return {
-  //       webEvents,
-  //       androidEvents,
-  //     };
-  //   } catch (error) {
-  //     console.error('Error fetching events:', error);
-  //     throw new InternalServerErrorException('Error fetching events');
-  //   }
-  // }
-
-  async getEventById(uniqueId: string, sessionId: string) {
-    try {
-      const webEvent = await this.db
-        .select()
-        .from(schema.event)
-        .where(
-          and(
-            eq(schema.event.uniqueId, uniqueId),
-            eq(schema.event.sessionId, sessionId),
-          ),
-        )
-        .limit(1);
-
-      const androidEvent = await this.db
-        .select()
-        .from(schema.androidMainTable)
-        .where(
-          and(
-            eq(schema.androidMainTable.uniqueId, uniqueId),
-            eq(schema.androidMainTable.sessionId, sessionId),
-          ),
-        )
-        .limit(1);
-
-      return {
-        webEvent: webEvent[0] || null,
-        androidEvent: androidEvent[0] || null,
-      };
-    } catch (error) {
-      console.error('Error fetching event:', error);
-      throw new InternalServerErrorException('Error fetching event');
     }
   }
 }

@@ -1,7 +1,17 @@
-import { Controller, Post, Body, Res, HttpStatus, Get } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Res,
+  HttpStatus,
+  Get,
+  UsePipes,
+  ValidationPipe,
+} from '@nestjs/common';
+
 import { Response } from 'express';
 import { EventsService } from './events.service';
-import { CreateEventDto } from './dto/create-event.dto';
+import { CreateEventDTO } from './dto/create-event.dto';
 
 @Controller('api/v1')
 export class EventsController {
@@ -13,8 +23,9 @@ export class EventsController {
   }
 
   @Post('/event')
+  @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
   async handleEvent(
-    @Body() createEventDto: CreateEventDto,
+    @Body() createEventDto: CreateEventDTO,
     @Res() res: Response,
   ) {
     try {

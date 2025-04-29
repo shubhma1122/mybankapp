@@ -1,311 +1,551 @@
-// Common DTO parts
-// interface BaseEventDTO {
-//   uniqueId: string;
-//   visitorId: string;
-//   sessionId: string;
-//   eventName: string;
-//   timestamp: string;
-//   globalIP: string;
-// }
+import {
+  IsString,
+  IsOptional,
+  IsDate,
+  IsNumber,
+  IsNumberString,
+  IsBoolean,
+  IsArray,
+  ValidateNested,
+} from 'class-validator';
+import { Type } from 'class-transformer';
 
-// Web Main Block
-// export interface WebMainDTO extends BaseEventDTO {
-// export interface WebMainDTO {
-//   eventName: string;
-//   timestamp: string;
-//   globalIP?: string;
-//   pageName?: string;
-//   reasons?: string;
-//   riskAnalysisScore?: number;
-//   languages?: string;
-//   plugins?: string;
-//   canvasSupported?: boolean;
-//   value?: string;
-//   cookies?: string;
-//   deviceMemory?: string;
-//   displaySettingsResolution?: string;
-//   displaySettingsMaxTouchPoints?: string;
-//   displaySettingsColorDepth?: string;
-//   doNotTrack?: string;
-//   fonts?: FontDTO[];
-//   formId?: string;
-//   timeTaken?: number;
-//   webGLVendorAndRenderer?: string;
-//   graphicCardDataRenderer?: string;
-//   htmlElements?: HTMLElementDTO[];
-//   locationDataPermission?: string;
-//   locationDataLatitude?: number;
-//   locationDataLongitude?: number;
-//   mediaDevices?: MediaDeviceDTO[];
-//   elmentId?: string;
-//   downlinkSpeed?: number;
-//   rtt?: string;
-//   connectionType?: string;
-//   numberOfCores?: string;
-//   osVersion?: string;
-//   osType?: string;
-//   permissionsEnabledStorage?: string;
-//   permissionsEnabledNotifications?: string;
-//   permissionsEnabledLocation?: string;
-//   permissionsEnabledVideo?: string;
-//   permissionsEnabledAudio?: string;
-//   browser?: string;
-//   private?: boolean;
-//   orientation?: string;
-//   event?: string;
-//   src?: string;
-//   type?: string;
-//   storageKey?: string;
-//   storageEventOldValue?: string;
-//   storageEventNewValue?: string;
-//   clearedKeys?: string;
-//   timeSpentInSeconds?: number;
-//   timeZone?: string;
-//   timeZoneOffset?: string;
-//   startY?: number;
-//   startX?: number;
-//   endX?: number;
-//   endY?: number;
-//   pressure?: string;
-//   deviceType?: string;
-//   userAgent?: string;
-//   platform?: string;
-//   windowEventType?: string;
-//   resizingFactor?: string;
-//   screenX?: number;
-//   scrrenY?: number;
-//   duration?: number;
-//   submitId?: string;
-//   otpAttempts?: number;
-//   tabOpenTime?: string;
-//   nonZeroReadingCount?: number;
-//   opened?: number;
-//   closed?: number;
-// }
+export class BaseEventDTO {
+  @IsString()
+  declare eventName: string;
 
-export interface WebMainDTO {
-  eventName: string;
-  timestamp: string;
-  globalIP?: string;
-  pageName?: string;
-  reasons?: string;
-  riskAnalysisScore?: number;
-  languages?: string;
-  plugins?: string;
-  canvasSupported?: boolean;
-  value?: string;
-  cookies?: string;
-  deviceMemory?: string;
-  displaySettingsResolution?: string;
-  displaySettingsMaxTouchPoints?: string;
-  displaySettingsColorDepth?: string;
-  doNotTrack?: string;
-  fonts?: FontDTO[];
-  formId?: string;
-  timeTaken?: number;
-  webGLVendorAndRenderer?: string;
-  graphicCardDataRenderer?: string;
-  htmlElements?: HTMLElementDTO[];
-  locationDataPermission?: string;
-  locationDataLatitude?: number;
-  locationDataLongitude?: number;
-  mediaDevices?: MediaDeviceDTO[];
-  elmentId?: string;
-  downlinkSpeed?: number;
-  rtt?: string;
-  connectionType?: string;
-  numberOfCores?: string;
-  osVersion?: string;
-  osType?: string;
-  permissionsEnabledStorage?: string;
-  permissionsEnabledNotifications?: string;
-  permissionsEnabledLocation?: string;
-  permissionsEnabledVideo?: string;
-  permissionsEnabledAudio?: string;
-  browser?: string;
-  private?: boolean;
-  orientation?: string;
+  @IsOptional()
+  @IsString()
   event?: string;
-  src?: string;
-  type?: string;
-  storageKey?: string;
-  storageEventOldValue?: string;
-  storageEventNewValue?: string;
-  clearedKeys?: string;
-  timeSpentInSeconds?: number;
-  timeZone?: string;
-  timeZoneOffset?: string;
-  startY?: number;
-  startX?: number;
-  endX?: number;
-  endY?: number;
-  pressure?: string;
-  deviceType?: string;
-  userAgent?: string;
-  platform?: string;
-  windowEventType?: string;
-  resizingFactor?: string;
-  screenX?: number;
-  scrrenY?: number;
-  duration?: number;
-  submitId?: string;
-  otpAttempts?: number;
-  tabOpenTime?: string;
-  nonZeroReadingCount?: number;
-  opened?: number;
-  closed?: number;
+
+  @IsOptional()
+  @IsString()
+  pageName?: string;
+
+  @IsDate()
+  timestamp: Date;
 }
 
-// Android Main Block
-export interface AndroidMainDTO {
-  availableSensors?: string[];
-  accelerationX?: number;
-  accelerationY?: number;
-  accelerationZ?: number;
-  rotationalVelocityX?: number;
-  rotationalVelocityY?: number;
-  rotationalVelocityZ?: number;
-  deviceType?: string;
-  installedApps?: string[];
-  systemApps?: string[];
-  globalIp?: string;
-  localIp?: string;
-  mockEnabled?: boolean;
-  rooted?: boolean;
-  imei?: string;
-  mcc?: string;
-  mnc?: string;
-  simCountry?: string;
-  spn?: string;
-  uuid?: string;
-  applicationName?: string;
-  versionCode?: string;
-  versionName?: string;
-  ipAddress?: string;
-  linkSpeed?: number;
-  ssid?: string;
-  deviceFingerprint?: string;
-  deviceHardware?: string;
-  deviceHardwareValue?: string;
-  deviceManufacturer?: string;
-  deviceManufacturerName?: string;
-  deviceModelValue?: string;
-  deviceProductValue?: string;
-  wifiHistory?: string[];
-  osVersion?: string;
-  totalram?: number;
-  cores?: number;
-  oslanguage?: string;
-  defaultTimeZone?: string;
-  availableLanguages?: string[];
-  bluetoothPairedDevices?: string[];
-  wifiMacAddress?: string;
-  availableKeyboards?: string[];
-  currentKeyboard?: string;
-  batteryPercentage?: number;
-  isCharging?: boolean;
-  callStatusText?: string;
-  widthPixel?: number;
-  heightPixel?: number;
-  density?: number;
-  densityDPI?: number;
-  scaledDensity?: number;
-  XDPI?: number;
-  YDPI?: number;
-  widthInches?: number;
-  heightInches?: number;
-  DPI?: number;
-  screenSize?: string;
-  lightLevel?: number;
-  accuracy?: number;
-  latitude?: number;
-  longitude?: number;
-  speed?: number;
-  longPress?: string;
-  motion?: string;
-  phoneNumberSIM1?: string;
-  phoneNumberSIM2?: string;
-  orientationText?: string;
-  orientationTextAzimuth?: number;
-  orientationTextPitch?: number;
-  orientationTextRoll?: number;
-  timeSpentonScreen?: number;
-  otpAttempt?: number;
-  currentAppDetails?: string;
-  ringerMode?: string;
-  mediaVolume?: number;
-  tlsVersion?: string;
-  certificateAuthority?: string;
-  expiryDate?: string;
-  subject?: string;
-  keyLength?: number;
-  encryptAlgo?: string;
-  perfectForwardSecrecy?: boolean;
-  tapEvent: string;
-  macAddress: string;
-  pinchEffect: string;
-  specicalCharacter: string;
-  numericCharacter: string;
-  swipe: string;
-  deleteAction: string;
-  formControl: string[];
-  remoteDetection: string;
-  botDetection: string;
-  trips: string[];
-  insights: string[];
-  places: string[];
-  cities: string[];
-  world: string[];
+export class BotRiskAnalysisDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'botRiskAnalysis';
+
+  @IsNumber()
+  riskAnalysisScore: number;
+
+  @IsArray()
+  @IsString({ each: true })
+  reasons: string[];
 }
 
-// Supporting DTOs
-export interface MediaDeviceDTO {
-  kind: string;
+export class ScriptLoadedDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'scriptLoaded';
+
+  @IsString()
+  src: string;
+
+  @IsString()
+  type: string;
+}
+
+export class GyroDataDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'gyroData';
+
+  @IsNumber()
+  nonZeroReadingCount: number;
+}
+
+export class LinearAccelerationDataDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'linearAccelerationData';
+
+  @IsNumber()
+  nonZeroReadingCount: number;
+}
+
+export class WindowEventsDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'windowEvents';
+
+  @IsString()
+  windowEventType: string;
+}
+
+export class UserAgentDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'userAgent';
+
+  @IsString()
+  userAgent: string;
+
+  @IsString()
+  platform: string;
+
+  @IsString()
+  deviceType: string;
+}
+
+export class TimeZoneDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'timeZone';
+
+  @IsString()
+  timeZone: string;
+
+  @IsNumber()
+  timeZoneOffset: number;
+}
+
+export class TouchEventsDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'touchEvents';
+
+  @IsNumber()
+  startX: number;
+
+  @IsNumber()
+  startY: number;
+
+  @IsNumber()
+  endX: number;
+
+  @IsNumber()
+  endY: number;
+
+  @IsNumber()
+  pressure: number;
+}
+
+export class TimeSpentReportDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'timeSpentReport';
+
+  @IsNumber()
+  timeSpentInSeconds: number;
+}
+
+export class TabEventsDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'tabEvents';
+
+  @IsOptional()
+  @IsDate()
+  openTime?: Date;
+}
+
+export class SpecialKeyEventsDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'specialKeyEvents';
+
+  @IsString()
+  type: string;
+
+  @IsString()
+  keyName: string;
+
+  @IsString()
+  keyCode: string;
+}
+
+export class PrivateBrowsingInfoDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'privateBrowsingInfo';
+
+  @IsBoolean()
+  private: boolean;
+
+  @IsString()
+  browser: string;
+}
+
+export class PrintDialogEventsDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'printDialogEvents';
+
+  @IsDate()
+  opened: Date;
+
+  @IsDate()
+  closed: Date;
+}
+
+export class BrowserPluginsDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'browserPlugins';
+
+  @IsString()
+  plugins: string;
+}
+
+export class PinchZoomEvents {
+  @IsString()
+  zoomType: string;
+
+  @IsNumber()
+  scale: number;
+
+  @IsNumber()
+  clientX: number;
+
+  @IsNumber()
+  clientY: number;
+
+  @IsNumber()
+  pinchStartX1: number;
+
+  @IsNumber()
+  pinchStartX2: number;
+
+  @IsNumber()
+  pinchStartY1: number;
+
+  @IsNumber()
+  pinchStartY2: number;
+
+  @IsNumber()
+  pinchEndX1: number;
+
+  @IsNumber()
+  pinchEndX2: number;
+
+  @IsNumber()
+  pinchEndY1: number;
+
+  @IsNumber()
+  pinchEndY2: number;
+
+  @IsNumber()
+  pinchDistance: number;
+}
+
+export class PinchZoomEventsDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'pinchZoomEvents';
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => PinchZoomEvents)
+  pinchZoomEvents: PinchZoomEvents[];
+}
+
+export class permissionsEnabledDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'permissionsEnabled';
+
+  @IsString()
+  permissionsEnabledStorage: string;
+
+  @IsString()
+  permissionsEnabledNotifications: string;
+
+  @IsString()
+  permissionsEnabledLocation: string;
+
+  @IsString()
+  permissionsEnabledVideo: string;
+}
+
+export class otpAttemptDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'otpAttempt';
+
+  @IsString()
+  submitId: string;
+
+  @IsNumber()
+  otpAttempts: number;
+}
+
+export class MediaDeviceDTO {
+  @IsString()
   deviceId: string;
+
+  @IsString()
+  kind: string;
+
+  @IsString()
   label: string;
 }
 
-export interface FontDTO {
-  unicodeRange: string;
-  weight: string;
-  stretch: string;
-  style: string;
-  fontName: string;
+export class MediaDevicesDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'mediaDevices';
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => MediaDeviceDTO)
+  mediaDevices: MediaDeviceDTO[];
 }
 
-export interface HTMLElementDTO {
+export class OperatingSystemDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'operatingSystem';
+
+  @IsString()
+  osType: string;
+
+  @IsString()
+  osVersion: string;
+}
+
+export class ScreenOrientationDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'screenOrientation';
+
+  @IsString()
+  orientation: string;
+}
+
+export class NumberOfCoresDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'numberOfCores';
+
+  @IsNumberString()
+  numberOfCores: number | string;
+}
+
+export class NetInfoEventsDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'netInfoEvents';
+
+  @IsString()
+  connectionType: string;
+
+  @IsNumber()
+  downlinkSpeed: number;
+
+  @IsNumber()
+  rtt: number;
+}
+
+export class LongPressEventsDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'longPressEvents';
+
+  @IsString()
+  targetId: string;
+
+  @IsNumber()
+  duration: number;
+
+  @IsNumber()
+  screenX: number;
+
+  @IsNumber()
+  screenY: number;
+}
+
+export class LocationDataDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'locationData';
+
+  @IsOptional()
+  @IsString()
+  locationDataPermission?: string;
+
+  @IsOptional()
+  @IsNumber()
+  locationDataLatitude?: number;
+
+  @IsOptional()
+  @IsNumber()
+  locationDataLongitude?: number;
+}
+
+export class SessionStorageEventsDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'sessionStorageEvents';
+
+  @IsString()
+  storageKey: string;
+}
+
+export class LocalStorageEventsDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'localStorageEvents';
+
+  @IsString()
+  storageKey: string;
+}
+
+export class BrowserLanguagesDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'browserLanguages';
+
+  @IsArray()
+  @IsString({ each: true })
+  languages: string[];
+}
+
+export class IpDataDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'ipData';
+
+  @IsString()
+  globalIP: string;
+}
+
+export class GraphicCardDataDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'graphicCardData';
+
+  @IsString()
+  graphicCardRenderer: string;
+
+  @IsString()
+  webGLVendorAndRenderer: string;
+}
+
+export class FormTimeDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'formTime';
+
+  @IsNumber()
+  timeTaken: number;
+
+  @IsString()
+  formId: string;
+}
+
+export class DisplaySettingsDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'displaySettings';
+
+  @IsString()
+  displaySettingsResolution: string;
+
+  @IsNumber()
+  displaySettingsMaxTouchPoints: number;
+
+  @IsString()
+  displaySettingsColorDepth: string;
+}
+
+export class DeviceMemoryEventsDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'deviceMemoryEvents';
+
+  @IsNumber()
+  deviceMemory: number;
+}
+
+export class CookiesEnabledDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'cookiesEnabled';
+
+  @IsString()
+  cookies: string;
+}
+
+export class CanvasSupportedDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'canvasSupported';
+
+  @IsBoolean()
+  canvasSupported: boolean;
+}
+
+export class MouseEventsDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'mouseEvents';
+
+  @IsString()
+  elementId: string;
+
+  @IsString()
   tagName: string;
-  src?: string;
-  className?: string;
-  htmlId?: string;
 }
 
-// Audio Device DTO (could be reused if needed)
-export interface AudioDeviceDTO {
+export class KeyEventsDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'keyEvents';
+
+  @IsString()
+  keyType: string;
+
+  @IsString()
+  keyName: string;
+
+  @IsString()
+  keyAction: string;
+
+  @IsString()
+  keyCode: string;
+}
+
+export class DoNotTrackDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'doNotTrack';
+
+  @IsBoolean()
+  doNotTrack: boolean;
+}
+
+export class ClipboardEventDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'clipboardEvent';
+
+  @IsString()
+  value: string;
+}
+
+export class HtmlElementsDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'htmlElements';
+
+  @IsString()
+  tagName: string;
+
+  @IsString()
+  targetId: string;
+}
+
+export class AudioDeviceDTO {
+  @IsString()
+  deviceId: string;
+
+  @IsString()
+  label: string;
+
+  @IsString()
   groupId: string;
-  audioDeviceId: string;
-  AudioLabel: string;
 }
 
-// Pinch Zoom DTO
-export interface PinchZoomEventDTO {
-  zoomType: string;
-  pinchStartX1: number;
-  pinchStartX2: number;
-  pinchStartY1: number;
-  pinchStartY2: number;
-  pinchEndX1: number;
-  pinchEndX2: number;
-  pinchEndY1: number;
-  pinchEndY2: number;
-  pinchDistance: number;
-  scale: number;
-  clientX: number;
-  clientY: number;
+export class AudioDevicesDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'audioDevices';
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => AudioDeviceDTO)
+  audioDevices: AudioDeviceDTO[];
 }
 
-// Wi-Fi Interface DTO
-export interface WifiInterfaceDTO {
-  wifiInterface: string;
-  WifiHardwareAddress: string;
+export class FontDTO {
+  @IsString()
+  name: string;
+
+  @IsString()
+  style: string;
+
+  @IsString()
+  weight: string;
+
+  @IsString()
+  stretch: string;
+
+  @IsString()
+  unicodeRange: string;
+}
+
+export class FontsDTO extends BaseEventDTO {
+  @IsString()
+  declare eventName: 'fonts';
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => FontDTO)
+  fonts: FontDTO[];
 }

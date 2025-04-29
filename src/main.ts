@@ -1,17 +1,19 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ConfigService } from '@nestjs/config';
+import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
-  // app.enableCors({
-  //   origin: 'http://localhost:3000/', // or specify your frontend URL(s) as string/array
-  //   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-  //   credentials: false, // if you need to pass credentials (cookies, authorization headers)
-  //   allowedHeaders: 'Content-Type,x-api-key', // specify allowed headers
-  //   maxAge: 86400,
-  // });
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true, // strips unknown properties
+      forbidNonWhitelisted: true, // throw error if unknown properties
+      transform: true, // auto-transform payloads to DTO instances
+    }),
+  );
 
   app.enableCors({
     origin: configService.get('CORS_ORIGIN', 'http://localhost:3000'), // No trailing slash
