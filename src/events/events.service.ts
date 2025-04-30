@@ -1,4 +1,173 @@
 import { Injectable } from '@nestjs/common';
+import { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { DrizzleService } from '../db/drizzle.service';
+import * as schema from '../db/schema';
+
+import {
+  BadRequestException,
+  InternalServerErrorException,
+} from '@nestjs/common';
+import {
+  AudioDevicesDTO,
+  BotRiskAnalysisDTO,
+  BrowserLanguagesDTO,
+  BrowserPluginsDTO,
+  CanvasSupportedDTO,
+  ClipboardEventDTO,
+  CookiesEnabledDTO,
+  DeviceMemoryEventsDTO,
+  DisplaySettingsDTO,
+  DoNotTrackDTO,
+  FontsDTO,
+  FormTimeDTO,
+  GraphicCardDataDTO,
+  GyroDataDTO,
+  HtmlElementsDTO,
+  IpDataDTO,
+  KeyEventsDTO,
+  LinearAccelerationDataDTO,
+  LocalStorageEventsDTO,
+  LocationDataDTO,
+  LongPressEventsDTO,
+  MediaDevicesDTO,
+  MouseEventsDTO,
+  NetInfoEventsDTO,
+  NumberOfCoresDTO,
+  OperatingSystemDTO,
+  otpAttemptDTO,
+  permissionsEnabledDTO,
+  PinchZoomEventsDTO,
+  PrintDialogEventsDTO,
+  PrivateBrowsingInfoDTO,
+  ScreenOrientationDTO,
+  ScriptLoadedDTO,
+  SessionStorageEventsDTO,
+  SpecialKeyEventsDTO,
+  TabEventsDTO,
+  TimeSpentReportDTO,
+  TimeZoneDTO,
+  TouchEventsDTO,
+  UserAgentDTO,
+  WindowEventsDTO,
+} from './dto/events.dto';
+import { CreateEventDTO } from './dto/create-event.dto';
+
+const eventTypeHandlers = {
+  botRiskAnalysis: (data: any) => data as BotRiskAnalysisDTO,
+  scriptLoaded: (data: any) => data as ScriptLoadedDTO,
+  gyroData: (data: any) => data as GyroDataDTO,
+  linearAccelerationData: (data: any) => data as LinearAccelerationDataDTO,
+  windowEvents: (data: any) => data as WindowEventsDTO,
+  userAgent: (data: any) => data as UserAgentDTO,
+  timeZone: (data: any) => data as TimeZoneDTO,
+  touchEvents: (data: any) => data as TouchEventsDTO,
+  timeSpentReport: (data: any) => data as TimeSpentReportDTO,
+  tabEvents: (data: any) => data as TabEventsDTO,
+  specialKeyEvents: (data: any) => data as SpecialKeyEventsDTO,
+  privateBrowsingInfo: (data: any) => data as PrivateBrowsingInfoDTO,
+  printDialogEvents: (data: any) => data as PrintDialogEventsDTO,
+  browserPlugins: (data: any) => data as BrowserPluginsDTO,
+  pinchZoomEvents: (data: any) => data as PinchZoomEventsDTO,
+  permissionsEnabled: (data: any) => data as permissionsEnabledDTO,
+  otpAttempt: (data: any) => data as otpAttemptDTO,
+  mediaDevices: (data: any) => data as MediaDevicesDTO,
+  operatingSystem: (data: any) => data as OperatingSystemDTO,
+  screenOrientation: (data: any) => data as ScreenOrientationDTO,
+  numberOfCores: (data: any) => data as NumberOfCoresDTO,
+  netInfoEvents: (data: any) => data as NetInfoEventsDTO,
+  longPressEvents: (data: any) => data as LongPressEventsDTO,
+  locationData: (data: any) => data as LocationDataDTO,
+  sessionStorageEvents: (data: any) => data as SessionStorageEventsDTO,
+  localStorageEvents: (data: any) => data as LocalStorageEventsDTO,
+  browserLanguages: (data: any) => data as BrowserLanguagesDTO,
+  ipData: (data: any) => data as IpDataDTO,
+  graphicCardData: (data: any) => data as GraphicCardDataDTO,
+  formTime: (data: any) => data as FormTimeDTO,
+  fonts: (data: any) => data as FontsDTO,
+  displaySettings: (data: any) => data as DisplaySettingsDTO,
+  deviceMemoryEvents: (data: any) => data as DeviceMemoryEventsDTO,
+  cookiesEnabled: (data: any) => data as CookiesEnabledDTO,
+  canvasSupported: (data: any) => data as CanvasSupportedDTO,
+  mouseEvents: (data: any) => data as MouseEventsDTO,
+  keyEvents: (data: any) => data as KeyEventsDTO,
+  doNotTrack: (data: any) => data as DoNotTrackDTO,
+  clipboardEvent: (data: any) => data as ClipboardEventDTO,
+  htmlElements: (data: any) => data as HtmlElementsDTO,
+  audioDevices: (data: any) => data as AudioDevicesDTO,
+};
 
 @Injectable()
-export class EventsService {}
+export class EventsService {
+  private readonly db: NodePgDatabase<typeof schema>;
+
+  constructor(private readonly drizzleService: DrizzleService) {}
+
+  mapToCorrectDTO(webMain: any) {
+    const handler = eventTypeHandlers[webMain.eventName];
+    if (handler) {
+      return handler(webMain);
+    } else {
+      throw new Error(`Unknown eventName: ${webMain.eventName}`);
+    }
+  }
+
+  async createEvent(createEventDto: CreateEventDTO) {
+    // Validate required fields
+    if (
+      !createEventDto.uniqueId ||
+      !createEventDto.visitorId ||
+      !createEventDto.sessionId
+    ) {
+      throw new BadRequestException(
+        'Missing required fields: uniqueId, visitorId, or sessionId',
+      );
+    }
+
+    try {
+      if (createEventDto.webMain) {
+        // 1. First, process the webMain object
+        const processedWebMain = this.mapToCorrectDTO(createEventDto.webMain);
+
+        // 2. Fix timestamp if needed
+        if (typeof processedWebMain.timestamp === 'number') {
+          processedWebMain.timestamp = new Date(processedWebMain.timestamp);
+        }
+
+        // 3. Handle mediaDevices if present
+        if (
+          processedWebMain.eventName === 'mediaDevices' &&
+          createEventDto.mediaDevices
+        ) {
+          processedWebMain.mediaDevices = createEventDto.mediaDevices;
+        }
+
+        if (processedWebMain.eventName === 'fonts' && createEventDto.fonts) {
+          processedWebMain.fonts = createEventDto.fonts;
+        }
+
+        // 4. Destructure the webMain object safely
+        const { eventName, timestamp, ...webMainWithoutInfo } =
+          processedWebMain;
+
+        const result = await this.drizzleService
+          .db!.insert(schema.event)
+          .values({
+            uniqueId: createEventDto.uniqueId,
+            visitorId: createEventDto.visitorId,
+            sessionId: createEventDto.sessionId,
+            name: eventName,
+            webMain: webMainWithoutInfo,
+            timestamp: timestamp,
+          });
+      }
+
+      return {
+        statusCode: 200,
+        message: 'Data has been uploaded successfully',
+      };
+    } catch (error) {
+      console.error('Error processing event:', error);
+      throw new InternalServerErrorException('Error in processing the request');
+    }
+  }
+}

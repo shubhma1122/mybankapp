@@ -8,7 +8,7 @@ config({
 export default defineConfig({
   schema: './schema.ts',
   out: './drizzle/migrations',
-  dialect: 'mysql',
+  dialect: 'postgresql',
   dbCredentials: {
     url: process.env.DATABASE_URL!,
   },
