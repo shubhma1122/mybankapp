@@ -16,6 +16,10 @@ export class AggregatorService {
   async aggregate(data: any): Promise<any> {
     try {
       let eventData = await this.getEventData(data);
+      let formattedData = this.dataFormatter(eventData);
+      let ipaddress = this.getIp(eventData);
+      data.ip= ipaddress
+      console.log("data",data)
       console.log('eventDatfwewefa', eventData);
       const enrichedData = await this.dataCollector(data);
       console.log(enrichedData);
@@ -38,10 +42,14 @@ export class AggregatorService {
   }
 
   private getIp(eventData: any): any {
-    let ipData = eventData.map((data: any) => {
-      return data.webMain.ip;
-    });
-    return ipData;
+    let ipData = eventData.filter((data: any) => {
+      if(data.name ==="ipData"){
+       return data.datapoints.globalIP;
+      }
+    }
+    );
+    console.log(ipData)
+    return ipData[0].datapoints.globalIP;
   }
 
   private async dataCollector(data: onboardingUserDTO): Promise<any> {
@@ -54,5 +62,15 @@ export class AggregatorService {
       obj[dataCollectorName] = collectedData;
     });
     return obj;
+  }
+
+  private dataFormatter(data:any):Map<string,[]> {
+    let formattedData = new Map<string,[]>();
+    data.forEach((item: any) => {
+
+      formattedData[item.name].push(item.datapoints)
+    });
+    console.log("formattedData",formattedData)
+    return formattedData;
   }
 }
