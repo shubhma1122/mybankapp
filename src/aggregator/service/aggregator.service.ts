@@ -1,19 +1,17 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { IEventRepository } from 'src/event/domain/events.repository.interface';
-import { socialLinks } from '../dataenricher/sociallinks';
-import { dataEnricherInterface } from '../domain/dataenricher.interface';
-
+import { socialLinks } from '../datacollector/sociallinks';
+import { dataCollectorInterface } from '../domain/datacollector.interface';
+import { onboardingUserDTO } from '../dto/onboardinguser.dto';
 
 @Injectable()
 export class AggregatorService {
-
   constructor(
     // private readonly aggregatorRepository: AggregatorRepository,
-    @Inject('IEventsRepository') private readonly eventRepository: IEventRepository,
+    @Inject('IEventsRepository')
+    private readonly eventRepository: IEventRepository,
     private readonly socialLinks: socialLinks,
-  ) {
-    
-  }
+  ) {}
 
   async aggregate(data: any): Promise<any> {
     try {
@@ -22,8 +20,9 @@ export class AggregatorService {
       let ipaddress = this.getIp(eventData);
       data.ip= ipaddress
       console.log("data",data)
-      const enrichedData = await this.dataEnricher(data);
-      console.log(enrichedData)
+      console.log('eventDatfwewefa', eventData);
+      const enrichedData = await this.dataCollector(data);
+      console.log(enrichedData);
       return eventData;
     } catch (error) {
       console.error('Error in AggregatorService:', error);
@@ -33,8 +32,8 @@ export class AggregatorService {
 
   private async getEventData(data: any): Promise<any> {
     try {
-      const result = await this.eventRepository.getEventData(data); ///need to change to event repository
-      // console.log("result", result);
+      const result = await this.eventRepository.getEventDataByUniqueId(data); ///need to change to event repository
+      console.log('result', result);
       return result;
     } catch (error) {
       console.error('Error fetching event data:', error);
@@ -53,17 +52,15 @@ export class AggregatorService {
     return ipData[0].datapoints.globalIP;
   }
 
-  private async dataEnricher(data: any): Promise<any> {
+  private async dataCollector(data: onboardingUserDTO): Promise<any> {
     const obj: any = new Map();
-    const dataEnricher:dataEnricherInterface[] = [
-      this.socialLinks
-    ] 
+    const dataCollector: dataCollectorInterface[] = [this.socialLinks];
 
-    dataEnricher.forEach(async (enricher) => {
-      const enricherName = enricher.dataEnricher;
-      const enrichedData = await enricher.getdata(data)
-      obj[enricherName] = enrichedData;
-    })
+    dataCollector.forEach(async (enricher) => {
+      const dataCollectorName = enricher.dataCollectorName;
+      const collectedData = await enricher.getdata(data);
+      obj[dataCollectorName] = collectedData;
+    });
     return obj;
   }
 

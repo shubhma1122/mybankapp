@@ -4,12 +4,12 @@ import { AggregatorService } from './service/aggregator.service';
 import { AggregatorRepository } from './infra/aggregator.repository';
 import { DatabaseModule } from 'src/db/db.module';
 import { EventModule } from '../event/event.module';
-import { socialLinks } from './dataenricher/sociallinks';
+import { socialLinks } from './datacollector/sociallinks';
 
 @Module({
   imports: [DatabaseModule, forwardRef(() => EventModule)],
   controllers: [AggregatorController],
-  providers: [AggregatorService, AggregatorRepository,socialLinks],
+  providers: [AggregatorService, AggregatorRepository, socialLinks],
   exports: [AggregatorService, AggregatorRepository],
 })
 export class AggregatorModule {}
