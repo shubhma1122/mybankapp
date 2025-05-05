@@ -8,19 +8,17 @@ import { IEventRepository } from '../domain/events.repository.interface';
 // this should implements interface
 //rename events to event
 export class EventRepository implements IEventRepository {
-    constructor(
-        private readonly drizzleService: DrizzleService,
-    ){}
+  constructor(private readonly drizzleService: DrizzleService) {}
 
-    async getEventData(data: any): Promise<any> {
-        try {
-            const eventData = await this.drizzleService.db
-            .select()
-            .from(event)
-            .where(eq(event.uniqueId, data.uniqueId));
-        return eventData;
-        } catch (error) {
-            throw new Error(`Error fetching event data: ${error.message}`);
-        }
+  async getEventDataByUniqueId(data: any): Promise<any> {
+    try {
+      const eventData = await this.drizzleService.db
+        .select()
+        .from(event)
+        .where(eq(event.uniqueId, data.uniqueId));
+      return eventData;
+    } catch (error) {
+      throw new Error(`Error fetching event data: ${error.message}`);
     }
+  }
 }

@@ -1,3 +1,3 @@
 export interface IEventRepository {
-    getEventData(data: any): Promise<any>
+  getEventDataByUniqueId(data: any): Promise<any>;
 }
