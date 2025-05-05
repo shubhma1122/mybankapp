@@ -161,7 +161,7 @@ export class EventService {
             visitorId: createEventDto.visitorId,
             sessionId: createEventDto.sessionId,
             name: eventName,
-            webMain: webMainWithoutInfo,
+            datapoints: webMainWithoutInfo,
             timestamp: timestamp,
           });
 
@@ -169,7 +169,7 @@ export class EventService {
           let data:onboardingUserDTO = {
             uniqueId: createEventDto.uniqueId,
             email : webMainWithoutInfo.email,
-            ip:"202.189.251.191"
+            ip:""
           }
           try {
             this.AggregatorService.aggregate(data);
