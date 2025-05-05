@@ -10,11 +10,6 @@ export class socialLinks implements dataCollectorInterface {
   dataCollectorName = 'socialLinks';
   async getdata(data: onboardingUserDTO): Promise<any> {
     try {
-      console.log(
-        'apikey',
-        this.configService.get<string>('SOCIAL_LINKS_API_KEY'),
-      );
-      console.log('data', data);
       const { uniqueId, email, ip } = data;
 
       let responseData = await fetch(
@@ -39,7 +34,6 @@ export class socialLinks implements dataCollectorInterface {
       }
 
       let responseData2 = await responseData.json();
-      // console.log(socialLinksData);
 
       const { id } = responseData2;
 
@@ -54,7 +48,6 @@ export class socialLinks implements dataCollectorInterface {
       }
 
       socialLinksData = await socialLinksData.json();
-      console.log('data', socialLinksData);
 
       return socialLinksData;
     } catch (error) {
