@@ -19,10 +19,10 @@ export class AggregatorService {
       let formattedData = this.dataFormatter(eventData);
       let ipaddress = this.getIp(eventData);
       data.ip= ipaddress
-      console.log("data",data)
-      console.log('eventDatfwewefa', eventData);
+      // console.log("data",data)
+      // console.log('eventDatfwewefa', eventData);
       const enrichedData = await this.dataCollector(data);
-      console.log(enrichedData);
+      // console.log(enrichedData);
       return eventData;
     } catch (error) {
       console.error('Error in AggregatorService:', error);
@@ -33,7 +33,7 @@ export class AggregatorService {
   private async getEventData(data: any): Promise<any> {
     try {
       const result = await this.eventRepository.getEventDataByUniqueId(data); ///need to change to event repository
-      console.log('result', result);
+      // console.log('result', result);
       return result;
     } catch (error) {
       console.error('Error fetching event data:', error);
@@ -64,13 +64,15 @@ export class AggregatorService {
     return obj;
   }
 
-  private dataFormatter(data:any):Map<string,[]> {
-    let formattedData = new Map<string,[]>();
+  private dataFormatter(data: any[]): Map<string, any[]> {
+    const formattedData = new Map<string, any[]>();
+  
     data.forEach((item: any) => {
-
-      formattedData[item.name].push(item.datapoints)
+      const current = formattedData.get(item.name) || [];
+      current.push(item.datapoints);
+      formattedData.set(item.name, current);
     });
-    console.log("formattedData",formattedData)
-    return formattedData;
+    return formattedData; 
   }
+  
 }
