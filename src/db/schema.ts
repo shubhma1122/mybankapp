@@ -338,9 +338,9 @@ export const event = pgTable('event', {
   uniqueId: varchar('uniqueId', { length: 255 }),
   visitorId: varchar('visitorId', { length: 255 }),
   sessionId: varchar('sessionId', { length: 255 }),
-  name: varchar('name', { length: 255 }),
-  webMain: json('dataPoints'),
-  timestamp: timestamp('created_at'),
+  name: varchar('name', { length: 255 }), //eventname
+  webMain: json('dataPoints'), //json of event without eventname and timestamp
+  timestamp: timestamp('created_at'), //tmestamp of event
 });
 
 //

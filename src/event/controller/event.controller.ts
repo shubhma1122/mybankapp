@@ -10,12 +10,12 @@ import {
 } from '@nestjs/common';
 
 import { Response } from 'express';
-import { EventsService } from './events.service';
-import { CreateEventDTO } from './dto/create-event.dto';
+import { EventService } from '../service/event.service';
+import { CreateEventDTO } from '../dto/create-event.dto';
 
 @Controller('api/v1')
-export class EventsController {
-  constructor(private readonly eventsService: EventsService) {}
+export class EventController {
+  constructor(private readonly eventsService: EventService) {}
 
   @Get('/')
   async handleGetEvent(@Res() res: Response) {

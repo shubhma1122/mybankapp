@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { DrizzleService } from '../db/drizzle.service';
-import * as schema from '../db/schema';
+import { DrizzleService } from '../../db/drizzle.service';
+import * as schema from '../../db/schema';
 
 import {
   BadRequestException,
@@ -13,7 +13,7 @@ import {
   BrowserLanguagesDTO,
   BrowserPluginsDTO,
   CanvasSupportedDTO,
-  ClipboardEventDTO,
+  ClipboardEventsDTO,
   CookiesEnabledDTO,
   DeviceMemoryEventsDTO,
   DisplaySettingsDTO,
@@ -49,8 +49,10 @@ import {
   TouchEventsDTO,
   UserAgentDTO,
   WindowEventsDTO,
-} from './dto/events.dto';
-import { CreateEventDTO } from './dto/create-event.dto';
+} from '../dto/event.dto';
+import { CreateEventDTO } from '../dto/create-event.dto';
+import { AggregatorService } from 'src/aggregator/service/aggregator.service';
+import { onboardingUserDTO } from 'src/aggregator/dto/onboardinguser.dto';
 
 const eventTypeHandlers = {
   botRiskAnalysis: (data: any) => data as BotRiskAnalysisDTO,
@@ -89,18 +91,21 @@ const eventTypeHandlers = {
   cookiesEnabled: (data: any) => data as CookiesEnabledDTO,
   canvasSupported: (data: any) => data as CanvasSupportedDTO,
   mouseEvents: (data: any) => data as MouseEventsDTO,
-  keyEvents: (data: any) => data as KeyEventsDTO,
+  keyEvent: (data: any) => data as KeyEventsDTO,
   doNotTrack: (data: any) => data as DoNotTrackDTO,
-  clipboardEvent: (data: any) => data as ClipboardEventDTO,
+  clipboardEvents: (data: any) => data as ClipboardEventsDTO,
   htmlElements: (data: any) => data as HtmlElementsDTO,
   audioDevices: (data: any) => data as AudioDevicesDTO,
 };
 
 @Injectable()
-export class EventsService {
+export class EventService {
   private readonly db: NodePgDatabase<typeof schema>;
 
-  constructor(private readonly drizzleService: DrizzleService) {}
+  constructor(
+    private readonly drizzleService: DrizzleService,
+    private readonly AggregatorService: AggregatorService
+  ) {}
 
   mapToCorrectDTO(webMain: any) {
     const handler = eventTypeHandlers[webMain.eventName];
@@ -159,8 +164,21 @@ export class EventsService {
             webMain: webMainWithoutInfo,
             timestamp: timestamp,
           });
-      }
 
+        if(eventName == "formTime"){
+          let data:onboardingUserDTO = {
+            uniqueId: createEventDto.uniqueId,
+            email : webMainWithoutInfo.email,
+            ip:"202.189.251.191"
+          }
+          try {
+            this.AggregatorService.aggregate(data);
+          } catch (error) {
+            console.error('Error fetching event data:', error);
+            throw error;
+          }
+        }
+      }
       return {
         statusCode: 200,
         message: 'Data has been uploaded successfully',

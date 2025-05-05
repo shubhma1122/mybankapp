@@ -5,7 +5,7 @@ import {
   BrowserLanguagesDTO,
   BrowserPluginsDTO,
   CanvasSupportedDTO,
-  ClipboardEventDTO,
+  ClipboardEventsDTO,
   CookiesEnabledDTO,
   DeviceMemoryEventsDTO,
   DisplaySettingsDTO,
@@ -43,7 +43,7 @@ import {
   TouchEventsDTO,
   UserAgentDTO,
   WindowEventsDTO,
-} from './events.dto';
+} from './event.dto';
 
 import { IsOptional, IsString, ValidateNested } from 'class-validator';
 
@@ -98,7 +98,7 @@ export class CreateEventDTO {
     | MouseEventsDTO
     | KeyEventsDTO
     | DoNotTrackDTO
-    | ClipboardEventDTO
+    | ClipboardEventsDTO
     | HtmlElementsDTO
     | AudioDevicesDTO;
 

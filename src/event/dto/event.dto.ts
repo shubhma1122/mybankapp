@@ -179,7 +179,7 @@ export class BrowserPluginsDTO extends BaseEventDTO {
   plugins: string;
 }
 
-export class PinchZoomEvents {
+export class PinchZoomEvent {
   @IsString()
   zoomType: string;
 
@@ -226,8 +226,8 @@ export class PinchZoomEventsDTO extends BaseEventDTO {
 
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => PinchZoomEvents)
-  pinchZoomEvents: PinchZoomEvents[];
+  @Type(() => PinchZoomEvent)
+  pinchZoomEvent: PinchZoomEvent[];
 }
 
 export class permissionsEnabledDTO extends BaseEventDTO {
@@ -483,9 +483,9 @@ export class DoNotTrackDTO extends BaseEventDTO {
   doNotTrack: boolean;
 }
 
-export class ClipboardEventDTO extends BaseEventDTO {
+export class ClipboardEventsDTO extends BaseEventDTO {
   @IsString()
-  declare eventName: 'clipboardEvent';
+  declare eventName: 'clipboardEvents';
 
   @IsString()
   value: string;
