@@ -1,17 +1,19 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { IEventRepository } from '../../event/domain/events.repository.interface';
 import { socialLinks } from '../datacollector/sociallinks';
 import { dataCollectorInterface } from '../domain/datacollector.interface';
 import { onboardingUserDTO } from '../dto/onboardinguser.dto';
 import { dataMapperInterface } from '../domain/datamapper.interface';
+import { EventData } from '../datacollector/eventdata';
+import { EventRepositoryInterface } from 'src/event/domain/events.repository.interface';
 
 @Injectable()
 export class AggregatorService {
   constructor(
     // private readonly aggregatorRepository: AggregatorRepository,
     @Inject('IEventsRepository')
-    private readonly eventRepository: IEventRepository,
+    private readonly eventRepository: EventRepositoryInterface,
     private readonly socialLinks: socialLinks,
+    private readonly eventData: EventData,
   ) {}
 
   async aggregate(data: any): Promise<any> {
@@ -57,7 +59,10 @@ export class AggregatorService {
     data: onboardingUserDTO,
   ): Promise<Map<string, any[]>> {
     const resultMap = new Map<string, any>();
-    const dataCollectors: dataCollectorInterface[] = [this.socialLinks];
+    const dataCollectors: dataCollectorInterface[] = [
+      this.socialLinks,
+      this.eventData,
+    ];
 
     for (const enricher of dataCollectors) {
       const dataCollectorName = enricher.dataCollectorName;

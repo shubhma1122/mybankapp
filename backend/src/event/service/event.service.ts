@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DrizzleService } from '../../db/drizzle.service';
 import * as schema from '../../db/schema';
@@ -53,6 +53,8 @@ import {
 import { CreateEventDTO } from '../dto/create-event.dto';
 import { AggregatorService } from '../../aggregator/service/aggregator.service';
 import { onboardingUserDTO } from '../../aggregator/dto/onboardinguser.dto';
+import { EventEntity } from '../domain/events.entity';
+import { EventRepositoryInterface } from '../domain/events.repository.interface';
 
 const eventTypeHandlers = {
   botRiskAnalysis: (data: any) => data as BotRiskAnalysisDTO,
@@ -103,8 +105,10 @@ export class EventService {
   private readonly db: NodePgDatabase<typeof schema>;
 
   constructor(
-    private readonly drizzleService: DrizzleService,
     private readonly AggregatorService: AggregatorService,
+    private readonly drizzleService: DrizzleService,
+    @Inject('IEventsRepository')
+    private readonly eventRepository: EventRepositoryInterface,
   ) {}
 
   mapToCorrectDTO(webMain: any) {
@@ -164,6 +168,13 @@ export class EventService {
           processedWebMain.htmlElements = createEventDto.htmlElements;
         }
 
+        if (
+          processedWebMain.eventName === 'audioDevices' &&
+          createEventDto.audioDevices
+        ) {
+          processedWebMain.audioDevices = createEventDto.audioDevices;
+        }
+
         // 4. Destructure the webMain object safely
         const { eventName, timestamp, ...webMainWithoutInfo } =
           processedWebMain;
@@ -201,5 +212,10 @@ export class EventService {
       console.error('Error processing event:', error);
       throw new InternalServerErrorException('Error in processing the request');
     }
+  }
+  async getAllEventsByUniqueId(
+    data: onboardingUserDTO,
+  ): Promise<EventEntity[] | null> {
+    return await this.eventRepository.getEventDataByUniqueId(data);
   }
 }

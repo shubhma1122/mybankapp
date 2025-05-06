@@ -26,6 +26,13 @@ export class deviceIntelligence implements dataMapperInterface {
       osversion.push(operatingSystem[i].osVersion);
       ostype.push(operatingSystem[i].type);
     }
+
+    const doNotTrack = data.get('doNotTrack') || [];
+    for (let i = 0; i < operatingSystem.length; i++) {
+      osversion.push(operatingSystem[i].osVersion);
+      ostype.push(operatingSystem[i].type);
+    }
+
     return {
       private_session_enabled: privatebrowserinfo,
       rtt: rttvalue,
