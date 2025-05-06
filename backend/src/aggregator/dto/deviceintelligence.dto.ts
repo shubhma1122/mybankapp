@@ -1,8 +1,8 @@
 export interface DeviceIntelligenceDTO {
-  private_session_enabled: boolean; // Yes = true
-  rtt: number;
-  os_version: boolean; // Android <= 8.0
-  os_type: boolean; // not Android or iOS
+  private_session_enabled: boolean[]; // Yes = true
+  rtt: number[];
+  os_version: number[]; // Android <= 8.0
+  os_type: string[]; // not Android or iOS
   font_unicode_range_invalid: boolean; // unicodeRange doesn't match regex
   font_weight_low: boolean; // weight < 100
   font_weight_high: boolean; // weight > 900
