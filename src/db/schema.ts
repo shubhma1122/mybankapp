@@ -1,3 +1,153 @@
+import {
+  pgTable,
+  varchar,
+  integer,
+  serial,
+  json,
+  boolean,
+  text,
+  date,
+  timestamp,
+  bigint,
+  real, // ✅ Use real instead of float4
+} from 'drizzle-orm/pg-core';
+
+//
+// TABLE: main
+//
+export const event = pgTable('event', {
+  uniqueId: varchar('uniqueId', { length: 255 }),
+  visitorId: varchar('visitorId', { length: 255 }),
+  sessionId: varchar('sessionId', { length: 255 }),
+  name: varchar('name', { length: 255 }), //eventname
+  datapoints: json('datapoints'), //json of event without eventname and timestamp
+  timestamp: timestamp('created_at'), //tmestamp of event
+});
+
+//
+// TABLE: web_data_aggregation
+//
+export const webDataAggregation = pgTable('web_data_aggregation', {
+  uniqueId: varchar('uniqueId', { length: 255 }).primaryKey(),
+  timestamp: bigint('timestamp', { mode: 'number' }),
+
+  visitorId: varchar('visitorId', { length: 255 }),
+  sessionId: varchar('sessionId', { length: 255 }),
+  ipeventJson: json('ipeventJson'),
+  mobileeventjson: json('mobileeventjson'),
+  emaileventjson: json('emaileventjson'),
+  darkwebeventjson: json('darkwebeventjson'),
+  cognitiveintelligencejson: json('cognitiveintelligencejson'),
+  deviceintelligencejson: json('deviceintelligencejson'),
+});
+
+//
+// TABLE: all_rules
+//
+export const allRules = pgTable('all_rules', {
+  id: serial('id').primaryKey(),
+  name: varchar('name', { length: 255 }),
+  category: varchar('category', { length: 255 }),
+  range: integer('range'),
+  type: varchar('type', { length: 255 }),
+  score: integer('score'),
+  identifier: varchar('identifier', { length: 255 }).default('default'),
+  action: boolean('action'),
+  file_name: varchar('file_name', { length: 255 }),
+  function_name: varchar('function_name', { length: 255 }),
+});
+
+//
+// TABLE: whitelisted_host
+//
+export const whitelistedHost = pgTable('whitelisted_host', {
+  id: serial('id').primaryKey(),
+  uniqueid: varchar('uniqueid', { length: 255 }),
+  host: varchar('host', { length: 255 }),
+});
+
+//
+// TABLE: case_table
+//
+export const caseTable = pgTable('case_table', {
+  id: serial('id').primaryKey(),
+  assignee: varchar('assignee', { length: 255 }),
+  risk_category: varchar('risk_category', { length: 100 }),
+  start_date: date('start_date'),
+  due_date: date('due_date'),
+  unique_id: varchar('unique_id', { length: 255 }),
+  estimated_time: timestamp('estimated_time'),
+  overall_classification: varchar('overall_classification', { length: 100 }),
+  action: varchar('action', { length: 255 }),
+  status: varchar('status', { length: 255 }).default('New'),
+  created_at: timestamp('created_at').defaultNow(),
+  updated_at: timestamp('updated_at'),
+  description: text('description'),
+  email: varchar('email', { length: 255 }),
+  state: varchar('state', { length: 100 }),
+  end_time: timestamp('end_time'),
+  closed_time: timestamp('closed_time'),
+});
+
+//
+// TABLE: case_rules
+//
+export const caseRules = pgTable('case_rules', {
+  id: serial('id').primaryKey(),
+  case_id: integer('case_id')
+    .notNull()
+    .references(() => caseTable.id),
+  rule_id: integer('rule_id')
+    .notNull()
+    .references(() => allRules.id),
+  score: real('score'), // ✅ Replaced float4 with real
+});
+
+//
+// TABLE: case_summary_info
+//
+export const caseSummaryInfo = pgTable('case_summary_info', {
+  id: serial('id').primaryKey(),
+
+  dark_red_new: integer('dark_red_new').default(0),
+  dark_red_opened: integer('dark_red_opened').default(0),
+  dark_red_in_progress: integer('dark_red_in_progress').default(0),
+  dark_red_closed: integer('dark_red_closed').default(0),
+
+  red_new: integer('red_new').default(0),
+  red_opened: integer('red_opened').default(0),
+  red_in_progress: integer('red_in_progress').default(0),
+  red_closed: integer('red_closed').default(0),
+
+  amber_new: integer('amber_new').default(0),
+  amber_opened: integer('amber_opened').default(0),
+  amber_in_progress: integer('amber_in_progress').default(0),
+  amber_closed: integer('amber_closed').default(0),
+
+  green_new: integer('green_new').default(0),
+  green_opened: integer('green_opened').default(0),
+  green_in_progress: integer('green_in_progress').default(0),
+  green_closed: integer('green_closed').default(0),
+
+  light_green_new: integer('light_green_new').default(0),
+  light_green_opened: integer('light_green_opened').default(0),
+  light_green_in_progress: integer('light_green_in_progress').default(0),
+  light_green_closed: integer('light_green_closed').default(0),
+
+  total_new_case: integer('total_new_case').default(0),
+  total_opened_case: integer('total_opened_case').default(0),
+  total_in_progress_case: integer('total_in_progress_case').default(0),
+  total_closed_case: integer('total_closed_case').default(0),
+});
+
+//
+// TABLE: assignee
+//
+export const assigneeTable = pgTable('assignee', {
+  id: serial('id').primaryKey(),
+  assignee: varchar('assignee', { length: 255 }),
+});
+
 // import {
 //   mysqlTable,
 //   varchar,
@@ -316,153 +466,3 @@
 //   wifiInterface: varchar('wifi_interface', { length: 255 }),
 //   wifiHardwareAddress: varchar('wifi_hardware_address', { length: 255 }),
 // });
-
-import {
-  pgTable,
-  varchar,
-  integer,
-  serial,
-  json,
-  boolean,
-  text,
-  date,
-  timestamp,
-  bigint,
-  real, // ✅ Use real instead of float4
-} from 'drizzle-orm/pg-core';
-
-//
-// TABLE: main
-//
-export const event = pgTable('event', {
-  uniqueId: varchar('uniqueId', { length: 255 }),
-  visitorId: varchar('visitorId', { length: 255 }),
-  sessionId: varchar('sessionId', { length: 255 }),
-  name: varchar('name', { length: 255 }), //eventname
-  datapoints: json('dataPoints'), //json of event without eventname and timestamp
-  timestamp: timestamp('created_at'), //tmestamp of event
-});
-
-//
-// TABLE: web_data_aggregation
-//
-export const webDataAggregation = pgTable('web_data_aggregation', {
-  uniqueId: varchar('uniqueId', { length: 255 }).primaryKey(),
-  timestamp: bigint('timestamp', { mode: 'number' }),
-
-  visitorId: varchar('visitorId', { length: 255 }),
-  sessionId: varchar('sessionId', { length: 255 }),
-  ipeventJson: json('ipeventJson'),
-  mobileeventjson: json('mobileeventjson'),
-  emaileventjson: json('emaileventjson'),
-  darkwebeventjson: json('darkwebeventjson'),
-  cognitiveintelligencejson: json('cognitiveintelligencejson'),
-  deviceintelligencejson: json('deviceintelligencejson'),
-});
-
-//
-// TABLE: all_rules
-//
-export const allRules = pgTable('all_rules', {
-  id: serial('id').primaryKey(),
-  name: varchar('name', { length: 255 }),
-  category: varchar('category', { length: 255 }),
-  range: integer('range'),
-  type: varchar('type', { length: 255 }),
-  score: integer('score'),
-  identifier: varchar('identifier', { length: 255 }).default('default'),
-  action: boolean('action'),
-  file_name: varchar('file_name', { length: 255 }),
-  function_name: varchar('function_name', { length: 255 }),
-});
-
-//
-// TABLE: whitelisted_host
-//
-export const whitelistedHost = pgTable('whitelisted_host', {
-  id: serial('id').primaryKey(),
-  uniqueid: varchar('uniqueid', { length: 255 }),
-  host: varchar('host', { length: 255 }),
-});
-
-//
-// TABLE: case_table
-//
-export const caseTable = pgTable('case_table', {
-  id: serial('id').primaryKey(),
-  assignee: varchar('assignee', { length: 255 }),
-  risk_category: varchar('risk_category', { length: 100 }),
-  start_date: date('start_date'),
-  due_date: date('due_date'),
-  unique_id: varchar('unique_id', { length: 255 }),
-  estimated_time: timestamp('estimated_time'),
-  overall_classification: varchar('overall_classification', { length: 100 }),
-  action: varchar('action', { length: 255 }),
-  status: varchar('status', { length: 255 }).default('New'),
-  created_at: timestamp('created_at').defaultNow(),
-  updated_at: timestamp('updated_at'),
-  description: text('description'),
-  email: varchar('email', { length: 255 }),
-  state: varchar('state', { length: 100 }),
-  end_time: timestamp('end_time'),
-  closed_time: timestamp('closed_time'),
-});
-
-//
-// TABLE: case_rules
-//
-export const caseRules = pgTable('case_rules', {
-  id: serial('id').primaryKey(),
-  case_id: integer('case_id')
-    .notNull()
-    .references(() => caseTable.id),
-  rule_id: integer('rule_id')
-    .notNull()
-    .references(() => allRules.id),
-  score: real('score'), // ✅ Replaced float4 with real
-});
-
-//
-// TABLE: case_summary_info
-//
-export const caseSummaryInfo = pgTable('case_summary_info', {
-  id: serial('id').primaryKey(),
-
-  dark_red_new: integer('dark_red_new').default(0),
-  dark_red_opened: integer('dark_red_opened').default(0),
-  dark_red_in_progress: integer('dark_red_in_progress').default(0),
-  dark_red_closed: integer('dark_red_closed').default(0),
-
-  red_new: integer('red_new').default(0),
-  red_opened: integer('red_opened').default(0),
-  red_in_progress: integer('red_in_progress').default(0),
-  red_closed: integer('red_closed').default(0),
-
-  amber_new: integer('amber_new').default(0),
-  amber_opened: integer('amber_opened').default(0),
-  amber_in_progress: integer('amber_in_progress').default(0),
-  amber_closed: integer('amber_closed').default(0),
-
-  green_new: integer('green_new').default(0),
-  green_opened: integer('green_opened').default(0),
-  green_in_progress: integer('green_in_progress').default(0),
-  green_closed: integer('green_closed').default(0),
-
-  light_green_new: integer('light_green_new').default(0),
-  light_green_opened: integer('light_green_opened').default(0),
-  light_green_in_progress: integer('light_green_in_progress').default(0),
-  light_green_closed: integer('light_green_closed').default(0),
-
-  total_new_case: integer('total_new_case').default(0),
-  total_opened_case: integer('total_opened_case').default(0),
-  total_in_progress_case: integer('total_in_progress_case').default(0),
-  total_closed_case: integer('total_closed_case').default(0),
-});
-
-//
-// TABLE: assignee
-//
-export const assigneeTable = pgTable('assignee', {
-  id: serial('id').primaryKey(),
-  assignee: varchar('assignee', { length: 255 }),
-});

@@ -1,3 +1,4 @@
+import { dataPointsDTO } from './datapoints.dto';
 import {
   AudioDeviceDTO,
   AudioDevicesDTO,
@@ -59,48 +60,7 @@ export class CreateEventDTO {
 
   // Web fields
   @IsOptional()
-  webMain?:
-    | BotRiskAnalysisDTO
-    | ScriptLoadedDTO
-    | GyroDataDTO
-    | LinearAccelerationDataDTO
-    | WindowEventsDTO
-    | UserAgentDTO
-    | TimeZoneDTO
-    | TouchEventsDTO
-    | TimeSpentReportDTO
-    | TabEventsDTO
-    | SpecialKeyEventsDTO
-    | PrivateBrowsingInfoDTO
-    | PrintDialogEventsDTO
-    | BrowserPluginsDTO
-    | PinchZoomEventsDTO
-    | permissionsEnabledDTO
-    | otpAttemptDTO
-    | MediaDevicesDTO
-    | OperatingSystemDTO
-    | ScreenOrientationDTO
-    | NumberOfCoresDTO
-    | NetInfoEventsDTO
-    | LongPressEventsDTO
-    | LocationDataDTO
-    | SessionStorageEventsDTO
-    | LocalStorageEventsDTO
-    | BrowserLanguagesDTO
-    | IpDataDTO
-    | GraphicCardDataDTO
-    | FormTimeDTO
-    | FontsDTO
-    | DisplaySettingsDTO
-    | DeviceMemoryEventsDTO
-    | CookiesEnabledDTO
-    | CanvasSupportedDTO
-    | MouseEventsDTO
-    | KeyEventsDTO
-    | DoNotTrackDTO
-    | ClipboardEventsDTO
-    | HtmlElementsDTO
-    | AudioDevicesDTO;
+  webMain?: dataPointsDTO;
 
   @IsOptional()
   mediaDevices?: MediaDeviceDTO[];
