@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
-import { DrizzleService } from 'backend/src/db/drizzle.service';
-import { event } from 'backend/src/db/schema';
+import { DrizzleService } from '../../db/drizzle.service';
+import { event } from '../../db/schema';
 import { IEventRepository } from '../domain/events.repository.interface';
 import { eventEntity } from '../domain/events.entity';
 

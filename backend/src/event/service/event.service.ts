@@ -51,8 +51,8 @@ import {
   WindowEventsDTO,
 } from '../dto/event.dto';
 import { CreateEventDTO } from '../dto/create-event.dto';
-import { AggregatorService } from 'backend/src/aggregator/service/aggregator.service';
-import { onboardingUserDTO } from 'backend/src/aggregator/dto/onboardinguser.dto';
+import { AggregatorService } from '../../aggregator/service/aggregator.service';
+import { onboardingUserDTO } from '../../aggregator/dto/onboardinguser.dto';
 
 const eventTypeHandlers = {
   botRiskAnalysis: (data: any) => data as BotRiskAnalysisDTO,
@@ -104,7 +104,7 @@ export class EventService {
 
   constructor(
     private readonly drizzleService: DrizzleService,
-    private readonly AggregatorService: AggregatorService
+    private readonly AggregatorService: AggregatorService,
   ) {}
 
   mapToCorrectDTO(webMain: any) {
@@ -165,12 +165,12 @@ export class EventService {
             timestamp: timestamp,
           });
 
-        if(eventName == "formTime"){
-          let data:onboardingUserDTO = {
+        if (eventName == 'formTime') {
+          let data: onboardingUserDTO = {
             uniqueId: createEventDto.uniqueId,
-            email : webMainWithoutInfo.email,
-            ip:""
-          }
+            email: webMainWithoutInfo.email,
+            ip: '',
+          };
           try {
             this.AggregatorService.aggregate(data);
           } catch (error) {
