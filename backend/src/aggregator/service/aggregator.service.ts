@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { IEventRepository } from 'src/event/domain/events.repository.interface';
+import { IEventRepository } from 'backend/src/event/domain/events.repository.interface';
 import { socialLinks } from '../datacollector/sociallinks';
 import { dataCollectorInterface } from '../domain/datacollector.interface';
 import { onboardingUserDTO } from '../dto/onboardinguser.dto';

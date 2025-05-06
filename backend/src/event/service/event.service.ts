@@ -51,8 +51,8 @@ import {
   WindowEventsDTO,
 } from '../dto/event.dto';
 import { CreateEventDTO } from '../dto/create-event.dto';
-import { AggregatorService } from 'src/aggregator/service/aggregator.service';
-import { onboardingUserDTO } from 'src/aggregator/dto/onboardinguser.dto';
+import { AggregatorService } from 'backend/src/aggregator/service/aggregator.service';
+import { onboardingUserDTO } from 'backend/src/aggregator/dto/onboardinguser.dto';
 
 const eventTypeHandlers = {
   botRiskAnalysis: (data: any) => data as BotRiskAnalysisDTO,
