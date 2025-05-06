@@ -1,49 +1,10 @@
 import { dataPointsDTO } from './datapoints.dto';
 import {
   AudioDeviceDTO,
-  AudioDevicesDTO,
-  BotRiskAnalysisDTO,
-  BrowserLanguagesDTO,
-  BrowserPluginsDTO,
-  CanvasSupportedDTO,
-  ClipboardEventsDTO,
-  CookiesEnabledDTO,
-  DeviceMemoryEventsDTO,
-  DisplaySettingsDTO,
-  DoNotTrackDTO,
   FontDTO,
-  FontsDTO,
-  FormTimeDTO,
-  GraphicCardDataDTO,
-  GyroDataDTO,
-  HtmlElementsDTO,
-  IpDataDTO,
-  KeyEventsDTO,
-  LinearAccelerationDataDTO,
-  LocalStorageEventsDTO,
-  LocationDataDTO,
-  LongPressEventsDTO,
+  HtmlElementDTO,
   MediaDeviceDTO,
-  MediaDevicesDTO,
-  MouseEventsDTO,
-  NetInfoEventsDTO,
-  NumberOfCoresDTO,
-  OperatingSystemDTO,
-  otpAttemptDTO,
-  permissionsEnabledDTO,
-  PinchZoomEventsDTO,
-  PrintDialogEventsDTO,
-  PrivateBrowsingInfoDTO,
-  ScreenOrientationDTO,
-  ScriptLoadedDTO,
-  SessionStorageEventsDTO,
-  SpecialKeyEventsDTO,
-  TabEventsDTO,
-  TimeSpentReportDTO,
-  TimeZoneDTO,
-  TouchEventsDTO,
-  UserAgentDTO,
-  WindowEventsDTO,
+  PinchZoomEvent,
 } from './event.dto';
 
 import { IsOptional, IsString, ValidateNested } from 'class-validator';
@@ -70,4 +31,10 @@ export class CreateEventDTO {
 
   @IsOptional()
   audioDevices?: AudioDeviceDTO[];
+
+  @IsOptional()
+  pinchZoomEvents?: PinchZoomEvent[];
+
+  @IsOptional()
+  htmlElements?: HtmlElementDTO[];
 }
