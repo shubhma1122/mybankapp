@@ -91,7 +91,7 @@ const eventTypeHandlers = {
   cookiesEnabled: (data: any) => data as CookiesEnabledDTO,
   canvasSupported: (data: any) => data as CanvasSupportedDTO,
   mouseEvents: (data: any) => data as MouseEventsDTO,
-  keyEvent: (data: any) => data as KeyEventsDTO,
+  keyEvents: (data: any) => data as KeyEventsDTO,
   doNotTrack: (data: any) => data as DoNotTrackDTO,
   clipboardEvents: (data: any) => data as ClipboardEventsDTO,
   htmlElements: (data: any) => data as HtmlElementsDTO,
@@ -148,6 +148,20 @@ export class EventService {
 
         if (processedWebMain.eventName === 'fonts' && createEventDto.fonts) {
           processedWebMain.fonts = createEventDto.fonts;
+        }
+
+        if (
+          processedWebMain.eventName === 'pinchZoomEvents' &&
+          createEventDto.pinchZoomEvents
+        ) {
+          processedWebMain.pinchZoomEvents = createEventDto.pinchZoomEvents;
+        }
+
+        if (
+          processedWebMain.eventName === 'htmlElements' &&
+          createEventDto.htmlElements
+        ) {
+          processedWebMain.htmlElements = createEventDto.htmlElements;
         }
 
         // 4. Destructure the webMain object safely

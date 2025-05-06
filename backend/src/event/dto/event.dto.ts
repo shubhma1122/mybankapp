@@ -491,6 +491,20 @@ export class ClipboardEventsDTO extends BaseEventDTO {
   value: string;
 }
 
+export class HtmlElementDTO {
+  @IsString()
+  tagName: string;
+
+  @IsString()
+  id: string;
+
+  @IsString()
+  className: string;
+
+  @IsString()
+  src: string;
+}
+
 export class HtmlElementsDTO extends BaseEventDTO {
   @IsString()
   declare eventName: 'htmlElements';
@@ -500,6 +514,8 @@ export class HtmlElementsDTO extends BaseEventDTO {
 
   @IsString()
   targetId: string;
+
+  htmlElements: HtmlElementDTO[];
 }
 
 export class AudioDeviceDTO {
