@@ -1,0 +1,48 @@
+import { useEffect } from "react";
+import "./App.css";
+import Navbar from "./Components/Navbar";
+import Form from "./Pages/Form";
+import Allroutes from "./Routes/Allroutes";
+// import { Bargad } from "./Custom-Build/dist2024-02-28/bargad-bundle";
+
+function App() {
+  // useEffect(() => {
+  // const apiKey = process.env.REACT_APP_API_KEY;
+
+  // const uniqueId = process.env.REACT_APP_UNIQUE_ID;
+
+  // const bargadInstance = new Bargad(apiKey, uniqueId);
+
+  // bargadInstance.customClipboardEvents = false;
+  // console.log("HII");
+
+  // bargadInstance.trackOTPAttempts = {
+  //   enabled: true,
+  //   args: [["buttonId1", "buttonId2", ..."buttonIdN"]],
+  // };
+
+  // bargadInstance.trackFormTime = {
+  //   enabled: true,
+  //   args: [
+  //     ["formId1", "formId2", ..."formIdN"],
+  //     ["submitId1", "submitId2", ..."submitIdN"],
+  //   ],
+  // };
+
+  // bargadInstance.trackBotRiskAnalysis = {
+  //   enabled: false,
+  //   args: ["buttonId"],
+  // };
+
+  // bargadInstance.initialize();
+  // }, []);
+
+  return (
+    <div className="App" style={{display:"flex" , flexDirection:"column" , height:"100vh"}}>
+      <Navbar />
+      <Allroutes />
+    </div>
+  );
+}
+
+export default App;
