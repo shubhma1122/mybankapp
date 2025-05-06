@@ -32,7 +32,7 @@ import * as schema from './schema';
 @Injectable()
 export class DrizzleService implements OnModuleInit, OnModuleDestroy {
   private pool: Pool | undefined;
-  public db: NodePgDatabase<typeof schema> | undefined;
+  public db: NodePgDatabase<typeof schema>;
 
   async onModuleInit() {
     this.pool = new Pool({
