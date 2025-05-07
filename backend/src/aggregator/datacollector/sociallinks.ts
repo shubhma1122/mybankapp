@@ -7,10 +7,11 @@ import { onboardingUserDTO } from '../dto/onboardinguser.dto';
 export class socialLinks implements dataCollectorInterface {
   constructor(private readonly configService: ConfigService) {}
 
-  dataCollectorName = 'socialLinks';
+  dataCollectorName = 'sociallinks';
   async getdata(data: onboardingUserDTO): Promise<any> {
     try {
       const { uniqueId, email, ip } = data;
+      // console.log('data', data);
 
       let responseData = await fetch(
         `https://socialscore.sl-int.team/api/v1/search/?api_key=${this.configService.get<string>('SOCIAL_LINKS_API_KEY')}&report=false`,
@@ -21,8 +22,8 @@ export class socialLinks implements dataCollectorInterface {
           },
           body: JSON.stringify({
             phone: `+91${uniqueId}`,
-            email,
-            ip,
+            email: 'makarand.gijam22@gmail.com',
+            ip: '202.189.251.191',
           }),
         },
       );
