@@ -10,12 +10,13 @@ import { EventRepository } from './infra/event.repository';
   controllers: [EventController],
   providers: [
     EventService,
+    EventRepository,
     {
       provide: 'IEventsRepository',
       useClass: EventRepository,
     },
   ],
 
-  exports: ['IEventsRepository', EventService],
+  exports: ['IEventsRepository', EventRepository],
 })
 export class EventModule {}

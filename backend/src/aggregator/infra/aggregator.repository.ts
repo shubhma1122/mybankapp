@@ -1,5 +1,4 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
 import { DrizzleService } from '../../db/drizzle.service';
 import { event, webDataAggregation } from '../../db/schema';
 import { AggregatorRepositoryInterface } from '../domain/aggregator.repository.interface';
