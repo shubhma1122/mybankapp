@@ -485,7 +485,7 @@ export class DoNotTrackDTO extends BaseEventDTO {
 
 export class ClipboardEventsDTO extends BaseEventDTO {
   @IsString()
-  declare eventName: 'clipboardEvents';
+  declare eventName: 'clipboardEvent';
 
   @IsString()
   value: string;

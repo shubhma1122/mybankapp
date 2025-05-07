@@ -95,7 +95,7 @@ const eventTypeHandlers = {
   mouseEvents: (data: any) => data as MouseEventsDTO,
   keyEvents: (data: any) => data as KeyEventsDTO,
   doNotTrack: (data: any) => data as DoNotTrackDTO,
-  clipboardEvents: (data: any) => data as ClipboardEventsDTO,
+  clipboardEvent: (data: any) => data as ClipboardEventsDTO,
   htmlElements: (data: any) => data as HtmlElementsDTO,
   audioDevices: (data: any) => data as AudioDevicesDTO,
 };
