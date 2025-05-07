@@ -5,12 +5,39 @@ export class deviceIntelligence implements dataMapperInterface {
   constructor() {}
   dataMapper = 'deviceIntell';
 
-  mapData(data: any): DeviceIntelligenceDTO {
+  mapData(data: Map<string, any[]>): DeviceIntelligenceDTO {
+    let privatebrowserinfo: boolean[] = [];
+    let rttvalue: number[] = [];
+    let osversion: number[] = [];
+    let ostype: string[] = [];
+
+    const privateBrowsingInfo = data.get('privateBrowsingInfo') || [];
+    for (let i = 0; i < privateBrowsingInfo.length; i++) {
+      privatebrowserinfo.push(privateBrowsingInfo[i].private);
+    }
+
+    const netInfoEvents = data.get('netInfoEvents') || [];
+    for (let i = 0; i < netInfoEvents.length; i++) {
+      rttvalue.push(netInfoEvents[i].rtt);
+    }
+
+    const operatingSystem = data.get('operatingSystem') || [];
+    for (let i = 0; i < operatingSystem.length; i++) {
+      osversion.push(operatingSystem[i].osVersion);
+      ostype.push(operatingSystem[i].type);
+    }
+
+    const doNotTrack = data.get('doNotTrack') || [];
+    for (let i = 0; i < operatingSystem.length; i++) {
+      osversion.push(operatingSystem[i].osVersion);
+      ostype.push(operatingSystem[i].type);
+    }
+
     return {
-      private_session_enabled: true,
-      rtt: 10,
-      os_version: true,
-      os_type: true,
+      private_session_enabled: privatebrowserinfo,
+      rtt: rttvalue,
+      os_version: osversion,
+      os_type: ostype,
       font_unicode_range_invalid: true,
       font_weight_low: true,
       font_weight_high: true,

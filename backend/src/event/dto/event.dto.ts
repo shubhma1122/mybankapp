@@ -485,10 +485,24 @@ export class DoNotTrackDTO extends BaseEventDTO {
 
 export class ClipboardEventsDTO extends BaseEventDTO {
   @IsString()
-  declare eventName: 'clipboardEvents';
+  declare eventName: 'clipboardEvent';
 
   @IsString()
   value: string;
+}
+
+export class HtmlElementDTO {
+  @IsString()
+  tagName: string;
+
+  @IsString()
+  id: string;
+
+  @IsString()
+  className: string;
+
+  @IsString()
+  src: string;
 }
 
 export class HtmlElementsDTO extends BaseEventDTO {
@@ -500,6 +514,8 @@ export class HtmlElementsDTO extends BaseEventDTO {
 
   @IsString()
   targetId: string;
+
+  htmlElements: HtmlElementDTO[];
 }
 
 export class AudioDeviceDTO {

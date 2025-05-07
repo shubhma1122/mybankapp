@@ -4,7 +4,6 @@ import { EventService } from './service/event.service';
 import { DatabaseModule } from '../db/db.module';
 import { AggregatorModule } from '../aggregator/aggregator.module';
 import { EventRepository } from './infra/event.repository';
-import { IEventRepository } from './domain/events.repository.interface';
 
 @Module({
   imports: [DatabaseModule, forwardRef(() => AggregatorModule)],
@@ -18,6 +17,6 @@ import { IEventRepository } from './domain/events.repository.interface';
     },
   ],
 
-  exports: ['IEventsRepository', EventRepository],
+  exports: ['IEventsRepository', EventService],
 })
 export class EventModule {}
