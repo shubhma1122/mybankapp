@@ -5,6 +5,8 @@ import { onboardingUserDTO } from '../dto/onboardinguser.dto';
 import { dataMapperInterface } from '../domain/datamapper.interface';
 import { EventData } from '../datacollector/eventdata';
 import { EventRepositoryInterface } from 'src/event/domain/events.repository.interface';
+import { Category1 } from '../datamapper/category1';
+import { AggregatorRepository } from '../infra/aggregator.repository';
 
 @Injectable()
 export class AggregatorService {
@@ -14,24 +16,39 @@ export class AggregatorService {
     private readonly eventRepository: EventRepositoryInterface,
     private readonly socialLinks: socialLinks,
     private readonly eventData: EventData,
+    private readonly category1: Category1,
+    private readonly aggregateRepository: AggregatorRepository,
   ) {}
 
-  async aggregate(data: any): Promise<any> {
+  async aggregate(data: any): Promise<void> {
     try {
-      let eventData = await this.getEventData(data);
-      let formattedData = this.dataFormatter(eventData);
-      let ipaddress = this.getIp(eventData);
-      data.ip = ipaddress;
+      // let eventData = await this.getEventData(data);
+      // let formattedData = this.dataFormatter(eventData);
+      // let ipaddress = this.getIp(eventData);
+      // data.ip = ipaddress;
+
+      // const finalData = new Map([
+      //   ...formattedData.entries(),
+      //   ...collectedData.entries(),
+      // ]);
+
+      // let mappedData = this.MapData(collectedData);
+
       const collectedData = await this.dataCollector(data);
+      console.log('collectedData', collectedData);
 
-      const finalData = new Map([
-        ...formattedData.entries(),
-        ...collectedData.entries(),
-      ]);
+      const aggregatedResult = {};
 
-      let mappedData = this.MapData(finalData);
+      const mappedData: dataMapperInterface[] = [this.category1];
 
-      return eventData;
+      for (const category of mappedData) {
+        const categoyName = category.categoryName;
+        const collecteCategorydData = await category.mapData(collectedData);
+        aggregatedResult[categoyName] = collecteCategorydData;
+      }
+
+      console.log('aggregatedREsult', aggregatedResult);
+      // this.aggregateRepository.insertAggregatedData(aggregatedResult);
     } catch (error) {
       console.error('Error in AggregatorService:', error);
     }

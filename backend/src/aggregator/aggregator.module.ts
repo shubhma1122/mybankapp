@@ -6,11 +6,18 @@ import { DatabaseModule } from '../db/db.module';
 import { EventModule } from '../event/event.module';
 import { socialLinks } from './datacollector/sociallinks';
 import { EventData } from './datacollector/eventdata';
+import { Category1 } from './datamapper/category1';
 
 @Module({
   imports: [DatabaseModule, forwardRef(() => EventModule)],
   controllers: [AggregatorController],
-  providers: [AggregatorService, AggregatorRepository, socialLinks, EventData],
+  providers: [
+    AggregatorService,
+    AggregatorRepository,
+    socialLinks,
+    EventData,
+    Category1,
+  ],
   exports: [AggregatorService, AggregatorRepository],
 })
 export class AggregatorModule {}

@@ -30,15 +30,9 @@ export const event = pgTable('event', {
 export const webDataAggregation = pgTable('web_data_aggregation', {
   uniqueId: varchar('uniqueId', { length: 255 }).primaryKey(),
   timestamp: bigint('timestamp', { mode: 'number' }),
-
   visitorId: varchar('visitorId', { length: 255 }),
   sessionId: varchar('sessionId', { length: 255 }),
-  ipeventJson: json('ipeventJson'),
-  mobileeventjson: json('mobileeventjson'),
-  emaileventjson: json('emaileventjson'),
-  darkwebeventjson: json('darkwebeventjson'),
-  cognitiveintelligencejson: json('cognitiveintelligencejson'),
-  deviceintelligencejson: json('deviceintelligencejson'),
+  category1: json('category1json'),
 });
 
 //
