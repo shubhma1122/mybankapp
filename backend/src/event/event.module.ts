@@ -17,6 +17,6 @@ import { EventRepository } from './infra/event.repository';
     },
   ],
 
-  exports: ['IEventsRepository', EventRepository],
+  exports: ['IEventsRepository', EventService],
 })
 export class EventModule {}
