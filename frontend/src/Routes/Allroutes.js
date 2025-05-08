@@ -7,10 +7,9 @@ import CaseManager from "../Pages/CaseManager";
 import CaseDetails from "../Pages/CaseDetails";
 import CaseSummary from "../Pages/CaseSummary";
 
-import WeightageComponent from "../Components/RuleEngine/RuleEngineWeightageButton"
-import Slider from "../Components/Slider"
-import Login from "../Components/Login/Login"
-
+import WeightageComponent from "../Components/RuleEngine/RuleEngineWeightageButton";
+import Slider from "../Components/Slider";
+import Login from "../Components/Login/Login";
 
 export default function Allroutes() {
   return (
@@ -28,8 +27,8 @@ export default function Allroutes() {
         element={<CaseDetails />}
       />
 
-      <Route path="/testing" element={<Slider/>} />
-      <Route path="/login" element={<Login/>} />
+      <Route path="/testing" element={<Slider />} />
+      <Route path="/login" element={<Login />} />
     </Routes>
   );
 }

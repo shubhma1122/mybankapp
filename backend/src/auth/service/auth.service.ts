@@ -46,6 +46,7 @@ export class AuthService {
     try {
       const user = await this.validateUser(logininfo);
       if (!user) return { error: 'Invalid credentials' };
+      console.log('logininfo', logininfo);
       await this.userService.updateLastLogin(user.id);
       const payload = { username: user.username };
       return { access_token: this.jwtService.sign(payload) };
