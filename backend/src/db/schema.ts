@@ -32,7 +32,8 @@ export const webDataAggregation = pgTable('web_data_aggregation', {
   timestamp: bigint('timestamp', { mode: 'number' }),
   visitorId: varchar('visitorId', { length: 255 }),
   sessionId: varchar('sessionId', { length: 255 }),
-  category1: json('category1json'),
+  identities: json('identitiesjson'),
+  socialmedia: json('socialmediajson'),
 });
 
 //

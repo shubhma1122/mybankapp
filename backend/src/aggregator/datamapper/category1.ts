@@ -1,8 +1,8 @@
-import { dataMapperInterface } from '../domain/datamapper.interface';
-import { Catergoty1DTO } from '../dto/category1.dto';
+import { dataMapperInterface } from './datamapper.interface';
+// import { Catergoty1DTO } from '../dto/identities.dto';
 
 export class Category1 implements dataMapperInterface {
-  categoryName = 'category1';
+  categoryName = 'identites';
 
   constructor() {}
 
