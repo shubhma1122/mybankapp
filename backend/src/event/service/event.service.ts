@@ -53,7 +53,7 @@ import {
 import { CreateEventDTO } from '../dto/create-event.dto';
 import { AggregatorService } from '../../aggregator/service/aggregator.service';
 import { onboardingUserDTO } from '../../aggregator/dto/onboardinguser.dto';
-import { EventEntity } from '../domain/events.entity';
+import { CreateEventEntity, EventEntity } from '../domain/events.entity';
 import { EventRepositoryInterface } from '../domain/events.repository.interface';
 
 const eventTypeHandlers = {
@@ -120,7 +120,8 @@ export class EventService {
     }
   }
 
-  async createEvent(createEventDto: CreateEventDTO) {
+  async createEvent(createEventDto: CreateEventDTO): Promise<boolean> {
+    let event: boolean = false;
     // Validate required fields
     if (
       !createEventDto.uniqueId ||
@@ -179,16 +180,16 @@ export class EventService {
         const { eventName, timestamp, ...webMainWithoutInfo } =
           processedWebMain;
 
-        const result = await this.drizzleService
-          .db!.insert(schema.event)
-          .values({
-            uniqueId: createEventDto.uniqueId,
-            visitorId: createEventDto.visitorId,
-            sessionId: createEventDto.sessionId,
-            name: eventName,
-            datapoints: webMainWithoutInfo,
-            timestamp: timestamp,
-          });
+        const data: CreateEventEntity = {
+          uniqueId: createEventDto.uniqueId,
+          visitorId: createEventDto.visitorId,
+          sessionId: createEventDto.sessionId,
+          name: eventName,
+          datapoints: webMainWithoutInfo,
+          timestamp: timestamp,
+        };
+
+        event = await this.eventRepository.postEventData(data);
 
         if (eventName == 'formTime') {
           let data: onboardingUserDTO = {
@@ -204,15 +205,13 @@ export class EventService {
           }
         }
       }
-      return {
-        statusCode: 200,
-        message: 'Data has been uploaded successfully',
-      };
+      return event;
     } catch (error) {
       console.error('Error processing event:', error);
       throw new InternalServerErrorException('Error in processing the request');
     }
   }
+
   async getAllEventsByUniqueId(
     data: onboardingUserDTO,
   ): Promise<EventEntity[] | null> {

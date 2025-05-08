@@ -147,7 +147,7 @@ function TabsOptionsBTN({ displayedRules, selectedRule, setSelectedRule, width, 
   let [selectedTab, setSelectedTab] = useState("All rules");
   
   // Will contain first 4 BTN that will get selected
-  let firstFourBtn = Array.from(new Set([selectedTab, ...displayedRules.slice(0, 4)])).slice(0, 4);
+  let firstFourBtn = Array.from(new Set(["All rules", "Custom Rules" , selectedTab, ...displayedRules.slice(0, 4)])).slice(0, 4);
   
   // Will contain remaining buttons that are not part of firstFourBtn
   let remainingBtn = displayedRules.filter((btn) => !firstFourBtn.includes(btn));

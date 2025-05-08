@@ -3,21 +3,26 @@ import { AppBar, Toolbar, Typography, Box } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import logo from "../Assests/BargadLogo.png";
 import { useLocation } from "react-router-dom";
-
+import LogoutBTN from "../Components/RuleEngine/LogoutBTN"
+import {useNavigate} from "react-router-dom";
 const Navbar = () => {
   const theme = useTheme();
   const location=useLocation();
-  console.log(location)
+  let display=location.pathname == "/login" ||  location.pathname == "/" ? false : true;
+
 
   return (
     <AppBar
       position="static"
       sx={{
-        backgroundColor:"transparent",
-        height: "64px",
+        backgroundColor:"white",
+        height: "70px",
         boxShadow: "none",
         width: "100%",
-        padding: "1% 0 0 5%",
+        padding: "0 0 0 5%",
+        zIndex:"1000",
+        display:"flex",
+        justifyContent:"center"
       }}
     >
       {/* <Toolbar
@@ -29,7 +34,7 @@ const Navbar = () => {
           alignItems: "center",
         }}
       > */}
-      <Box sx={{ display: "flex", alignItems: "center" }}>
+      <Box sx={{ display: "flex", alignItems: "center" , justifyContent:"space-between"  }}>
         <img src={"https://whatsloan.com/assets/img/logo.svg"} alt="Logo" style={{ width: "150px" , paddingTop:"10px" , paddingLeft:"10px" }} />
         {/* <Typography
           sx={{
@@ -41,6 +46,7 @@ const Navbar = () => {
         >
           Bargad.ai
         </Typography> */}
+        { display && <LogoutBTN/> }
       </Box>
       {/* </Toolbar> */}
     </AppBar>
