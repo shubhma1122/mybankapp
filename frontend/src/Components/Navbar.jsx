@@ -4,10 +4,12 @@ import { useTheme } from "@mui/material/styles";
 import logo from "../Assests/BargadLogo.png";
 import { useLocation } from "react-router-dom";
 import LogoutBTN from "../Components/RuleEngine/LogoutBTN"
+import {useNavigate} from "react-router-dom";
 const Navbar = () => {
   const theme = useTheme();
   const location=useLocation();
-  console.log(location)
+  let display=location.pathname == "/login" ||  location.pathname == "/" ? false : true;
+
 
   return (
     <AppBar
@@ -44,7 +46,7 @@ const Navbar = () => {
         >
           Bargad.ai
         </Typography> */}
-        <LogoutBTN/>
+        { display && <LogoutBTN/> }
       </Box>
       {/* </Toolbar> */}
     </AppBar>
