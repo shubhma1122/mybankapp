@@ -7,6 +7,7 @@ import { EventModule } from '../event/event.module';
 import { socialLinks } from './datacollector/sociallinks';
 import { EventData } from './datacollector/eventdata';
 import { Category1 } from './datamapper/category1';
+import { BargadSDK } from './datamapper/bargadsdk';
 
 @Module({
   imports: [DatabaseModule, forwardRef(() => EventModule)],
@@ -17,6 +18,7 @@ import { Category1 } from './datamapper/category1';
     socialLinks,
     EventData,
     Category1,
+    BargadSDK,
   ],
   exports: [AggregatorService, AggregatorRepository],
 })

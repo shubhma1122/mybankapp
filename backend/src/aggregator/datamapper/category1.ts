@@ -1,7 +1,7 @@
-import { dataMapperInterface } from '../domain/datamapper.interface';
+import { DataMapperInterface } from '../domain/datamapper.interface';
 import { Catergoty1DTO } from '../dto/category1.dto';
 
-export class Category1 implements dataMapperInterface {
+export class Category1 implements DataMapperInterface {
   categoryName = 'category1';
 
   constructor() {}
