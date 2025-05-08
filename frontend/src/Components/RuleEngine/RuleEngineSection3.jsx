@@ -1,51 +1,72 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
-import { Box, Button, Switch, Snackbar, Alert } from "@mui/material";
+import { Box, Button, Switch, Snackbar, Alert, IconButton } from "@mui/material";
 import DownloadIcon from "@mui/icons-material/Download";
 import WeightageComponent from "../../Components/RuleEngine/RuleEngineWeightageButton";
 import WeightageTextUI from "../../Components/RuleEngine/WeightageTextUI";
+import { styled } from "@mui/material/styles";
+import deleteIcon from "../../Assests/deleteIcon.svg";
+import editIcon from "../../Assests/editIcon.svg";
+import Slider from "../Slider"
+import infoIcon from "../../Assests/infoIcon.svg"
+import InfoComp from "./InfoComp";
 
+const SmallIconButton = styled(IconButton)({
+  width: 22,
+  height: 22,
+  padding: 0,
+  // ensure the SVG or IMG inside fills the button
+  "& img": {
+    width: "100%",
+    height: "100%",
+    objectFit: "contain",
+  },
+});
 
 export default function RuleEngineSection3({
   toggle_Rule,
   functionFetch,
   searchTerm,
+  data,
+  setData,
 }) {
-  const [data, setData] = useState([]);
+  // console.log(toggle_Rule)
+  // const [data, setData] = useState([]);
   // let [local_data, setlocal_data] = useState([]);
   let [updatedData, setUpdatedData] = useState([]);
   const [editingRows, setEditingRows] = useState({});
   const [openSnackbar, setOpenSnackbar] = useState(false);
 
-  const fetchData = () => {
-    const response = JSON.parse(localStorage.getItem("RuleData"));
-    let filteredData;
-
-    // Apply category-based filtering
-    if (toggle_Rule.toggle_Rule === "Custom Rules") {
-      filteredData = response.filter((rule) => rule.Identifier === "Custom");
-    } else {
-      filteredData =
-        toggle_Rule.toggle_Rule === "All rules"
-          ? response
-          : response.filter(
-              (rule) => rule.Category === toggle_Rule.toggle_Rule
-            );
-    }
-
-    // Now filter the data based on the searchTerm
-    if (searchTerm) {
-      filteredData = filteredData.filter((rule) => {
-        return rule.Name.toLowerCase().includes(searchTerm.toLowerCase());
-      });
-    }
-
-    setData(filteredData);
-  };
+  // const fetchData = () => {
+  //   const response = JSON.parse(localStorage.getItem("RuleData"));
+  //   let filteredData;
+  //
+  //   // Apply category-based filtering
+  //   if (toggle_Rule.toggle_Rule === "Custom Rules") {
+  //     filteredData = response.filter((rule) => rule.Identifier === "Custom");
+  //   } else {
+  //     filteredData =
+  //       toggle_Rule.toggle_Rule === "All rules"
+  //         ? response
+  //         : response.filter(
+  //             (rule) => rule.Category === toggle_Rule.toggle_Rule
+  //           );
+  //   }
+  //
+  //   // Now filter the data based on the searchTerm
+  //   if (searchTerm) {
+  //     filteredData = filteredData.filter((rule) => {
+  //       return rule.Name.toLowerCase().includes(searchTerm.toLowerCase());
+  //     });
+  //   }
+  //
+  //   setData(filteredData);
+  // };
   // window.location.reload();
+
   useEffect(() => {
-    fetchData();
+    // fetchData();
     // console.log(local_data);
   }, [toggle_Rule]);
 
@@ -55,7 +76,6 @@ export default function RuleEngineSection3({
 
     updates = updates.filter((update, index) => {
       const original = checkData[index];
-
       // Check if any property in `update` differs from the corresponding `original` entry
       return Object.keys(update).some((key) => update[key] !== original[key]);
     });
@@ -65,6 +85,7 @@ export default function RuleEngineSection3({
       // console.log("No changes detected. Skipping API call.");
       return;
     }
+
     // console.log(updates);
     let max_val = JSON.parse(localStorage.getItem("max_range"));
     // console.log(max_val)
@@ -72,19 +93,18 @@ export default function RuleEngineSection3({
       ...update,
       Custom_Overall: max_val,
     }));
+
     try {
       const response = await fetch("http://localhost:7000/update_rule", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ updates }),
       });
       if (!response.ok) {
         throw new Error("Failed to update data");
       }
       functionFetch();
-      fetchData();
+      // fetchData();
     } catch (error) {
       console.error("Error updating data:", error);
     }
@@ -94,36 +114,36 @@ export default function RuleEngineSection3({
   //   padding: "0.5rem",
   //   // border: "1px solid #dee2e6", // Original might be something like this
   //   border: "1px solid #dee2e6", // Keep top/bottom if needed from gridlines
-  //   borderLeft: 'none',        // Remove left border
-  //   borderRight: 'none',       // Remove right border
+  //   borderLeft: "none",        // Remove left border
+  //   borderRight: "none",       // Remove right border
   //   textAlign: "left",
   // };
 
+  const filteredRulesData = useMemo(() => {
+    // implement filtering logic here
+    return data;
+  }, [toggle_Rule, data]);
+
   const handleToggleChange = (rowData) => {
     // rowData with updated/toggled rowData value
-    const updatedRowData = { ...rowData, Action: rowData.Action === 1 ? 0 : 1 };
+    const updatedRowData = { ...rowData, isBlocker: !rowData.isBlocker };
 
     // Data from LocalStorage
     let DataFromLC = JSON.parse(localStorage.getItem("RuleData")) || [];
-    console.log(`old Data ---->`, DataFromLC);
-  
+    console.log(`old Data from LC ---->`, DataFromLC);
 
     // newData -> updating DataFromLC with updatedRowData
-    let newData=DataFromLC.map((elem)=>
-    {
-      if(elem.Id===updatedRowData.Id)
-      {
+    let newData = DataFromLC.map((elem) => {
+      if (elem.id === updatedRowData.id) {
         return updatedRowData;
       }
       return elem;
-    })
-    console.log(`new Data ---->`, newData);
+    });
+    console.log(`new Data in LC ---->`, newData);
 
     // Save the updated data to localStorage
     localStorage.setItem("RuleData", JSON.stringify(newData));
-    
     setData(newData);
-    
   };
 
   const handleSubmit = () => {
@@ -139,92 +159,133 @@ export default function RuleEngineSection3({
     setOpenSnackbar(true);
   };
 
-  const BlockerRuleBodyTemplate = (rowData) => 
-    {
-      // console.log(`rowData`,rowData);
-      return (
+  const BlockerRuleBodyTemplate = (rowData) => {
+    // Assuming handleToggleChange is defined in the parent component's scope
+    // and passed down or accessible here.
+    // For example:
+    // const handleToggleChange = (data) => {
+    //   console.log("Toggled:", data);
+    //   // Add your logic to update the state based on the toggle
+    // };
+  
+    return (
       <Switch
-      checked={rowData.Action === 1 ? true : false}
-      onChange={() => handleToggleChange(rowData)}
-      sx={{
-        "& .MuiSwitch-switchBase.Mui-checked": {
-          color: "#7F0717",
-        },
-        "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
-          backgroundColor: "#7F0717",
-        },
-      }}
-    />)
-    };
+        // If rowData.blocker is true, switch is NOT disabled (i.e., enabled).
+        // If rowData.blocker is false, switch IS disabled.
+        disabled={rowData.blocker==false}
+        checked={rowData.blocker==true ? rowData.isBlocker  : false} // This condition remains as per your original code
+        onChange={()=>handleToggleChange(rowData)}
+        sx={{
+          "& .MuiSwitch-switchBase.Mui-checked": { color: "#7F0717" },
+          "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
+            backgroundColor: "#7F0717",
+          },
+          // Optional: Style for disabled state if needed, though MUI handles this
+          "& .Mui-disabled": {
+              // Custom styles for disabled switch if desired
+          }
+        }}
+      />
+    );
+  };
 
-  const onChangeHandler=()=>
-  {
-    
-  }
+  const EditDeleteBodyTemplate = (rowData) => {
+    return (
+      <div style={{ display: "flex", gap: 5 }}>
+        {rowData.isEditable && (
+          <SmallIconButton
+            aria-label="delete"
+            onClick={() => console.log("delete", rowData)}
+          >
+            <img src={deleteIcon} alt="Delete" />
+          </SmallIconButton>
+        )}
+        {rowData.isDeleteable && (
+          <SmallIconButton
+            aria-label="edit"
+            onClick={() => console.log("edit", rowData)}
+          >
+            <img src={editIcon} alt="Edit" />
+          </SmallIconButton>
+        )}
+      </div>
+    );
+  };
+
+  const onChangeHandler = (newData) => {
+    console.log(`State before Updation -->`, data);
+    setData(newData);
+    console.log(`State after updation-->`, newData);
+  };
 
   const actionBodyTemplate = (rowData) => (
-    <WeightageComponent
-    // in the future initialActive will be weightage value
-      initialActive={rowData.weightage}
-      // initialWt={0}
-      ruleObj={rowData}
-      onChange={onChangeHandler}
+    // <WeightageComponent
+    //   // in the future initialActive will be weightage value
+    //   initialWt={rowData.Weightage}
+    //   // initialWt={0}
+    //   ruleObj={rowData}
+    //   onChangeHandler={onChangeHandler}
+    // />
+    <Slider
+    initialWt={rowData.weightage}
+    ruleObj={rowData}
+    onChangeHandler={onChangeHandler}
     />
   );
 
   const cellStyle = {
-    // border: "0.5px solid #E9ECEF",
-    // borderRadius: "2px",
     padding: "8px",
     margin: "2px",
-    marginInline: "auto",
-    textAlign: "center",
+    textAlign: "left",
   };
 
   const headerStyle = {
-    textAlign: "center",
+    textAlign: "left",
     padding: "10px",
     backgroundColor: "#ffffff",
-    zIndex: "1",
+    zIndex: 1,
   };
 
-  const categoryBodyTemplate=(rowData)=>
-  {
-    return <p style={{color:rowData.Weightage === 0 ? "#ADA9A9" : "#666666" }}>{rowData.Category}</p>
-  }
+  const categoryBodyTemplate = (rowData) => {
+    return (
+      <p style={{ color: rowData.weightage === 0 ? "#ADA9A9" : "#666666" }}>
+        {rowData.category}
+      </p>
+    );
+  };
 
-  const IdentifierBodyTemplate=(rowData)=>
-    {
-      return <p style={{color:rowData.Weightage === 0 ? "#ADA9A9" : "#666666" }}>{rowData.Identifier}</p>
-    }
+  const IdentifierBodyTemplate = (rowData) => {
+    return (
+      <p style={{ color: rowData.weightage === 0 ? "#ADA9A9" : "#666666" }}>
+        {rowData.identifier}
+      </p>
+    );
+  };
 
-  const NameBodyTemplate=(rowData)=>
-      {
-        return <p style={{color:rowData.Weightage === 0 ? "#ADA9A9" : "#666666" }}>{rowData.Name}</p>
-      }
+  const NameBodyTemplate = (rowData) => {
+    return (
+     <InfoComp rowData={rowData} infoIconSrc={infoIcon} />
+    );
+  };
 
   return (
     <Box>
-      <Box
-        sx={{
-          padding: 2,
-          backgroundColor: "#ffffff",
-          boxShadow: 1,
-        }}
-      >
+      <Box sx={{ padding: 2, backgroundColor: "#ffffff", boxShadow: 1  , paddingBlock:"10px" , paddingInline:"30px"}}>
         <style>
           {`
             .p-datatable .p-column-header-content {
               display: flex;
-              justify-content: center;
+              justify-content: flex-start;
             }
           `}
         </style>
         <DataTable
-          value={data}
+          value={
+            toggle_Rule.toggle_Rule === "All rules" ? data : filteredRulesData
+          }
           paginator={false}
           // showGridlines={true}
-          showGridlines={false} 
+          showGridlines={false}
           scrollable
           scrollHeight="420px"
           editingRows={editingRows}
@@ -232,23 +293,23 @@ export default function RuleEngineSection3({
           editMode="cell"
           style={{
             width: "100%",
-            borderCollapse: "separate", 
-            borderSpacing: "0px", 
-            border: "0px solid red",
+            borderCollapse: "separate",
+            borderSpacing: "0px",
+            border: "0px",
             minHeight: "420px",
           }}
         >
           <Column
-            field="Category"
+            field="category"
             header="Category"
+            
             style={cellStyle}
             headerStyle={headerStyle}
             body={categoryBodyTemplate}
             sortable
-       
           />
           <Column
-            field="Identifier"
+            field="identifier"
             header="Identifier"
             style={cellStyle}
             headerStyle={headerStyle}
@@ -256,14 +317,13 @@ export default function RuleEngineSection3({
             sortable
           />
           <Column
-            field="Name"
+            field="name"
             header="Name"
             style={cellStyle}
             headerStyle={headerStyle}
-            sortable
             body={NameBodyTemplate}
+            sortable
           />
-
           <Column
             header={<WeightageTextUI />}
             body={actionBodyTemplate}
@@ -276,8 +336,15 @@ export default function RuleEngineSection3({
             style={cellStyle}
             headerStyle={headerStyle}
           />
+          <Column
+            header="Actions"
+            body={EditDeleteBodyTemplate}
+            style={cellStyle}
+            headerStyle={headerStyle}
+          />
         </DataTable>
       </Box>
+
       <Box
         sx={{
           display: "flex",
@@ -294,12 +361,11 @@ export default function RuleEngineSection3({
             border: "none",
             color: "#ffffff",
             fontSize: "15px",
-            fontWeight: "600",
+            fontWeight: 600,
             lineHeight: "21px",
-            // padding:"10px",
             bgcolor: "#156E2D",
-            ml: "20px",
-            height: "40px",
+            ml: 2,
+            height: 40,
             borderRadius: "10px",
             // "&:hover": {
             //   color: "white",
@@ -311,6 +377,7 @@ export default function RuleEngineSection3({
           Submit Changes
         </Button>
       </Box>
+
       {/* Snackbar to confirm successful submission */}
       <Snackbar
         open={openSnackbar}

@@ -6,16 +6,10 @@ import Result2 from "../Pages/Result2";
 import CaseManager from "../Pages/CaseManager";
 import CaseDetails from "../Pages/CaseDetails";
 import CaseSummary from "../Pages/CaseSummary";
-import WeightageComponent from "../Components/RuleEngine/RuleEngineWeightageButton"
 
-const Login = () => {
-  return (
-    <div style={{ flexGrow: 1 , display:"flex"}} >
-      <div style={{width:"75%" , background:"#F9F9F9"}}></div>
-      <div style={{width:"25%" , background:"#95CFA5"}}></div>
-    </div>
-  );
-};
+import WeightageComponent from "../Components/RuleEngine/RuleEngineWeightageButton";
+import Slider from "../Components/Slider";
+import Login from "../Components/Login/Login";
 
 export default function Allroutes() {
   return (
@@ -32,7 +26,9 @@ export default function Allroutes() {
         path="/caseManager/caseDetails/:caseNo"
         element={<CaseDetails />}
       />
-      <Route path="/login" element={<Login/>} />
+
+      <Route path="/testing" element={<Slider />} />
+      <Route path="/login" element={<Login />} />
     </Routes>
   );
 }

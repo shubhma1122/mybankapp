@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef , useMemo } from "react";
 import {
   Box,
   TextField,
@@ -26,7 +26,7 @@ import RuleEngineSection3 from "./RuleEngineSection3";
 import ScrollableRuleButtons from "./ScrollableRuleButtons";
 import TabsOptionsBTN from "./TabsOptionsBTN";
 
-export default function RuleEngineSection2({ functionFetch }) {
+export default function RuleEngineSection2({ functionFetch , data=[] , setData}) {
   // console.log("selected_toggle_Rule",data.selected_toggle_Rule)
   const [showMore, setShowMore] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -34,39 +34,47 @@ export default function RuleEngineSection2({ functionFetch }) {
   const [isOpen, setIsOpen] = useState(false);
   let [toggle_Rule, selected_toggle_Rule] = useState("All rules");
   // const [newRule, setNewRule] = useState('');
-  const [rules, setRules] = useState([
-    "All rules",
-    "Email rules",
-    "IP rules",
-    "Mobile rules",
-    "Bot rules",
-    "Dark Web Rules",
-    "Custom Rules",
-  ]);
+  // const [rules, setRules] = useState([
+  //   "All rules",
+  //   "Email rules",
+  //   "IP rules",
+  //   "Mobile rules",
+  //   "Bot rules",
+  //   "Dark Web Rules",
+  //   "Custom Rules",
+  // ]);
+  const rules=useMemo(()=>
+  {
+    return data?.reduce((acc,elem,index)=>acc.concat(elem.category),[]);
+  },[data])
+
   const [selectedRule, setSelectedRule] = useState("All rules");
   const [maxDisplayCount, setMaxDisplayCount] = useState(6);
   const [ruleData, setRuleData] = useState({
-    name: "",
+   name: "",
+    description: "",
     category: "",
-    default_range: "",
     identifier: "",
-    base_url: "",
-    end_point: "",
-    api_key: "",
-    apiRequestType: "param",
-    action: "",
+    weightage: 0,
+    blocker: false,
+    isEditable: false,
+    isDeleteable: false,
+    isBlocker: false,
+    isEnabled: true,
+    fileName: "",
+    functionName: ""
   });
   const [whitelistedHosts, setWhitelistedHosts] = useState([]);
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const containerRef = useRef(null);
   const inputRef = useRef(null);
 
-  const handleRadioChange = (event) => {
-    setRuleData((prevData) => ({
-      ...prevData,
-      apiRequestType: event.target.value,
-    }));
-  };
+  // const handleRadioChange = (event) => {
+  //   setRuleData((prevData) => ({
+  //     ...prevData,
+  //     apiRequestType: event.target.value,
+  //   }));
+  // };
 
   const handleAddRule = async () => {
     
@@ -168,6 +176,7 @@ export default function RuleEngineSection2({ functionFetch }) {
     const ruleChangeHandler=(rule)=>
     {
       selected_toggle_Rule(rule);
+      console.log(`rule selcted`,rule)
       setSelectedRule(rule);
     }
 
@@ -976,6 +985,8 @@ export default function RuleEngineSection2({ functionFetch }) {
         </Alert>
       </Snackbar>
       <RuleEngineSection3
+        data={data} 
+        setData={setData}
         toggle_Rule={{ toggle_Rule }}
         functionFetch={functionFetch}
         searchTerm={searchTerm}

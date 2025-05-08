@@ -6,6 +6,7 @@ import {
   FastifyAdapter,
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
+import fastifyCookie from '@fastify/cookie';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -21,6 +22,9 @@ async function bootstrap() {
       transform: true, // auto-transform payloads to DTO instances
     }),
   );
+  await app.register(fastifyCookie, {
+    secret: process.env.COOKIE_SECRET || 'change_me',
+  });
 
   app.enableCors({
     origin: configService.get('CORS_ORIGIN', 'http://localhost:3000'),
@@ -31,8 +35,9 @@ async function bootstrap() {
     allowedHeaders: configService.get(
       'CORS_ALLOWED_HEADERS',
       'Content-Type,x-api-key',
-    ),
-    credentials: configService.get('CORS_CREDENTIALS', 'false') === 'true',
+    ), // Added x-api-key
+    // credentials: configService.get('CORS_CREDENTIALS', 'false') === 'true',
+    credentials: true,
     maxAge: parseInt(configService.get('CORS_MAX_AGE', '86400')),
   });
 

@@ -6,11 +6,14 @@ import {
   Get,
   UsePipes,
   ValidationPipe,
+  UseGuards,
 } from '@nestjs/common';
 
 import { EventService } from '../service/event.service';
 import { CreateEventDTO } from '../dto/create-event.dto';
+import { ApiKeyGuard } from 'src/auth/guards/api-key.guard';
 
+@UseGuards(ApiKeyGuard)
 @Controller('api/v1')
 export class EventController {
   constructor(private readonly eventsService: EventService) {}
