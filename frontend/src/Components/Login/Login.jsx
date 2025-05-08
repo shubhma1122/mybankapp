@@ -52,10 +52,11 @@ const Login = () => {
           "Content-Type": "application/json",
         },
         method: "POST",
+        credentials: "include",
       });
       const resData = await res.json();
 
-      if (res.status === 200 && resData.message === "login done") {
+      if (res.status === 201 && resData.message === "login done") {
         navigate("/ruleEngine");
       }
     } catch (err) {
