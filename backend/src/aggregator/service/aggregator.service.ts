@@ -23,21 +23,17 @@ export class AggregatorService {
     try {
       console.log('onboardingUser', onboardingUser);
       await this.collectData(onboardingUser, aggregateData);
+      this.aggregateRepository.insertAggregatedData({
+        uniqueId: onboardingUser.uniqueId,
+        identities: aggregateData.identities,
+        socialmedia: aggregateData.socilMedia,
+        timestamp: new Date(),
+      });
     } catch (error) {
       console.error('Error in AggregatorService:', error);
     }
   }
 
-  private getIp(eventData: any): any {
-    let ipData = eventData.filter((data: any) => {
-      if (data.name === 'ipData') {
-        return data.datapoints.globalIP;
-      }
-    });
-    return ipData[0].datapoints.globalIP;
-  }
-
-  //dataCollector => collectData
   private async collectData(
     onboardingUser: onboardingUserDTO,
     aggregateData: AggregateDto,
