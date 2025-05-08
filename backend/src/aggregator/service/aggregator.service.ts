@@ -2,11 +2,12 @@ import { Inject, Injectable } from '@nestjs/common';
 import { socialLinks } from '../datacollector/sociallinks';
 import { dataCollectorInterface } from '../domain/datacollector.interface';
 import { onboardingUserDTO } from '../dto/onboardinguser.dto';
-import { dataMapperInterface } from '../domain/datamapper.interface';
+import { DataMapperInterface } from '../domain/datamapper.interface';
 import { EventData } from '../datacollector/eventdata';
 import { EventRepositoryInterface } from 'src/event/domain/events.repository.interface';
 import { Category1 } from '../datamapper/category1';
 import { AggregatorRepository } from '../infra/aggregator.repository';
+import { BargadSDK } from '../datamapper/bargadsdk';
 
 @Injectable()
 export class AggregatorService {
@@ -17,6 +18,7 @@ export class AggregatorService {
     private readonly socialLinks: socialLinks,
     private readonly eventData: EventData,
     private readonly category1: Category1,
+    private readonly bargadSDK: BargadSDK,
     private readonly aggregateRepository: AggregatorRepository,
   ) {}
 
@@ -39,7 +41,10 @@ export class AggregatorService {
 
       const aggregatedResult = {};
 
-      const mappedData: dataMapperInterface[] = [this.category1];
+      const mappedData: DataMapperInterface[] = [
+        this.category1,
+        this.bargadSDK,
+      ];
 
       for (const category of mappedData) {
         const categoyName = category.categoryName;
@@ -104,7 +109,7 @@ export class AggregatorService {
 
   private MapData(data: Map<string, any[]>): Map<string, any[]> {
     const mappedData = new Map<string, any[]>();
-    const dataMapper: dataMapperInterface[] = [];
+    const dataMapper: DataMapperInterface[] = [];
     // const dataMappper = data.forEach((value, key) => {
     //   if (key === 'formTime') {
     //     const formTimeData = value.map((item) => {
