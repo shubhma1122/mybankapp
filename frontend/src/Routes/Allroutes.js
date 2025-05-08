@@ -10,25 +10,22 @@ import CaseSummary from "../Pages/CaseSummary";
 import WeightageComponent from "../Components/RuleEngine/RuleEngineWeightageButton";
 import Slider from "../Components/Slider";
 import Login from "../Components/Login/Login";
+import ProtectedRoute from "../Components/ProtectedRoute";
 
 export default function Allroutes() {
   return (
     <Routes>
-      <Route path="/" element={<Form />} />
-      {/* <Route path="/result" element={<Result />} /> */}
-      {/* <Route path="/result" element={<Result2 />} /> */}
-      <Route path="/ruleEngine" element={<RuleEngine />} />
-      <Route path="/caseManager" element={<CaseManager />} />
-      <Route path="/caseSummary" element={<CaseSummary />} />
-      {/* <Route path="/testing" element={<WeightageComponent initialActive={3} />} /> */}
-      <Route
-        exact
-        path="/caseManager/caseDetails/:caseNo"
-        element={<CaseDetails />}
-      />
-
-      <Route path="/testing" element={<Slider />} />
+      {/* Public routes */}
       <Route path="/login" element={<Login />} />
+      <Route path="/" element={<Form />} />
+      {/* Protected routes */}
+      <Route element={<ProtectedRoute />}>
+        <Route path="/ruleEngine" element={<RuleEngine />} />
+        <Route path="/caseManager" element={<CaseManager />} />
+        <Route path="/caseSummary" element={<CaseSummary />} />
+        <Route path="/caseManager/caseDetails/:caseNo" element={<CaseDetails />} />
+        {/* <Route path="/testing" element={<Slider />} /> */}
+      </Route>
     </Routes>
   );
 }
