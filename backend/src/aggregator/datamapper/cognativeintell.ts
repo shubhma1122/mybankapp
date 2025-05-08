@@ -3,7 +3,7 @@ import { CognitiveIntelligenceDTO } from '../dto/cognitiveintelligence.dto';
 
 export class cognativeIntell implements dataMapperInterface {
   constructor() {}
-  dataMapper = 'cognativeIntell';
+  categoryName = 'cognativeIntell';
 
   mapData(data: any): CognitiveIntelligenceDTO {
     return {

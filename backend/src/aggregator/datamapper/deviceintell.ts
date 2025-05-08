@@ -3,7 +3,7 @@ import { DeviceIntelligenceDTO } from '../dto/deviceintelligence.dto';
 
 export class deviceIntelligence implements dataMapperInterface {
   constructor() {}
-  dataMapper = 'deviceIntell';
+  categoryName = 'deviceIntell';
 
   mapData(data: Map<string, any[]>): DeviceIntelligenceDTO {
     let privatebrowserinfo: boolean[] = [];

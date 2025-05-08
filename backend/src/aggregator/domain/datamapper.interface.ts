@@ -1,4 +1,4 @@
 export interface dataMapperInterface {
-  dataMapper: string;
-  mapData(data: any): any;
+  categoryName: string;
+  mapData(data: Map<string, any[] | any>): any;
 }

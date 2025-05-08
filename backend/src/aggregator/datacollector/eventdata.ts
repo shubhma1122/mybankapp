@@ -5,7 +5,7 @@ import { forwardRef, Inject, Injectable } from '@nestjs/common';
 
 @Injectable()
 export class EventData implements dataCollectorInterface {
-  dataCollectorName: 'eventData';
+  dataCollectorName: 'eventdata';
   constructor(
     @Inject(forwardRef(() => EventService))
     private readonly eventService: EventService,
