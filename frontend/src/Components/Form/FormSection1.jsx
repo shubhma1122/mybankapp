@@ -64,10 +64,10 @@ export default function FormSection1() {
 
   let navigate = useNavigate();
 
-  function instanceCreation(uniqueId, isUnique) {
+  function instanceCreation(uniqueId, isEnabled) {
     let apiKey = "xcfgvbjhgfhgjh";
 
-    const bargadInstance = new Bargad(apiKey, uniqueId);
+    const bargadInstance = new Bargad(apiKey, uniqueId, isEnabled);
 
     console.log(bargadInstance);
 
@@ -81,6 +81,7 @@ export default function FormSection1() {
       args: [
         ["account-opening-form"],
         ["submitBtn"],
+        ["email-input"],
         // ["formId1", "formId2", ..."formIdN"],
         // ["submitId1", "submitId2", ..."submitIdN"],s
       ],
@@ -92,83 +93,83 @@ export default function FormSection1() {
       args: ["CheckBox"],
     };
 
-    bargadInstance.trackAllHTMLEvents = isUnique;
+    bargadInstance.trackAllHTMLEvents = isEnabled;
 
-    bargadInstance.customClipboardEvents = isUnique;
+    bargadInstance.customClipboardEvents = isEnabled;
 
-    bargadInstance.trackDoNotTrack = isUnique;
+    bargadInstance.trackDoNotTrack = isEnabled;
 
-    bargadInstance.trackKeyEvents = isUnique;
+    bargadInstance.trackKeyEvents = isEnabled;
 
-    bargadInstance.listAllElements = isUnique;
+    bargadInstance.listAllElements = isEnabled;
 
-    bargadInstance.trackMouseEvents = isUnique;
+    bargadInstance.trackMouseEvents = isEnabled;
 
-    bargadInstance.trackAudio = isUnique;
+    bargadInstance.trackAudio = isEnabled;
 
-    bargadInstance.trackCanvas = isUnique;
+    bargadInstance.trackCanvas = isEnabled;
 
-    bargadInstance.trackCookiesEnabled = isUnique;
+    bargadInstance.trackCookiesEnabled = isEnabled;
 
-    bargadInstance.trackDeviceMemory = isUnique;
+    bargadInstance.trackDeviceMemory = isEnabled;
 
-    bargadInstance.trackDisplaySettings = isUnique;
+    bargadInstance.trackDisplaySettings = isEnabled;
 
-    bargadInstance.trackDynamicScripts = isUnique;
+    bargadInstance.trackDynamicScripts = isEnabled;
 
-    bargadInstance.trackFonts = isUnique;
+    bargadInstance.trackFonts = isEnabled;
 
-    bargadInstance.trackGraphicCard = isUnique;
+    bargadInstance.trackGraphicCard = isEnabled;
 
-    bargadInstance.trackIP = isUnique;
+    bargadInstance.trackIP = isEnabled;
 
-    bargadInstance.trackBrowserLanguages = isUnique;
+    bargadInstance.trackBrowserLanguages = isEnabled;
 
-    bargadInstance.trackLocalStorageChanges = isUnique;
+    bargadInstance.trackLocalStorageChanges = isEnabled;
 
-    bargadInstance.trackSessionStorageChanges = isUnique;
+    bargadInstance.trackSessionStorageChanges = isEnabled;
 
-    bargadInstance.trackLocation = isUnique;
+    bargadInstance.trackLocation = isEnabled;
 
-    bargadInstance.trackLongPressEvents = isUnique;
+    bargadInstance.trackLongPressEvents = isEnabled;
 
-    bargadInstance.trackMediaDevices = isUnique;
+    bargadInstance.trackMediaDevices = isEnabled;
 
-    bargadInstance.trackNetInfo = isUnique;
+    bargadInstance.trackNetInfo = isEnabled;
 
-    bargadInstance.trackNumberOfCores = isUnique;
+    bargadInstance.trackNumberOfCores = isEnabled;
 
-    bargadInstance.trackOrientation = isUnique;
+    bargadInstance.trackOrientation = isEnabled;
 
-    bargadInstance.trackOS = isUnique;
+    bargadInstance.trackOS = isEnabled;
 
-    bargadInstance.trackPermissionsEnabled = isUnique;
+    bargadInstance.trackPermissionsEnabled = isEnabled;
 
-    bargadInstance.trackPinchZoom = isUnique;
+    bargadInstance.trackPinchZoom = isEnabled;
 
-    bargadInstance.trackBrowserPlugins = isUnique;
+    bargadInstance.trackBrowserPlugins = isEnabled;
 
-    bargadInstance.trackPrintDialog = isUnique;
+    bargadInstance.trackPrintDialog = isEnabled;
 
-    bargadInstance.trackPrivateBrowsing = isUnique;
+    bargadInstance.trackPrivateBrowsing = isEnabled;
 
-    bargadInstance.trackSpecialKeyEvents = isUnique;
+    bargadInstance.trackSpecialKeyEvents = isEnabled;
 
-    bargadInstance.trackTabEvents = isUnique;
+    bargadInstance.trackTabEvents = isEnabled;
 
-    bargadInstance.trackTimeOnAllPages = isUnique;
+    bargadInstance.trackTimeOnAllPages = isEnabled;
 
-    bargadInstance.trackTouchEvents = isUnique;
+    bargadInstance.trackTouchEvents = isEnabled;
 
-    bargadInstance.trackTimezone = isUnique;
+    bargadInstance.trackTimezone = isEnabled;
 
-    bargadInstance.trackUserAgent = isUnique;
+    bargadInstance.trackUserAgent = isEnabled;
 
-    bargadInstance.trackWindowEvents = isUnique;
+    bargadInstance.trackWindowEvents = isEnabled;
 
-    bargadInstance.trackGyroEvents = isUnique;
+    bargadInstance.trackGyroEvents = isEnabled;
 
-    bargadInstance.trackLinearAcceleration = isUnique;
+    bargadInstance.trackLinearAcceleration = isEnabled;
 
     bargadInstance.initialize();
     setTimeout(() => {
@@ -212,7 +213,6 @@ export default function FormSection1() {
       mobileNo: value,
       countryCode: prev?.countryCode,
     }));
-    
     let mobileNumberOnly = value.replace(/\D/g, "");
 
     let countryCodeLength = inputValues?.countryCode?.length - 1 || 0;
@@ -228,7 +228,7 @@ export default function FormSection1() {
         mobileNo: value,
         countryCode: prev?.countryCode,
       }));
-      // setIsUnique(true)
+      // setisEnabled(true)
       instanceCreation(uniqueId, true);
       return;
     }
@@ -267,30 +267,49 @@ export default function FormSection1() {
     console.log(data);
 
     if (validate({ inputValues, setErrors, termsAccepted })) {
-      let res = await fetch("http://127.0.0.1:8003/api/v1/aggregate_by_id", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
+      // let res = await fetch("http://127.0.0.1:8003/api/v1/aggregate_by_id", {
+      //   method: "POST",
+      //   headers: { "Content-Type": "application/json" },
+      //   body: JSON.stringify(data),
+      // });
 
-      console.log("res===>", res);
+      setTimeout(async () => {
+        try {
+          let res = await fetch(
+            "http://127.0.0.1:8003/api/v1/aggregate_by_id",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(data),
+            }
+          );
 
-      res = await res.json();
+          let result = await res.json();
+          console.log("API response:", result);
+        } catch (error) {
+          console.error("API error:", error);
+        }
+      }, 5000); // 5 seconds delay
+      instanceCreation("000000000", false);
 
-      console.log("res<===", res.body.data?.data);
+      // console.log("res===>", res);
 
-      localStorage.setItem("uniqueId", JSON.stringify(mobileNumberOnly));
-      res.body.data.data &&
-        localStorage.setItem("ResultData", JSON.stringify(res.body.data));
-      res.body.data.result &&
-        localStorage.setItem(
-          "ResultScore",
-          JSON.stringify(res.body.data.result)
-        );
+      // res = await res.json();
 
-      console.log(res.body.data.result);
+      // console.log("res<===", res.body.data?.data);
 
-      navigate("/result");
+      // localStorage.setItem("uniqueId", JSON.stringify(mobileNumberOnly));
+      // res.body.data.data &&
+      //   localStorage.setItem("ResultData", JSON.stringify(res.body.data));
+      // res.body.data.result &&
+      //   localStorage.setItem(
+      //     "ResultScore",
+      //     JSON.stringify(res.body.data.result)
+      //   );
+
+      // console.log(res.body.data.result);
+
+      // navigate("/result");
       setInputValues({
         firstName: "",
         middleName: "",
@@ -556,6 +575,7 @@ export default function FormSection1() {
                 </span>
               </label>
               <TextField
+                id="email-input"
                 fullWidth
                 placeholder="Email"
                 name="email"
