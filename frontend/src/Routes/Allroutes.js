@@ -11,6 +11,7 @@ import WeightageComponent from "../Components/RuleEngine/RuleEngineWeightageButt
 import Slider from "../Components/Slider";
 import Login from "../Components/Login/Login";
 import ProtectedRoute from "../Components/ProtectedRoute";
+import { Navigate } from "react-router-dom";
 
 export default function Allroutes() {
   return (
@@ -18,12 +19,16 @@ export default function Allroutes() {
       {/* Public routes */}
       <Route path="/login" element={<Login />} />
       <Route path="/" element={<Form />} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
       {/* Protected routes */}
       <Route element={<ProtectedRoute />}>
         <Route path="/ruleEngine" element={<RuleEngine />} />
         <Route path="/caseManager" element={<CaseManager />} />
         <Route path="/caseSummary" element={<CaseSummary />} />
-        <Route path="/caseManager/caseDetails/:caseNo" element={<CaseDetails />} />
+        <Route
+          path="/caseManager/caseDetails/:caseNo"
+          element={<CaseDetails />}
+        />
         {/* <Route path="/testing" element={<Slider />} /> */}
       </Route>
     </Routes>
