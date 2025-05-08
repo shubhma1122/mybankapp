@@ -81,9 +81,9 @@ export class AggregatorService {
       this.eventData,
     ];
 
-    for (const enricher of dataCollectors) {
-      const dataCollectorName = enricher.dataCollectorName;
-      const collectedData = await enricher.getdata(data);
+    for (const collector of dataCollectors) {
+      const dataCollectorName = collector.dataCollectorName;
+      const collectedData = await collector.getdata(data);
 
       // Append to the array
       resultMap.set(dataCollectorName, collectedData);

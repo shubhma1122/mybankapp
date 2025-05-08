@@ -8,7 +8,6 @@ export class Category1 implements dataMapperInterface {
 
   mapData(data: Map<string, any[]>) {
     const socialLinkData = data.get('sociallinks') as any;
-    console.log('socialLinkData', socialLinkData);
 
     const emailFields = [
       'email_addresses_amount',
@@ -80,8 +79,6 @@ export class Category1 implements dataMapperInterface {
 
     const extractFields = (fields: string[]) =>
       Object.fromEntries(fields.map((key) => [key, socialLinkData[key]]));
-
-    console.log('extractFields', extractFields);
 
     return {
       email: extractFields(emailFields),
