@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { DataMapperInterface } from '../domain/datamapper.interface';
 import { bargadSdkDTO } from '../dto/bargadSDK.dto';
+import { dataMapperInterface } from '../domain/datamapper.interface';
 
 @Injectable()
-export class BargadSDK implements DataMapperInterface {
+export class BargadSDK implements dataMapperInterface {
   constructor() {}
   categoryName = 'bargadSDK';
   mapData(data: any): bargadSdkDTO {
