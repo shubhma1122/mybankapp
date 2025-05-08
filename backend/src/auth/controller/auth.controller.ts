@@ -32,11 +32,11 @@ export class AuthController {
         sameSite: 'lax',
         maxAge: 3600 * 1000, // 1 hour
         path: '/', // make cookie available on all routes
-      }); // FastifyReply#setCookie :contentReference[oaicite:2]{index=2}
-      return { message: 'login done' };
-      // return res.status(HttpStatus.OK).send({ message: '' });
+      });
+      return res.status(HttpStatus.OK).send({ message: 'login done' });
     } catch (error) {
       Logger.error(error, `error while login`);
+      return res.send(error);
     }
   }
   @Post('logout')
