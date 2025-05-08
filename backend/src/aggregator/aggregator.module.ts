@@ -4,21 +4,24 @@ import { AggregatorService } from './service/aggregator.service';
 import { AggregatorRepository } from './infra/aggregator.repository';
 import { DatabaseModule } from '../db/db.module';
 import { EventModule } from '../event/event.module';
-import { socialLinks } from './datacollector/sociallinks';
-import { EventData } from './datacollector/eventdata';
-import { Category1 } from './datamapper/category1';
-import { BargadSDK } from './datamapper/bargadsdk';
+import { SocialLinksCollector } from './datacollector/sociallinksollector';
+import { EventData } from './datacollector/eventdatacollector';
+import { dataCollectorInterface } from './datacollector/datacollector.interface';
 
+//Change injection to useFactory
 @Module({
   imports: [DatabaseModule, forwardRef(() => EventModule)],
   controllers: [AggregatorController],
   providers: [
     AggregatorService,
     AggregatorRepository,
-    socialLinks,
+    SocialLinksCollector,
     EventData,
-    Category1,
-    BargadSDK,
+    {
+      provide: 'Collectors',
+      useFactory: (...collectors: dataCollectorInterface[]) => collectors,
+      inject: [SocialLinksCollector, EventData],
+    },
   ],
   exports: [AggregatorService, AggregatorRepository],
 })

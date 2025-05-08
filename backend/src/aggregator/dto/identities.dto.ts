@@ -1,4 +1,4 @@
-interface Category1EmailDTO {
+export interface IdentitiesEmailDTO {
   email_addresses_amount: number;
   email_disposable: boolean;
   email_first_name: string;
@@ -29,7 +29,7 @@ interface Category1EmailDTO {
   email_mx_records: string;
 }
 
-interface Category1PhoneDTO {
+export interface IdentitiesPhoneDTO {
   phone_numbers_amount: number;
   phone_numbers_list: string;
   phone_valid: boolean;
@@ -44,7 +44,7 @@ interface Category1PhoneDTO {
   phone_risky: boolean;
 }
 
-interface Category1IpDTO {
+export interface IdentitiesIpDTO {
   ip_country: string;
   ip_city: string;
   ip_region: string;
@@ -64,14 +64,15 @@ interface Category1IpDTO {
   ip_connection_type: string;
   ip_shared_connection: boolean;
   ip_dynamic_connection: boolean;
-  ip_security_scanner: boolean;
+  ip_security_scanner: string | null;
   ip_trusted_network: boolean;
   ip_latitude: number;
   ip_longitude: number;
 }
 
-export interface Catergoty1DTO {
-  email: Category1EmailDTO;
-  phone: Category1PhoneDTO;
-  ip: Category1IpDTO;
+//change name IdentitiesCategoryDto
+export interface IdentitiesCategoryDto {
+  email: IdentitiesEmailDTO;
+  phone: IdentitiesPhoneDTO;
+  ip: IdentitiesIpDTO;
 }

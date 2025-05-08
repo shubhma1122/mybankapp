@@ -193,6 +193,8 @@ export class EventService {
 
         if (eventName == 'formTime') {
           let data: onboardingUserDTO = {
+            visitorId: createEventDto.visitorId,
+            sessionId: createEventDto.sessionId,
             uniqueId: createEventDto.uniqueId,
             email: webMainWithoutInfo.email,
             ip: '',

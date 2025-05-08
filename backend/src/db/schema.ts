@@ -29,10 +29,11 @@ export const event = pgTable('event', {
 //
 export const webDataAggregation = pgTable('web_data_aggregation', {
   uniqueId: varchar('uniqueId', { length: 255 }).primaryKey(),
-  timestamp: bigint('timestamp', { mode: 'number' }),
+  timestamp: timestamp('created_at'),
   visitorId: varchar('visitorId', { length: 255 }),
   sessionId: varchar('sessionId', { length: 255 }),
-  category1: json('category1json'),
+  identities: json('identitiesjson'),
+  socialmedia: json('socialmediajson'),
 });
 
 //
