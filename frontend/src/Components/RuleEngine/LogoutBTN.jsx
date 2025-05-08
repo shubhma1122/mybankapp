@@ -1,5 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { Button } from '@mui/material';
+import LogoutIcon from "../../Assests/logout.png"
 
 function LogoutBTN() {
   const navigate = useNavigate();
@@ -18,18 +20,39 @@ function LogoutBTN() {
   };
 
   return (
-    <button
+    <Button
+      variant="contained"
       onClick={logoutHandler}
-      style={{
-        fontSize: "14px",
-        backgroundColor: "",
-        height: "",
-        width: "",
-        borderRadius: "",
+      disableElevation
+      sx={{
+        width: '110px',
+        height: '25px',
+        backgroundColor: '#2e3a5c', // Navy blue color from image
+        borderRadius: '5px',
+        textTransform: 'none',
+        fontSize: '16px',
+        padding: '2px 12px',
+        '&:hover': {
+          backgroundColor: '#253150', // Slightly darker shade on hover
+        },
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '8px',
+        marginRight:"40px",
       }}
     >
-      Log out
-    </button>
+      <img 
+        src={LogoutIcon} 
+        alt="Logout icon" 
+        style={{ 
+          height: '16px',
+          width: 'auto'
+        }} 
+      />
+      <p>Log out</p>
+      
+    </Button>
   );
 }
 
