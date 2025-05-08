@@ -6,11 +6,11 @@ import RuleEngineSection2 from "../Components/RuleEngine/RuleEngineSection2";
 
 const getValueForButton = (buttonNumber) => {
   const valueMap = {
-      1: 0,
-      2: 25,
-      3: 50,
-      4: 75,
-      5: 100
+    1: 0,
+    2: 25,
+    3: 50,
+    4: 75,
+    5: 100,
   };
   return valueMap[buttonNumber] || 0;
 };
@@ -319,6 +319,7 @@ export default function RuleEngine() {
             height: "100%",
           }}
         >
+
           <CircularProgress />
         </Box>
       ) : (

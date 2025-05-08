@@ -1,4 +1,12 @@
-import { Controller } from '@nestjs/common';
+import { Controller, Get, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 
 @Controller('cases')
-export class CasesController {}
+@UseGuards(JwtAuthGuard)
+export class CasesController {
+  @Get()
+  getCases() {
+    console.log('inside case');
+    return { message: 'Here are the cases.' };
+  }
+}

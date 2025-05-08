@@ -6,10 +6,10 @@ import Result2 from "../Pages/Result2";
 import CaseManager from "../Pages/CaseManager";
 import CaseDetails from "../Pages/CaseDetails";
 import CaseSummary from "../Pages/CaseSummary";
+
 import WeightageComponent from "../Components/RuleEngine/RuleEngineWeightageButton"
 import Slider from "../Components/Slider"
 import Login from "../Components/Login/Login"
-
 
 
 export default function Allroutes() {
@@ -27,6 +27,7 @@ export default function Allroutes() {
         path="/caseManager/caseDetails/:caseNo"
         element={<CaseDetails />}
       />
+
       <Route path="/testing" element={<Slider/>} />
       <Route path="/login" element={<Login/>} />
     </Routes>
