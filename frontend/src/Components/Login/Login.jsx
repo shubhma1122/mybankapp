@@ -1,11 +1,22 @@
 import React, { useState } from "react";
-import { Button, Typography, IconButton } from "@mui/material";
+import {
+  Button,
+  Typography,
+  Box,
+  IconButton,
+  InputAdornment,
+} from "@mui/material";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { styled } from "@mui/system";
 import { useNavigate } from "react-router-dom";
+import blueMan from "../../Assests/blueMan.svg";
+import pattern from "../../Assests/pattern.svg";
+import BargadLogo from "../../Assests/BargadLogo.png";
+import bargadLogoTransparent from "../../Assests/bargadLogoTransparent.svg";
 
 const StyledLabel = styled("label")({
   fontSize: "16px",
+  width: "100%",
   display: "block",
   textAlign: "left",
   marginBottom: "8px",
@@ -14,11 +25,11 @@ const StyledLabel = styled("label")({
 });
 
 const StyledInput = styled("input")({
-  width: "395px",
   padding: "14px 16px",
   fontSize: "16px",
   border: "1px solid #dcdcdc",
   borderRadius: "4px",
+  width: "100%",
   outline: "none",
   boxSizing: "border-box",
   "&:focus": {
@@ -28,7 +39,7 @@ const StyledInput = styled("input")({
 
 const PasswordInputWrapper = styled("div")({
   position: "relative",
-  width: "395px",
+  width: "100%",
 });
 
 const Login = () => {
@@ -76,103 +87,134 @@ const Login = () => {
   };
 
   return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <form
-        onSubmit={onSubmitHandler}
-        style={{
-          width: "540px",
-          height: "521px",
+    <main style={{ display: "flex", height: "100%", overflow: "hidden" }}>
+      <Box
+        sx={{
+          height: "100%",
+          width: "75%",
           display: "flex",
-          flexDirection: "column",
-          alignItems: "flex-start",
           justifyContent: "center",
-          paddingBlock: "48px",
-          paddingInline: "72px",
-          boxShadow: "0px 0px 10px rgba(0, 0, 0, 0.1)",
-          borderRadius: "20px",
-          backgroundColor: "white",
+          alignItems: "center",
+          bgcolor: "#D0E7ED",
+          position: "relative",
         }}
       >
-        <Typography
-          variant="h4"
-          component="h1"
-          sx={{
-            fontSize: "28px",
-            marginBottom: "30px",
-            fontWeight: "bold",
-            width: "100%",
-            textAlign: "left",
+        <img
+          src={pattern}
+          style={{ position: "absolute", top: "-200px", left: "-200px" }}
+        />
+        <form
+          onSubmit={onSubmitHandler}
+          style={{
+            width: "440px",
+            height: "420px",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "flex-start",
+            justifyContent: "center",
+            paddingBlock: "10%",
+            paddingInline: "4%",
+            boxShadow: "0px 0px 10px rgba(0, 0, 0, 0.1)",
+            borderRadius: "20px",
+            backgroundColor: "white",
+            transform: "translateY(-10%)",
           }}
         >
-          Login to your account
-        </Typography>
+          <Typography
+            variant="h4"
+            component="h1"
+            sx={{
+              fontSize: "28px",
+              marginBottom: "30px",
+              fontWeight: "bold",
+              width: "100%",
+              textAlign: "left",
+            }}
+          >
+            Login to your account
+          </Typography>
 
-        <div style={{ marginBottom: "20px", width: "395px" }}>
-          <StyledLabel htmlFor="email-input">Email</StyledLabel>
-          <StyledInput
-            id="email-input"
-            type="email"
-            name="email"
-            required
-            placeholder="balamoi@gmail.com"
-            onChange={onChangeHandler}
-          />
-        </div>
-
-        <div style={{ marginBottom: "30px", width: "395px" }}>
-          <StyledLabel htmlFor="password-input">Password</StyledLabel>
-          <PasswordInputWrapper>
+          <div style={{ marginBottom: "20px", width: "100%" }}>
+            <StyledLabel htmlFor="email-input">Email</StyledLabel>
             <StyledInput
-              id="password-input"
+              id="email-input"
+              type="email"
+              name="email"
               required
-              name="password"
-              type={showPassword ? "text" : "password"}
-              placeholder="Enter your password"
-              style={{ paddingRight: "40px" }}
+              placeholder="JohnDoe@gmail.com"
               onChange={onChangeHandler}
             />
-            <IconButton
-              aria-label="toggle password visibility"
-              onClick={handleClickShowPassword}
-              style={{
-                position: "absolute",
-                right: "8px",
-                top: "50%",
-                transform: "translateY(-50%)",
-                color: "#757575",
-              }}
-            >
-              {showPassword ? <VisibilityOff /> : <Visibility />}
-            </IconButton>
-          </PasswordInputWrapper>
-        </div>
+          </div>
 
-        <Button
-          variant="contained"
-          sx={{
-            width: "395px",
-            fontSize: "16px",
-            padding: "12px",
-            backgroundColor: "#1b7e45",
-            "&:hover": {
-              backgroundColor: "#166539",
-            },
-            textTransform: "none",
-            boxShadow: "none",
-            borderRadius: "8px",
-          }}
-          type="submit"
-        >
-          Login now
-        </Button>
-      </form>
-    </div>
+          <div style={{ marginBottom: "30px", width: "100%" }}>
+            <StyledLabel htmlFor="password-input">Password</StyledLabel>
+            <PasswordInputWrapper>
+              <StyledInput
+                id="password-input"
+                required
+                name="password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Enter your password"
+                style={{ paddingRight: "40px" }}
+                onChange={onChangeHandler}
+              />
+              <IconButton
+                aria-label="toggle password visibility"
+                onClick={handleClickShowPassword}
+                style={{
+                  position: "absolute",
+                  right: "8px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  color: "#757575",
+                }}
+              >
+                {showPassword ? <VisibilityOff /> : <Visibility />}
+              </IconButton>
+            </PasswordInputWrapper>
+          </div>
+
+          <Button
+            variant="contained"
+            sx={{
+              width: "100%",
+              fontSize: "16px",
+              padding: "12px",
+              backgroundColor: "#364372",
+              "&:hover": {
+                backgroundColor: "#182D7B",
+              },
+              textTransform: "none",
+              boxShadow: "none",
+              borderRadius: "8px",
+            }}
+            type="submit"
+          >
+            Login now
+          </Button>
+        </form>
+        
+          
+          <img style={{position:"absolute", bottom:"5%" , left:"50%" , transform:"translateX(-50%)" , fontSize:"15px"  , fontWeight:"bold", color:"black"}} src={bargadLogoTransparent}/>
+          
+         
+      </Box>
+      <div
+        style={{
+          width: "25%",
+          height: "100%",
+          background:
+            "linear-gradient(to bottom, #d4e9f0 0%, #a5d7e8 33%, #7ac1da 66%, #4aafce 100%)",
+          backgroundSize: "100% 100%",
+          boxShadow: "inset 15px 0 10px -6px rgba(0, 0, 0, 0.2)",
+        }}
+      >
+        <img
+          src={blueMan}
+          style={{ position: "fixed", bottom: "1%", right: "5%" }}
+        />
+      </div>
+    </main>
   );
 };
 

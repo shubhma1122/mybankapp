@@ -38,7 +38,7 @@ const WeightageLabels = () => {
       </Box>
 
       {/* Second Child Div: Labels */}
-      <Box
+      {/* <Box
         sx={{
           display: 'flex',
           justifyContent: 'space-between', // Distribute labels evenly
@@ -63,7 +63,7 @@ const WeightageLabels = () => {
             {label.text}
           </Typography>
         ))}
-      </Box>
+      </Box> */}
     </Box>
   );
 };
