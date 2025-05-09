@@ -1,4 +1,4 @@
-export interface IdentitiesEmailDTO {
+export interface IdentitiesEmailDto {
   email_addresses_amount: number;
   email_disposable: boolean;
   email_first_name: string;
@@ -29,7 +29,7 @@ export interface IdentitiesEmailDTO {
   email_mx_records: string;
 }
 
-export interface IdentitiesPhoneDTO {
+export interface IdentitiesPhoneDto {
   phone_numbers_amount: number;
   phone_numbers_list: string;
   phone_valid: boolean;
@@ -44,7 +44,7 @@ export interface IdentitiesPhoneDTO {
   phone_risky: boolean;
 }
 
-export interface IdentitiesIpDTO {
+export interface IdentitiesIpDto {
   ip_country: string;
   ip_city: string;
   ip_region: string;
@@ -72,7 +72,7 @@ export interface IdentitiesIpDTO {
 
 //change name IdentitiesCategoryDto
 export interface IdentitiesCategoryDto {
-  email: IdentitiesEmailDTO;
-  phone: IdentitiesPhoneDTO;
-  ip: IdentitiesIpDTO;
+  email: IdentitiesEmailDto;
+  phone: IdentitiesPhoneDto;
+  ip: IdentitiesIpDto;
 }

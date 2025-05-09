@@ -6,7 +6,7 @@ import { DatabaseModule } from '../db/db.module';
 import { EventModule } from '../event/event.module';
 import { SocialLinksCollector } from './datacollector/sociallinksollector';
 import { EventData } from './datacollector/eventdatacollector';
-import { dataCollectorInterface } from './datacollector/datacollector.interface';
+import { DataCollectorInterface } from './datacollector/datacollector.interface';
 
 //Change injection to useFactory
 @Module({
@@ -19,7 +19,7 @@ import { dataCollectorInterface } from './datacollector/datacollector.interface'
     EventData,
     {
       provide: 'Collectors',
-      useFactory: (...collectors: dataCollectorInterface[]) => collectors,
+      useFactory: (...collectors: DataCollectorInterface[]) => collectors,
       inject: [SocialLinksCollector, EventData],
     },
   ],

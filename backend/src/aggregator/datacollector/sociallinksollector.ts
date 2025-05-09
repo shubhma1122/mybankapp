@@ -1,12 +1,12 @@
 import { ConfigService } from '@nestjs/config';
-import { dataCollectorInterface } from './datacollector.interface';
+import { DataCollectorInterface } from './datacollector.interface';
 import { Injectable, Logger } from '@nestjs/common';
-import { onboardingUserDTO } from '../dto/onboardinguser.dto';
+import { OnboardingUserDto } from '../dto/onboardinguser.dto';
 import { AggregateDto } from '../dto/aggregate.dto';
 import {
-  IdentitiesEmailDTO,
-  IdentitiesIpDTO,
-  IdentitiesPhoneDTO,
+  IdentitiesEmailDto,
+  IdentitiesIpDto,
+  IdentitiesPhoneDto,
 } from '../dto/identities.dto';
 import {
   ExtendedDataDto,
@@ -16,15 +16,15 @@ import {
 
 @Injectable()
 //dataCollectorInterface => DataCollectorInterface
-export class SocialLinksCollector implements dataCollectorInterface {
+export class SocialLinksCollector implements DataCollectorInterface {
   constructor(private readonly configService: ConfigService) {}
 
   async getdata(
-    data: onboardingUserDTO,
+    // data: onboardingUserDTO,
     aggregateData: AggregateDto,
   ): Promise<any> {
     try {
-      const { uniqueId, email, ip } = data;
+      const { uniqueId, email, ip } = aggregateData.onboardingUser;
       // use axios and timeout and retry
       const response = await fetch(
         `https://socialscore.sl-int.team/api/v1/search/?api_key=${this.configService.get<string>('SOCIAL_LINKS_API_KEY')}&report=false`,
@@ -146,9 +146,9 @@ export class SocialLinksCollector implements dataCollectorInterface {
         fields.map((key) => [key, socialLinkData.report[key]]),
       );
 
-    const emailData = extractFields(emailFields) as IdentitiesEmailDTO;
-    const phoneData = extractFields(phoneFields) as IdentitiesPhoneDTO;
-    const ipData = extractFields(ipFields) as IdentitiesIpDTO;
+    const emailData = extractFields(emailFields) as IdentitiesEmailDto;
+    const phoneData = extractFields(phoneFields) as IdentitiesPhoneDto;
+    const ipData = extractFields(ipFields) as IdentitiesIpDto;
 
     aggregateData.identities = {
       email: emailData,

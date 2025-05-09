@@ -1,11 +1,8 @@
 import { AggregateDto } from '../dto/aggregate.dto';
-import { onboardingUserDTO } from '../dto/onboardinguser.dto';
+import { OnboardingUserDto } from '../dto/onboardinguser.dto';
 
-//dataCollectorInterface => DataCollectorInterface
-//remove onboardingUserDTO from here
-export interface dataCollectorInterface {
-  getdata(
-    onboardingUser: onboardingUserDTO,
-    aggregateData: AggregateDto,
-  ): Promise<any>;
+//dataCollectorInterface => DataCollectorInterface // done
+//remove onboardingUserDTO from here  // done
+export interface DataCollectorInterface {
+  getdata(aggregateData: AggregateDto): Promise<any>;
 }

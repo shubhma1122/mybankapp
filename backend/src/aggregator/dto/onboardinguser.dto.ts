@@ -1,4 +1,4 @@
-export interface onboardingUserDTO {
+export interface OnboardingUserDto {
   visitorId: string;
   sessionId: string;
   uniqueId: string;

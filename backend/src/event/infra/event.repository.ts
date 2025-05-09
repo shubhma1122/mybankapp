@@ -4,7 +4,7 @@ import { DrizzleService } from '../../db/drizzle.service';
 import { event } from '../../db/schema';
 import { EventRepositoryInterface } from '../domain/events.repository.interface';
 import { CreateEventEntity, EventEntity } from '../domain/events.entity';
-import { onboardingUserDTO } from 'src/aggregator/dto/onboardinguser.dto';
+import { OnboardingUserDto } from 'src/aggregator/dto/onboardinguser.dto';
 import { CreateEventDTO } from '../dto/create-event.dto';
 
 @Injectable()
@@ -13,14 +13,12 @@ import { CreateEventDTO } from '../dto/create-event.dto';
 export class EventRepository implements EventRepositoryInterface {
   constructor(private readonly drizzleService: DrizzleService) {}
 
-  async getEventDataByUniqueId(
-    data: onboardingUserDTO,
-  ): Promise<EventEntity[] | null> {
+  async getEventDataByUniqueId(data: string): Promise<EventEntity[] | null> {
     try {
       const eventData = await this.drizzleService.db
         .select()
         .from(event)
-        .where(eq(event.uniqueId, data.uniqueId));
+        .where(eq(event.uniqueId, data));
 
       return eventData;
     } catch (error) {

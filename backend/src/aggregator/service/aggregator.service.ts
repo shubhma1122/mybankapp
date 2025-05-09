@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { dataCollectorInterface } from '../datacollector/datacollector.interface';
-import { onboardingUserDTO } from '../dto/onboardinguser.dto';
+import { DataCollectorInterface } from '../datacollector/datacollector.interface';
+import { OnboardingUserDto as onboardingUserDto } from '../dto/onboardinguser.dto';
 import { EventRepositoryInterface } from 'src/event/domain/events.repository.interface';
 import { AggregatorRepository } from '../infra/aggregator.repository';
 import { AggregateDto } from '../dto/aggregate.dto';
@@ -11,14 +11,14 @@ export class AggregatorService {
     // private readonly aggregatorRepository: AggregatorRepository,
     @Inject('IEventsRepository')
     private readonly eventRepository: EventRepositoryInterface,
-    @Inject('Collectors') private readonly collectors: dataCollectorInterface[],
+    @Inject('Collectors') private readonly collectors: DataCollectorInterface[],
     //refer to interface
     private readonly aggregateRepository: AggregatorRepository,
   ) {}
 
   //change DTO to Dto
   //data => onboardingUser/tbd
-  async aggregate(onboardingUser: onboardingUserDTO): Promise<void> {
+  async aggregate(onboardingUser: onboardingUserDto): Promise<void> {
     const aggregateData = new AggregateDto();
 
     try {
@@ -26,10 +26,14 @@ export class AggregatorService {
       aggregateData.onboardingUser = onboardingUser;
 
       // await this.collectData(onboardingUser, aggregateData);
-      // add Promise.all()
-      // try {} catch (e) {}
-      for (const collector of this.collectors) {
-        await collector.getdata(onboardingUser, aggregateData); //remove onboardingUser
+      // add Promise.all() // done
+      // try {} catch (e) {} // done
+      try {
+        await Promise.all(
+          this.collectors.map((collector) => collector.getdata(aggregateData)),
+        );
+      } catch (e) {
+        console.error('Error while collecting data:', e);
       }
 
       this.aggregateRepository.insertAggregatedData({
