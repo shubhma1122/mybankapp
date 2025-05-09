@@ -29,7 +29,7 @@ export default function Allroutes() {
           path="/caseManager/caseDetails/:caseNo"
           element={<CaseDetails />}
         />
-        {/* <Route path="/testing" element={<Slider />} /> */}
+        <Route path="/testing" element={<Slider />} />
       </Route>
     </Routes>
   );

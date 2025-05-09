@@ -1,41 +1,48 @@
-// import React from 'react';
+// import React, { useState } from 'react';
 // import Box from '@mui/material/Box';
 // import Slider from '@mui/material/Slider';
 // import { styled } from '@mui/material/styles';
 
-// // Create marks without labels
+// // Create marks with labels
 // const marks = [
-//   { value: 1 },
-//   { value: 2 },
-//   { value: 3 },
-//   { value: 4 },
-//   { value: 5 }
+//   { value: 1, label: 'OFF' },
+//   { value: 2, label: 'LOW' },
+//   { value: 3, label: 'MID' },
+//   { value: 4, label: 'HIGH' },
+//   { value: 5, label: 'MAX' }
 // ];
 
 // // Color mapping for different slider positions
 // const thumbColors = {
-//   1: '#CA1930', // Red
-//   2: '#CA5419', // Orange 
-//   3: '#DEAA1C', // Yellow
-//   4: '#34C759', // Green
-//   5: '#156E2D'  // Dark green
+//   1: '#CA1930',
+//   2: '#CA5419',
+//   3: '#DEAA1C',
+//   4: '#91D14D',
+//   5: '#01AE4D'
 // };
 
-// // Function to create a darker version of a hex color
+// // Label colors
+// const labelColors = {
+//   1: '#CA1930',
+//   2: '#CA5419',
+//   3: '#DEAA1B',
+//   4: '#91D14D',
+//   5: '#01AE4D'
+// };
+
 // const darkerColor = (hexColor, factor = 0.7) => {
 //   const hex = hexColor.replace('#', '');
 //   const r = parseInt(hex.substring(0, 2), 16);
 //   const g = parseInt(hex.substring(2, 4), 16);
 //   const b = parseInt(hex.substring(4, 6), 16);
-//   const darkerR = Math.max(0, Math.floor(r * factor));
-//   const darkerG = Math.max(0, Math.floor(g * factor));
-//   const darkerB = Math.max(0, Math.floor(b * factor));
-//   return `#${darkerR.toString(16).padStart(2, '0')}${darkerG
+//   const dr = Math.max(0, Math.floor(r * factor));
+//   const dg = Math.max(0, Math.floor(g * factor));
+//   const db = Math.max(0, Math.floor(b * factor));
+//   return `#${dr.toString(16).padStart(2, '0')}${dg
 //     .toString(16)
-//     .padStart(2, '0')}${darkerB.toString(16).padStart(2, '0')}`;
+//     .padStart(2, '0')}${db.toString(16).padStart(2, '0')}`;
 // };
 
-// // Helper function to convert hex color to RGBA
 // const hexToRgba = (hex, alpha = 1) => {
 //   const cleanHex = hex.replace('#', '');
 //   const bigint = parseInt(cleanHex, 16);
@@ -45,32 +52,42 @@
 //   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 // };
 
-// // Custom styled slider with direction‐based transitions
+// // Map slider index ↔ weight value
+// const getValueForButton = (buttonNumber) => {
+//   const valueMap = { 1: 0, 2: 25, 3: 50, 4: 75, 5: 100 };
+//   return valueMap[buttonNumber] ?? 0;
+// };
+
+// const getIndexValueFromWeight = (weight) => {
+//   const idxMap = { 0: 1, 25: 2, 50: 3, 75: 4, 100: 5 };
+//   return idxMap[weight] ?? 1;
+// };
+
+// // Styled slider with conditional label visibility
 // const SolidColorSlider = styled(Slider, {
 //   shouldForwardProp: (prop) => prop !== 'direction'
 // })(({ value, direction }) => {
 //   const currentColor = thumbColors[value] || '#fff';
-//   const borderColor = darkerColor(currentColor, 0.7);
+//   const borderColor = darkerColor(currentColor);
 //   const shadowColor = hexToRgba(currentColor, 0.3);
 
-//   // Different timing based on direction
 //   const trackTransition =
 //     direction === 'backward'
-//       ? 'width 150ms cubic-bezier(0.4, 0, 0.2, 1) 80ms'
-//       : 'width 225ms cubic-bezier(0.4, 0, 0.2, 1)';
+//       ? 'width 150ms cubic-bezier(0.4,0,0.2,1) 80ms'
+//       : 'width 225ms cubic-bezier(0.4,0,0.2,1)';
 //   const thumbTransition =
 //     direction === 'backward'
-//       ? 'left 150ms cubic-bezier(0.4, 0, 0.2, 1) 80ms'
-//       : 'left 225ms cubic-bezier(0.4, 0, 0.2, 1)';
+//       ? 'left 150ms cubic-bezier(0.4,0,0.2,1) 80ms'
+//       : 'left 225ms cubic-bezier(0.4,0,0.2,1)';
 
 //   return {
 //     height: 6,
 //     padding: '13px 0',
+//     marginBottom: '10px',
 //     '& .MuiSlider-rail': {
 //       height: 1,
 //       borderRadius: 0,
 //       backgroundColor: '#C0C5CB',
-//       opacity: 1,
 //       top: '50%',
 //       transform: 'translateY(-50%)'
 //     },
@@ -80,7 +97,6 @@
 //       backgroundColor: currentColor,
 //       top: '50%',
 //       transform: 'translateY(-50%)',
-//       zIndex: 2,
 //       transition: trackTransition
 //     },
 //     '& .MuiSlider-thumb': {
@@ -88,13 +104,11 @@
 //       width: 14,
 //       backgroundColor: currentColor,
 //       border: `2px solid ${borderColor}`,
-//       borderRadius: '50%',
 //       boxShadow: `0 0 0 3px ${shadowColor}`,
-//       transition: `background-color 0ms, border-color 0ms, box-shadow 0ms, ${thumbTransition}`,
+//       transition: `background-color 0ms,border-color 0ms,box-shadow 0ms,${thumbTransition}`,
 //       '&:hover, &.Mui-focusVisible, &.Mui-active': {
 //         boxShadow: `0 0 0 3px ${shadowColor}`
-//       },
-//       zIndex: 3
+//       }
 //     },
 //     '& .MuiSlider-mark': {
 //       backgroundColor: '#C0C5CB',
@@ -102,75 +116,108 @@
 //       width: 6,
 //       borderRadius: '50%',
 //       top: '50%',
-//       transform: 'translateY(-50%)',
-//       opacity: 1,
-//       zIndex: 1,
-//       transition: 'background-color 0ms'
+//       transform: 'translateY(-50%)'
 //     },
 //     '& .MuiSlider-markActive': {
-//       backgroundColor: currentColor,
-//       opacity: 0,
-//       transition: 'background-color 0ms'
+//       backgroundColor: currentColor
+//     },
+//     // Hide all mark labels by default
+//     '& .MuiSlider-markLabel': {
+//       fontSize: '12px',
+//       fontWeight: 'bold',
+//       fontStyle: 'italic',
+//       top: '28px',
+//       transform: 'translateX(-50%)',
+//       opacity: 0, // Hide all labels by default
+//       transition: 'opacity 300ms',
+//       '&[data-index="0"]': { color: labelColors[1] },
+//       '&[data-index="1"]': { color: labelColors[2] },
+//       '&[data-index="2"]': { color: labelColors[3] },
+//       '&[data-index="3"]': { color: labelColors[4] },
+//       '&[data-index="4"]': { color: labelColors[5] }
+//     },
+//     // Show only the label that corresponds to the current value
+//     [`& .MuiSlider-markLabel[data-index="${value - 1}"]`]: {
+//       opacity: 1 // Show only the active label
 //     }
 //   };
 // });
 
-// // Main component with dynamic width prop
-// export default function CustomSolidColorSlider({ width = 316 }) {
-//   const [value, setValue] = React.useState(3);
-//   const [direction, setDirection] = React.useState('none');
-//   const prevValueRef = React.useRef(3);
-
-//   const handleChange = (event, newValue) => {
-//     if (newValue > prevValueRef.current) {
-//       setDirection('forward');
-//     } else if (newValue < prevValueRef.current) {
-//       setDirection('backward');
+// export default function CustomSolidColorSlider({
+//   width = 316,
+//   initialWt = 50,
+//   onChangeHandler,
+//   ruleObj = { isBlocker: true }
+// }) {
+//   const getInitialIndex = () => {
+//     if(ruleObj.isBlocker === true) {
+//       return {activeButton: 5, value: 100};
 //     }
-//     prevValueRef.current = newValue;
-//     setValue(newValue);
+//     return {
+//       activeButton: getIndexValueFromWeight(initialWt),
+//       value: initialWt,
+//     };
+//   };
+
+//   const [sliderValue, setSliderValue] = useState(getInitialIndex().activeButton);
+//   const [direction, setDirection] = useState('none');
+//   const prevRef = React.useRef(sliderValue);
+
+//   const handleChange = (e, newIdx) => {
+//     const dir = newIdx > prevRef.current ? 'forward' : 'backward';
+//     setDirection(dir);
+//     setSliderValue(newIdx);
+//     prevRef.current = newIdx;
+
+//     const newWeight = getValueForButton(newIdx);
+
+//     // Update localStorage
+//     const RuleDataInLC = JSON.parse(localStorage.getItem('RuleData')) || [];
+//     const updatedRuleData = RuleDataInLC.map(r =>
+//       r.id === ruleObj.id ? { ...r, weightage: newWeight } : r
+//     );
+//     localStorage.setItem('RuleData', JSON.stringify(updatedRuleData));
+
+//     // Notify parent
+//     onChangeHandler(updatedRuleData);
 //   };
 
 //   return (
 //     <Box
 //       sx={{
-//         width: width,        // dynamic width in px
-//         marginBlock: '20px',
+//         width,
+//         marginBlock: '0px',
 //         padding: '0 8px',
-//         position: 'relative',
-//         zIndex: 1,
-//         overflow: 'visible'
+//         position: 'relative'
 //       }}
 //     >
 //       <SolidColorSlider
-//         value={value}
+//         value={sliderValue}
 //         onChange={handleChange}
 //         direction={direction}
 //         step={1}
 //         marks={marks}
 //         min={1}
 //         max={5}
-//         valueLabelDisplay="off"
 //         disableSwap
+//         valueLabelDisplay="off"
+//         disabled={ruleObj.isBlocker}
 //       />
 //     </Box>
 //   );
 // }
-
-
-
-import React,{useState} from 'react';
+import React, { useState, useEffect } from 'react';
 import Box from '@mui/material/Box';
 import Slider from '@mui/material/Slider';
 import { styled } from '@mui/material/styles';
 
-// Create marks without labels
+// Create marks with labels
 const marks = [
-  { value: 1 },
-  { value: 2 },
-  { value: 3 },
-  { value: 4 },
-  { value: 5 }
+  { value: 1, label: 'OFF' },
+  { value: 2, label: 'LOW' },
+  { value: 3, label: 'MID' },
+  { value: 4, label: 'HIGH' },
+  { value: 5, label: 'MAX' }
 ];
 
 // Color mapping for different slider positions
@@ -178,8 +225,17 @@ const thumbColors = {
   1: '#CA1930',
   2: '#CA5419',
   3: '#DEAA1C',
-  4: '#34C759',
-  5: '#156E2D'
+  4: '#91D14D',
+  5: '#01AE4D'
+};
+
+// Label colors
+const labelColors = {
+  1: '#CA1930',
+  2: '#CA5419',
+  3: '#DEAA1B',
+  4: '#91D14D',
+  5: '#01AE4D'
 };
 
 const darkerColor = (hexColor, factor = 0.7) => {
@@ -209,12 +265,13 @@ const getValueForButton = (buttonNumber) => {
   const valueMap = { 1: 0, 2: 25, 3: 50, 4: 75, 5: 100 };
   return valueMap[buttonNumber] ?? 0;
 };
+
 const getIndexValueFromWeight = (weight) => {
   const idxMap = { 0: 1, 25: 2, 50: 3, 75: 4, 100: 5 };
   return idxMap[weight] ?? 1;
 };
 
-// Styled slider
+// Styled slider with conditional label visibility and reduced height
 const SolidColorSlider = styled(Slider, {
   shouldForwardProp: (prop) => prop !== 'direction'
 })(({ value, direction }) => {
@@ -232,8 +289,9 @@ const SolidColorSlider = styled(Slider, {
       : 'left 225ms cubic-bezier(0.4,0,0.2,1)';
 
   return {
-    height: 6,
-    padding: '13px 0',
+    height: 4,
+    padding: '8px 0',
+    marginBottom: '0px',
     '& .MuiSlider-rail': {
       height: 1,
       borderRadius: 0,
@@ -242,34 +300,53 @@ const SolidColorSlider = styled(Slider, {
       transform: 'translateY(-50%)'
     },
     '& .MuiSlider-track': {
-      height: 6,
-      borderRadius: 3,
+      height: 4,
+      borderRadius: 2,
       backgroundColor: currentColor,
       top: '50%',
       transform: 'translateY(-50%)',
       transition: trackTransition
     },
     '& .MuiSlider-thumb': {
-      height: 14,
-      width: 14,
+      height: 10,
+      width: 10,
       backgroundColor: currentColor,
-      border: `2px solid ${borderColor}`,
-      boxShadow: `0 0 0 3px ${shadowColor}`,
+      border: `1.5px solid ${borderColor}`,
+      boxShadow: `0 0 0 2px ${shadowColor}`,
       transition: `background-color 0ms,border-color 0ms,box-shadow 0ms,${thumbTransition}`,
       '&:hover, &.Mui-focusVisible, &.Mui-active': {
-        boxShadow: `0 0 0 3px ${shadowColor}`
+        boxShadow: `0 0 0 2px ${shadowColor}`
       }
     },
     '& .MuiSlider-mark': {
       backgroundColor: '#C0C5CB',
-      height: 6,
-      width: 6,
+      height: 4,
+      width: 4,
       borderRadius: '50%',
       top: '50%',
       transform: 'translateY(-50%)'
     },
     '& .MuiSlider-markActive': {
       backgroundColor: currentColor
+    },
+    // Hide all mark labels by default
+    '& .MuiSlider-markLabel': {
+      fontSize: '14px', 
+      fontWeight: 'bold',
+      fontStyle: 'italic',
+      top: '22px',
+      transform: 'translateX(-50%)',
+      opacity: 0,
+      transition: 'opacity 300ms',
+      '&[data-index="0"]': { color: labelColors[1] },
+      '&[data-index="1"]': { color: labelColors[2] },
+      '&[data-index="2"]': { color: labelColors[3] },
+      '&[data-index="3"]': { color: labelColors[4] },
+      '&[data-index="4"]': { color: labelColors[5] }
+    },
+    // Show only the label that corresponds to the current value
+    [`& .MuiSlider-markLabel[data-index="${value - 1}"]`]: {
+      opacity: 1
     }
   };
 });
@@ -278,50 +355,34 @@ export default function CustomSolidColorSlider({
   width = 316,
   initialWt = 50,
   onChangeHandler,
-  ruleObj = { isBlocker:true }
+  ruleObj = { isBlocker: true }
 }) {
-  
- 
-
-  const getInitialIndex = () =>
-  {
-    if(ruleObj.isBlocker===true)
-    {
-      return {activeButton:5 , value:100 };
+  // Use useMemo to compute the initial value, just like in the working code
+  const computedValue = React.useMemo(() => {
+    if (ruleObj.isBlocker === true) {
+      return 5; // Set to 5 for MAX when isBlocker is true
     }
+    return getIndexValueFromWeight(initialWt);
+  }, [ruleObj.isBlocker, initialWt]);
 
-    return {
-      activeButton: getIndexValueFromWeight(initialWt),
-      value: initialWt,
-    };
-  
-  }
-
-  const value = React.useMemo(getInitialIndex,[ruleObj]);
-  console.log(`ID ==> ${ruleObj.id} , value`,value)
+  // Set the state using the computed value
+  const [sliderValue, setSliderValue] = useState(computedValue);
   const [direction, setDirection] = useState('none');
-  const prevRef = React.useRef(value);
+  const prevRef = React.useRef(sliderValue);
 
-  // Sync on prop changes
-  // React.useEffect(() => {
-  //   if (ruleObj.Action === 1) {
-  //     setValue(5);
-  //     prevRef.current = 5;
-  //   } else {
-  //     const idx = getIndexValueFromWeight(initialWt);
-  //     if (idx !== prevRef.current) {
-  //       setValue(idx);
-  //       prevRef.current = idx;
-  //     }
-  //   }
-  // }, [initialWt, ruleObj.Action]);
+  // Add useEffect to update the slider value when ruleObj changes
+  useEffect(() => {
+    if (ruleObj.isBlocker === true) {
+      setSliderValue(5);
+    } else {
+      setSliderValue(getIndexValueFromWeight(initialWt));
+    }
+  }, [ruleObj.isBlocker, initialWt]);
 
   const handleChange = (e, newIdx) => {
-    console.log(`e -------------> `,e)
-    console.log(` newIdx ------------> `,newIdx)
     const dir = newIdx > prevRef.current ? 'forward' : 'backward';
     setDirection(dir);
-    // setValue({activeButton:newIdx , value : getValueForButton(newIdx)});
+    setSliderValue(newIdx);
     prevRef.current = newIdx;
 
     const newWeight = getValueForButton(newIdx);
@@ -341,13 +402,13 @@ export default function CustomSolidColorSlider({
     <Box
       sx={{
         width,
-        marginBlock: '20px',
+        marginBlock: '0px',
         padding: '0 8px',
         position: 'relative'
       }}
     >
       <SolidColorSlider
-        value={value.activeButton}
+        value={sliderValue}
         onChange={handleChange}
         direction={direction}
         step={1}
