@@ -1,7 +1,7 @@
 import { dataMapperInterface } from './datamapper.interface';
 import { DeviceIntelligenceDTO } from '../dto/deviceintelligence.dto';
 
-export class deviceIntelligence implements DataMapperInterface {
+export class deviceIntelligence implements dataMapperInterface {
   constructor() {}
   categoryName = 'deviceIntell';
 

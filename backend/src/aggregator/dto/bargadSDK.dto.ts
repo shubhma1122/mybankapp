@@ -1,7 +1,7 @@
 export interface bargadSdkDTO {
   private: boolean[];
   pinchZoomData: {}[];
-  screenResolution: string;
+  // screenResolution: string;
   total_no_pinch_zoom_event: number[];
   rtt: number[];
   osVersion: number[];
@@ -10,5 +10,5 @@ export interface bargadSdkDTO {
   audioDevices: {}[];
   htmlElemnts: {}[];
   mediaDevices: {}[];
-  doNotTrack: boolean[];
+  // doNotTrack: boolean[];
 }

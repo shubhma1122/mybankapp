@@ -1,7 +1,7 @@
 import { dataMapperInterface } from './datamapper.interface';
 import { CognitiveIntelligenceDTO } from '../dto/cognitiveintelligence.dto';
 
-export class cognativeIntell implements DataMapperInterface {
+export class cognativeIntell implements dataMapperInterface {
   constructor() {}
   categoryName = 'cognativeIntell';
 

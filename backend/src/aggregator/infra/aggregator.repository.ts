@@ -2,10 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { DrizzleService } from '../../db/drizzle.service';
 import { webDataAggregation } from '../../db/schema';
 import { AggregatorRepositoryInterface } from '../domain/aggregator.repository.interface';
-import {
-  AggregateEntity,
-  AggregateInsertEntity,
-} from '../domain/aggregate.entity';
+import { AggregateInsertEntity } from '../domain/aggregate.entity';
 
 @Injectable()
 export class AggregatorRepository implements AggregatorRepositoryInterface {

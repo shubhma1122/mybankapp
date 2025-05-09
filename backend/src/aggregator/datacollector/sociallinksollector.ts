@@ -15,6 +15,7 @@ import {
 } from '../dto/socialmedia.dto';
 
 @Injectable()
+//dataCollectorInterface => DataCollectorInterface
 export class SocialLinksCollector implements dataCollectorInterface {
   constructor(private readonly configService: ConfigService) {}
 
@@ -24,7 +25,7 @@ export class SocialLinksCollector implements dataCollectorInterface {
   ): Promise<any> {
     try {
       const { uniqueId, email, ip } = data;
-
+      // use axios and timeout and retry
       const response = await fetch(
         `https://socialscore.sl-int.team/api/v1/search/?api_key=${this.configService.get<string>('SOCIAL_LINKS_API_KEY')}&report=false`,
         {
@@ -46,7 +47,7 @@ export class SocialLinksCollector implements dataCollectorInterface {
 
       const responseData = await response.json();
       const { id } = responseData;
-
+      // TODO: on failure: queue request
       const resultResponse = await fetch(
         `https://socialscore.sl-int.team/api/v1/search/task/${id}?api_key=${this.configService.get<string>('SOCIAL_LINKS_API_KEY')}`,
       );
@@ -57,8 +58,8 @@ export class SocialLinksCollector implements dataCollectorInterface {
         );
       }
 
-      const socialLinkData = await resultResponse.json();
-
+      const socialLinkData: JSON = await resultResponse.json();
+      //change to JSON
       this.mapIdentitiesCategoryData(socialLinkData, aggregateData);
       this.mapSocialMediaDataCategoryData(socialLinkData, aggregateData);
 
@@ -320,7 +321,7 @@ export class SocialLinksCollector implements dataCollectorInterface {
     ) as ExtendedDataDto;
     const socialAppsData = extractFields(socialAppsFields) as SocialAppsDto;
     const linkedInData = extractFields(linkedInFields) as LinkedInDto;
-
+    //typo
     aggregateData.socilMedia = {
       extendedData: extendedData,
       socialApps: socialAppsData,

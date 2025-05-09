@@ -190,7 +190,8 @@ export class EventService {
         };
 
         event = await this.eventRepository.postEventData(data);
-
+        //send ip from formtime event
+        //SDK-Comment ::--
         if (eventName == 'formTime') {
           let data: onboardingUserDTO = {
             visitorId: createEventDto.visitorId,

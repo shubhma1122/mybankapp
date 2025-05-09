@@ -34,6 +34,7 @@ export const webDataAggregation = pgTable('web_data_aggregation', {
   sessionId: varchar('sessionId', { length: 255 }),
   identities: json('identitiesjson'),
   socialmedia: json('socialmediajson'),
+  bargadData: json('bargadDatajson'),
 });
 
 //
