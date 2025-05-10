@@ -38,6 +38,8 @@ export class AggregatorService {
 
       this.aggregateRepository.insertAggregatedData({
         uniqueId: onboardingUser.uniqueId,
+        visitorId: onboardingUser.visitorId,
+        sessionId: onboardingUser.sessionId,
         identities: aggregateData.identities,
         socialmedia: aggregateData.socilMedia,
         bargadData: aggregateData.bargadData,
