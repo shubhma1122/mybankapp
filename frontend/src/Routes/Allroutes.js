@@ -17,8 +17,8 @@ export default function Allroutes() {
   return (
     <Routes>
       {/* Public routes */}
-      <Route path="/login" element={<Login />} />
-      <Route path="/" element={<Form />} />
+      {/* <Route path="/login" element={<Login />} /> */}
+      <Route path="/" element={<Login />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
       {/* Protected routes */}
       <Route element={<ProtectedRoute />}>
