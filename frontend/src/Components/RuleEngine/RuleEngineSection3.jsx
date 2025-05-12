@@ -102,14 +102,18 @@ export default function RuleEngineSection3({
     }));
 
     try {
-      const response = await fetch("http://localhost:7000/update_rule", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ updates }),
-      });
+      const response = await fetch(
+        "http://localhost:8003/api/v1/updaterules/rule_configuration",
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updates),
+        }
+      );
       if (!response.ok) {
         throw new Error("Failed to update data");
       }
+      setData(updates);
       functionFetch();
       // fetchData();
     } catch (error) {
@@ -251,7 +255,13 @@ export default function RuleEngineSection3({
 
   const categoryBodyTemplate = (rowData) => {
     return (
-      <p style={{ fontWeight:"bold" ,  color: rowData.weightage === 0 ? "#ADA9A9" : "#666666" , fontSize:"14px" }}>
+      <p
+        style={{
+          fontWeight: "bold",
+          color: rowData.weightage === 0 ? "#ADA9A9" : "#666666",
+          fontSize: "14px",
+        }}
+      >
         {rowData.category}
       </p>
     );
@@ -259,7 +269,13 @@ export default function RuleEngineSection3({
 
   const IdentifierBodyTemplate = (rowData) => {
     return (
-      <p style={{ fontWeight:"bold" , color: rowData.weightage === 0 ? "#ADA9A9" : "#666666"  ,fontSize:"14px"}}>
+      <p
+        style={{
+          fontWeight: "bold",
+          color: rowData.weightage === 0 ? "#ADA9A9" : "#666666",
+          fontSize: "14px",
+        }}
+      >
         {rowData.identifier}
       </p>
     );
@@ -417,10 +433,10 @@ export default function RuleEngineSection3({
             height: 40,
             borderRadius: "10px",
             backgroundColor: "#364372",
-                borderRadius: "8px",
-                "&:hover": {
-                  bgcolor: "#3465C7", 
-                },
+            borderRadius: "8px",
+            "&:hover": {
+              bgcolor: "#3465C7",
+            },
           }}
         >
           Submit Changes
