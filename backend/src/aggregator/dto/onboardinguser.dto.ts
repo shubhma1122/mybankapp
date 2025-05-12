@@ -1,5 +1,7 @@
-export interface onboardingUserDTO{
-    uniqueId: string;
-    email: string;
-    ip: string;
+export interface OnboardingUserDto {
+  visitorId: string;
+  sessionId: string;
+  uniqueId: string;
+  email: string;
+  ip: string;
 }

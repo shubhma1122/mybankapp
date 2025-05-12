@@ -1,11 +1,11 @@
-import { DataMapperInterface } from '../domain/datamapper.interface';
-import { CognitiveIntelligenceDTO } from '../dto/cognitiveintelligence.dto';
+import { dataMapperInterface } from './datamapper.interface';
+import { CognitiveIntelligenceDto } from '../dto/cognitiveintelligence.dto';
 
-export class cognativeIntell implements DataMapperInterface {
+export class cognativeIntell implements dataMapperInterface {
   constructor() {}
   categoryName = 'cognativeIntell';
 
-  mapData(data: any): CognitiveIntelligenceDTO {
+  mapData(data: any): CognitiveIntelligenceDto {
     return {
       pinch_zoom_scale_min: 10,
       pinch_zoom_scale_max: 10,

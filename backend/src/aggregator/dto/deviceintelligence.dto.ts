@@ -1,4 +1,4 @@
-export interface DeviceIntelligenceDTO {
+export interface DeviceIntelligenceDto {
   private_session_enabled: boolean[]; // Yes = true
   rtt: number[];
   os_version: number[]; // Android <= 8.0

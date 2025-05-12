@@ -1,11 +1,11 @@
-import { DataMapperInterface } from '../domain/datamapper.interface';
-import { DeviceIntelligenceDTO } from '../dto/deviceintelligence.dto';
+import { dataMapperInterface } from './datamapper.interface';
+import { DeviceIntelligenceDto } from '../dto/deviceintelligence.dto';
 
-export class deviceIntelligence implements DataMapperInterface {
+export class deviceIntelligence implements dataMapperInterface {
   constructor() {}
   categoryName = 'deviceIntell';
 
-  mapData(data: Map<string, any[]>): DeviceIntelligenceDTO {
+  mapData(data: Map<string, any[]>): DeviceIntelligenceDto {
     let privatebrowserinfo: boolean[] = [];
     let rttvalue: number[] = [];
     let osversion: number[] = [];

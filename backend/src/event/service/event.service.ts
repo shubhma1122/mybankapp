@@ -52,7 +52,7 @@ import {
 } from '../dto/event.dto';
 import { CreateEventDTO } from '../dto/create-event.dto';
 import { AggregatorService } from '../../aggregator/service/aggregator.service';
-import { onboardingUserDTO } from '../../aggregator/dto/onboardinguser.dto';
+import { OnboardingUserDto } from '../../aggregator/dto/onboardinguser.dto';
 import { CreateEventEntity, EventEntity } from '../domain/events.entity';
 import { EventRepositoryInterface } from '../domain/events.repository.interface';
 
@@ -190,9 +190,12 @@ export class EventService {
         };
 
         event = await this.eventRepository.postEventData(data);
-
+        //send ip from formtime event
+        //SDK-Comment ::--
         if (eventName == 'formTime') {
-          let data: onboardingUserDTO = {
+          let data: OnboardingUserDto = {
+            visitorId: createEventDto.visitorId,
+            sessionId: createEventDto.sessionId,
             uniqueId: createEventDto.uniqueId,
             email: webMainWithoutInfo.email,
             ip: '',
@@ -212,9 +215,7 @@ export class EventService {
     }
   }
 
-  async getAllEventsByUniqueId(
-    data: onboardingUserDTO,
-  ): Promise<EventEntity[] | null> {
+  async getAllEventsByUniqueId(data: string): Promise<EventEntity[] | null> {
     return await this.eventRepository.getEventDataByUniqueId(data);
   }
 }

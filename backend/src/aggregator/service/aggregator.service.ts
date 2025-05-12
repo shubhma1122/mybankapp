@@ -1,13 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { socialLinks } from '../datacollector/sociallinks';
-import { dataCollectorInterface } from '../domain/datacollector.interface';
-import { onboardingUserDTO } from '../dto/onboardinguser.dto';
-import { DataMapperInterface } from '../domain/datamapper.interface';
-import { EventData } from '../datacollector/eventdata';
+import { DataCollectorInterface } from '../datacollector/datacollector.interface';
+import { OnboardingUserDto as onboardingUserDto } from '../dto/onboardinguser.dto';
 import { EventRepositoryInterface } from 'src/event/domain/events.repository.interface';
-import { Category1 } from '../datamapper/category1';
 import { AggregatorRepository } from '../infra/aggregator.repository';
-import { BargadSDK } from '../datamapper/bargadsdk';
+import { AggregateDto } from '../dto/aggregate.dto';
 
 @Injectable()
 export class AggregatorService {
@@ -15,114 +11,40 @@ export class AggregatorService {
     // private readonly aggregatorRepository: AggregatorRepository,
     @Inject('IEventsRepository')
     private readonly eventRepository: EventRepositoryInterface,
-    private readonly socialLinks: socialLinks,
-    private readonly eventData: EventData,
-    private readonly category1: Category1,
-    private readonly bargadSDK: BargadSDK,
+    @Inject('Collectors') private readonly collectors: DataCollectorInterface[],
+    //refer to interface
     private readonly aggregateRepository: AggregatorRepository,
   ) {}
 
-  async aggregate(data: any): Promise<void> {
+  //change DTO to Dto
+  //data => onboardingUser/tbd
+  async aggregate(onboardingUser: onboardingUserDto): Promise<void> {
+    const aggregateData = new AggregateDto();
+
     try {
-      // let eventData = await this.getEventData(data);
-      // let formattedData = this.dataFormatter(eventData);
-      // let ipaddress = this.getIp(eventData);
-      // data.ip = ipaddress;
+      console.log('onboardingUser', onboardingUser);
+      aggregateData.onboardingUser = onboardingUser;
 
-      // const finalData = new Map([
-      //   ...formattedData.entries(),
-      //   ...collectedData.entries(),
-      // ]);
-
-      // let mappedData = this.MapData(collectedData);
-
-      const collectedData = await this.dataCollector(data);
-      console.log('collectedData', collectedData);
-
-      const aggregatedResult = {};
-
-      const mappedData: DataMapperInterface[] = [
-        this.category1,
-        this.bargadSDK,
-      ];
-
-      for (const category of mappedData) {
-        const categoyName = category.categoryName;
-        const collecteCategorydData = await category.mapData(collectedData);
-        aggregatedResult[categoyName] = collecteCategorydData;
+      // await this.collectData(onboardingUser, aggregateData);
+      // add Promise.all() // done
+      // try {} catch (e) {} // done
+      try {
+        await Promise.all(
+          this.collectors.map((collector) => collector.getdata(aggregateData)),
+        );
+      } catch (e) {
+        console.error('Error while collecting data:', e);
       }
 
-      console.log('aggregatedREsult', aggregatedResult);
-      // this.aggregateRepository.insertAggregatedData(aggregatedResult);
+      this.aggregateRepository.insertAggregatedData({
+        uniqueId: onboardingUser.uniqueId,
+        identities: aggregateData.identities,
+        socialmedia: aggregateData.socilMedia,
+        bargadData: aggregateData.bargadData,
+        timestamp: new Date(),
+      });
     } catch (error) {
       console.error('Error in AggregatorService:', error);
     }
-  }
-
-  private async getEventData(data: any): Promise<any> {
-    try {
-      const result = await this.eventRepository.getEventDataByUniqueId(data); ///need to change to event repository
-      return result;
-    } catch (error) {
-      console.error('Error fetching event data:', error);
-    }
-  }
-
-  private getIp(eventData: any): any {
-    let ipData = eventData.filter((data: any) => {
-      if (data.name === 'ipData') {
-        return data.datapoints.globalIP;
-      }
-    });
-    return ipData[0].datapoints.globalIP;
-  }
-
-  private async dataCollector(
-    data: onboardingUserDTO,
-  ): Promise<Map<string, any[]>> {
-    const resultMap = new Map<string, any>();
-    const dataCollectors: dataCollectorInterface[] = [
-      this.socialLinks,
-      this.eventData,
-    ];
-
-    for (const collector of dataCollectors) {
-      const dataCollectorName = collector.dataCollectorName;
-      const collectedData = await collector.getdata(data);
-
-      // Append to the array
-      resultMap.set(dataCollectorName, collectedData);
-    }
-    return resultMap;
-  }
-
-  private dataFormatter(data: any[]): Map<string, any[]> {
-    const formattedData = new Map<string, any[]>();
-
-    data.forEach((item: any) => {
-      const current = formattedData.get(item.name) || [];
-      current.push(item.datapoints);
-      formattedData.set(item.name, current);
-    });
-    return formattedData;
-  }
-
-  private MapData(data: Map<string, any[]>): Map<string, any[]> {
-    const mappedData = new Map<string, any[]>();
-    const dataMapper: DataMapperInterface[] = [];
-    // const dataMappper = data.forEach((value, key) => {
-    //   if (key === 'formTime') {
-    //     const formTimeData = value.map((item) => {
-    //       return {
-    //         email: item.email,
-    //         ip: item.ip,
-    //       };
-    //     });
-    //     mappedData.set(key, formTimeData);
-    //   } else {
-    //     mappedData.set(key, value);
-    //   }
-    // });
-    return mappedData;
   }
 }

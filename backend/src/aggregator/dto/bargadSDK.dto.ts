@@ -1,4 +1,4 @@
-export interface bargadSdkDTO {
+export interface BargadSdkDto {
   private: boolean[];
   pinchZoomData: {}[];
   screenResolution: string;

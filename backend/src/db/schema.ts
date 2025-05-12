@@ -9,7 +9,8 @@ import {
   date,
   timestamp,
   bigint,
-  real, // ✅ Use real instead of float4
+  real,
+  jsonb, // ✅ Use real instead of float4
 } from 'drizzle-orm/pg-core';
 
 //
@@ -20,7 +21,7 @@ export const event = pgTable('event', {
   visitorId: varchar('visitorId', { length: 255 }),
   sessionId: varchar('sessionId', { length: 255 }),
   name: varchar('name', { length: 255 }), //eventname
-  datapoints: json('datapoints'), //json of event without eventname and timestamp
+  datapoints: jsonb('datapoints'), //json of event without eventname and timestamp
   timestamp: timestamp('created_at'), //tmestamp of event
 });
 
@@ -28,11 +29,13 @@ export const event = pgTable('event', {
 // TABLE: web_data_aggregation
 //
 export const webDataAggregation = pgTable('web_data_aggregation', {
-  uniqueId: varchar('uniqueId', { length: 255 }).primaryKey(),
-  timestamp: bigint('timestamp', { mode: 'number' }),
-  visitorId: varchar('visitorId', { length: 255 }),
-  sessionId: varchar('sessionId', { length: 255 }),
-  category1: json('category1json'),
+  uniqueId: varchar('uniqueId', { length: 50 }).primaryKey(),
+  timestamp: timestamp('created_at'),
+  visitorId: varchar('visitorId', { length: 100 }),
+  sessionId: varchar('sessionId', { length: 100 }),
+  identities: jsonb('identitiesjson'),
+  socialmedia: jsonb('socialmediajson'),
+  bargadData: jsonb('bargadDatajson'),
 });
 
 //
@@ -41,12 +44,15 @@ export const webDataAggregation = pgTable('web_data_aggregation', {
 export const allRules = pgTable('all_rules', {
   id: serial('id').primaryKey(),
   name: varchar('name', { length: 255 }),
+  description: text('description'),
   category: varchar('category', { length: 255 }),
-  range: integer('range'),
-  type: varchar('type', { length: 255 }),
-  score: integer('score'),
   identifier: varchar('identifier', { length: 255 }).default('default'),
-  action: boolean('action'),
+  weightage: integer('weightage'),
+  blocker: boolean('blocker'),
+  isEditable: boolean('isEditable'),
+  isDeleteable: boolean('isDeleteable'),
+  isBlocker: boolean('isBlocker'),
+  isEnabled: boolean('isEnabled'),
   file_name: varchar('file_name', { length: 255 }),
   function_name: varchar('function_name', { length: 255 }),
 });
