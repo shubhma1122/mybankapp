@@ -83,7 +83,7 @@ export default function RuleEngineSection3({
       // Check if any property in `update` differs from the corresponding `original` entry
       return Object.keys(update).some((key) => update[key] !== original[key]);
     });
-
+    
     // If there are no differences, skip the API call
     if (updates.length === 0) {
       // console.log("No changes detected. Skipping API call.");
@@ -125,7 +125,7 @@ export default function RuleEngineSection3({
 
   const handleToggleChange = (rowData) => {
     // rowData with updated/toggled rowData value
-    const updatedRowData = { ...rowData, isBlocker: !rowData.isBlocker };
+    const updatedRowData = { ...rowData, isBlocker: !rowData.isBlocker , weightage:100 };
 
     // Data from LocalStorage
     let DataFromLC = JSON.parse(localStorage.getItem("RuleData")) || [];
@@ -212,9 +212,9 @@ export default function RuleEngineSection3({
   };
 
   const onChangeHandler = (newData) => {
-    console.log(`State before Updation -->`, data);
+    // console.log(`State before Updation -->`, data);
     setData(newData);
-    console.log(`State after updation-->`, newData);
+    // console.log(`State after updation-->`, newData);
   };
 
   const actionBodyTemplate = (rowData) => (
@@ -276,8 +276,8 @@ export default function RuleEngineSection3({
   }, [toggle_Rule, data]);
 
   const tableData = useMemo(() => {
-    console.log(`searchTerm`, searchTerm);
-    console.log(`toggle_Rule.toggle_Rule`, toggle_Rule.toggle_Rule);
+    // console.log(`searchTerm`, searchTerm);
+    // console.log(`toggle_Rule.toggle_Rule`, toggle_Rule.toggle_Rule);
     if (searchTerm == "") {
       return toggle_Rule.toggle_Rule === "All rules" ? data : filteredRulesData;
     } else {
@@ -292,7 +292,7 @@ export default function RuleEngineSection3({
       }
     }
   }, [toggle_Rule.toggle_Rule, data, filteredRulesData, searchTerm]);
-  console.log(`tableData`, tableData);
+  // console.log(`tableData`, tableData);
 
   return (
     <Box>

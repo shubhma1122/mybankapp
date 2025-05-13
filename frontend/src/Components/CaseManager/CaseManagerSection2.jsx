@@ -14,7 +14,8 @@ import "primereact/resources/themes/saga-blue/theme.css";
 import "primereact/resources/primereact.min.css";
 import "primeicons/primeicons.css";
 import { styled } from "@mui/material/styles";
-
+import SliderTabButton from "../../Components/RuleEngine/TabSwitch"
+import {useSearchParams} from "react-router-dom";
 const Countdown = ({ endTime, status }) => {
 
   const [timeRemaining, setTimeRemaining] = useState("");
@@ -28,7 +29,6 @@ const Countdown = ({ endTime, status }) => {
       if (diff <= 0) {
         return "Expired";
       }
-
       const hours = Math.floor(diff / (1000 * 60 * 60));
       const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
       return `${hours}h ${minutes}m `;
@@ -55,18 +55,30 @@ const Countdown = ({ endTime, status }) => {
 export default function CaseManagerSection2() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [riskFilter, setRiskFilter] = useState("");
   const [casesData, setCasesData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
+  const [searchParams,setSearchParams]=useSearchParams();
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm);
+    }, 200);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchTerm]);
 
   const getQueryParams = () => {
-    const params = new URLSearchParams(window.location.search);
-    setRiskFilter(params.get("priority") || "");
-    setStatusFilter(params.get("status") || "");
+    const priority = searchParams.get("priority");
+    const status = searchParams.get("status");
+    setRiskFilter(priority || "");
+    setStatusFilter(status || "");
     return {
-      priority: params.get("priority") || "",
-      status: params.get("status") || "",
+      priority: priority || "",
+      status: status || "",
     };
   };
 
@@ -92,10 +104,10 @@ export default function CaseManagerSection2() {
   const renderRiskCategory = (rowData) => {
     const riskColors = {
       P1: "#76302E",
-      P2: "#F76561",
-      P3: "#F2E1A4",
-      P4: "#156E2D",
-      P5: "#98E3AB",
+      P2: "#FE0000",
+      P3: "#F7BA00",
+      P4: "#91D14D",
+      P5: "#01AE4D",
     };
     return (
       <Button
@@ -121,31 +133,54 @@ export default function CaseManagerSection2() {
     return date.toLocaleString();
   };
 
-  const handleSearchChange = (e) => {
-    setSearchTerm(e.target.value);
-    const searchValue = e.target.value.toLowerCase();
+  useEffect(() => {
+    const searchValue = debouncedSearchTerm.toLowerCase();
     const filtered = casesData.filter((item) =>
       Object.values(item).some((value) =>
         value?.toString().toLowerCase().includes(searchValue)
       )
     );
     setFilteredData(filtered);
+  }, [debouncedSearchTerm, casesData]);
+
+  const handleSearchChange = (e) => {
+    setSearchTerm(e.target.value);
   };
 
   const handleActionFilterChange = (e) => {
     const value = e.target.value;
     setStatusFilter(value);
-    const params = new URLSearchParams(window.location.search);
-    params.set("status", value);
-    navigate(`?${params.toString()}`);
+    setSearchParams((prev)=>
+    {
+      let params=new URLSearchParams(prev);
+      if(value==="")
+        {
+          params.delete("status");
+        }
+        else
+        {
+          params.set("status", value);
+        }
+      return params;
+    })
   };
 
   const handleRiskFilterChange = (e) => {
     const value = e.target.value;
     setRiskFilter(value);
-    const params = new URLSearchParams(window.location.search);
-    params.set("priority", value);
-    navigate(`?${params.toString()}`);
+    setSearchParams((prev)=>
+    {
+      let params=new URLSearchParams(prev);
+      if(value==="")
+      {
+        params.delete("priority");
+      }
+      else
+      {
+        params.set("priority", value);
+      }
+      return params;
+    })
   };
 
   const handleResetFilters = () => {
@@ -153,7 +188,7 @@ export default function CaseManagerSection2() {
     setRiskFilter("");
     setSearchTerm("");
     setFilteredData(casesData);
-    navigate("/caseManager");
+    setSearchParams({});
   };
 
   const handleRowClick = (e) => {
@@ -161,13 +196,29 @@ export default function CaseManagerSection2() {
   };
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div style={{ paddingInline: "30px" }}>
+      {
+        `
+        `
+      }
+        <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: "15px",
+        }}
+      >
+<SliderTabButton/>
+<p style={{fontSize:"12px"}}>Case Summary / Case List</p>
+      </div>
+      <p style={{fontSize:"36px" , fontWeight:"bold" , textAlign:"left"  , marginBlock:"0px"}}>Case Manager</p>
       <div
         style={{
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          marginBottom: "10px",
+          marginBottom: "15px",
         }}
       >
         <div
@@ -179,7 +230,7 @@ export default function CaseManagerSection2() {
           }}
           onClick={() => navigate("/caseSummary")}
         >
-          ← Back to summary page
+         
         </div>
 
         <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
@@ -253,8 +304,8 @@ export default function CaseManagerSection2() {
         value={filteredData}
         responsiveLayout="scroll"
         scrollable
-        scrollHeight="600px"
-        style={{ minHeight: "668px" }}
+        scrollHeight="44vh"
+        style={{ minHeight: "44vh" }}
         onRowClick={handleRowClick}
         paginator
         rows={10}
@@ -307,6 +358,6 @@ const StyledDataTable = styled(DataTable)(({ theme }) => ({
     transition: "background-color 0.2s ease-in-out",
   },
   "& .p-datatable-tbody > tr:hover": {
-    backgroundColor: "#f0f0f0", // Light grey color on hover
+    backgroundColor: "#f0f0f0",
   },
 }));
