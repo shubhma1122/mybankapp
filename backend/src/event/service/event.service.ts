@@ -3,10 +3,7 @@ import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DrizzleService } from '../../db/drizzle.service';
 import * as schema from '../../db/schema';
 
-import {
-  BadRequestException,
-  InternalServerErrorException,
-} from '@nestjs/common';
+import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import {
   AudioDevicesDto,
   BotRiskAnalysisDto,
@@ -34,8 +31,8 @@ import {
   NetInfoEventsDto,
   NumberOfCoresDto,
   OperatingSystemDto,
-  otpAttemptDto,
-  permissionsEnabledDto,
+  OtpAttemptDto,
+  PermissionsEnabledDto,
   PinchZoomEventsDto,
   PrintDialogEventsDto,
   PrivateBrowsingInfoDto,
@@ -72,8 +69,8 @@ const eventTypeHandlers = {
   printDialogEvents: (data: any) => data as PrintDialogEventsDto,
   browserPlugins: (data: any) => data as BrowserPluginsDto,
   pinchZoomEvents: (data: any) => data as PinchZoomEventsDto,
-  permissionsEnabled: (data: any) => data as permissionsEnabledDto,
-  otpAttempt: (data: any) => data as otpAttemptDto,
+  permissionsEnabled: (data: any) => data as PermissionsEnabledDto,
+  otpAttempt: (data: any) => data as OtpAttemptDto,
   mediaDevices: (data: any) => data as MediaDevicesDto,
   operatingSystem: (data: any) => data as OperatingSystemDto,
   screenOrientation: (data: any) => data as ScreenOrientationDto,
@@ -123,14 +120,8 @@ export class EventService {
   async createEvent(createEventDto: CreateEventDto): Promise<boolean> {
     let event: boolean = false;
     // Validate required fields
-    if (
-      !createEventDto.uniqueId ||
-      !createEventDto.visitorId ||
-      !createEventDto.sessionId
-    ) {
-      throw new BadRequestException(
-        'Missing required fields: uniqueId, visitorId, or sessionId',
-      );
+    if (!createEventDto.uniqueId || !createEventDto.visitorId || !createEventDto.sessionId) {
+      throw new BadRequestException('Missing required fields: uniqueId, visitorId, or sessionId');
     }
 
     try {
@@ -144,10 +135,7 @@ export class EventService {
         }
 
         // 3. Handle mediaDevices if present
-        if (
-          processedWebMain.eventName === 'mediaDevices' &&
-          createEventDto.mediaDevices
-        ) {
+        if (processedWebMain.eventName === 'mediaDevices' && createEventDto.mediaDevices) {
           processedWebMain.mediaDevices = createEventDto.mediaDevices;
         }
 
@@ -155,30 +143,20 @@ export class EventService {
           processedWebMain.fonts = createEventDto.fonts;
         }
 
-        if (
-          processedWebMain.eventName === 'pinchZoomEvents' &&
-          createEventDto.pinchZoomEvents
-        ) {
+        if (processedWebMain.eventName === 'pinchZoomEvents' && createEventDto.pinchZoomEvents) {
           processedWebMain.pinchZoomEvents = createEventDto.pinchZoomEvents;
         }
 
-        if (
-          processedWebMain.eventName === 'htmlElements' &&
-          createEventDto.htmlElements
-        ) {
+        if (processedWebMain.eventName === 'htmlElements' && createEventDto.htmlElements) {
           processedWebMain.htmlElements = createEventDto.htmlElements;
         }
 
-        if (
-          processedWebMain.eventName === 'audioDevices' &&
-          createEventDto.audioDevices
-        ) {
+        if (processedWebMain.eventName === 'audioDevices' && createEventDto.audioDevices) {
           processedWebMain.audioDevices = createEventDto.audioDevices;
         }
 
         // 4. Destructure the webMain object safely
-        const { eventName, timestamp, ...webMainWithoutInfo } =
-          processedWebMain;
+        const { eventName, timestamp, ...webMainWithoutInfo } = processedWebMain;
 
         const data: CreateEventEntity = {
           uniqueId: createEventDto.uniqueId,
@@ -215,9 +193,7 @@ export class EventService {
     }
   }
 
-  async getAllEvents(
-    onboardingUser: OnboardingUserDto,
-  ): Promise<EventEntity[] | null> {
+  async getAllEvents(onboardingUser: OnboardingUserDto): Promise<EventEntity[] | null> {
     return await this.eventRepository.getEventData(onboardingUser);
   }
 }

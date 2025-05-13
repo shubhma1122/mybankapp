@@ -230,7 +230,7 @@ export class PinchZoomEventsDto extends BaseEventDto {
   pinchZoomEvent: PinchZoomEvent[];
 }
 
-export class permissionsEnabledDto extends BaseEventDto {
+export class PermissionsEnabledDto extends BaseEventDto {
   @IsString()
   declare eventName: 'permissionsEnabled';
 
@@ -247,7 +247,7 @@ export class permissionsEnabledDto extends BaseEventDto {
   permissionsEnabledVideo: string;
 }
 
-export class otpAttemptDto extends BaseEventDto {
+export class OtpAttemptDto extends BaseEventDto {
   @IsString()
   declare eventName: 'otpAttempt';
 

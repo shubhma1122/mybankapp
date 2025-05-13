@@ -25,8 +25,8 @@ import {
   NetInfoEventsDto,
   NumberOfCoresDto,
   OperatingSystemDto,
-  otpAttemptDto,
-  permissionsEnabledDto,
+  OtpAttemptDto,
+  PermissionsEnabledDto,
   PinchZoomEventsDto,
   PrintDialogEventsDto,
   PrivateBrowsingInfoDto,
@@ -58,8 +58,8 @@ export type DataPointsDto =
   | PrintDialogEventsDto
   | BrowserPluginsDto
   | PinchZoomEventsDto
-  | permissionsEnabledDto
-  | otpAttemptDto
+  | PermissionsEnabledDto
+  | OtpAttemptDto
   | MediaDevicesDto
   | OperatingSystemDto
   | ScreenOrientationDto
