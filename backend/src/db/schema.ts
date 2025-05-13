@@ -8,21 +8,32 @@ import {
   text,
   date,
   timestamp,
-  bigint,
-  real, // ✅ Use real instead of float4
+  index,
+  real,
 } from 'drizzle-orm/pg-core';
 
 //
-// TABLE: main
+// TABLE: web_main
 //
-export const event = pgTable('event', {
-  uniqueId: varchar('uniqueId', { length: 255 }),
-  visitorId: varchar('visitorId', { length: 255 }),
-  sessionId: varchar('sessionId', { length: 255 }),
-  name: varchar('name', { length: 255 }), //eventname
-  datapoints: json('datapoints'), //json of event without eventname and timestamp
-  timestamp: timestamp('created_at'), //tmestamp of event
-});
+export const event = pgTable(
+  'event',
+  {
+    id: serial('id').primaryKey(),
+    uniqueId: varchar('uniqueId', { length: 255 }),
+    visitorId: varchar('visitorId', { length: 255 }),
+    sessionId: varchar('sessionId', { length: 255 }),
+    name: varchar('name', { length: 255 }),
+    datapoints: json('datapoints'),
+    timestamp: timestamp('created_at'),
+  },
+  (table) => ({
+    userSessionIndex: index('idx_user_event').on(
+      table.uniqueId,
+      table.visitorId,
+      table.sessionId,
+    ),
+  }),
+);
 
 //
 // TABLE: web_data_aggregation
@@ -142,6 +153,33 @@ export const caseSummaryInfo = pgTable('case_summary_info', {
 export const assigneeTable = pgTable('assignee', {
   id: serial('id').primaryKey(),
   assignee: varchar('assignee', { length: 255 }),
+});
+
+//
+// TABLE: user
+//
+export const users = pgTable('user', {
+  id: serial('id').primaryKey(),
+
+  username: varchar('username', { length: 255 }).notNull().unique(),
+
+  email: varchar('email', { length: 255 }).unique(),
+
+  password: varchar('password', { length: 255 }).notNull(),
+
+  // role: varchar('role', { length: 50 }).notNull().default('user'),
+
+  isActive: boolean('isActive').notNull().default(true),
+
+  lastLogin: timestamp('lastLogin', { withTimezone: true }),
+
+  createdAt: timestamp('createdAt', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+
+  updatedAt: timestamp('updatedAt', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 // import {
@@ -462,27 +500,3 @@ export const assigneeTable = pgTable('assignee', {
 //   wifiInterface: varchar('wifi_interface', { length: 255 }),
 //   wifiHardwareAddress: varchar('wifi_hardware_address', { length: 255 }),
 // });
-
-export const users = pgTable('user', {
-  id: serial('id').primaryKey(),
-
-  username: varchar('username', { length: 255 }).notNull().unique(),
-
-  email: varchar('email', { length: 255 }).unique(),
-
-  password: varchar('password', { length: 255 }).notNull(),
-
-  // role: varchar('role', { length: 50 }).notNull().default('user'),
-
-  isActive: boolean('isActive').notNull().default(true),
-
-  lastLogin: timestamp('lastLogin', { withTimezone: true }),
-
-  createdAt: timestamp('createdAt', { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-
-  updatedAt: timestamp('updatedAt', { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
