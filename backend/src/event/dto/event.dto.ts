@@ -10,7 +10,7 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
-export class BaseEventDTO {
+export class BaseEventDto {
   @IsString()
   declare eventName: string;
 
@@ -26,7 +26,7 @@ export class BaseEventDTO {
   timestamp: Date;
 }
 
-export class BotRiskAnalysisDTO extends BaseEventDTO {
+export class BotRiskAnalysisDto extends BaseEventDto {
   @IsString()
   declare eventName: 'botRiskAnalysis';
 
@@ -38,7 +38,7 @@ export class BotRiskAnalysisDTO extends BaseEventDTO {
   reasons: string[];
 }
 
-export class ScriptLoadedDTO extends BaseEventDTO {
+export class ScriptLoadedDto extends BaseEventDto {
   @IsString()
   declare eventName: 'scriptLoaded';
 
@@ -49,7 +49,7 @@ export class ScriptLoadedDTO extends BaseEventDTO {
   type: string;
 }
 
-export class GyroDataDTO extends BaseEventDTO {
+export class GyroDataDto extends BaseEventDto {
   @IsString()
   declare eventName: 'gyroData';
 
@@ -57,7 +57,7 @@ export class GyroDataDTO extends BaseEventDTO {
   nonZeroReadingCount: number;
 }
 
-export class LinearAccelerationDataDTO extends BaseEventDTO {
+export class LinearAccelerationDataDto extends BaseEventDto {
   @IsString()
   declare eventName: 'linearAccelerationData';
 
@@ -65,7 +65,7 @@ export class LinearAccelerationDataDTO extends BaseEventDTO {
   nonZeroReadingCount: number;
 }
 
-export class WindowEventsDTO extends BaseEventDTO {
+export class WindowEventsDto extends BaseEventDto {
   @IsString()
   declare eventName: 'windowEvents';
 
@@ -73,7 +73,7 @@ export class WindowEventsDTO extends BaseEventDTO {
   windowEventType: string;
 }
 
-export class UserAgentDTO extends BaseEventDTO {
+export class UserAgentDto extends BaseEventDto {
   @IsString()
   declare eventName: 'userAgent';
 
@@ -87,7 +87,7 @@ export class UserAgentDTO extends BaseEventDTO {
   deviceType: string;
 }
 
-export class TimeZoneDTO extends BaseEventDTO {
+export class TimeZoneDto extends BaseEventDto {
   @IsString()
   declare eventName: 'timeZone';
 
@@ -98,7 +98,7 @@ export class TimeZoneDTO extends BaseEventDTO {
   timeZoneOffset: number;
 }
 
-export class TouchEventsDTO extends BaseEventDTO {
+export class TouchEventsDto extends BaseEventDto {
   @IsString()
   declare eventName: 'touchEvents';
 
@@ -118,7 +118,7 @@ export class TouchEventsDTO extends BaseEventDTO {
   pressure: number;
 }
 
-export class TimeSpentReportDTO extends BaseEventDTO {
+export class TimeSpentReportDto extends BaseEventDto {
   @IsString()
   declare eventName: 'timeSpentReport';
 
@@ -126,7 +126,7 @@ export class TimeSpentReportDTO extends BaseEventDTO {
   timeSpentInSeconds: number;
 }
 
-export class TabEventsDTO extends BaseEventDTO {
+export class TabEventsDto extends BaseEventDto {
   @IsString()
   declare eventName: 'tabEvents';
 
@@ -135,7 +135,7 @@ export class TabEventsDTO extends BaseEventDTO {
   openTime?: Date;
 }
 
-export class SpecialKeyEventsDTO extends BaseEventDTO {
+export class SpecialKeyEventsDto extends BaseEventDto {
   @IsString()
   declare eventName: 'specialKeyEvents';
 
@@ -149,7 +149,7 @@ export class SpecialKeyEventsDTO extends BaseEventDTO {
   keyCode: string;
 }
 
-export class PrivateBrowsingInfoDTO extends BaseEventDTO {
+export class PrivateBrowsingInfoDto extends BaseEventDto {
   @IsString()
   declare eventName: 'privateBrowsingInfo';
 
@@ -160,7 +160,7 @@ export class PrivateBrowsingInfoDTO extends BaseEventDTO {
   browser: string;
 }
 
-export class PrintDialogEventsDTO extends BaseEventDTO {
+export class PrintDialogEventsDto extends BaseEventDto {
   @IsString()
   declare eventName: 'printDialogEvents';
 
@@ -171,7 +171,7 @@ export class PrintDialogEventsDTO extends BaseEventDTO {
   closed: Date;
 }
 
-export class BrowserPluginsDTO extends BaseEventDTO {
+export class BrowserPluginsDto extends BaseEventDto {
   @IsString()
   declare eventName: 'browserPlugins';
 
@@ -220,7 +220,7 @@ export class PinchZoomEvent {
   pinchDistance: number;
 }
 
-export class PinchZoomEventsDTO extends BaseEventDTO {
+export class PinchZoomEventsDto extends BaseEventDto {
   @IsString()
   declare eventName: 'pinchZoomEvents';
 
@@ -230,7 +230,7 @@ export class PinchZoomEventsDTO extends BaseEventDTO {
   pinchZoomEvent: PinchZoomEvent[];
 }
 
-export class permissionsEnabledDTO extends BaseEventDTO {
+export class permissionsEnabledDto extends BaseEventDto {
   @IsString()
   declare eventName: 'permissionsEnabled';
 
@@ -247,7 +247,7 @@ export class permissionsEnabledDTO extends BaseEventDTO {
   permissionsEnabledVideo: string;
 }
 
-export class otpAttemptDTO extends BaseEventDTO {
+export class otpAttemptDto extends BaseEventDto {
   @IsString()
   declare eventName: 'otpAttempt';
 
@@ -258,7 +258,7 @@ export class otpAttemptDTO extends BaseEventDTO {
   otpAttempts: number;
 }
 
-export class MediaDeviceDTO {
+export class MediaDeviceDto {
   @IsString()
   deviceId: string;
 
@@ -269,17 +269,17 @@ export class MediaDeviceDTO {
   label: string;
 }
 
-export class MediaDevicesDTO extends BaseEventDTO {
+export class MediaDevicesDto extends BaseEventDto {
   @IsString()
   declare eventName: 'mediaDevices';
 
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => MediaDeviceDTO)
-  mediaDevices: MediaDeviceDTO[];
+  @Type(() => MediaDeviceDto)
+  mediaDevices: MediaDeviceDto[];
 }
 
-export class OperatingSystemDTO extends BaseEventDTO {
+export class OperatingSystemDto extends BaseEventDto {
   @IsString()
   declare eventName: 'operatingSystem';
 
@@ -290,7 +290,7 @@ export class OperatingSystemDTO extends BaseEventDTO {
   osVersion: string;
 }
 
-export class ScreenOrientationDTO extends BaseEventDTO {
+export class ScreenOrientationDto extends BaseEventDto {
   @IsString()
   declare eventName: 'screenOrientation';
 
@@ -298,15 +298,15 @@ export class ScreenOrientationDTO extends BaseEventDTO {
   orientation: string;
 }
 
-export class NumberOfCoresDTO extends BaseEventDTO {
+export class NumberOfCoresDto extends BaseEventDto {
   @IsString()
   declare eventName: 'numberOfCores';
 
   @IsNumberString()
-  numberOfCores: number | string;
+  numberOfCores: number;
 }
 
-export class NetInfoEventsDTO extends BaseEventDTO {
+export class NetInfoEventsDto extends BaseEventDto {
   @IsString()
   declare eventName: 'netInfoEvents';
 
@@ -320,7 +320,7 @@ export class NetInfoEventsDTO extends BaseEventDTO {
   rtt: number;
 }
 
-export class LongPressEventsDTO extends BaseEventDTO {
+export class LongPressEventsDto extends BaseEventDto {
   @IsString()
   declare eventName: 'longPressEvents';
 
@@ -337,7 +337,7 @@ export class LongPressEventsDTO extends BaseEventDTO {
   screenY: number;
 }
 
-export class LocationDataDTO extends BaseEventDTO {
+export class LocationDataDto extends BaseEventDto {
   @IsString()
   declare eventName: 'locationData';
 
@@ -354,7 +354,7 @@ export class LocationDataDTO extends BaseEventDTO {
   locationDataLongitude?: number;
 }
 
-export class SessionStorageEventsDTO extends BaseEventDTO {
+export class SessionStorageEventsDto extends BaseEventDto {
   @IsString()
   declare eventName: 'sessionStorageEvents';
 
@@ -362,7 +362,7 @@ export class SessionStorageEventsDTO extends BaseEventDTO {
   storageKey: string;
 }
 
-export class LocalStorageEventsDTO extends BaseEventDTO {
+export class LocalStorageEventsDto extends BaseEventDto {
   @IsString()
   declare eventName: 'localStorageEvents';
 
@@ -370,7 +370,7 @@ export class LocalStorageEventsDTO extends BaseEventDTO {
   storageKey: string;
 }
 
-export class BrowserLanguagesDTO extends BaseEventDTO {
+export class BrowserLanguagesDto extends BaseEventDto {
   @IsString()
   declare eventName: 'browserLanguages';
 
@@ -379,7 +379,7 @@ export class BrowserLanguagesDTO extends BaseEventDTO {
   languages: string[];
 }
 
-export class IpDataDTO extends BaseEventDTO {
+export class IpDataDto extends BaseEventDto {
   @IsString()
   declare eventName: 'ipData';
 
@@ -387,7 +387,7 @@ export class IpDataDTO extends BaseEventDTO {
   globalIP: string;
 }
 
-export class GraphicCardDataDTO extends BaseEventDTO {
+export class GraphicCardDataDto extends BaseEventDto {
   @IsString()
   declare eventName: 'graphicCardData';
 
@@ -398,7 +398,7 @@ export class GraphicCardDataDTO extends BaseEventDTO {
   webGLVendorAndRenderer: string;
 }
 
-export class FormTimeDTO extends BaseEventDTO {
+export class FormTimeDto extends BaseEventDto {
   @IsString()
   declare eventName: 'formTime';
 
@@ -409,7 +409,7 @@ export class FormTimeDTO extends BaseEventDTO {
   formId: string;
 }
 
-export class DisplaySettingsDTO extends BaseEventDTO {
+export class DisplaySettingsDto extends BaseEventDto {
   @IsString()
   declare eventName: 'displaySettings';
 
@@ -423,7 +423,7 @@ export class DisplaySettingsDTO extends BaseEventDTO {
   displaySettingsColorDepth: string;
 }
 
-export class DeviceMemoryEventsDTO extends BaseEventDTO {
+export class DeviceMemoryEventsDto extends BaseEventDto {
   @IsString()
   declare eventName: 'deviceMemoryEvents';
 
@@ -431,7 +431,7 @@ export class DeviceMemoryEventsDTO extends BaseEventDTO {
   deviceMemory: number;
 }
 
-export class CookiesEnabledDTO extends BaseEventDTO {
+export class CookiesEnabledDto extends BaseEventDto {
   @IsString()
   declare eventName: 'cookiesEnabled';
 
@@ -439,7 +439,7 @@ export class CookiesEnabledDTO extends BaseEventDTO {
   cookies: string;
 }
 
-export class CanvasSupportedDTO extends BaseEventDTO {
+export class CanvasSupportedDto extends BaseEventDto {
   @IsString()
   declare eventName: 'canvasSupported';
 
@@ -447,7 +447,7 @@ export class CanvasSupportedDTO extends BaseEventDTO {
   canvasSupported: boolean;
 }
 
-export class MouseEventsDTO extends BaseEventDTO {
+export class MouseEventsDto extends BaseEventDto {
   @IsString()
   declare eventName: 'mouseEvents';
 
@@ -458,7 +458,7 @@ export class MouseEventsDTO extends BaseEventDTO {
   tagName: string;
 }
 
-export class KeyEventsDTO extends BaseEventDTO {
+export class KeyEventsDto extends BaseEventDto {
   @IsString()
   declare eventName: 'keyEvents';
 
@@ -475,7 +475,7 @@ export class KeyEventsDTO extends BaseEventDTO {
   keyCode: string;
 }
 
-export class DoNotTrackDTO extends BaseEventDTO {
+export class DoNotTrackDto extends BaseEventDto {
   @IsString()
   declare eventName: 'doNotTrack';
 
@@ -483,7 +483,7 @@ export class DoNotTrackDTO extends BaseEventDTO {
   doNotTrack: boolean;
 }
 
-export class ClipboardEventsDTO extends BaseEventDTO {
+export class ClipboardEventsDto extends BaseEventDto {
   @IsString()
   declare eventName: 'clipboardEvent';
 
@@ -491,7 +491,7 @@ export class ClipboardEventsDTO extends BaseEventDTO {
   value: string;
 }
 
-export class HtmlElementDTO {
+export class HtmlElementDto {
   @IsString()
   tagName: string;
 
@@ -505,7 +505,7 @@ export class HtmlElementDTO {
   src: string;
 }
 
-export class HtmlElementsDTO extends BaseEventDTO {
+export class HtmlElementsDto extends BaseEventDto {
   @IsString()
   declare eventName: 'htmlElements';
 
@@ -515,10 +515,10 @@ export class HtmlElementsDTO extends BaseEventDTO {
   @IsString()
   targetId: string;
 
-  htmlElements: HtmlElementDTO[];
+  htmlElements: HtmlElementDto[];
 }
 
-export class AudioDeviceDTO {
+export class AudioDeviceDto {
   @IsString()
   deviceId: string;
 
@@ -529,17 +529,17 @@ export class AudioDeviceDTO {
   groupId: string;
 }
 
-export class AudioDevicesDTO extends BaseEventDTO {
+export class AudioDevicesDto extends BaseEventDto {
   @IsString()
   declare eventName: 'audioDevices';
 
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => AudioDeviceDTO)
-  audioDevices: AudioDeviceDTO[];
+  @Type(() => AudioDeviceDto)
+  audioDevices: AudioDeviceDto[];
 }
 
-export class FontDTO {
+export class FontDto {
   @IsString()
   name: string;
 
@@ -556,12 +556,12 @@ export class FontDTO {
   unicodeRange: string;
 }
 
-export class FontsDTO extends BaseEventDTO {
+export class FontsDto extends BaseEventDto {
   @IsString()
   declare eventName: 'fonts';
 
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => FontDTO)
-  fonts: FontDTO[];
+  @Type(() => FontDto)
+  fonts: FontDto[];
 }

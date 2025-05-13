@@ -5,7 +5,7 @@ import { AggregatorRepository } from './infra/aggregator.repository';
 import { DatabaseModule } from '../db/db.module';
 import { EventModule } from '../event/event.module';
 import { SocialLinksCollector } from './datacollector/sociallinksollector';
-import { EventData } from './datacollector/eventdatacollector';
+import { EventDataCollector } from './datacollector/eventdatacollector';
 import { DataCollectorInterface } from './datacollector/datacollector.interface';
 
 //Change injection to useFactory
@@ -16,11 +16,11 @@ import { DataCollectorInterface } from './datacollector/datacollector.interface'
     AggregatorService,
     AggregatorRepository,
     SocialLinksCollector,
-    EventData,
+    EventDataCollector,
     {
       provide: 'Collectors',
       useFactory: (...collectors: DataCollectorInterface[]) => collectors,
-      inject: [SocialLinksCollector, EventData],
+      inject: [SocialLinksCollector, EventDataCollector],
     },
   ],
   exports: [AggregatorService, AggregatorRepository],
