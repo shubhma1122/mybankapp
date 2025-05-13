@@ -15,7 +15,6 @@ import {
 //
 // TABLE: web_main
 //
-
 export const event = pgTable(
   'event',
   {

@@ -1,211 +1,246 @@
-import SearchIcon from '@mui/icons-material/Search';
-import React, { useState, useMemo } from 'react';
-import { 
-  Button, 
-  Box, 
-  Popover, 
-  TextField, 
+import React, {
+  useState,
+  useLayoutEffect,
+  useMemo,
+  forwardRef
+} from 'react';
+import {
+  Button,
+  Box,
+  Popover,
+  TextField,
   InputAdornment,
-  Typography,
-  Divider
+  Typography
 } from '@mui/material';
+import SearchIcon from '@mui/icons-material/Search';
 
-const DropDownMenu = ({ remainingBtn = [], onSelectTab }) => {
-    const [anchorEl, setAnchorEl] = useState(null);
-    const [searchQuery, setSearchQuery] = useState('');
-    
-    const handleClick = (event) => {
-      setAnchorEl(event.currentTarget);
-    };
-  
-    const handleClose = () => {
-      setAnchorEl(null);
-    };
-  
-    const handleTabSelect = (tab) => {
-      if (onSelectTab) {
-        onSelectTab(tab);
-      }
-      handleClose();
-    };
-  
-    const filteredTabs = useMemo(() => {
-      return remainingBtn.filter(tab => 
-        tab.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }, [remainingBtn, searchQuery]);
-  
-    const open = Boolean(anchorEl);
-  
-    return (
-      <>
-        <Button
-          disableRipple
-          onClick={handleClick}
-          sx={{
-            fontWeight: 700,
-            fontSize: '14px',
-            padding: '5px 20px',
-            borderRadius: 0,
-            '&:hover': {
-              backgroundColor: 'transparent',
-            },
-            textTransform: 'none',
-            minWidth: 'auto',
-          }}
-        >
-          {remainingBtn.length} more...
-        </Button>
-  
-        <Popover
-          open={open}
-          anchorEl={anchorEl}
-          onClose={handleClose}
-          anchorOrigin={{
-            vertical: 'bottom',
-            horizontal: 'left',
-          }}
-          transformOrigin={{
-            vertical: 'top',
-            horizontal: 'left',
-          }}
-          PaperProps={{
-            sx: {
-              width: '208px',          // Updated from 370px to 208px
-              maxHeight: '368px',      // Updated from 208px to 368px
-              padding: '20px 10px',
-              borderRadius: '8px',
-              '&::-webkit-scrollbar': {
-                display: 'none',
-            },
-            }
-          }}
-        >
-          {/* Search Box */}
-          <Box mb={2}>
-            <TextField
-              fullWidth
-              size="small"
-              placeholder="Search rules..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon />
-                  </InputAdornment>
-                ),
-              }}
-            />
-          </Box>
-  
-          {/* Scrollable List with completely hidden scrollbar */}
-          <Box
-            sx={{
-              maxHeight: '290px',      // Adjusted to accommodate search box
-              overflowY: 'auto',       // Enable vertical scrolling
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '4px',
-              // Hide scrollbar for all browsers
-              // For WebKit browsers (Chrome, Safari, newer versions of Edge)
-              '&::-webkit-scrollbar': {
-                display: 'none',
-              },
-              // For Firefox
-              scrollbarWidth: 'none',
-              // For IE and older Edge
-              msOverflowStyle: 'none',
+// ─────────────────────────────────────────────────────────────────────────────
+// Helper to measure text width in px for a given font (caches one canvas)
+function measureTextWidth(text, font) {
+  const canvas =
+    measureTextWidth.canvas ||
+    (measureTextWidth.canvas = document.createElement('canvas'));
+  const ctx = canvas.getContext('2d');
+  ctx.font = font;
+  return ctx.measureText(text).width;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MUI DropDownMenu for overflow tabs
+function DropDownMenu({ items, onSelect ,  selectedRule }) {
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [query, setQuery] = useState('');
+
+  const open = Boolean(anchorEl);
+  const filtered = useMemo(
+    () =>
+      items.filter((t) =>
+        t.toLowerCase().includes(query.trim().toLowerCase())
+      ),
+    [items, query]
+  );
+
+  console.log(`===========>`,items.includes(selectedRule));
+
+  return (
+    <>
+      <Button
+        // disableRipple
+        onClick={(e) => setAnchorEl(e.currentTarget)}
+        sx={{
+          fontSize: '14px',
+          fontWeight: 700,
+          padding: '5px 20px',
+          textTransform: 'none',
+          border: '1px solid #ccc',
+          borderRadius: '5px',
+          minWidth: 'auto',
+          color:"#000",
+          borderBottom:items.includes(selectedRule) ? "3px solid #364372" : ""
+        }}
+      >
+        {items.length} more…
+      </Button>
+
+      <Popover
+        open={open}
+        anchorEl={anchorEl}
+        onClose={() => setAnchorEl(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+        PaperProps={{
+          sx: {
+            width: 240,
+            maxHeight: 300,
+            p: 1,
+            borderRadius: 1
+          }
+        }}
+      >
+        {/* Search field */}
+        <Box px={1} pb={1}>
+          <TextField
+            size="small"
+            fullWidth
+            placeholder="Search…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon fontSize="small" />
+                </InputAdornment>
+              )
             }}
-          >
-            {filteredTabs.length > 0 ? filteredTabs.map((tab) => (
+          />
+        </Box>
+
+        {/* List */}
+        <Box
+          sx={{
+            maxHeight: 220,
+            overflowY: 'auto',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 0.5
+          }}
+        >
+          {filtered.length > 0 ? (
+            filtered.map((tab) => (
               <Typography
                 key={tab}
-                onClick={() => handleTabSelect(tab)}
+                onClick={() => {
+                  onSelect(tab);
+                  setAnchorEl(null);
+                }}
                 sx={{
+                  px: 1,
+                  py: 0.5,
                   fontSize: '14px',
-                  padding: '8px 10px',
                   cursor: 'pointer',
-                  borderRadius: '5px',
-                  '&:hover': {
-                    backgroundColor: '#B5B7B9',
-                  },
+                  borderRadius: 1,
+                  '&:hover': { backgroundColor: '#f0f0f0' } ,
+                  borderBottom:tab===selectedRule ? "3px solid #364372" : "",
                 }}
               >
                 {tab}
               </Typography>
-            )) : <Typography>No Such Tabs</Typography>}
-          </Box>
-        </Popover>
-      </>
-    );
-  };
-  
-// export default DropDownMenu;
+            ))
+          ) : (
+            <Typography sx={{ px: 1, py: 0.5 }}>No results</Typography>
+          )}
+        </Box>
+      </Popover>
+    </>
+  );
+}
 
-function TabsOptionsBTN({ displayedRules, selectedRule, setSelectedRule, width, ruleChangeHandler }) {
-  let [selectedTab, setSelectedTab] = useState("All rules");
-  
-  // Will contain first 4 BTN that will get selected
-  let firstFourBtn = Array.from(new Set(["All rules", "Custom Rules" , selectedTab, ...displayedRules.slice(0, 4)])).slice(0, 4);
-  
-  // Will contain remaining buttons that are not part of firstFourBtn
-  let remainingBtn = displayedRules.filter((btn) => !firstFourBtn.includes(btn));
+// ─────────────────────────────────────────────────────────────────────────────
+// Main: OverflowTabs
+// Props:
+//   items       - array of strings
+//   containerRef- a ref attached to the parent <div>
+const OverflowTabs = forwardRef((
+  {
+    items,
+    selectedRule,
+    setSelectedRule,
+    selected_toggle_Rule,
+    ruleChangeHandler
+  },
+  containerRef
+) => {
+  // console.log(`items`,items)
+  // console.log(`selectedRule`,selectedRule)
+  // console.log(`setSelectedRule`,setSelectedRule)
+  // console.log(`selected_toggle_Rule`,selected_toggle_Rule)
+  // console.log(`ruleChangeHandler`,ruleChangeHandler)
+  // const items=items;
 
-// let remainingBtn=Array.from({length:50},()=>"fewfewf")
+  const FONT           = '14px Arial';
+  const PAD_INLINE     = 40;   // 20px left + 20px right
+  const MORE_BTN_SPACE = 100;  // reserve px for “X more…” button
 
-  const handleTabClick = (tab) => {
-    setSelectedTab(tab);
-    
-    // Update selectedRule if setSelectedRule is provided
-    if (setSelectedRule) {
-      setSelectedRule(tab);
+  const [width,   setWidth]   = useState(0);
+  const [visible, setVisible] = useState([]);
+  const [hidden,  setHidden]  = useState(items);
+
+  // 1) Observe width changes on the container
+  useLayoutEffect(() => {
+    if (!containerRef.current) return;
+    const ro = new ResizeObserver((entries) => {
+      for (let ent of entries) {
+        setWidth(ent.contentRect.width);
+      }
+    });
+    ro.observe(containerRef.current);
+    return () => ro.disconnect();
+  }, [containerRef]);
+
+  // 2) Recompute visible/hidden whenever items or width change
+  useLayoutEffect(() => {
+    if (width <= 0) return;
+
+    const wds = items.map((t) => measureTextWidth(t, FONT) + PAD_INLINE);
+    let used = 0, i = 0;
+    for (; i < wds.length; i++) {
+      if (used + wds[i] + MORE_BTN_SPACE > width) break;
+      used += wds[i];
     }
-    
-    // Call ruleChangeHandler if provided
-    if (ruleChangeHandler) {
-      ruleChangeHandler(tab);
-    }
+
+    setVisible(items.slice(0, i));
+    setHidden(items.slice(i));
+  }, [items, width]);
+
+  // unified click handler
+  const handleSelect = (tab) => {
+    if (setSelectedRule)          setSelectedRule(tab);
+    if (selected_toggle_Rule)     selected_toggle_Rule(tab);
+    if (ruleChangeHandler)        ruleChangeHandler(tab);
   };
 
+  // 3) Render flex row of visible tabs + overflow
   return (
-    <Box 
-      display="flex" 
-      flexDirection="row"
-      width={width || '100%'}
-      
+    <Box
+      ref={containerRef}
+      sx={{ display: 'flex', alignItems: 'center', overflow: 'hidden' }}
     >
-      {firstFourBtn.map((tab) => (
-        <Button
-          key={tab}
-          onClick={() => handleTabClick(tab)}
-          disableRipple
-          sx={{
-            fontWeight: 700,
-            fontSize: '14px',
-            padding: '5px 20px',
-            borderRadius: 0,
-            borderBottom: selectedTab === tab ? '3px solid #11AF22' : 'none',
-            color: selectedTab === tab ? '#11AF22' : 'inherit',
-            '&:hover': {
-              backgroundColor: 'transparent',
-            },
-            textTransform: 'none',
-            width: "fit-content"
-          }}
-        >
-          {tab}
-        </Button>
-      ))}
-      
-      {remainingBtn.length > 0 && (
-        <DropDownMenu 
-          remainingBtn={remainingBtn} 
-          onSelectTab={handleTabClick}
+      {visible.map((tab) => {
+        const isSel = tab === selectedRule;
+        return (
+          <Button
+            key={tab}
+            disableRipple
+            onClick={() => handleSelect(tab)}
+            sx={{
+              color: isSel ? '#364372' : '#B5B7B9',
+              borderBottom: isSel ? "3px solid #364372" : "",
+              fontSize: '14px',
+              fontWeight: isSel ? 700 : 400,
+              px: 2,
+              py: 0.5,
+              textTransform: 'none',
+              borderRadius: '5px',
+              mr: 0.5,
+              whiteSpace: 'nowrap'
+            }}
+          >
+            {tab}
+          </Button>
+        );
+      })}
+
+      {hidden.length > 0 && (
+        <DropDownMenu
+          items={hidden}
+          selectedRule={selectedRule}
+          onSelect={handleSelect}
+
         />
       )}
     </Box>
   );
-}
+});
 
-export default TabsOptionsBTN;
+export default OverflowTabs;

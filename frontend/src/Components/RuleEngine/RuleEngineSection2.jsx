@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef , useMemo } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import {
   Box,
   TextField,
@@ -25,9 +25,15 @@ import DownloadIcon from "@mui/icons-material/Download";
 import RuleEngineSection3 from "./RuleEngineSection3";
 import ScrollableRuleButtons from "./ScrollableRuleButtons";
 import TabsOptionsBTN from "./TabsOptionsBTN";
+import SearchBox from "./SearchBox";
 
-export default function RuleEngineSection2({ functionFetch , data=[] , setData}) {
+export default function RuleEngineSection2({
+  functionFetch,
+  data = [],
+  setData,
+}) {
   // console.log("selected_toggle_Rule",data.selected_toggle_Rule)
+  const parentContainerForTabs = useRef(null);
   const [showMore, setShowMore] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [openDialog, setOpenDialog] = useState(false);
@@ -43,15 +49,20 @@ export default function RuleEngineSection2({ functionFetch , data=[] , setData})
   //   "Dark Web Rules",
   //   "Custom Rules",
   // ]);
-  const rules=useMemo(()=>
-  {
-    return data?.reduce((acc,elem,index)=>acc.concat(elem.category),[]);
-  },[data])
+  const rules = useMemo(() => {
+    return Array.from(
+      new Set(
+        ["All rules"].concat(
+          data?.reduce((acc, elem, index) => acc.concat(elem.category), [])
+        )
+      )
+    );
+  }, [data]);
 
   const [selectedRule, setSelectedRule] = useState("All rules");
   const [maxDisplayCount, setMaxDisplayCount] = useState(6);
   const [ruleData, setRuleData] = useState({
-   name: "",
+    name: "",
     description: "",
     category: "",
     identifier: "",
@@ -62,7 +73,7 @@ export default function RuleEngineSection2({ functionFetch , data=[] , setData})
     isBlocker: false,
     isEnabled: true,
     fileName: "",
-    functionName: ""
+    functionName: "",
   });
   const [whitelistedHosts, setWhitelistedHosts] = useState([]);
   const [openSnackbar, setOpenSnackbar] = useState(false);
@@ -77,7 +88,6 @@ export default function RuleEngineSection2({ functionFetch , data=[] , setData})
   // };
 
   const handleAddRule = async () => {
-    
     const {
       name,
       category,
@@ -172,15 +182,11 @@ export default function RuleEngineSection2({ functionFetch , data=[] , setData})
     ? filteredRules
     : filteredRules.slice(0, maxDisplayCount);
 
-  
-    const ruleChangeHandler=(rule)=>
-    {
-      selected_toggle_Rule(rule);
-      console.log(`rule selcted`,rule)
-      setSelectedRule(rule);
-    }
-
-
+  const ruleChangeHandler = (rule) => {
+    selected_toggle_Rule(rule);
+    console.log(`rule selcted`, rule);
+    setSelectedRule(rule);
+  };
 
   const updateDisplayCount = () => {
     const width = window.innerWidth;
@@ -196,14 +202,14 @@ export default function RuleEngineSection2({ functionFetch , data=[] , setData})
   };
 
   useEffect(() => {
-    async function fetchWhitelistedHosts() {
-      const response = await fetch(
-        "http://localhost:7000/get_whitelisted_hosts"
-      );
-      const data = await response.json();
-      setWhitelistedHosts(data);
-    }
-    fetchWhitelistedHosts();
+    // async function fetchWhitelistedHosts() {
+    //   const response = await fetch(
+    //     "http://localhost:7000/get_whitelisted_hosts"
+    //   );
+    //   const data = await response.json();
+    //   setWhitelistedHosts(data);
+    // }
+    // fetchWhitelistedHosts();
     updateDisplayCount();
     window.addEventListener("resize", updateDisplayCount);
 
@@ -212,22 +218,22 @@ export default function RuleEngineSection2({ functionFetch , data=[] , setData})
     };
   }, [ruleData]);
 
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target) &&
-        !searchTerm
-      ) {
-        setIsOpen(false);
-      }
-    };
+  // useEffect(() => {
+  //   const handleClickOutside = (event) => {
+  //     if (
+  //       containerRef.current &&
+  //       !containerRef.current.contains(event.target) &&
+  //       !searchTerm
+  //     ) {
+  //       setIsOpen(false);
+  //     }
+  //   };
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [searchTerm]);
+  //   document.addEventListener("mousedown", handleClickOutside);
+  //   return () => {
+  //     document.removeEventListener("mousedown", handleClickOutside);
+  //   };
+  // }, [searchTerm]);
 
   useEffect(() => {
     if (openDialog && inputRef.current) {
@@ -241,26 +247,31 @@ export default function RuleEngineSection2({ functionFetch , data=[] , setData})
         sx={{
           padding: 2,
           backgroundColor: "#ffffff",
-          borderRadius: "20px 20px 0 0",
-          boxShadow: 1,
+          // borderRadius: "20px 20px 0 0",
         }}
       >
         {/* Main Stack for Tabs and Button */}
         <Stack
           direction="row"
-          justifyContent="space-between"
           alignItems="center"
-          flexWrap="wrap"
+          flexWrap="nowrap"
+          // backgroundColor="red"
         >
           {/* Left Side: Search and Rules */}
           <Stack
             direction="row"
             spacing={1}
             alignItems="center"
-            flexWrap="wrap"
+            flexWrap="nowrap"
             marginBottom="5px"
+            sx={{ flexGrow: 1 }}
           >
-            <Stack direction="row" spacing={0.5} flexWrap="wrap">
+            <div
+              ref={parentContainerForTabs}
+              style={{ flexGrow: 1, marginRight: "15px" }}
+            >
+              {/* <div ref={parentContainerForTabs} style={{ flexGrow: 1, background:"blue", marginRight:"15px"}}> */}
+              {/* <Stack direction="row" spacing={0.5} flexWrap="wrap"> */}
               {/* {displayedRules.map((rule, index) => (
                 <Button
                   key={index}
@@ -293,13 +304,20 @@ export default function RuleEngineSection2({ functionFetch , data=[] , setData})
               width={440}
               ruleChangeHandler={ruleChangeHandler} /> */}
 
-              <TabsOptionsBTN 
+              {/* <TabsOptionsBTN 
               displayedRules={filteredRules}
               selectedRule={selectedRule}
               setSelectedRule={setSelectedRule}
               selected_toggle_Rule={selected_toggle_Rule}
-         
               ruleChangeHandler={ruleChangeHandler} 
+              /> */}
+              <TabsOptionsBTN
+                items={rules}
+                ref={parentContainerForTabs}
+                selectedRule={selectedRule}
+                setSelectedRule={setSelectedRule}
+                selected_toggle_Rule={selected_toggle_Rule}
+                ruleChangeHandler={ruleChangeHandler}
               />
 
               {/* {filteredRules.length > maxDisplayCount && (
@@ -318,107 +336,47 @@ export default function RuleEngineSection2({ functionFetch , data=[] , setData})
                   {showMore ? "...Less" : "...More"}
                 </Button>
               )} */}
-            </Stack>
+              {/* </Stack> */}
+            </div>
           </Stack>
 
           {/* Right Side: Generate Report Button */}
           <Box
             sx={{
               display: "flex",
-              justifyContent: "flex-end", // Align the box to the right of the parent
+              // justifyContent: "flex-end", // Align the box to the right of the parent
               alignItems: "center", // Center align items inside vertically
               gap: 2, // Add a gap between the child components inside the box
-              marginRight: "20px", // Add a little space to the right of the parent box
+              marginRight: "0px", // Add a little space to the right of the parent box
               marginBottom: "5px",
             }}
           >
-            <Box
-              ref={containerRef}
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                position: "relative",
-              }}
-            >
-              {/* Icon Button to open the search box */}
-              {!isOpen ? (
-                <IconButton
-                  onClick={() => setIsOpen(true)} // Open the search box on click
-                  sx={{
-                    borderRadius: "50%",
-                    // backgroundColor: "#f0f0f0",
-                    "&:hover": {
-                      backgroundColor: "#e6e6e6",
-                    },
-                  }}
-                >
-                  <SearchIcon />
-                </IconButton>
-              ) : (
-                <Box
-                  sx={{
-                    width: isOpen ? "200px" : "0px", // Animate width of the container
-                    transition: "width 0.3s ease-in-out", // Animate the container width
-                    overflow: "hidden",
-                  }}
-                >
-                  <TextField
-                    variant="outlined"
-                    placeholder="Search Rule"
-                    size="small"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    autoFocus
-                    InputProps={{
-                      startAdornment: <SearchIcon sx={{ marginRight: 1 }} />,
-                    }}
-                    sx={{
-                      width: isOpen ? "200px" : "0px", // Animate width (opens and closes the search field)
-                      opacity: isOpen ? 1 : 0, // Fade effect for the search input
-                      transition:
-                        "width 0.3s ease-in-out, opacity 0.3s ease-in-out", // Apply transition for both width and opacity
-                      borderRadius: "20px", // Add border radius of 20px
-                      "& .MuiOutlinedInput-root": {
-                        border: "1px solid grey", // Default border for left, right, top, and bottom
-                        borderRadius: "20px", // Ensure border-radius of the input field
-                        "& .MuiOutlinedInput-notchedOutline": {
-                          borderColor: "grey", // Default grey border color
-                        },
-                        "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                          borderColor: "grey", // Keep grey border color when focused
-                          borderWidth: "0px", // Keep consistent border width when focused
-                        },
-                        "&:hover .MuiOutlinedInput-notchedOutline": {
-                          borderColor: "grey", // Grey border on hover
-                        },
-                      },
-                      // Optional: Removing default blue focus border on `TextField`
-                      "& .MuiOutlinedInput-notchedOutline": {
-                        borderColor: "transparent", // Remove default blue border
-                      },
-                    }}
-                  />
-                </Box>
-              )}
-            </Box>
+            <SearchBox setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
             <Button
               variant="outlined"
+              disabled={true} // use boolean, not string
               onClick={() => setOpenDialog(true)}
               sx={{
                 border: "none",
-                color: "#ffffff",
+                height: "32px",
+                color: "white", // base text color
                 fontSize: "15px",
-                fontWeight: "600",
+                fontWeight: 600,
                 lineHeight: "21px",
-                padding: "10px",
-                paddingLeft: "15px",
-                backgroundColor: "#156E2D",
+                px: 2,
+                py: 1,
+                backgroundColor: "#364372",
                 borderRadius: "8px",
                 "&:hover": {
-                  bgcolor: "#135A24", // Slightly darker green on hover
+                  bgcolor: "#3465C7",
+                },
+                "&.Mui-disabled": {
+                  // target the disabled state
+                  color: "white", // preserve text color
+                  opacity: 0.5, // fade the button
+                  backgroundColor: "#364372", // (optionally lock bg)
                 },
               }}
-              // startIcon={"+"}
             >
               Add Rule
             </Button>
@@ -985,7 +943,7 @@ export default function RuleEngineSection2({ functionFetch , data=[] , setData})
         </Alert>
       </Snackbar>
       <RuleEngineSection3
-        data={data} 
+        data={data}
         setData={setData}
         toggle_Rule={{ toggle_Rule }}
         functionFetch={functionFetch}

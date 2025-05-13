@@ -1,22 +1,26 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
-import { Box, Button, Switch, Snackbar, Alert, IconButton } from "@mui/material";
-import DownloadIcon from "@mui/icons-material/Download";
-import WeightageComponent from "../../Components/RuleEngine/RuleEngineWeightageButton";
+import {
+  Box,
+  Button,
+  Switch,
+  Snackbar,
+  Alert,
+  IconButton,
+} from "@mui/material";
 import WeightageTextUI from "../../Components/RuleEngine/WeightageTextUI";
 import { styled } from "@mui/material/styles";
 import deleteIcon from "../../Assests/deleteIcon.svg";
 import editIcon from "../../Assests/editIcon.svg";
-import Slider from "../Slider"
-import infoIcon from "../../Assests/infoIcon.svg"
+import Slider from "../Slider";
+import infoIcon from "../../Assests/infoIcon.svg";
 import InfoComp from "./InfoComp";
 
 const SmallIconButton = styled(IconButton)({
   width: 22,
   height: 22,
   padding: 0,
-  // ensure the SVG or IMG inside fills the button
   "& img": {
     width: "100%",
     height: "100%",
@@ -119,11 +123,6 @@ export default function RuleEngineSection3({
   //   textAlign: "left",
   // };
 
-  const filteredRulesData = useMemo(() => {
-    // implement filtering logic here
-    return data;
-  }, [toggle_Rule, data]);
-
   const handleToggleChange = (rowData) => {
     // rowData with updated/toggled rowData value
     const updatedRowData = { ...rowData, isBlocker: !rowData.isBlocker };
@@ -167,14 +166,14 @@ export default function RuleEngineSection3({
     //   console.log("Toggled:", data);
     //   // Add your logic to update the state based on the toggle
     // };
-  
+
     return (
       <Switch
         // If rowData.blocker is true, switch is NOT disabled (i.e., enabled).
         // If rowData.blocker is false, switch IS disabled.
-        disabled={rowData.blocker==false}
-        checked={rowData.blocker==true ? rowData.isBlocker  : false} // This condition remains as per your original code
-        onChange={()=>handleToggleChange(rowData)}
+        disabled={rowData.blocker == false}
+        checked={rowData.blocker == true ? rowData.isBlocker : false} // This condition remains as per your original code
+        onChange={() => handleToggleChange(rowData)}
         sx={{
           "& .MuiSwitch-switchBase.Mui-checked": { color: "#7F0717" },
           "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
@@ -182,8 +181,8 @@ export default function RuleEngineSection3({
           },
           // Optional: Style for disabled state if needed, though MUI handles this
           "& .Mui-disabled": {
-              // Custom styles for disabled switch if desired
-          }
+            // Custom styles for disabled switch if desired
+          },
         }}
       />
     );
@@ -227,16 +226,16 @@ export default function RuleEngineSection3({
     //   onChangeHandler={onChangeHandler}
     // />
     <Slider
-    initialWt={rowData.weightage}
-    ruleObj={rowData}
-    onChangeHandler={onChangeHandler}
+      initialWt={rowData.weightage}
+      ruleObj={rowData}
+      onChangeHandler={onChangeHandler}
     />
   );
-
   const cellStyle = {
-    padding: "8px",
-    margin: "2px",
+    paddingInline: "8px",
+    margin: "0px",
     textAlign: "left",
+    height:"38px",
   };
 
   const headerStyle = {
@@ -248,7 +247,7 @@ export default function RuleEngineSection3({
 
   const categoryBodyTemplate = (rowData) => {
     return (
-      <p style={{ color: rowData.weightage === 0 ? "#ADA9A9" : "#666666" }}>
+      <p style={{ fontWeight:"bold" ,  color: rowData.weightage === 0 ? "#ADA9A9" : "#666666" , fontSize:"14px" }}>
         {rowData.category}
       </p>
     );
@@ -256,38 +255,90 @@ export default function RuleEngineSection3({
 
   const IdentifierBodyTemplate = (rowData) => {
     return (
-      <p style={{ color: rowData.weightage === 0 ? "#ADA9A9" : "#666666" }}>
+      <p style={{ fontWeight:"bold" , color: rowData.weightage === 0 ? "#ADA9A9" : "#666666"  ,fontSize:"14px"}}>
         {rowData.identifier}
       </p>
     );
   };
 
   const NameBodyTemplate = (rowData) => {
-    return (
-     <InfoComp rowData={rowData} infoIconSrc={infoIcon} />
-    );
+    return <InfoComp rowData={rowData} infoIconSrc={infoIcon} />;
   };
+
+  const filteredRulesData = useMemo(() => {
+    if (toggle_Rule.toggle_Rule === "All rules") {
+      return data;
+    }
+    return data.filter(
+      (elem) =>
+        elem.category.toLowerCase() === toggle_Rule.toggle_Rule.toLowerCase()
+    );
+  }, [toggle_Rule, data]);
+
+  const tableData = useMemo(() => {
+    console.log(`searchTerm`, searchTerm);
+    console.log(`toggle_Rule.toggle_Rule`, toggle_Rule.toggle_Rule);
+    if (searchTerm == "") {
+      return toggle_Rule.toggle_Rule === "All rules" ? data : filteredRulesData;
+    } else {
+      if (toggle_Rule.toggle_Rule === "All rules") {
+        return data.filter((elem) =>
+          elem.name.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+      } else {
+        return filteredRulesData.filter((elem) =>
+          elem.name.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+      }
+    }
+  }, [toggle_Rule.toggle_Rule, data, filteredRulesData, searchTerm]);
+  console.log(`tableData`, tableData);
 
   return (
     <Box>
-      <Box sx={{ padding: 2, backgroundColor: "#ffffff", boxShadow: 1  , paddingBlock:"10px" , paddingInline:"30px"}}>
+      <Box
+        sx={{
+          padding: 0,
+          backgroundColor: "#ffffff",
+          paddingBottom: "10px",
+        }}
+      >
         <style>
           {`
-            .p-datatable .p-column-header-content {
-              display: flex;
-              justify-content: flex-start;
-            }
-          `}
+    .p-datatable .p-column-header-content {
+      display: flex;
+      justify-content: flex-start;
+    }
+    
+    /* Add these styles to reduce row spacing */
+    .compressed-table .p-datatable-tbody > tr > td {
+      padding-top: 0px;
+      padding-bottom: 0px;
+    }
+    
+    .compressed-row {
+      height: auto;
+      line-height: 1;
+    }
+
+     .p-datatable .p-datatable-tbody > tr {
+      height: 38px !important;
+    }
+
+    .css-1344c0x
+    {
+    box-shadow:"";
+    }
+
+  `}
         </style>
+
         <DataTable
-          value={
-            toggle_Rule.toggle_Rule === "All rules" ? data : filteredRulesData
-          }
+          value={tableData}
           paginator={false}
-          // showGridlines={true}
           showGridlines={false}
           scrollable
-          scrollHeight="420px"
+          scrollHeight="47vh"
           editingRows={editingRows}
           onRowEditChange={(e) => setEditingRows(e.data)}
           editMode="cell"
@@ -296,13 +347,15 @@ export default function RuleEngineSection3({
             borderCollapse: "separate",
             borderSpacing: "0px",
             border: "0px",
-            minHeight: "420px",
+            minHeight: "47vh",
           }}
+          // Add these properties
+          rowClassName={() => "compressed-row"}
+          className="compressed-table"
         >
           <Column
             field="category"
             header="Category"
-            
             style={cellStyle}
             headerStyle={headerStyle}
             body={categoryBodyTemplate}
@@ -349,10 +402,11 @@ export default function RuleEngineSection3({
         sx={{
           display: "flex",
           justifyContent: "center",
+          alignItems:"center",
           padding: 2,
           backgroundColor: "#ffffff",
-          borderRadius: "0 0 20px 20px",
-          boxShadow: 1,
+          height:"5.5vh",
+          padding:0
         }}
       >
         <Button
@@ -365,13 +419,13 @@ export default function RuleEngineSection3({
             lineHeight: "21px",
             bgcolor: "#156E2D",
             ml: 2,
-            height: 40,
+            height: "32px",
             borderRadius: "10px",
-            // "&:hover": {
-            //   color: "white",
-            //   bgcolor: "green",
-            //   border: "2px solid white",
-            // },
+            backgroundColor: "#364372",
+                borderRadius: "8px",
+                "&:hover": {
+                  bgcolor: "#3465C7", 
+                },
           }}
         >
           Submit Changes
