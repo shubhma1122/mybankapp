@@ -246,6 +246,7 @@ export default function RuleEngineSection2({
       <Box
         sx={{
           padding: 2,
+          paddingBottom:"0px",
           backgroundColor: "#ffffff",
           // borderRadius: "20px 20px 0 0",
         }}
@@ -263,7 +264,7 @@ export default function RuleEngineSection2({
             spacing={1}
             alignItems="center"
             flexWrap="nowrap"
-            marginBottom="5px"
+            marginBottom="0px"
             sx={{ flexGrow: 1 }}
           >
             <div

@@ -446,7 +446,8 @@ export default function CustomSolidColorSlider({
           // Additional styles to ensure no outline
           '& .MuiSlider-thumb': {
             outline: 'none !important',
-          }
+          },
+          transform:"translateY(-20%)"
         }}
       />
     </Box>
