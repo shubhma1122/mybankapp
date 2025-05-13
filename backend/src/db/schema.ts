@@ -59,10 +59,10 @@ export const allRules = pgTable('all_rules', {
   identifier: varchar('identifier', { length: 100 }).default('default'), // change to isCustom as boolean value
   weightage: integer('weightage'), //check small int data type
   blocker: boolean('blocker'),
-  // isEditable: boolean('isEditable'),
-  // isDeleteable: boolean('isDeleteable'),
+  isEditable: boolean('isEditable'), //can be removed
+  isDeleteable: boolean('isDeleteable'), // can be removed
   isBlocker: boolean('isBlocker'),
-  // isEnabled: boolean('isEnabled'),
+  isEnabled: boolean('isEnabled'), // can be removed
   file_name: varchar('file_name', { length: 255 }),
   function_name: varchar('function_name', { length: 255 }),
 });
