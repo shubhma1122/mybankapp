@@ -1,6 +1,6 @@
 import React from "react";
 import ReactSpeedometer from "react-d3-speedometer";
-import speedoMeter from "../../Assests/speedoMeter.svg";
+import CompleteSpeedometer from "../../Assests/CompleteSpeedometer.svg";
 
 const ConcentricSpeedometer = (props) => {
   // Map value → –90°…+90°
@@ -20,7 +20,7 @@ const ConcentricSpeedometer = (props) => {
   // };
 
   return (
-    <div style={{ position: "relative", zIndex: 2, width: "197px" }}>
+    <div style={{ position: "relative", zIndex: 2 , width:"fit-content" , height:"fit-content"}}>
       {/* Grey back ring */}
       {/* <ReactSpeedometer
         {...commonProps}
@@ -41,14 +41,14 @@ const ConcentricSpeedometer = (props) => {
         needleColor="transparent"
         style={{ position: "absolute", top: 0, left: 0 , zIndex: 10 }}
       /> */}
-      <img src={speedoMeter} />
+      <img src={CompleteSpeedometer} style={{height:"17vh" }} />
       {/* Custom SVG needle with transition */}
       <div
         style={{
           position: "absolute",
-          top: 12,
-          left: 0,
-          width: "197px",
+          bottom: "6%",
+          left: "50%",
+          transform:"translateX(-50%)",
           display: "flex",
           justifyContent: "center",
           alignItems: "center",

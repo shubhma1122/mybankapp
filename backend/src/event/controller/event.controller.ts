@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 
 import { EventService } from '../service/event.service';
-import { CreateEventDTO } from '../dto/create-event.dto';
+import { CreateEventDto } from '../dto/create-event.dto';
 import { ApiKeyGuard } from 'src/auth/guards/api-key.guard';
 
 @UseGuards(ApiKeyGuard)
@@ -26,7 +26,7 @@ export class EventController {
   @Post('/event')
   @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
   //add return type to the function
-  async handleEvent(@Body() createEventDto: CreateEventDTO) {
+  async handleEvent(@Body() createEventDto: CreateEventDto) {
     try {
       const result = await this.eventsService.createEvent(createEventDto);
       if (result) {

@@ -1,105 +1,217 @@
 import { EventService } from 'src/event/service/event.service';
 import { DataCollectorInterface } from './datacollector.interface';
-import { OnboardingUserDto } from '../dto/onboardinguser.dto';
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { AggregateDto } from '../dto/aggregate.dto';
 import { EventEntity } from 'src/event/domain/events.entity';
-import { BargadSdkDto } from '../dto/bargadSDK.dto';
+
+import {
+  BrowserLanguagesDto,
+  ClipboardEventsDto,
+  DeviceMemoryEventsDto,
+  DisplaySettingsDto,
+  FontsDto,
+  FormTimeDto,
+  IpDataDto,
+  OperatingSystemDto,
+  SpecialKeyEventsDto,
+  TimeSpentReportDto,
+} from 'src/event/dto/event.dto';
 
 @Injectable()
-//EventData=>EventDataCollector // done
-export class EventData implements DataCollectorInterface {
+export class EventDataCollector implements DataCollectorInterface {
   constructor(
     @Inject(forwardRef(() => EventService))
     private readonly eventService: EventService,
   ) {}
   async getdata(aggregateData: AggregateDto): Promise<void> {
     //Change this to return DTO // done - its a void function
-    let data = aggregateData.onboardingUser.uniqueId;
-    let eventData = await this.eventService.getAllEventsByUniqueId(data);
-    let formattedData = this.dataFormatter(eventData!);
-    this.mapBargadSDKData(formattedData, aggregateData);
-  }
+    let onboardingUser = aggregateData.onboardingUser;
+    let eventData = await this.eventService.getAllEvents(onboardingUser);
 
-  private mapBargadSDKData(data: any, aggregateData: AggregateDto): void {
-    let privatebrowserinfo: boolean[] = [];
-    let rttvalue: number[] = [];
-    let osversion: number[] = [];
-    let ostype: string[] = [];
-    let fontsdata: {}[] = [];
-    let audioData: {}[] = [];
-    let htmlEle: {}[] = [];
-    let pinchZoom: {}[] = [];
-    let mediaDevice: {}[] = [];
-
-    const privateBrowsingInfo = data.privateBrowsingInfo || [];
-    console.log('privateBrowsingInfo', privateBrowsingInfo);
-    for (let i = 0; i < privateBrowsingInfo.length; i++) {
-      privatebrowserinfo.push(privateBrowsingInfo[i].private);
+    if (!aggregateData.bargadData) {
+      aggregateData.bargadData = {
+        mobileNumber: '',
+        timeToFillForm: 0,
+        singleOtpAttempt: 0,
+        multipleOtpAttempts: 0,
+        timeSpentPerPage: 0,
+        mockSetting: '',
+        routedDevice: '',
+        remoteAccessDetected: '',
+        accelerometerEvents: '',
+        installedApplications: '',
+        batteryStatus: '',
+        callStatus: '',
+        clipboardCopyEvents: 0,
+        clipboardPasteEvents: 0,
+        clipboardCutEvents: 0,
+        keyEvents: [],
+        backspaceCount: 0,
+        deleteKeyCount: 0,
+        remoteAccessTrojanDetected: '',
+        numericKeyTypeInfo: '',
+        ambientLightLevel: '',
+        deviceLocation: {
+          latitude: 0,
+          longitude: 0,
+          accuracy: 0,
+          speed: 0,
+        },
+        longPressEvents: [],
+        swipeEvents: '',
+        gyroscopeData: '',
+        orientation3D: '',
+        screenResolutionInches: '',
+        pinchEventsCount: 0,
+        proximitySensorData: '',
+        screenOrientation: '',
+        significantMotionEvents: '',
+        tapEvents: '',
+        wifiConnection: '',
+        screenElements: [],
+        androidId: '',
+        imeiNumber: '',
+        appName: '',
+        appVersion: '',
+        bluetoothDevices: [],
+        coreCount: 0,
+        deviceFingerprint: '',
+        deviceHardware: '',
+        deviceHardwareValue: '',
+        deviceManufacturer: '',
+        deviceManufacturerName: '',
+        deviceModel: '',
+        deviceProduct: '',
+        timeZoneOffset: '',
+        isEmulator: '',
+        botDetected: '',
+        displaySettings: {
+          displaySettingsResolution: '',
+          displaySettingsColorDepth: '',
+          displaySettingsMaxTouchPoints: 0,
+        },
+        availableKeyboards: '',
+        availableLanguages: [],
+        localIpAddress: '',
+        globalIpAddress: '',
+        macAddress: '',
+        mainLanguage: '',
+        deviceMemoryRam: 0,
+        networkInterfaces: '',
+        osVersion: '',
+        sensorList: [],
+        simData: '',
+        wifiHistory: '',
+        tlsDetails: '',
+        audioSettings: '',
+        fontsInfo: [],
+        domSettings: '',
+      };
     }
 
-    const netInfoEvents = data.netInfoEvents || [];
-    for (let i = 0; i < netInfoEvents.length; i++) {
-      rttvalue.push(netInfoEvents[i].rtt);
-    }
+    let clipboardCopyEventCount = 0;
+    let clipboardPasteEventCount = 0;
+    let clipboardCutEventCount = 0;
+    let backspaceCount = 0;
+    let deleteKeyCount = 0;
 
-    const operatingSystem = data.operatingSystem || [];
-    for (let i = 0; i < operatingSystem.length; i++) {
-      osversion.push(operatingSystem[i].osVersion);
-      ostype.push(operatingSystem[i].type);
-    }
-
-    let font = data.fonts || [];
-    for (let i = 0; i < font.length; i++) {
-      fontsdata.push(...font[i].fonts);
-    }
-
-    let audio = data.audioDevices || [];
-    for (let i = 0; i < audio.length; i++) {
-      audioData.push(...audio[i].audioDevices);
-    }
-
-    let html = data.htmlElements || [];
-    for (let i = 0; i < html.length; i++) {
-      htmlEle.push(html[i].htmlElements);
-    }
-
-    let zoomData = data.pinchZoomEvents || [];
-    for (let i = 0; i < zoomData.length; i++) {
-      pinchZoom.push(zoomData[i].pinchZoomEvents);
-    }
-
-    let mediaDevices = data.mediaDevices || [];
-    for (let i = 0; i < mediaDevices.length; i++) {
-      mediaDevice.push(...mediaDevices[i].mediaDevices);
-    }
-    let bargadSDKData: BargadSdkDto = {
-      private: privatebrowserinfo,
-      pinchZoomData: pinchZoom,
-      screenResolution: data.displaySettings[0].displaySettingsResolution,
-      total_no_pinch_zoom_event: zoomData.length,
-      rtt: rttvalue,
-      osVersion: osversion,
-      osType: ostype,
-      fonts: fontsdata,
-      audioDevices: audioData,
-      htmlElemnts: htmlEle,
-      mediaDevices: mediaDevice,
-      doNotTrack: data.doNotTrack[0].doNotTrack,
-    };
-
-    aggregateData.bargadData = bargadSDKData;
-  }
-
-  private dataFormatter(data: {}[]): { [key: string]: any[] } {
-    const formattedData: { [key: string]: any[] } = {};
-
-    data.forEach((item: any) => {
-      if (!formattedData[item.name]) {
-        formattedData[item.name] = [];
+    eventData?.forEach((event: EventEntity) => {
+      if (event.name === 'formTime') {
+        const datapoints = event.datapoints as FormTimeDto;
+        if (
+          datapoints.timeTaken !== undefined ||
+          datapoints.timeTaken !== null
+        ) {
+          aggregateData.bargadData.timeToFillForm = datapoints.timeTaken;
+        }
       }
-      formattedData[item.name].push(item.datapoints);
+
+      if (event.name === 'timeSpentReport') {
+        const datapoints = event.datapoints as TimeSpentReportDto;
+        if (
+          datapoints.timeSpentInSeconds !== undefined ||
+          datapoints.timeSpentInSeconds !== null
+        ) {
+          aggregateData.bargadData.timeSpentPerPage =
+            datapoints.timeSpentInSeconds;
+        }
+      }
+
+      if (event.name === 'clipboardEvent') {
+        const datapoints = event.datapoints as ClipboardEventsDto;
+        const clipboardEvent = datapoints.event;
+
+        if (clipboardEvent === 'Copy') {
+          clipboardCopyEventCount++;
+        } else if (clipboardEvent === 'Paste') {
+          clipboardPasteEventCount++;
+        } else if (clipboardEvent === 'Cut') {
+          clipboardCutEventCount++;
+        }
+      }
+
+      if (event.name === 'specialKeyEvents') {
+        const datapoints = event.datapoints as SpecialKeyEventsDto;
+        const keyEvent = datapoints.event;
+        const keyCode = datapoints.keyCode;
+        if (keyEvent === 'SpecialKeyEvent') {
+          if (keyCode === 'Backspace') {
+            backspaceCount++;
+          } else if (keyCode === 'Delete') {
+            deleteKeyCount++;
+          }
+        }
+      }
+
+      if (event.name === 'displaySettings') {
+        const datapoints = event.datapoints as DisplaySettingsDto;
+
+        aggregateData.bargadData.displaySettings.displaySettingsResolution =
+          datapoints.displaySettingsResolution;
+
+        aggregateData.bargadData.displaySettings.displaySettingsColorDepth =
+          datapoints.displaySettingsColorDepth;
+
+        aggregateData.bargadData.displaySettings.displaySettingsMaxTouchPoints =
+          datapoints.displaySettingsMaxTouchPoints;
+      }
+
+      if (event.name === 'browserLanguages') {
+        const datapoints = event.datapoints as BrowserLanguagesDto;
+
+        aggregateData.bargadData.availableLanguages = datapoints.languages;
+      }
+
+      if (event.name === 'ipData') {
+        const datapoints = event.datapoints as IpDataDto;
+
+        aggregateData.bargadData.globalIpAddress = datapoints.globalIP;
+      }
+
+      if (event.name === 'deviceMemoryEvents') {
+        const datapoints = event.datapoints as DeviceMemoryEventsDto;
+
+        aggregateData.bargadData.deviceMemoryRam = datapoints.deviceMemory;
+      }
+
+      if (event.name === 'operatingSystem') {
+        const datapoints = event.datapoints as OperatingSystemDto;
+
+        aggregateData.bargadData.osVersion = datapoints.osVersion;
+      }
+
+      if (event.name === 'fonts') {
+        const datapoints = event.datapoints as FontsDto;
+
+        aggregateData.bargadData.fontsInfo = datapoints.fonts;
+      }
     });
-    return formattedData;
+
+    aggregateData.bargadData.clipboardCopyEvents = clipboardCopyEventCount;
+    aggregateData.bargadData.clipboardPasteEvents = clipboardPasteEventCount;
+    aggregateData.bargadData.clipboardCutEvents = clipboardCutEventCount;
+
+    aggregateData.bargadData.backspaceCount = backspaceCount;
+    aggregateData.bargadData.deleteKeyCount = deleteKeyCount;
   }
 }
