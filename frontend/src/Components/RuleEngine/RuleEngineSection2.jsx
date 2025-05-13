@@ -202,14 +202,14 @@ export default function RuleEngineSection2({
   };
 
   useEffect(() => {
-    async function fetchWhitelistedHosts() {
-      const response = await fetch(
-        "http://localhost:7000/get_whitelisted_hosts"
-      );
-      const data = await response.json();
-      setWhitelistedHosts(data);
-    }
-    fetchWhitelistedHosts();
+    // async function fetchWhitelistedHosts() {
+    //   const response = await fetch(
+    //     "http://localhost:7000/get_whitelisted_hosts"
+    //   );
+    //   const data = await response.json();
+    //   setWhitelistedHosts(data);
+    // }
+    // fetchWhitelistedHosts();
     updateDisplayCount();
     window.addEventListener("resize", updateDisplayCount);
 
@@ -247,14 +247,14 @@ export default function RuleEngineSection2({
         sx={{
           padding: 2,
           backgroundColor: "#ffffff",
-          borderRadius: "20px 20px 0 0",
+          // borderRadius: "20px 20px 0 0",
         }}
       >
         {/* Main Stack for Tabs and Button */}
         <Stack
           direction="row"
           alignItems="center"
-          flexWrap="wrap"
+          flexWrap="nowrap"
           // backgroundColor="red"
         >
           {/* Left Side: Search and Rules */}
@@ -262,7 +262,7 @@ export default function RuleEngineSection2({
             direction="row"
             spacing={1}
             alignItems="center"
-            flexWrap="wrap"
+            flexWrap="nowrap"
             marginBottom="5px"
             sx={{ flexGrow: 1 }}
           >

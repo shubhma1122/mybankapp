@@ -16,7 +16,7 @@ const Navbar = () => {
       position="static"
       sx={{
         backgroundColor: "white",
-        height: "70px",
+        height: "7.2vh",
         boxShadow: "none",
         width: "100%",
         padding: "0 0 0 5%",
