@@ -9,9 +9,6 @@ import {
   Alert,
   IconButton,
 } from "@mui/material";
-import CustomSlider from "./CustomSlider";
-import DownloadIcon from "@mui/icons-material/Download";
-import WeightageComponent from "../../Components/RuleEngine/RuleEngineWeightageButton";
 import WeightageTextUI from "../../Components/RuleEngine/WeightageTextUI";
 import { styled } from "@mui/material/styles";
 import deleteIcon from "../../Assests/deleteIcon.svg";
@@ -24,7 +21,6 @@ const SmallIconButton = styled(IconButton)({
   width: 22,
   height: 22,
   padding: 0,
-  // ensure the SVG or IMG inside fills the button
   "& img": {
     width: "100%",
     height: "100%",
