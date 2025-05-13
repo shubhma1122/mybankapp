@@ -3,32 +3,36 @@ import { Box } from "@mui/material";
 import Bg from "../Assests/RuleEngineBg.png";
 import CaseManagerSection1 from "../Components/CaseManager/CaseManagerSection1";
 import CaseManagerSection2 from "../Components/CaseManager/CaseManagerSection2";
+import BlueBg from "../Assests/blueBackground.svg";
 
 export default function CaseManager() {
   return (
     <Box
       sx={{
         width: "100%",
-        minHeight: "104vh",
-        backgroundImage: `url(${Bg})`,
+        height:"100vh",
+        backgroundImage: `url(${BlueBg})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundAttachment: "fixed",
-        overflow: "auto",
+        overflow: "hidden",
         display: "flex",
         flexDirection: "column",
-        marginTop: "-100px",
-        padding: "0 5%",
+        paddingTop: "100px",
+        marginTop: "-75px",
+        alignItems:"center",
+        justifyContent:"center"
       }}
     >
       <Box
         sx={{
-          width: "100%",
-          // justifyContent: "center",
-          // paddingTop: "150px",
-          display: "flex",
-          textAlign: "center",
-          marginTop: "150px",
+          backgroundColor:"white",
+          width:"87vw",
+          paddingInline:"1vw",
+          borderRadius:"20px",
+          paddingBlock:"2vh",
+          height:'76vh',
+          overflow:"hidden"
         }}
       >
         {/* <Box
@@ -39,14 +43,14 @@ export default function CaseManager() {
         >
           <CaseManagerSection1 />
         </Box> */}
-        <Box
+        {/* <Box
           sx={{
-            backgroundColor: "#ffffff",
+            backgroundColor: "#red",
             width: "100%",
           }}
-        >
+        > */}
           <CaseManagerSection2 />
-        </Box>
+        {/* </Box> */}
       </Box>
     </Box>
   );

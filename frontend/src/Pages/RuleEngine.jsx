@@ -36,7 +36,7 @@ export default function RuleEngine() {
         // fetching rules from backend
         let res = await fetch("http://localhost:8003/api/v1/rule_configuration");
         let resData = await res.json();
-        // console.log(`res--------->`,resData);
+        console.log(`res--------->`,resData);
         // and saving it in the localeStorage
         localStorage.setItem("RuleData", JSON.stringify(resData));
         // localStorage.setItem("ActualRuleData", JSON.stringify(resData));
@@ -70,7 +70,6 @@ export default function RuleEngine() {
     sx={{
       width: "100vw",
       height: "100vh",
-      // backgroundImage: `url(${Bg})`,
       backgroundImage: `url(${BlueBg})`,
       backgroundSize: "cover",
       backgroundPosition: "center",

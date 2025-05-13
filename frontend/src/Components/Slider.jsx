@@ -405,6 +405,7 @@ export default function CustomSolidColorSlider({
     prevRef.current = newIdx;
 
     const newWeight = getValueForButton(newIdx);
+   
 
     const RuleDataInLC = JSON.parse(localStorage.getItem('RuleData')) || [];
     const updatedRuleData = RuleDataInLC.map(r =>

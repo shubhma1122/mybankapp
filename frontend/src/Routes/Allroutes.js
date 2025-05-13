@@ -13,11 +13,11 @@ export default function Allroutes() {
   return (
     <Routes>
       {/* Public routes */}
-      {/* <Route path="/login" element={<Login />} /> */}
       <Route path="/" element={<Login />} />
-      <Route path="*" element={<Navigate to="/login" replace />} />
-      <Route path="/testing" element={<Slider />} />
-      {/* <Route path="/caseManagerr" element={<CaseManager />} /> */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+      {/* <Route path="/testing" element={<Slider />} /> */}
+      {/* <Route path="/caseManager" element={<CaseManager />} /> */}
+
       {/* Protected routes */}
       <Route element={<ProtectedRoute />}>
         <Route path="/ruleEngine" element={<RuleEngine />} />
@@ -25,7 +25,7 @@ export default function Allroutes() {
           path="/caseManager"
           element={
             <div style={{ height: "100%", overflow: "hidden" }}>
-              case CaseManager
+              This is case CaseManager screen
             </div>
           }
         />
