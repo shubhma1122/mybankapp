@@ -345,10 +345,12 @@ export default function RuleEngine() {
         <Box
         sx={{
           backgroundColor:"white",
-          maxWidth:"80vw",
-          paddingRight:"2vw",
+          width:"87vw",
+          paddingInline:"1vw",
           borderRadius:"20px",
-          maxHeight:'80vh'
+          paddingBlock:"2vh",
+          height:'80.5vh',
+          overflow:"hidden"
         }}
         >
           <RuleEngineSection1 data={data} />

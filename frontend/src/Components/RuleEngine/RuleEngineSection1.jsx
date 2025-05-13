@@ -3,13 +3,15 @@ import React, { useState, useEffect, useMemo } from "react";
 import ReactSpeedometer from "react-d3-speedometer";
 import ConcentricSpeedometer from "../RuleEngine/ConcentricSpeedometer"
 import SliderTabButton from "../../Components/RuleEngine/TabSwitch";
-
+import useWindow from "../../customHooks/useWindow";
 
 
 export default function RuleEngineSection1({ data }) {
   console.log(`RuleEngineSection1`,data )
   const [isSpeedometerVisible, setIsSpeedometerVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const xy=useWindow();
+  console.log(`-------------------------------->>>>>>>>>>>>>>>>>>.`,xy);
 
   // Calculate speedometer values using useMemo with data dependency
   const speedometerValues = useMemo(() => {
@@ -42,16 +44,18 @@ export default function RuleEngineSection1({ data }) {
       sx={{
         display: "flex",
         justifyContent: "space-between",
+        height:"17vh",
+        overflow:"hidden"
       }}
     >
       <Box
          sx={{
           display: "flex",
           flexDirection: "column",
-          justifyContent: "space-between",
-          paddingTop: "35px",
-          paddingBottom: "22.5px",
-          marginLeft:'30px'
+          // justifyContent: "space-between",
+          // paddingTop: "35px",
+          // paddingBottom: "22.5px",
+          marginLeft:'0px'
         }}
       >
         <SliderTabButton />
@@ -62,14 +66,15 @@ export default function RuleEngineSection1({ data }) {
             fontStyle: 'normal',
             fontWeight: 700,
             lineHeight: 'normal',
-            textAlign: "left"
+            textAlign: "left",
+            marginTop:"20px"
           }}
         >
           Rules Manager
         </Typography>
       </Box>
-      <Box>
-        <Box
+      <Box sx={{}}>
+        {/* <Box
           sx={{
             display: "flex",
             flexDirection: "column",
@@ -99,7 +104,7 @@ export default function RuleEngineSection1({ data }) {
           >
             Total Risk Calculated from weightage
           </p>
-        </Box>
+        </Box> */}
         <Box  sx={{ display: "flex", gap: "0px", alignItems: "end" }}>
           {isLoading ? (
             <CircularProgress

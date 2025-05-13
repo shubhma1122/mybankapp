@@ -206,7 +206,7 @@
 //     </Box>
 //   );
 // }
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Box from '@mui/material/Box';
 import Slider from '@mui/material/Slider';
 import { styled } from '@mui/material/styles';
@@ -246,9 +246,7 @@ const darkerColor = (hexColor, factor = 0.7) => {
   const dr = Math.max(0, Math.floor(r * factor));
   const dg = Math.max(0, Math.floor(g * factor));
   const db = Math.max(0, Math.floor(b * factor));
-  return `#${dr.toString(16).padStart(2, '0')}${dg
-    .toString(16)
-    .padStart(2, '0')}${db.toString(16).padStart(2, '0')}`;
+  return `#${dr.toString(16).padStart(2, '0')}${dg.toString(16).padStart(2, '0')}${db.toString(16).padStart(2, '0')}`;
 };
 
 const hexToRgba = (hex, alpha = 1) => {
@@ -277,7 +275,7 @@ const SolidColorSlider = styled(Slider, {
 })(({ value, direction }) => {
   const currentColor = thumbColors[value] || '#fff';
   const borderColor = darkerColor(currentColor);
-  const shadowColor = hexToRgba(currentColor, 0.3);
+  const shadowColor = "#ffffff";
 
   const trackTransition =
     direction === 'backward'
@@ -292,6 +290,15 @@ const SolidColorSlider = styled(Slider, {
     height: 4,
     padding: '8px 0',
     marginBottom: '0px',
+    '&.MuiSlider-root': {
+      outline: 'none !important',
+      '&:focus': {
+        outline: 'none !important',
+      },
+      '&:focus-visible': {
+        outline: 'none !important',
+      },
+    },
     '& .MuiSlider-rail': {
       height: 1,
       borderRadius: 0,
@@ -300,12 +307,13 @@ const SolidColorSlider = styled(Slider, {
       transform: 'translateY(-50%)'
     },
     '& .MuiSlider-track': {
-      height: 4,
+      height: 3,
       borderRadius: 2,
       backgroundColor: currentColor,
       top: '50%',
       transform: 'translateY(-50%)',
-      transition: trackTransition
+      transition: trackTransition,
+      border:"none"
     },
     '& .MuiSlider-thumb': {
       height: 10,
@@ -314,8 +322,24 @@ const SolidColorSlider = styled(Slider, {
       border: `1.5px solid ${borderColor}`,
       boxShadow: `0 0 0 2px ${shadowColor}`,
       transition: `background-color 0ms,border-color 0ms,box-shadow 0ms,${thumbTransition}`,
+      // Remove all outlines and blue borders
+      outline: 'none !important',
       '&:hover, &.Mui-focusVisible, &.Mui-active': {
-        boxShadow: `0 0 0 2px ${shadowColor}`
+        boxShadow: `0 0 0 2px ${shadowColor}`,
+        outline: 'none !important'
+      },
+      '&.Mui-focusVisible': {
+        outline: 'none !important',
+        boxShadow: `0 0 0 2px ${shadowColor}`,
+        border: `1.5px solid ${borderColor}`,
+      },
+      '&:focus': {
+        outline: 'none !important',
+      },
+      '&:focus-visible': {
+        outline: 'none !important',
+        boxShadow: `0 0 0 2px ${shadowColor}`,
+        border: `1.5px solid ${borderColor}`,
       }
     },
     '& .MuiSlider-mark': {
@@ -329,12 +353,11 @@ const SolidColorSlider = styled(Slider, {
     '& .MuiSlider-markActive': {
       backgroundColor: currentColor
     },
-    // Hide all mark labels by default
     '& .MuiSlider-markLabel': {
-      fontSize: '14px', 
+      fontSize: '10px', 
       fontWeight: 'bold',
       fontStyle: 'italic',
-      top: '22px',
+      top: '18px',
       transform: 'translateX(-50%)',
       opacity: 0,
       transition: 'opacity 300ms',
@@ -344,7 +367,6 @@ const SolidColorSlider = styled(Slider, {
       '&[data-index="3"]': { color: labelColors[4] },
       '&[data-index="4"]': { color: labelColors[5] }
     },
-    // Show only the label that corresponds to the current value
     [`& .MuiSlider-markLabel[data-index="${value - 1}"]`]: {
       opacity: 1
     }
@@ -357,20 +379,17 @@ export default function CustomSolidColorSlider({
   onChangeHandler,
   ruleObj = { isBlocker: true }
 }) {
-  // Use useMemo to compute the initial value, just like in the working code
-  const computedValue = React.useMemo(() => {
+  const computedValue = useMemo(() => {
     if (ruleObj.isBlocker === true) {
-      return 5; // Set to 5 for MAX when isBlocker is true
+      return 5;
     }
     return getIndexValueFromWeight(initialWt);
   }, [ruleObj.isBlocker, initialWt]);
 
-  // Set the state using the computed value
   const [sliderValue, setSliderValue] = useState(computedValue);
   const [direction, setDirection] = useState('none');
-  const prevRef = React.useRef(sliderValue);
+  const prevRef = useRef(sliderValue);
 
-  // Add useEffect to update the slider value when ruleObj changes
   useEffect(() => {
     if (ruleObj.isBlocker === true) {
       setSliderValue(5);
@@ -387,14 +406,11 @@ export default function CustomSolidColorSlider({
 
     const newWeight = getValueForButton(newIdx);
 
-    // Update localStorage
     const RuleDataInLC = JSON.parse(localStorage.getItem('RuleData')) || [];
     const updatedRuleData = RuleDataInLC.map(r =>
       r.id === ruleObj.id ? { ...r, weightage: newWeight } : r
     );
     localStorage.setItem('RuleData', JSON.stringify(updatedRuleData));
-
-    // Notify parent
     onChangeHandler(updatedRuleData);
   };
 
@@ -404,7 +420,14 @@ export default function CustomSolidColorSlider({
         width,
         marginBlock: '0px',
         padding: '0 8px',
-        position: 'relative'
+        position: 'relative',
+        // Add global styles to remove focus outlines
+        '& *:focus': {
+          outline: 'none !important'
+        },
+        '& *:focus-visible': {
+          outline: 'none !important'
+        }
       }}
     >
       <SolidColorSlider
@@ -418,6 +441,12 @@ export default function CustomSolidColorSlider({
         disableSwap
         valueLabelDisplay="off"
         disabled={ruleObj.isBlocker}
+        sx={{
+          // Additional styles to ensure no outline
+          '& .MuiSlider-thumb': {
+            outline: 'none !important',
+          }
+        }}
       />
     </Box>
   );

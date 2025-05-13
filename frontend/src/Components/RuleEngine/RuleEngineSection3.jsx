@@ -9,6 +9,7 @@ import {
   Alert,
   IconButton,
 } from "@mui/material";
+import CustomSlider from "./CustomSlider";
 import DownloadIcon from "@mui/icons-material/Download";
 import WeightageComponent from "../../Components/RuleEngine/RuleEngineWeightageButton";
 import WeightageTextUI from "../../Components/RuleEngine/WeightageTextUI";
@@ -236,10 +237,9 @@ export default function RuleEngineSection3({
   );
   const cellStyle = {
     paddingInline: "8px",
-    paddingTop: "4px",
-    paddingBottom: "4px",
     margin: "0px",
     textAlign: "left",
+    height:"38px",
   };
 
   const headerStyle = {
@@ -302,11 +302,9 @@ export default function RuleEngineSection3({
     <Box>
       <Box
         sx={{
-          padding: 2,
+          padding: 0,
           backgroundColor: "#ffffff",
-          boxShadow: 1,
-          paddingBlock: "10px",
-          paddingInline: "30px",
+          paddingBottom: "10px",
         }}
       >
         <style>
@@ -318,14 +316,24 @@ export default function RuleEngineSection3({
     
     /* Add these styles to reduce row spacing */
     .compressed-table .p-datatable-tbody > tr > td {
-      padding-top: 4px;
-      padding-bottom: 4px;
+      padding-top: 0px;
+      padding-bottom: 0px;
     }
     
     .compressed-row {
       height: auto;
-      line-height: 1.2;
+      line-height: 1;
     }
+
+     .p-datatable .p-datatable-tbody > tr {
+      height: 38px !important;
+    }
+
+    .css-1344c0x
+    {
+    box-shadow:"";
+    }
+
   `}
         </style>
 
@@ -334,7 +342,7 @@ export default function RuleEngineSection3({
           paginator={false}
           showGridlines={false}
           scrollable
-          scrollHeight="420px"
+          scrollHeight="47vh"
           editingRows={editingRows}
           onRowEditChange={(e) => setEditingRows(e.data)}
           editMode="cell"
@@ -343,7 +351,7 @@ export default function RuleEngineSection3({
             borderCollapse: "separate",
             borderSpacing: "0px",
             border: "0px",
-            minHeight: "420px",
+            minHeight: "47vh",
           }}
           // Add these properties
           rowClassName={() => "compressed-row"}
@@ -398,10 +406,11 @@ export default function RuleEngineSection3({
         sx={{
           display: "flex",
           justifyContent: "center",
+          alignItems:"center",
           padding: 2,
           backgroundColor: "#ffffff",
-          borderRadius: "0 0 20px 20px",
-          boxShadow: 1,
+          height:"5.5vh",
+          padding:0
         }}
       >
         <Button
@@ -414,7 +423,7 @@ export default function RuleEngineSection3({
             lineHeight: "21px",
             bgcolor: "#156E2D",
             ml: 2,
-            height: 40,
+            height: "32px",
             borderRadius: "10px",
             backgroundColor: "#364372",
                 borderRadius: "8px",
