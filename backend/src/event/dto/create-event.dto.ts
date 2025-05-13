@@ -1,15 +1,15 @@
-import { dataPointsDTO } from './datapoints.dto';
+import { DataPointsDto } from './datapoints.dto';
 import {
-  AudioDeviceDTO,
-  FontDTO,
-  HtmlElementDTO,
-  MediaDeviceDTO,
+  AudioDeviceDto,
+  FontDto,
+  HtmlElementDto,
+  MediaDeviceDto,
   PinchZoomEvent,
 } from './event.dto';
 
 import { IsOptional, IsString, ValidateNested } from 'class-validator';
 
-export class CreateEventDTO {
+export class CreateEventDto {
   @IsString()
   visitorId: string;
 
@@ -21,20 +21,20 @@ export class CreateEventDTO {
 
   // Web fields
   @IsOptional()
-  webMain?: dataPointsDTO;
+  webMain?: DataPointsDto;
 
   @IsOptional()
-  mediaDevices?: MediaDeviceDTO[];
+  mediaDevices?: MediaDeviceDto[];
 
   @IsOptional()
-  fonts?: FontDTO[];
+  fonts?: FontDto[];
 
   @IsOptional()
-  audioDevices?: AudioDeviceDTO[];
+  audioDevices?: AudioDeviceDto[];
 
   @IsOptional()
   pinchZoomEvents?: PinchZoomEvent[];
 
   @IsOptional()
-  htmlElements?: HtmlElementDTO[];
+  htmlElements?: HtmlElementDto[];
 }

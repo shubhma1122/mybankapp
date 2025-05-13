@@ -1,6 +1,9 @@
+import { OnboardingUserDto } from 'src/aggregator/dto/onboardinguser.dto';
 import { CreateEventEntity, EventEntity } from './events.entity';
 
 export interface EventRepositoryInterface {
-  getEventDataByUniqueId(data: any): Promise<EventEntity[] | null>;
+  getEventData(
+    onboardingUser: OnboardingUserDto,
+  ): Promise<EventEntity[] | null>;
   postEventData(data: CreateEventEntity): Promise<boolean>;
 }
