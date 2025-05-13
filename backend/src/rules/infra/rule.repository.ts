@@ -1,0 +1,37 @@
+import { DrizzleService } from 'src/db/drizzle.service';
+import { allRules } from 'src/db/schema';
+import { RuleEntity } from '../domain/rules.entity';
+import { Injectable } from '@nestjs/common';
+import { eq } from 'drizzle-orm';
+import { UpdateRuleDto } from '../dto/updaterule.dto';
+
+@Injectable()
+export class RulesRepository {
+  constructor(private readonly drizzleService: DrizzleService) {}
+
+  async getRules(): Promise<RuleEntity[]> {
+    try {
+      const rules = await this.drizzleService.db
+        .select()
+        .from(allRules)
+        .orderBy(allRules.id);
+      return rules;
+    } catch (error) {
+      console.error('Error fetching rules from Db', error);
+      throw error;
+    }
+  }
+
+  async updateRule(updateDto: UpdateRuleDto): Promise<void> {
+    try {
+      await this.drizzleService.db
+        .update(allRules)
+        .set(updateDto)
+        .where(eq(allRules.id, updateDto.id))
+        .execute();
+    } catch (error) {
+      console.error('Error updating rule in Db', error);
+      throw error;
+    }
+  }
+}
