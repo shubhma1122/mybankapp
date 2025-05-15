@@ -1,10 +1,10 @@
 import { DrizzleService } from 'src/db/drizzle.service';
 import { allRules } from 'src/db/schema';
-import { RuleEntity } from '../domain/rules.entity';
+import { RuleEntity } from '../domain/entities/rules.entity';
 import { Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { UpdateRuleDto } from '../dto/updaterule.dto';
-import { RulesRepositoryInterface } from '../domain/rules.repository.interface';
+import { RulesRepositoryInterface } from '../domain/interfaces/rules.repository.interface';
 
 @Injectable()
 export class RulesRepository implements RulesRepositoryInterface {
