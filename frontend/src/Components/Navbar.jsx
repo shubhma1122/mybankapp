@@ -15,7 +15,7 @@ const Navbar = () => {
     <AppBar
       position="static"
       sx={{
-        backgroundColor: "white",
+        background: "white",
         height: "7.2vh",
         boxShadow: "none",
         width: "100%",

@@ -36,7 +36,7 @@ export default function RuleEngine() {
         // fetching rules from backend
         let res = await fetch("http://localhost:8003/api/v1/rule_configuration");
         let resData = await res.json();
-        // console.log(`res--------->`,resData);
+        console.log(`res--------->`,resData);
         // and saving it in the localeStorage
         localStorage.setItem("RuleData", JSON.stringify(resData));
         // localStorage.setItem("ActualRuleData", JSON.stringify(resData));
@@ -69,16 +69,15 @@ export default function RuleEngine() {
     <Box
     sx={{
       width: "100vw",
-      height: "100vh",
-      // backgroundImage: `url(${Bg})`,
+      height: "92.8vh",
       backgroundImage: `url(${BlueBg})`,
       backgroundSize: "cover",
       backgroundPosition: "center",
       backgroundAttachment: "fixed",
       display: "flex",
       flexDirection: "column",
-      paddingTop: "100px",
-      marginTop: "-75px",
+      // paddingTop: "100px",
+      // marginTop: "-75px",
       alignItems:"center",
       justifyContent:"center"
     }}
@@ -102,7 +101,7 @@ export default function RuleEngine() {
           paddingInline:"1vw",
           borderRadius:"20px",
           paddingBlock:"2vh",
-          height:'80.5vh',
+          height:"81vh",
           overflow:"hidden"
         }}
         >

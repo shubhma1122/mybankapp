@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { RulesRepositoryInterface } from './domain/rules.repository.interface';
-import { UpdateRuleDto } from './dto/updaterule.dto';
-import { RuleEntity } from './domain/rules.entity';
+import { RulesRepositoryInterface } from '../domain/interfaces/rules.repository.interface';
+import { UpdateRuleDto } from '../dto/updaterule.dto';
+import { RuleEntity } from '../domain/entities/rules.entity';
 
 @Injectable()
 export class RulesService {
@@ -21,7 +21,6 @@ export class RulesService {
   async updateRules(updateDtos: UpdateRuleDto[]): Promise<void> {
     try {
       // Loop through each rule and update it
-      console.log(updateDtos);
       for (const updateDto of updateDtos) {
         await this.rulesRepository.updateRule(updateDto);
       }
