@@ -52,15 +52,14 @@ export const allRules = pgTable('all_rules', {
   name: varchar('name', { length: 100 }),
   description: text('description'),
   category: varchar('category', { length: 100 }),
-  identifier: varchar('identifier', { length: 100 }).default('default'), // change to isCustom as boolean value
   weightage: integer('weightage'), //check small int data type
-  blocker: boolean('blocker'),
   isEditable: boolean('isEditable'), //can be removed
   isDeleteable: boolean('isDeleteable'), // can be removed
   isBlocker: boolean('isBlocker'),
   isEnabled: boolean('isEnabled'), // can be removed
-  file_name: varchar('file_name', { length: 255 }),
-  function_name: varchar('function_name', { length: 255 }),
+  rulesJson: jsonb('rulesJson'), // rules json
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 //also see for customrules
