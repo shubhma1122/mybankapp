@@ -83,7 +83,7 @@ export default function RuleEngineSection3({
       // Check if any property in `update` differs from the corresponding `original` entry
       return Object.keys(update).some((key) => update[key] !== original[key]);
     });
-    
+
     // If there are no differences, skip the API call
     if (updates.length === 0) {
       // console.log("No changes detected. Skipping API call.");
@@ -99,14 +99,18 @@ export default function RuleEngineSection3({
     }));
 
     try {
-      const response = await fetch("http://localhost:7000/update_rule", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ updates }),
-      });
+      const response = await fetch(
+        "http://localhost:8003/api/v1/updaterules/rule_configuration",
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updates),
+        }
+      );
       if (!response.ok) {
         throw new Error("Failed to update data");
       }
+      // setData(updates);
       functionFetch();
       // fetchData();
     } catch (error) {
@@ -152,7 +156,7 @@ export default function RuleEngineSection3({
     // Clear the updated data after submission
     // setUpdatedData([]);
 
-    functionFetch();
+    // functionFetch();
 
     // Show the confirmation snackbar
     setOpenSnackbar(true);
@@ -216,9 +220,9 @@ export default function RuleEngineSection3({
   };
 
   const onChangeHandler = (newData) => {
-    // console.log(`State before Updation -->`, data);
+    console.log(`State before Updation -->`, data);
     setData(newData);
-    // console.log(`State after updation-->`, newData);
+    console.log(`State after updation-->`, newData);
   };
 
   const actionBodyTemplate = (rowData) => (
@@ -239,7 +243,7 @@ export default function RuleEngineSection3({
     paddingInline: "8px",
     margin: "0px",
     textAlign: "left",
-    height:"30px",
+    height:"38px",
   };
 
   const headerStyle = {
@@ -252,7 +256,7 @@ export default function RuleEngineSection3({
 
   const categoryBodyTemplate = (rowData) => {
     return (
-      <p style={{ fontWeight:"bold" ,  color: rowData.weightage === 0 ? "#ADA9A9" : "#666666" , fontSize:"14px" , marginBlock:"0px" }}>
+      <p style={{ fontWeight:"bold" ,  color: rowData.weightage === 0 ? "#ADA9A9" : "#666666" , fontSize:"14px" }}>
         {rowData.category}
       </p>
     );
@@ -260,7 +264,7 @@ export default function RuleEngineSection3({
 
   const IdentifierBodyTemplate = (rowData) => {
     return (
-      <p style={{ fontWeight:"bold" , color: rowData.weightage === 0 ? "#ADA9A9" : "#666666"  ,fontSize:"14px" , marginBlock:"0px"}}>
+      <p style={{ fontWeight:"bold" , color: rowData.weightage === 0 ? "#ADA9A9" : "#666666"  ,fontSize:"14px"}}>
         {rowData.identifier}
       </p>
     );
@@ -281,8 +285,8 @@ export default function RuleEngineSection3({
   }, [toggle_Rule, data]);
 
   const tableData = useMemo(() => {
-    // console.log(`searchTerm`, searchTerm);
-    // console.log(`toggle_Rule.toggle_Rule`, toggle_Rule.toggle_Rule);
+    console.log(`searchTerm`, searchTerm);
+    console.log(`toggle_Rule.toggle_Rule`, toggle_Rule.toggle_Rule);
     if (searchTerm == "") {
       return toggle_Rule.toggle_Rule === "All rules" ? data : filteredRulesData;
     } else {
@@ -297,7 +301,7 @@ export default function RuleEngineSection3({
       }
     }
   }, [toggle_Rule.toggle_Rule, data, filteredRulesData, searchTerm]);
-  // console.log(`tableData`, tableData);
+  console.log(`tableData`, tableData);
 
   return (
     <Box>
@@ -407,11 +411,11 @@ export default function RuleEngineSection3({
         sx={{
           display: "flex",
           justifyContent: "center",
-          alignItems:"center",
+          alignItems: "center",
           padding: 2,
           backgroundColor: "#ffffff",
-          height:"5.5vh",
-          padding:0
+          height: "5.5vh",
+          padding: 0,
         }}
       >
         <Button
@@ -427,10 +431,10 @@ export default function RuleEngineSection3({
             height: "32px",
             borderRadius: "10px",
             backgroundColor: "#364372",
-                borderRadius: "8px",
-                "&:hover": {
-                  bgcolor: "#3465C7", 
-                },
+            borderRadius: "8px",
+            "&:hover": {
+              bgcolor: "#3465C7",
+            },
           }}
         >
           Submit Changes

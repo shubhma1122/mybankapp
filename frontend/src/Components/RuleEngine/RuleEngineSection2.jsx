@@ -49,6 +49,7 @@ export default function RuleEngineSection2({
   //   "Dark Web Rules",
   //   "Custom Rules",
   // ]);
+  console.log(data);
   const rules = useMemo(() => {
     return Array.from(
       new Set(

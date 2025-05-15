@@ -1,11 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { DrizzleService } from '../../db/drizzle.service';
 import { event } from '../../db/schema';
 import { EventRepositoryInterface } from '../domain/events.repository.interface';
 import { CreateEventEntity, EventEntity } from '../domain/events.entity';
 import { OnboardingUserDto } from 'src/aggregator/dto/onboardinguser.dto';
-import { CreateEventDTO } from '../dto/create-event.dto';
 
 @Injectable()
 // this should implements interface
@@ -13,12 +12,20 @@ import { CreateEventDTO } from '../dto/create-event.dto';
 export class EventRepository implements EventRepositoryInterface {
   constructor(private readonly drizzleService: DrizzleService) {}
 
-  async getEventDataByUniqueId(data: string): Promise<EventEntity[] | null> {
+  async getEventData(
+    onboardingUser: OnboardingUserDto,
+  ): Promise<EventEntity[] | null> {
     try {
       const eventData = await this.drizzleService.db
         .select()
         .from(event)
-        .where(eq(event.uniqueId, data));
+        .where(
+          and(
+            eq(event.uniqueId, onboardingUser.uniqueId),
+            eq(event.visitorId, onboardingUser.visitorId),
+            eq(event.sessionId, onboardingUser.sessionId),
+          ),
+        );
 
       return eventData;
     } catch (error) {
