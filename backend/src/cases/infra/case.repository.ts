@@ -55,7 +55,6 @@ export class CaseRepository implements CaseRepositoryInterface {
 
   async getPriorityStausCases(query: CaseQueryDto): Promise<CaseEntity[]> {
     const { priority, status } = query;
-    console.log(priority, status);
     try {
       const casesList = await this.drizzleService.db
         .select()

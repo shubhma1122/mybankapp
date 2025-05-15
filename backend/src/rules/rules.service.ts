@@ -21,7 +21,6 @@ export class RulesService {
   async updateRules(updateDtos: UpdateRuleDto[]): Promise<void> {
     try {
       // Loop through each rule and update it
-      console.log(updateDtos);
       for (const updateDto of updateDtos) {
         await this.rulesRepository.updateRule(updateDto);
       }
