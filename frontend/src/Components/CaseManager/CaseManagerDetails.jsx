@@ -26,6 +26,7 @@ import { Column } from "primereact/column";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import "primereact/resources/themes/lara-light-indigo/theme.css";
 import EFR from "../../Assests/EFR.png";
+import SliderTabButton from "../RuleEngine/TabSwitch";
 
 const Countdown = ({ endTime, status }) => {
   const [timeRemaining, setTimeRemaining] = useState("");
@@ -813,7 +814,16 @@ export default function CaseManagerDetails() {
   );
 
   return (
-    <Box sx={{ p: 3, bgcolor: "#fff", width: "90%", margin: "0px 5%" }}>
+    <Box sx={{ padding: "30px",
+      width: "84vw",
+      height: "82vh",
+      margin: "0 auto",
+      bgcolor: "#FAFAFA",
+      borderRadius: "8px",
+      overflow:"hidden"}}>
+        <Box sx={{display:"flex"}}>
+          
+        </Box>
       <Box
         sx={{
           display: "flex",

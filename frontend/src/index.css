@@ -11,3 +11,8 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* in your .css/.scss file */
+.myList li::marker {
+  color: #3C4043;
+}

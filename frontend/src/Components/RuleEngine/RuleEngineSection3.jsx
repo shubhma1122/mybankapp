@@ -129,7 +129,7 @@ export default function RuleEngineSection3({
 
   const handleToggleChange = (rowData) => {
     // rowData with updated/toggled rowData value
-    const updatedRowData = { ...rowData, isBlocker: !rowData.isBlocker };
+    const updatedRowData = { ...rowData, isBlocker: !rowData.isBlocker , weightage:0 };
 
     // Data from LocalStorage
     let DataFromLC = JSON.parse(localStorage.getItem("RuleData")) || [];
@@ -173,6 +173,7 @@ export default function RuleEngineSection3({
 
     return (
       <Switch
+        size="small"
         // If rowData.blocker is true, switch is NOT disabled (i.e., enabled).
         // If rowData.blocker is false, switch IS disabled.
         disabled={rowData.blocker == false}
@@ -190,6 +191,9 @@ export default function RuleEngineSection3({
         }}
       />
     );
+    // return (
+    //   <div>hello</div>
+    // )
   };
 
   const EditDeleteBodyTemplate = (rowData) => {
@@ -239,25 +243,20 @@ export default function RuleEngineSection3({
     paddingInline: "8px",
     margin: "0px",
     textAlign: "left",
-    height: "38px",
+    height:"38px",
   };
 
   const headerStyle = {
     textAlign: "left",
-    padding: "10px",
+    paddingBlock:"5px",
+    paddingInline: "10px",
     backgroundColor: "#ffffff",
     zIndex: 1,
   };
 
   const categoryBodyTemplate = (rowData) => {
     return (
-      <p
-        style={{
-          fontWeight: "bold",
-          color: rowData.weightage === 0 ? "#ADA9A9" : "#666666",
-          fontSize: "14px",
-        }}
-      >
+      <p style={{ fontWeight:"bold" ,  color: rowData.weightage === 0 ? "#ADA9A9" : "#666666" , fontSize:"14px" }}>
         {rowData.category}
       </p>
     );
@@ -265,13 +264,7 @@ export default function RuleEngineSection3({
 
   const IdentifierBodyTemplate = (rowData) => {
     return (
-      <p
-        style={{
-          fontWeight: "bold",
-          color: rowData.weightage === 0 ? "#ADA9A9" : "#666666",
-          fontSize: "14px",
-        }}
-      >
+      <p style={{ fontWeight:"bold" , color: rowData.weightage === 0 ? "#ADA9A9" : "#666666"  ,fontSize:"14px"}}>
         {rowData.identifier}
       </p>
     );
@@ -338,7 +331,7 @@ export default function RuleEngineSection3({
     }
 
      .p-datatable .p-datatable-tbody > tr {
-      height: 38px !important;
+      height: 33px !important;
     }
 
     .css-1344c0x
@@ -354,7 +347,7 @@ export default function RuleEngineSection3({
           paginator={false}
           showGridlines={false}
           scrollable
-          scrollHeight="47vh"
+          scrollHeight="50vh"
           editingRows={editingRows}
           onRowEditChange={(e) => setEditingRows(e.data)}
           editMode="cell"
@@ -363,7 +356,7 @@ export default function RuleEngineSection3({
             borderCollapse: "separate",
             borderSpacing: "0px",
             border: "0px",
-            minHeight: "47vh",
+            minHeight: "50vh",
           }}
           // Add these properties
           rowClassName={() => "compressed-row"}
