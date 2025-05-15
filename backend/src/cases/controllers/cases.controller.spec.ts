@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { CasesController } from './cases.controller';
+import { CasesController } from './controllers/cases.controller';
 
 describe('CasesController', () => {
   let controller: CasesController;

@@ -8,6 +8,7 @@ import Slider from "../Components/Slider";
 import Login from "../Components/Login/Login";
 import ProtectedRoute from "../Components/ProtectedRoute";
 import { Navigate } from "react-router-dom";
+import TabSwitch from "../Components/RuleEngine/TabSwitch";
 
 export default function Allroutes() {
   return (
@@ -25,6 +26,7 @@ export default function Allroutes() {
           path="/caseManager"
           element={
             <div style={{ height: "100%", overflow: "hidden" }}>
+              <TabSwitch />
               This is case CaseManager screen
             </div>
           }

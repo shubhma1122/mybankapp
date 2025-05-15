@@ -4,17 +4,15 @@ import { RuleEntity } from '../domain/rules.entity';
 import { Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { UpdateRuleDto } from '../dto/updaterule.dto';
+import { RulesRepositoryInterface } from '../domain/rules.repository.interface';
 
 @Injectable()
-export class RulesRepository {
+export class RulesRepository implements RulesRepositoryInterface {
   constructor(private readonly drizzleService: DrizzleService) {}
 
   async getRules(): Promise<RuleEntity[]> {
     try {
-      const rules = await this.drizzleService.db
-        .select()
-        .from(allRules)
-        .orderBy(allRules.id);
+      const rules = await this.drizzleService.db.select().from(allRules).orderBy(allRules.id);
       return rules;
     } catch (error) {
       console.error('Error fetching rules from Db', error);
