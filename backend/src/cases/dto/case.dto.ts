@@ -1,0 +1,19 @@
+export interface CaseDto {
+  id: number | null;
+  assignee: string | null;
+  risk_category: string | null;
+  start_date: string | null;
+  due_date: string | null;
+  unique_id: string | null;
+  estimated_time: string | null;
+  overall_classification: string | null;
+  action: string | null;
+  status: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+  description: string | null;
+  email: string | null;
+  state: string | null;
+  end_time: string | null;
+  closed_time: string | null;
+}
