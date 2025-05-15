@@ -15,25 +15,29 @@ export default function Allroutes() {
       {/* Public routes */}
       <Route path="/" element={<Login />} />
       <Route path="*" element={<Navigate to="/" replace />} />
-      {/* <Route path="/testing" element={<Slider />} /> */}
-      {/* <Route path="/caseManager" element={<CaseManager />} /> */}
-
-      {/* Protected routes */}
-      <Route element={<ProtectedRoute />}>
-        <Route path="/ruleEngine" element={<RuleEngine />} />
-        <Route
+       {/* <Route
           path="/caseManager"
           element={
             <div style={{ height: "100%", overflow: "hidden" }}>
               This is case CaseManager screen
             </div>
           }
-        />
-        <Route path="/caseSummary" element={<CaseSummary />} />
+        /> */}
+      {/* <Route path="/testing" element={<Slider />} /> */}
+
+      <Route element={<ProtectedRoute />}>
+        <Route path="/caseManager" element={<CaseManager />} />
         <Route
           path="/caseManager/caseDetails/:caseNo"
           element={<CaseDetails />}
         />
+        <Route path="/caseSummary" element={<CaseSummary />} />
+
+        {/* Protected routes */}
+        <Route path="/ruleEngine" element={<RuleEngine />} />
+
+      
+        {/* <Route path="/caseSummary" element={<CaseSummary />} /> */}
       </Route>
     </Routes>
   );

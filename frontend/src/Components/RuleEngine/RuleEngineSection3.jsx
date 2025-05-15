@@ -125,7 +125,7 @@ export default function RuleEngineSection3({
 
   const handleToggleChange = (rowData) => {
     // rowData with updated/toggled rowData value
-    const updatedRowData = { ...rowData, isBlocker: !rowData.isBlocker , weightage:100 };
+    const updatedRowData = { ...rowData, isBlocker: !rowData.isBlocker , weightage:0 };
 
     // Data from LocalStorage
     let DataFromLC = JSON.parse(localStorage.getItem("RuleData")) || [];
@@ -239,13 +239,13 @@ export default function RuleEngineSection3({
     paddingInline: "8px",
     margin: "0px",
     textAlign: "left",
-    height:"35px",
+    height:"30px",
   };
 
   const headerStyle = {
     textAlign: "left",
-    padding: "10px",
-    paddingBottom:"2px",
+    paddingBlock:"5px",
+    paddingInline: "10px",
     backgroundColor: "#ffffff",
     zIndex: 1,
   };
@@ -327,7 +327,7 @@ export default function RuleEngineSection3({
     }
 
      .p-datatable .p-datatable-tbody > tr {
-      height: 38px !important;
+      height: 33px !important;
     }
 
     .css-1344c0x

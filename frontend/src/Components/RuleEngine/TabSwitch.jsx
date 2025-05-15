@@ -7,7 +7,7 @@ const TabNavigation = () => {
   const navigate = useNavigate();
   
   // Check current route
-  const isCaseManagerActive = location.pathname === '/caseManager';
+  const isCaseManagerActive = ['/caseSummary','/caseManager'].includes(location.pathname) ;
   const isRuleEngineActive = location.pathname === '/ruleEngine';
   
   return (
@@ -23,7 +23,7 @@ const TabNavigation = () => {
       }}
     >
       <Button
-        onClick={() => navigate('/caseManager')}
+        onClick={() => navigate('/caseSummary')}
         sx={{
           display: 'flex',
           height: '37px',

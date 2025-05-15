@@ -69,15 +69,15 @@ export default function RuleEngine() {
     <Box
     sx={{
       width: "100vw",
-      height: "100vh",
+      height: "92.8vh",
       backgroundImage: `url(${BlueBg})`,
       backgroundSize: "cover",
       backgroundPosition: "center",
       backgroundAttachment: "fixed",
       display: "flex",
       flexDirection: "column",
-      paddingTop: "100px",
-      marginTop: "-75px",
+      // paddingTop: "100px",
+      // marginTop: "-75px",
       alignItems:"center",
       justifyContent:"center"
     }}
