@@ -5,11 +5,11 @@ import { CaseQueryDto } from '../dto/casequery.dto';
 import { CasesService } from '../service/cases.service';
 import { CaseDto } from '../dto/case.dto';
 
-@Controller('cases')
+@Controller('api/v1')
 // @UseGuards(JwtAuthGuard) // Uncomment if JWT auth is needed
 export class CasesController {
   constructor(private readonly CasesService: CasesService) {}
-  @Get()
+  @Get('/cases')
   async getCases(@Query() query: CaseQueryDto): Promise<CaseDto[]> {
     const { priority, status } = query;
     const cases = await this.CasesService.getCases(query);
