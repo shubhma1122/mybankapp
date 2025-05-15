@@ -12,7 +12,6 @@ export class CaseRepository implements CaseRepositoryInterface {
 
   async getAllCases(): Promise<CaseEntity[]> {
     try {
-      console.log('bhai', this.drizzleService);
       const casesList = await this.drizzleService.db.select().from(caseTable).orderBy(caseTable.id);
 
       return casesList;

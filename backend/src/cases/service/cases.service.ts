@@ -13,7 +13,6 @@ export class CasesService {
   async getCases(query: CaseQueryDto): Promise<CaseDto[]> {
     try {
       const { priority, status } = query;
-      console.log(priority, status);
 
       if (!priority && !status) {
         return await this.caseRepository.getAllCases(query);
@@ -22,7 +21,6 @@ export class CasesService {
       } else if (priority && !status) {
         return await this.caseRepository.getPriorityCases(query);
       } else {
-        console.log(priority, status);
         return await this.caseRepository.getPriorityStausCases(query);
       }
     } catch (error) {
