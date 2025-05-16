@@ -14,12 +14,11 @@ import "primereact/resources/themes/saga-blue/theme.css";
 import "primereact/resources/primereact.min.css";
 import "primeicons/primeicons.css";
 import { styled } from "@mui/material/styles";
-import SliderTabButton from "../../Components/RuleEngine/TabSwitch"
-import {useSearchParams} from "react-router-dom";
+import SliderTabButton from "../../Components/RuleEngine/TabSwitch";
+import { useSearchParams } from "react-router-dom";
 const Countdown = ({ endTime, status }) => {
-
   const [timeRemaining, setTimeRemaining] = useState("");
-  
+
   useEffect(() => {
     const calculateTimeDifference = () => {
       const end = new Date(endTime);
@@ -60,7 +59,7 @@ export default function CaseManagerSection2() {
   const [riskFilter, setRiskFilter] = useState("");
   const [casesData, setCasesData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
-  const [searchParams,setSearchParams]=useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -88,7 +87,7 @@ export default function CaseManagerSection2() {
     const fetchCases = async () => {
       try {
         const response = await fetch(
-          `http://localhost:7000/api/cases?priority=${priority}&status=${status}`
+          `http://localhost:7000/api/cases?priority=${priority}&status=${status}``http://localhost:8003/api/v1/cases?priority=${priority}&status=${status}`
         );
         const data = await response.json();
         setCasesData(data.data);
@@ -120,6 +119,7 @@ export default function CaseManagerSection2() {
               : "#fff",
           fontSize: "12px",
           padding: "5px 50px",
+          height: "28px",
         }}
       >
         {rowData.risk_category}
@@ -150,37 +150,91 @@ export default function CaseManagerSection2() {
   const handleActionFilterChange = (e) => {
     const value = e.target.value;
     setStatusFilter(value);
-    setSearchParams((prev)=>
-    {
-      let params=new URLSearchParams(prev);
-      if(value==="")
-        {
-          params.delete("status");
-        }
-        else
-        {
-          params.set("status", value);
-        }
+    setSearchParams((prev) => {
+      let params = new URLSearchParams(prev);
+      if (value === "") {
+        params.delete("status");
+      } else {
+        params.set("status", value);
+      }
       return params;
-    })
+    });
+  };
+
+  const bodyActionJSX = (rowData) => {
+    if (rowData.action === null) {
+      return "-";
+    } else if (rowData.action === "No-Action") {
+      return (
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            gap: "6px",
+            alignItems: "center",
+            background: "#6BD45B33",
+            height: "24px",
+            width: "190px",
+            borderRadius: "20px",
+            marginInline: "auto",
+          }}
+        >
+          <div
+            style={{
+              height: "6px",
+              width: "6px",
+              borderRadius: "100%",
+              background: "green",
+              position: "relative",
+              top: "1px",
+            }}
+          ></div>
+          <p style={{ color: "#156E2D", fontSize: "14px" }}>No-Action</p>
+        </div>
+      );
+    } else {
+      return (
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            gap: "6px",
+            alignItems: "center",
+            background: "#F9ECEC",
+            height: "24px",
+            width: "190px",
+            borderRadius: "20px",
+            marginInline: "auto",
+          }}
+        >
+          <div
+            style={{
+              height: "6px",
+              width: "6px",
+              borderRadius: "100%",
+              background: "#D93B50",
+              position: "relative",
+              top: "1px",
+            }}
+          ></div>
+          <p style={{ color: "#D93B50", fontSize: "14px" }}>Freezed</p>
+        </div>
+      );
+    }
   };
 
   const handleRiskFilterChange = (e) => {
     const value = e.target.value;
     setRiskFilter(value);
-    setSearchParams((prev)=>
-    {
-      let params=new URLSearchParams(prev);
-      if(value==="")
-      {
+    setSearchParams((prev) => {
+      let params = new URLSearchParams(prev);
+      if (value === "") {
         params.delete("priority");
-      }
-      else
-      {
+      } else {
         params.set("priority", value);
       }
       return params;
-    })
+    });
   };
 
   const handleResetFilters = () => {
@@ -194,14 +248,27 @@ export default function CaseManagerSection2() {
   const handleRowClick = (e) => {
     navigate(`/caseManager/caseDetails/${e.data.id}`);
   };
+  const cellStyle = {
+    textAlign: "center",
+    padding: "0px",
+    paddingBlock: "6px",
+  };
 
+  const cellStylePaddingZero = {
+    padding: "0px",
+    paddingBlock: "0px",
+  };
+
+  const headerStyle = {
+    marginInline: "20px  ",
+    backgroundColor: "#ffffff",
+    zIndex: 1,
+  };
   return (
     <div style={{ paddingInline: "30px" }}>
-      {
-        `
-        `
-      }
-        <div
+      {`
+        `}
+      <div
         style={{
           display: "flex",
           justifyContent: "space-between",
@@ -209,10 +276,19 @@ export default function CaseManagerSection2() {
           marginBottom: "15px",
         }}
       >
-<SliderTabButton/>
-<p style={{fontSize:"12px"}}>Case Summary / Case List</p>
+        <SliderTabButton />
+        <p style={{ fontSize: "12px" }}>Case Summary / Case List</p>
       </div>
-      <p style={{fontSize:"36px" , fontWeight:"bold" , textAlign:"left"  , marginBlock:"0px"}}>Case Manager</p>
+      <p
+        style={{
+          fontSize: "36px",
+          fontWeight: "bold",
+          textAlign: "left",
+          marginBlock: "0px",
+        }}
+      >
+        Case Manager
+      </p>
       <div
         style={{
           display: "flex",
@@ -229,9 +305,7 @@ export default function CaseManagerSection2() {
             fontSize: "16px",
           }}
           onClick={() => navigate("/caseSummary")}
-        >
-         
-        </div>
+        ></div>
 
         <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
           <Select
@@ -276,8 +350,12 @@ export default function CaseManagerSection2() {
             onClick={handleResetFilters}
             style={{
               textTransform: "none",
-              borderColor: "green",
-              color: "green",
+              color: "#364372",
+              // no border on text button
+              border: "1px solid #E9ECEF",
+              "&:hover": {
+                backgroundColor: "rgba(0,128,0,0.1)",
+              },
             }}
           >
             Reset Filter
@@ -295,7 +373,18 @@ export default function CaseManagerSection2() {
                   <SearchIcon />
                 </InputAdornment>
               ),
-              style: { borderColor: "green", color: "green" },
+            }}
+            sx={{
+              color: "#364372",
+              width: "170px",
+              // remove the fieldset
+              "& .MuiOutlinedInput-notchedOutline": {
+                border: "1px solid #E9ECEF",
+              },
+              "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline":
+                {
+                  border: "none",
+                },
             }}
           />
         </div>
