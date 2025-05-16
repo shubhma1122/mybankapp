@@ -6,4 +6,5 @@ export interface CaseRepositoryInterface {
   getPriorityCases(query: CaseQueryDto): Promise<CaseEntity[]>;
   getStatusCases(query: CaseQueryDto): Promise<CaseEntity[]>;
   getPriorityStausCases(query: CaseQueryDto): Promise<CaseEntity[]>;
+  getCaseDetails(caseId: number): Promise<CaseEntity>;
 }

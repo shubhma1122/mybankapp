@@ -7,7 +7,7 @@ function ProtectedRoute({ children }) {
 
   const checkingValidCookies = async () => {
     try {
-      const res = await fetch("http://localhost:8003/cases", {
+      const res = await fetch("http://localhost:8003/api/v1/cases", {
         method: "GET",
         credentials: "include",
       });
