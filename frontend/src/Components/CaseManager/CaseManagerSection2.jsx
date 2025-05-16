@@ -88,7 +88,7 @@ export default function CaseManagerSection2() {
     const fetchCases = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3000/api/v1/cases?priority=${priority}&status=${status}`
+          `http://localhost:8003/api/v1/cases?priority=${priority}&status=${status}`
         );
         const data = await response.json();
         console.log(`response-->`,response);
@@ -550,7 +550,7 @@ export default function CaseManagerSection2() {
               : "#fff",
           fontSize: "12px",
           padding: "5px 50px",
-          height:"28px"
+          height: "28px",
         }}
       >
         {rowData.risk_category}
@@ -616,7 +616,7 @@ export default function CaseManagerSection2() {
             height: "24px",
             width: "190px",
             borderRadius: "20px",
-             marginInline:"auto"
+            marginInline: "auto",
           }}
         >
           <div
@@ -644,7 +644,7 @@ export default function CaseManagerSection2() {
             height: "24px",
             width: "190px",
             borderRadius: "20px",
-            marginInline:"auto"
+            marginInline: "auto",
           }}
         >
           <div
@@ -687,6 +687,16 @@ export default function CaseManagerSection2() {
 
   const handleRowClick = (e) => {
     navigate(`/caseManager/caseDetails/${e.data.id}`);
+  };
+  const cellStyle = {
+    textAlign: "center",
+    padding: "0px",
+    paddingBlock: "6px",
+  };
+
+  const cellStylePaddingZero = {
+    padding: "0px",
+    paddingBlock: "0px",
   };
 
   const cellStyle = {
@@ -814,7 +824,7 @@ export default function CaseManagerSection2() {
               textTransform: "none",
               color: "#364372",
               // no border on text button
-             border: "1px solid #E9ECEF",
+              border: "1px solid #E9ECEF",
               "&:hover": {
                 backgroundColor: "rgba(0,128,0,0.1)",
               },
@@ -839,9 +849,11 @@ export default function CaseManagerSection2() {
             }}
             sx={{
               color: "#364372",
-              width:"170px",
+              width: "170px",
               // remove the fieldset
-              "& .MuiOutlinedInput-notchedOutline": { border: "1px solid #E9ECEF" },
+              "& .MuiOutlinedInput-notchedOutline": {
+                border: "1px solid #E9ECEF",
+              },
               "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline":
                 {
                   border: "none",

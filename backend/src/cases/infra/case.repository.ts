@@ -68,4 +68,19 @@ export class CaseRepository implements CaseRepositoryInterface {
       throw error;
     }
   }
+
+  async getCaseDetails(caseId: number): Promise<CaseEntity> {
+    try {
+      const caseDetails = await this.drizzleService.db
+        .select()
+        .from(caseTable)
+        .where(eq(caseTable.id, caseId))
+        .limit(1);
+
+      return caseDetails[0];
+    } catch (error) {
+      console.error('Error fetching case details from DB:', error);
+      throw error;
+    }
+  }
 }
