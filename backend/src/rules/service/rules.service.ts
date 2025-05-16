@@ -5,7 +5,6 @@ import { RuleEntity } from '../domain/entities/rules.entity';
 import { Engine, Rule } from 'json-rules-engine';
 import { AggregateDto } from 'src/aggregator/dto/aggregate.dto';
 import { flatten } from 'flat';
-import { unique } from 'drizzle-orm/gel-core';
 
 interface RuleResult {
   rule: string;
@@ -79,13 +78,12 @@ export class RulesService {
     console.log('Final Result:', rulesResult);
 
     const totalScore = rulesResult.reduce((sum, curr) => sum + curr.score, 0);
-    const overall_score = rulesResult.length > 0 ? totalScore / rulesResult.length : 0;
-    const overall_percentage = (overall_score / (rulesResult.length * 100)) * 100;
+    const overallPercentage = (totalScore / (rulesResult.length * 100)) * 100;
 
     return {
       rulesResult,
-      overall_score,
-      overall_percentage,
+      totalScore,
+      overallPercentage,
       uniqueId: facts.onboardingUser.uniqueId,
     };
   }
@@ -166,7 +164,7 @@ export class RulesService {
               {
                 fact: 'identities.email.email_first_name',
                 operator: 'equal',
-                value: 'mak',
+                value: '',
               },
             ],
           },
@@ -181,7 +179,7 @@ export class RulesService {
               {
                 fact: 'identities.email.email_first_name',
                 operator: 'notEqual',
-                value: 'mak',
+                value: '',
               },
             ],
           },
