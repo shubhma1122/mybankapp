@@ -10,7 +10,7 @@ export default function CaseManager() {
     <Box
       sx={{
         width: "100%",
-        height:"100vh",
+        height:"92.8vh",
         backgroundImage: `url(${BlueBg})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
@@ -18,10 +18,11 @@ export default function CaseManager() {
         overflow: "hidden",
         display: "flex",
         flexDirection: "column",
-        paddingTop: "100px",
-        marginTop: "-75px",
+        // paddingTop: "100px",
+        // marginTop: "-75px",
         alignItems:"center",
-        justifyContent:"center"
+        // justifyContent:"center",
+        paddingTop:"40px"
       }}
     >
       <Box
@@ -31,7 +32,7 @@ export default function CaseManager() {
           paddingInline:"1vw",
           borderRadius:"20px",
           paddingBlock:"2vh",
-          height:'76vh',
+          height:'81vh',
           overflow:"hidden"
         }}
       >
