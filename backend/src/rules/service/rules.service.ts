@@ -5,6 +5,7 @@ import { RuleEntity } from '../domain/entities/rules.entity';
 import { Engine, Rule } from 'json-rules-engine';
 import { AggregateDto } from 'src/aggregator/dto/aggregate.dto';
 import { flatten } from 'flat';
+import { CasesService } from 'src/cases/service/cases.service';
 
 interface RuleResult {
   rule: string;
@@ -21,6 +22,7 @@ export class RulesService {
   constructor(
     @Inject('RulesRepositoryInterface')
     private readonly rulesRepository: RulesRepositoryInterface,
+    private readonly caseService: CasesService,
   ) {}
 
   async runRuleEngine(facts: AggregateDto) {
@@ -78,15 +80,16 @@ export class RulesService {
     console.log('Final Result:', rulesResult);
 
     const totalScore = rulesResult.reduce((sum, curr) => sum + curr.score, 0);
-    const overall_score = rulesResult.length > 0 ? totalScore / rulesResult.length : 0;
-    const overall_percentage = (overall_score / (rulesResult.length * 100)) * 100;
+    const overallPercentage = (totalScore / (rulesResult.length * 100)) * 100;
 
-    return {
+    let ruleEngineResult = {
       rulesResult,
-      overall_score,
-      overall_percentage,
+      totalScore,
+      overallPercentage,
       uniqueId: facts.onboardingUser.uniqueId,
     };
+
+    this.caseService.createCase(ruleEngineResult);
   }
 
   getEngine(): Engine {

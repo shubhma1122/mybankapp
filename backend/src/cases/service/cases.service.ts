@@ -56,8 +56,15 @@ export class CasesService {
       } else {
         risk_category = 'P5';
       }
-      await this.caseRepository.createCase(uniqueId, overall_score, risk_category);
-      await this.caseRepository.createCaseRules(rulesResult);
+      console.log('riskCategory', risk_category);
+      let caseId = await this.caseRepository.createCase(uniqueId, overall_score, risk_category);
+
+      const rulesWithCaseId = rulesResult.map(ruleObj => ({
+        caseId: caseId,
+        ruleId: Number(ruleObj.rule), // convert to integer if it's a string
+        score: ruleObj.score,
+      }));
+      await this.caseRepository.createCaseRules(rulesWithCaseId);
     } catch (error) {
       console.error('Error creating case in DB', error);
       throw error;

@@ -129,7 +129,11 @@ export default function RuleEngineSection3({
 
   const handleToggleChange = (rowData) => {
     // rowData with updated/toggled rowData value
-    const updatedRowData = { ...rowData, isBlocker: !rowData.isBlocker , weightage:0 };
+    const updatedRowData = {
+      ...rowData,
+      isBlocker: !rowData.isBlocker,
+      weightage: 0,
+    };
 
     // Data from LocalStorage
     let DataFromLC = JSON.parse(localStorage.getItem("RuleData")) || [];
@@ -243,12 +247,12 @@ export default function RuleEngineSection3({
     paddingInline: "8px",
     margin: "0px",
     textAlign: "left",
-    height:"38px",
+    height: "38px",
   };
 
   const headerStyle = {
     textAlign: "left",
-    paddingBlock:"5px",
+    paddingBlock: "5px",
     paddingInline: "10px",
     backgroundColor: "#ffffff",
     zIndex: 1,
@@ -256,7 +260,13 @@ export default function RuleEngineSection3({
 
   const categoryBodyTemplate = (rowData) => {
     return (
-      <p style={{ fontWeight:"bold" ,  color: rowData.weightage === 0 ? "#ADA9A9" : "#666666" , fontSize:"14px" }}>
+      <p
+        style={{
+          fontWeight: "bold",
+          color: rowData.weightage === 0 ? "#ADA9A9" : "#666666",
+          fontSize: "14px",
+        }}
+      >
         {rowData.category}
       </p>
     );
@@ -264,7 +274,13 @@ export default function RuleEngineSection3({
 
   const IdentifierBodyTemplate = (rowData) => {
     return (
-      <p style={{ fontWeight:"bold" , color: rowData.weightage === 0 ? "#ADA9A9" : "#666666"  ,fontSize:"14px"}}>
+      <p
+        style={{
+          fontWeight: "bold",
+          color: rowData.weightage === 0 ? "#ADA9A9" : "#666666",
+          fontSize: "14px",
+        }}
+      >
         {rowData.identifier}
       </p>
     );
@@ -278,10 +294,11 @@ export default function RuleEngineSection3({
     if (toggle_Rule.toggle_Rule === "All rules") {
       return data;
     }
-    return data.filter(
-      (elem) =>
-        elem.category.toLowerCase() === toggle_Rule.toggle_Rule.toLowerCase()
-    );
+    return data;
+    // .filter(
+    //   (elem) =>
+    //     elem.category.toLowerCase() === toggle_Rule.toggle_Rule.toLowerCase()
+    // );
   }, [toggle_Rule, data]);
 
   const tableData = useMemo(() => {
@@ -292,11 +309,11 @@ export default function RuleEngineSection3({
     } else {
       if (toggle_Rule.toggle_Rule === "All rules") {
         return data.filter((elem) =>
-          elem.name.toLowerCase().includes(searchTerm.toLowerCase())
+          elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
         );
       } else {
         return filteredRulesData.filter((elem) =>
-          elem.name.toLowerCase().includes(searchTerm.toLowerCase())
+          elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
         );
       }
     }

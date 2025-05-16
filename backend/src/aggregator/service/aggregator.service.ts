@@ -5,7 +5,6 @@ import { EventRepositoryInterface } from 'src/event/domain/events.repository.int
 import { AggregatorRepository } from '../infra/aggregator.repository';
 import { AggregateDto } from '../dto/aggregate.dto';
 import { RulesService } from 'src/rules/service/rules.service';
-import { CasesService } from 'src/cases/service/cases.service';
 
 @Injectable()
 export class AggregatorService {
@@ -14,7 +13,6 @@ export class AggregatorService {
     @Inject('IEventsRepository')
     private readonly eventRepository: EventRepositoryInterface,
     private readonly ruleService: RulesService,
-    private readonly caseService: CasesService,
 
     @Inject('Collectors') private readonly collectors: DataCollectorInterface[],
     //refer to interface
@@ -48,11 +46,7 @@ export class AggregatorService {
         bargadData: aggregateData.bargadData,
         timestamp: new Date(),
       });
-
-      let ruleEngineResult = await this.ruleService.runRuleEngine(aggregateData);
-      // console.log('mak', mak);
-
-      this.caseService.createCase(ruleEngineResult);
+      await this.ruleService.runRuleEngine(aggregateData);
     } catch (error) {
       console.error('Error in AggregatorService:', error);
     }

@@ -15,5 +15,6 @@ import { DatabaseModule } from 'src/db/db.module';
       useClass: CaseRepository, // Replace with your actual repository class
     },
   ],
+  exports: ['CaseRepositoryInterface', CasesService],
 })
 export class CasesModule {}

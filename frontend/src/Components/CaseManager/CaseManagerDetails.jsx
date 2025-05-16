@@ -239,7 +239,7 @@ export default function CaseManagerDetails() {
       setFilteredRules(caseRules);
     } else {
       const category = tabCategories[selectedTab];
-      setFilteredRules(caseRules.filter((rule) => rule.category === category));
+      setFilteredRules(caseRules?.filter((rule) => rule.category === category));
     }
   }, [selectedTab, caseRules]);
 
@@ -814,16 +814,18 @@ export default function CaseManagerDetails() {
   );
 
   return (
-    <Box sx={{ padding: "30px",
-      width: "84vw",
-      height: "82vh",
-      margin: "0 auto",
-      bgcolor: "#FAFAFA",
-      borderRadius: "8px",
-      overflow:"hidden"}}>
-        <Box sx={{display:"flex"}}>
-          
-        </Box>
+    <Box
+      sx={{
+        padding: "30px",
+        width: "84vw",
+        height: "82vh",
+        margin: "0 auto",
+        bgcolor: "#FAFAFA",
+        borderRadius: "8px",
+        overflow: "hidden",
+      }}
+    >
+      <Box sx={{ display: "flex" }}></Box>
       <Box
         sx={{
           display: "flex",
