@@ -79,8 +79,8 @@ export class SocialLinksCollector implements DataCollectorInterface {
         phone: {
           phone_numbers_amount: data.phone_numbers_amount,
           phone_numbers_list: data.phone_numbers_list,
-          // phone_valid: data.phone_valid,
-          phone_valid: true,
+          phone_valid: data.phone_valid,
+          // phone_valid: true,
           phone_associated_emails: data.phone_associated_emails,
           phone_name: data.phone_name,
           phone_line_type: data.phone_line_type,
