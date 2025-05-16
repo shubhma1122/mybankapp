@@ -1,3 +1,4 @@
+import { int } from 'drizzle-orm/mysql-core';
 import {
   pgTable,
   varchar,
@@ -80,13 +81,14 @@ export const whitelistedHost = pgTable('whitelistedhost', {
 export const caseTable = pgTable('case', {
   id: serial('id').primaryKey(),
   assignee: varchar('assignee', { length: 255 }),
-  risk_category: varchar('riskcategory', { length: 100 }),
+  riskCategory: varchar('riskcategory', { length: 100 }),
   leadId: varchar('leadid', { length: 255 }), // change to leadID or lead No
-  LastAction: varchar('lastaction', { length: 255 }), // change to lastAction
+  lastAction: varchar('lastaction', { length: 255 }), // change to lastAction
+  overAllScore: integer('overallscore'),
   status: varchar('status', { length: 255 }).default('New'),
-  createdAt: date('createdat').defaultNow(),
+  createdAt: date('createdate').defaultNow(),
   updatedAt: date('updatedat'),
-  CaseNote: text('casenote'), // change to caseNote
+  caseNote: text('casenote'), // change to caseNote
   endTime: date('endtime'),
   closedTime: date('closedtime'),
 });

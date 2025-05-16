@@ -91,8 +91,8 @@ export default function CaseManagerSection2() {
           `http://localhost:8003/api/v1/cases?priority=${priority}&status=${status}`
         );
         const data = await response.json();
-        console.log(`response-->`,response);
-        console.log(`data-->`,data);
+        console.log(`response-->`, response);
+        console.log(`data-->`, data);
         // const data = {
         //   data: [
         //     {
@@ -699,19 +699,19 @@ export default function CaseManagerSection2() {
     paddingBlock: "0px",
   };
 
-  const cellStyle = {
-    textAlign: "center",
-    padding: "0px",
-    paddingBlock: "6px",
-  };
+  // const cellStyle = {
+  //   textAlign: "center",
+  //   padding: "0px",
+  //   paddingBlock: "6px",
+  // };
 
-  const cellStylePaddingZero = {
-    padding: "0px",
-    paddingBlock: "0px",
-  };
+  // const cellStylePaddingZero = {
+  //   padding: "0px",
+  //   paddingBlock: "0px",
+  // };
 
   const headerStyle = {
-    marginInline:"20px  ",
+    marginInline: "20px  ",
     backgroundColor: "#ffffff",
     zIndex: 1,
   };

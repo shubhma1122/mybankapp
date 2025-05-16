@@ -5,7 +5,6 @@ import { RuleEntity } from '../domain/entities/rules.entity';
 import { Engine, Rule } from 'json-rules-engine';
 import { AggregateDto } from 'src/aggregator/dto/aggregate.dto';
 import { flatten } from 'flat';
-import { unique } from 'drizzle-orm/gel-core';
 
 interface RuleResult {
   rule: string;
