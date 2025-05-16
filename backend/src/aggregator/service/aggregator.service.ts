@@ -4,6 +4,7 @@ import { OnboardingUserDto as onboardingUserDto } from '../dto/onboardinguser.dt
 import { EventRepositoryInterface } from 'src/event/domain/events.repository.interface';
 import { AggregatorRepository } from '../infra/aggregator.repository';
 import { AggregateDto } from '../dto/aggregate.dto';
+import { RulesService } from 'src/rules/service/rules.service';
 
 @Injectable()
 export class AggregatorService {
@@ -11,6 +12,8 @@ export class AggregatorService {
     // private readonly aggregatorRepository: AggregatorRepository,
     @Inject('IEventsRepository')
     private readonly eventRepository: EventRepositoryInterface,
+    private readonly ruleService: RulesService,
+
     @Inject('Collectors') private readonly collectors: DataCollectorInterface[],
     //refer to interface
     private readonly aggregateRepository: AggregatorRepository,
@@ -29,9 +32,7 @@ export class AggregatorService {
       // add Promise.all() // done
       // try {} catch (e) {} // done
       try {
-        await Promise.all(
-          this.collectors.map((collector) => collector.getdata(aggregateData)),
-        );
+        await Promise.all(this.collectors.map(collector => collector.getdata(aggregateData)));
       } catch (e) {
         console.error('Error while collecting data:', e);
       }
@@ -45,6 +46,9 @@ export class AggregatorService {
         bargadData: aggregateData.bargadData,
         timestamp: new Date(),
       });
+
+      const mak = await this.ruleService.runRuleEngine(aggregateData);
+      console.log('mak', mak);
     } catch (error) {
       console.error('Error in AggregatorService:', error);
     }

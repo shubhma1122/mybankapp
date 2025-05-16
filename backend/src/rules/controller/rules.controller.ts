@@ -7,9 +7,9 @@ import { RuleEntity } from '../domain/entities/rules.entity';
 export class RulesController {
   constructor(private readonly rulesService: RulesService) {}
   @Get('/rule_configuration')
-  async handleGetRules(): Promise<RuleEntity[]> {
+  async handleGetRules(): Promise<any[]> {
     try {
-      const rules = await this.rulesService.getRules();
+      const rules = this.rulesService.getRules();
       return rules;
     } catch (error) {
       console.error('Failed to fetch rules:', error);

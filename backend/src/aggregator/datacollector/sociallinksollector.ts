@@ -42,9 +42,7 @@ export class SocialLinksCollector implements DataCollectorInterface {
       );
 
       if (!resultResponse.ok) {
-        throw new Error(
-          `API request failed with status ${resultResponse.status}`,
-        );
+        throw new Error(`API request failed with status ${resultResponse.status}`);
       }
 
       const socialLinkData = await resultResponse.json();
@@ -82,6 +80,7 @@ export class SocialLinksCollector implements DataCollectorInterface {
           phone_numbers_amount: data.phone_numbers_amount,
           phone_numbers_list: data.phone_numbers_list,
           phone_valid: data.phone_valid,
+          // phone_valid: true,
           phone_associated_emails: data.phone_associated_emails,
           phone_name: data.phone_name,
           phone_line_type: data.phone_line_type,
@@ -176,8 +175,7 @@ export class SocialLinksCollector implements DataCollectorInterface {
           instagram_is_verified: data.instagram_is_verified,
           instagram_probability: data.instagram_probability,
           instagram_fbid: data.instagram_fbid,
-          instagram_business_contact_method:
-            data.instagram_business_contact_method,
+          instagram_business_contact_method: data.instagram_business_contact_method,
           instagram_is_business_account: data.instagram_is_business_account,
 
           telegram_id: data.telegram_id,
@@ -216,16 +214,12 @@ export class SocialLinksCollector implements DataCollectorInterface {
           true_caller_spam_type: data.true_caller_spam_type,
           true_caller_num_reports: data.true_caller_num_reports,
           true_caller_num_reports_60_days: data.true_caller_num_reports_60_days,
-          true_caller_num_searches_60_days:
-            data.true_caller_num_searches_60_days,
+          true_caller_num_searches_60_days: data.true_caller_num_searches_60_days,
           true_caller_num_calls_hourly: data.true_caller_num_calls_hourly,
           true_caller_num_calls_60_days: data.true_caller_num_calls_60_days,
-          true_caller_num_calls_not_answered:
-            data.true_caller_num_calls_not_answered,
-          true_caller_num_messages_60_days:
-            data.true_caller_num_messages_60_days,
-          true_caller_top_spammed_countries:
-            data.true_caller_top_spammed_countries,
+          true_caller_num_calls_not_answered: data.true_caller_num_calls_not_answered,
+          true_caller_num_messages_60_days: data.true_caller_num_messages_60_days,
+          true_caller_top_spammed_countries: data.true_caller_top_spammed_countries,
           true_caller_spam_categories: data.true_caller_spam_categories,
           true_caller_links: data.true_caller_links,
 
@@ -280,16 +274,13 @@ export class SocialLinksCollector implements DataCollectorInterface {
           linkedin_about: data.linkedin_about,
           linkedin_languages_count: data.linkedin_languages_count,
           linkedin_languages: data.linkedin_languages,
-          linkedin_license_and_certificates_count:
-            data.linkedin_license_and_certificates_count,
-          linkedin_license_and_certificates:
-            data.linkedin_license_and_certificates,
+          linkedin_license_and_certificates_count: data.linkedin_license_and_certificates_count,
+          linkedin_license_and_certificates: data.linkedin_license_and_certificates,
           linkedin_awards_count: data.linkedin_awards_count,
           linkedin_awards: data.linkedin_awards,
           linkedin_skills_count: data.linkedin_skills_count,
           linkedin_skills: data.linkedin_skills,
-          linkedin_skills_endorsements_count:
-            data.linkedin_skills_endorsements_count,
+          linkedin_skills_endorsements_count: data.linkedin_skills_endorsements_count,
           linkedin_verifications: data.linkedin_verifications,
           linkedin_verifications_count: data.linkedin_verifications_count,
           linkedin_is_premium: data.linkedin_is_premium,
