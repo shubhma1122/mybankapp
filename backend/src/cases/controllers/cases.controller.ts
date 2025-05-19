@@ -38,4 +38,16 @@ export class CasesController {
       throw new InternalServerErrorException('Failed to fetch case details');
     }
   }
+
+  @Get('/case-rules/:caseId')
+  async getCaseRules(@Param('caseId') caseId: string): Promise<any[]> {
+    try {
+      const caseRules = await this.CasesService.getCaseRules(caseId);
+      console.log('caseRules', caseRules);
+      return caseRules;
+    } catch (error) {
+      console.error('Error fetching case-rules details:', error);
+      throw new InternalServerErrorException('Failed to fetch case-rules details');
+    }
+  }
 }

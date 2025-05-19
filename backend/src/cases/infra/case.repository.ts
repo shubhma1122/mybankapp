@@ -1,6 +1,6 @@
 import { DrizzleService } from 'src/db/drizzle.service';
-import { and, eq } from 'drizzle-orm';
-import { caseRules, caseTable } from 'src/db/schema';
+import { and, eq, inArray } from 'drizzle-orm';
+import { allRules, caseRules, caseTable } from 'src/db/schema';
 import { CaseEntity, CreateCase } from '../domain/entities/case.entity';
 import { Injectable } from '@nestjs/common';
 import { CaseQueryDto } from '../dto/casequery.dto';
@@ -83,6 +83,48 @@ export class CaseRepository implements CaseRepositoryInterface {
       throw error;
     }
   }
+
+  async getCaseRules(caseId: number): Promise<any[]> {
+    try {
+      const caseRulesDetails = await this.drizzleService.db
+        .select()
+        .from(caseRules)
+        .where(eq(caseRules.caseId, caseId));
+
+      if (caseRulesDetails.length === 0) {
+        return [];
+      }
+
+      const ruleIds = caseRulesDetails.map(cr => cr.ruleId);
+
+      const rulesDetails = await this.drizzleService.db
+        .select()
+        .from(allRules)
+        .where(inArray(allRules.id, ruleIds));
+
+      const rulesMap = new Map<number, (typeof rulesDetails)[0]>();
+      rulesDetails.forEach(rule => {
+        rulesMap.set(rule.id, rule);
+      });
+
+      const response = caseRulesDetails.map(caseRule => {
+        const ruleDetail = rulesMap.get(caseRule.ruleId);
+        return {
+          category: ruleDetail?.category ?? null,
+          identifier: caseRule.ruleId,
+          name: ruleDetail?.name ?? null,
+          score: caseRule.score,
+          isBlocker: ruleDetail?.blocker ?? false,
+        };
+      });
+
+      return response;
+    } catch (error) {
+      console.error('Error fetching case rules from DB:', error);
+      throw error;
+    }
+  }
+
   async createCase(
     uniqueId: any,
     overall_score: any,

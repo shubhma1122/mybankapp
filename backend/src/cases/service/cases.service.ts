@@ -40,24 +40,36 @@ export class CasesService {
     }
   }
 
-  async createCase(caseData: any): Promise<any> {
+  async getCaseRules(caseId: string): Promise<any> {
     try {
-      const { rulesResult, uniqueId, overall_score, overall_percentage } = caseData;
+      const numericCaseId = Number(caseId);
+      return await this.caseRepository.getCaseRules(numericCaseId);
+    } catch (error) {
+      console.error('Error fetching case details from DB', error);
+      throw error;
+    }
+  }
+
+  async createCase(caseData: any): Promise<void> {
+    try {
+      const { rulesResult, uniqueId, totalScore, overallPercentage } = caseData;
+
+      console.log(caseData);
 
       let risk_category = '';
-      if (overall_percentage > 90 && overall_percentage <= 90) {
+      if (overallPercentage > 90 && overallPercentage <= 90) {
         risk_category = 'P1';
-      } else if (overall_percentage >= 70 && overall_percentage < 90) {
+      } else if (overallPercentage >= 70 && overallPercentage < 90) {
         risk_category = 'P2';
-      } else if (overall_percentage >= 50 && overall_percentage < 70) {
+      } else if (overallPercentage >= 50 && overallPercentage < 70) {
         risk_category = 'P3';
-      } else if (overall_percentage >= 40 && overall_percentage < 50) {
+      } else if (overallPercentage >= 40 && overallPercentage < 50) {
         risk_category = 'P4';
       } else {
         risk_category = 'P5';
       }
       console.log('riskCategory', risk_category);
-      let caseId = await this.caseRepository.createCase(uniqueId, overall_score, risk_category);
+      let caseId = await this.caseRepository.createCase(uniqueId, totalScore, risk_category);
 
       const rulesWithCaseId = rulesResult.map(ruleObj => ({
         caseId: caseId,

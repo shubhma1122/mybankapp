@@ -1,4 +1,3 @@
-import { int } from 'drizzle-orm/mysql-core';
 import {
   pgTable,
   varchar,
@@ -49,19 +48,14 @@ export const webDataAggregation = pgTable('web_data_aggregation', {
 // TABLE: all_rules
 //
 export const allRules = pgTable('all_rules', {
-  id: serial('id').primaryKey(),
+  id: integer('id').primaryKey(),
   name: varchar('name', { length: 100 }),
   description: text('description'),
   category: varchar('category', { length: 100 }),
-  isCustom: varchar('iscustom', { length: 100 }).default('default'), // change to isCustom as boolean value
   weightage: integer('weightage'), //check small int data type
-  blocker: boolean('blocker'),
-  isEditable: boolean('isEditable'), //can be removed
-  isDeleteable: boolean('isDeleteable'), // can be removed
-  isEnabled: boolean('isEnabled'), // can be removed
-  rulesJson: jsonb('rulesJson'), // rules json
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  isCustom: boolean('isCustom').default(false),
+  blocker: boolean('blocker').default(false),
+  rulesJson: jsonb('rulesJson'),
 });
 
 //also see for customrules
