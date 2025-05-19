@@ -14,40 +14,66 @@ export class SocialLinksCollector implements DataCollectorInterface {
   ): Promise<any> {
     try {
       const { uniqueId, email, ip } = aggregateData.onboardingUser;
+
+      let bodyData = JSON.stringify({
+        phone: [`91${uniqueId}`],
+        email: [`${email}`],
+        ip: [`202.189.251.191`],
+      });
+
+      console.log(bodyData);
       // use axios and timeout and retry
-      const response = await fetch(
-        `https://socialscore.sl-int.team/api/v1/search/?api_key=${this.configService.get<string>('SOCIAL_LINKS_API_KEY')}&report=false`,
-        // `https://api.scoreplex.io/api/v1/search/?api_key=${this.configService.get<string>('SOCIAL_LINKS_API_KEY')}&report=false&exclude_social_search=false`,
+      let response = await fetch(
+        // `https://socialscore.sl-int.team/api/v1/search/?api_key=${this.configService.get<string>('SOCIAL_LINKS_API_KEY')}&report=false`,
+        `https://api.scoreplex.io/api/v1/search/?api_key=${this.configService.get<string>('SOCIAL_LINKS_API_KEY')}&report=false&exclude_social_search=false`,
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            Host: 'api.scoreplex.io', // Explicitly set host
+            Accept: 'application/json', // Some APIs require this
           },
           body: JSON.stringify({
-            phone: [`+91${uniqueId}`],
+            phone: [`91${uniqueId}`],
             email: [`${email}`],
             ip: [`202.189.251.191`],
+            exclude_social_search: true,
           }),
         },
       );
 
+      const responseData = await response.json();
+      console.log('firstCall', response);
+
       if (!response.ok) {
-        throw new Error(`API request failed with status ${response.status}`);
+        throw new Error(`API request failed with status ${response}`);
       }
 
-      const responseData = await response.json();
+      // const responseData = await response.json();
       const { id } = responseData;
+      console.log('socialLinksID', id);
       // TODO: on failure: queue request
       const resultResponse = await fetch(
-        `https://socialscore.sl-int.team/api/v1/search/task/${id}?api_key=${this.configService.get<string>('SOCIAL_LINKS_API_KEY')}`,
-        // `https://api.scoreplex.io/api/v1/search/task/${id}api_key=${this.configService.get<string>('SOCIAL_LINKS_API_KEY')}&report=false`,
+        // `https://socialscore.sl-int.team/api/v1/search/task/${id}?api_key=${this.configService.get<string>('SOCIAL_LINKS_API_KEY')}`,
+        `https://api.scoreplex.io/api/v1/search/task/${id}?api_key=${this.configService.get<string>('SOCIAL_LINKS_API_KEY')}&report=false`,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Host: 'api.scoreplex.io', // Explicitly set host
+            Accept: 'application/json', // Some APIs require this
+          },
+        },
       );
+
+      console.log(resultResponse);
 
       if (!resultResponse.ok) {
         throw new Error(`API request failed with status ${resultResponse.status}`);
       }
 
       const socialLinkData = await resultResponse.json();
+      console.log('secondCall', socialLinkData);
       const data = socialLinkData.report;
 
       aggregateData.identities = {
@@ -294,6 +320,7 @@ export class SocialLinksCollector implements DataCollectorInterface {
 
       return;
     } catch (error) {
+      console.log('catch block', error);
       Logger.error('Error fetching Social Links Data', error);
     }
   }
