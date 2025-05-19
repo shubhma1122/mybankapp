@@ -6,6 +6,6 @@ import { SocialMediaDto } from './socialmedia.dto';
 export class AggregateDto {
   onboardingUser: OnboardingUserDto;
   identities: IdentitiesCategoryDto;
-  socilMedia: SocialMediaDto;
+  socialMedia: SocialMediaDto;
   bargadData: BargadSdkDto;
 }
