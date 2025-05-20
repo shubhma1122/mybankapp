@@ -26,6 +26,7 @@ import RuleEngineSection3 from "./RuleEngineSection3";
 import ScrollableRuleButtons from "./ScrollableRuleButtons";
 import TabsOptionsBTN from "./TabsOptionsBTN";
 import SearchBox from "./SearchBox";
+import TabsComponent from "../TabsComponent";
 
 export default function RuleEngineSection2({
   functionFetch,
@@ -51,16 +52,18 @@ export default function RuleEngineSection2({
   // ]);
   console.log(data);
   const rules = useMemo(() => {
-    return Array.from(
-      new Set(
-        ["All rules"].concat(
-          data?.reduce((acc, elem, index) => acc.concat(elem.category), [])
+    return Array.isArray(data)
+      ? Array.from(
+          new Set(
+            ["All Rules"].concat(
+              data?.reduce((acc, elem, index) => acc.concat(elem?.category), [])
+            )
+          )
         )
-      )
-    );
+      : ["All Rules"];
   }, [data]);
 
-  const [selectedRule, setSelectedRule] = useState("All rules");
+  const [selectedRule, setSelectedRule] = useState("All Rules");
   const [maxDisplayCount, setMaxDisplayCount] = useState(6);
   const [ruleData, setRuleData] = useState({
     name: "",
@@ -109,8 +112,8 @@ export default function RuleEngineSection2({
       return;
     }
     let data = JSON.parse(localStorage.getItem("CheckRuleData"));
-    console.log("max_range", data[0].Custom_Overall);
-    let max_range = data[0].Custom_Overall;
+    console.log("max_range", data[0]?.Custom_Overall);
+    let max_range = data[0]?.Custom_Overall;
     if (max_range) {
       let ans = 200 / default_range;
       ans = max_range / ans;
@@ -181,7 +184,7 @@ export default function RuleEngineSection2({
 
   const displayedRules = showMore
     ? filteredRules
-    : filteredRules.slice(0, maxDisplayCount);
+    : filteredRules?.slice(0, maxDisplayCount);
 
   const ruleChangeHandler = (rule) => {
     selected_toggle_Rule(rule);
@@ -247,7 +250,7 @@ export default function RuleEngineSection2({
       <Box
         sx={{
           padding: 2,
-          paddingBottom:"0px",
+          paddingBottom: "0px",
           backgroundColor: "#ffffff",
           // borderRadius: "20px 20px 0 0",
         }}
@@ -260,87 +263,31 @@ export default function RuleEngineSection2({
           // backgroundColor="red"
         >
           {/* Left Side: Search and Rules */}
-          <Stack
+          {/* <Stack
             direction="row"
             spacing={1}
             alignItems="center"
             flexWrap="nowrap"
             marginBottom="0px"
             sx={{ flexGrow: 1 }}
-          >
-            <div
-              ref={parentContainerForTabs}
-              style={{ flexGrow: 1, marginRight: "15px" }}
-            >
-              {/* <div ref={parentContainerForTabs} style={{ flexGrow: 1, background:"blue", marginRight:"15px"}}> */}
-              {/* <Stack direction="row" spacing={0.5} flexWrap="wrap"> */}
-              {/* {displayedRules.map((rule, index) => (
-                <Button
-                  key={index}
-                  variant="outlined"
-                  sx={{
-                    margin: 0.5,
-                    marginBottom: "100px",
-                    border: "none", // Remove all borders initially
-                    borderBottom:
-                      selectedRule === rule ? "2px solid #11AF22" : "none", // Add only bottom border when selected
-                    color: selectedRule === rule ? "black" : "darkgrey", // Change text color when selected
-                    "&:hover": {
-                      // border: "1px solid grey", // Optionally keep hover consistent
-                      backgroundColor: "#E6E6E6",
-                    },
-                  }}
-                  onClick={() => {
-                    selected_toggle_Rule(rule);
-                    setSelectedRule(rule);
-                  }}
-                >
-                  {rule}
-                </Button>
-              ))} */}
-              {/* <ScrollableRuleButtons 
-              displayedRules={filteredRules}
-              selectedRule={selectedRule}
-              setSelectedRule={setSelectedRule}
-              selected_toggle_Rule={selected_toggle_Rule}
-              width={440}
-              ruleChangeHandler={ruleChangeHandler} /> */}
-
-              {/* <TabsOptionsBTN 
-              displayedRules={filteredRules}
-              selectedRule={selectedRule}
-              setSelectedRule={setSelectedRule}
-              selected_toggle_Rule={selected_toggle_Rule}
-              ruleChangeHandler={ruleChangeHandler} 
-              /> */}
-              <TabsOptionsBTN
+          > */}
+          <div ref={parentContainerForTabs} style={{ width:'calc(100% - 303px)' }}>
+            <TabsComponent
+              parentRef={parentContainerForTabs}
+              setSelectedTab={setSelectedRule}
+              tabs={rules}
+              selectedTab={selectedRule}
+            />
+            {/* <TabsOptionsBTN
                 items={rules}
                 ref={parentContainerForTabs}
                 selectedRule={selectedRule}
                 setSelectedRule={setSelectedRule}
                 selected_toggle_Rule={selected_toggle_Rule}
                 ruleChangeHandler={ruleChangeHandler}
-              />
-
-              {/* {filteredRules.length > maxDisplayCount && (
-                <Button
-                  onClick={() => setShowMore(!showMore)}
-                  variant="outlined"
-                  sx={{
-                    border: "2px solid black",
-                    color: "black",
-                    margin: 0.5,
-                    "&:hover": {
-                      border: "2px solid black",
-                    },
-                  }}
-                >
-                  {showMore ? "...Less" : "...More"}
-                </Button>
-              )} */}
-              {/* </Stack> */}
-            </div>
-          </Stack>
+              /> */}
+          </div>
+          {/* </Stack> */}
 
           {/* Right Side: Generate Report Button */}
           <Box
@@ -351,6 +298,7 @@ export default function RuleEngineSection2({
               gap: 2, // Add a gap between the child components inside the box
               marginRight: "0px", // Add a little space to the right of the parent box
               marginBottom: "5px",
+              width:"303px"
             }}
           >
             <SearchBox setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
@@ -950,7 +898,15 @@ export default function RuleEngineSection2({
         toggle_Rule={{ toggle_Rule }}
         functionFetch={functionFetch}
         searchTerm={searchTerm}
+        selectedTab={selectedRule}
       />
     </Box>
   );
 }
+
+{/* <TabsComponent
+              parentRef={parentContainerForTabs}
+              setSelectedTab={setSelectedRule}
+              tabs={rules}
+              selectedTab={selectedRule}
+            /> */}
