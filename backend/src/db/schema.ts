@@ -1,3 +1,4 @@
+import { int } from 'drizzle-orm/mysql-core';
 import {
   pgTable,
   varchar,
@@ -55,6 +56,12 @@ export const allRules = pgTable('all_rules', {
   isCustom: varchar('iscustom', { length: 100 }).default('default'), // change to isCustom as boolean value
   weightage: integer('weightage'), //check small int data type
   blocker: boolean('blocker'),
+  isEditable: boolean('isEditable'), //can be removed
+  isDeleteable: boolean('isDeleteable'), // can be removed
+  isEnabled: boolean('isEnabled'), // can be removed
+  rulesJson: jsonb('rulesJson'), // rules json
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 //also see for customrules
@@ -74,13 +81,14 @@ export const whitelistedHost = pgTable('whitelistedhost', {
 export const caseTable = pgTable('case', {
   id: serial('id').primaryKey(),
   assignee: varchar('assignee', { length: 255 }),
-  risk_category: varchar('riskcategory', { length: 100 }),
+  riskCategory: varchar('riskcategory', { length: 100 }),
   leadId: varchar('leadid', { length: 255 }), // change to leadID or lead No
-  LastAction: varchar('lastaction', { length: 255 }), // change to lastAction
+  lastAction: varchar('lastaction', { length: 255 }), // change to lastAction
+  overAllScore: integer('overallscore'),
   status: varchar('status', { length: 255 }).default('New'),
-  createdAt: date('createdat').defaultNow(),
+  createdAt: date('createdate').defaultNow(),
   updatedAt: date('updatedat'),
-  CaseNote: text('casenote'), // change to caseNote
+  caseNote: text('casenote'), // change to caseNote
   endTime: date('endtime'),
   closedTime: date('closedtime'),
 });

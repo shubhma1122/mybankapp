@@ -46,11 +46,16 @@ export class AggregatorService {
         bargadData: aggregateData.bargadData,
         timestamp: new Date(),
       });
-
-      const mak = await this.ruleService.runRuleEngine(aggregateData);
-      console.log('mak', mak);
+      await this.ruleService.runRuleEngine(aggregateData);
     } catch (error) {
       console.error('Error in AggregatorService:', error);
     }
   }
 }
+
+// return {
+//   rulesResult,
+//   overall_score,
+//   overall_percentage,
+//   uniqueId: facts.onboardingUser.uniqueId,
+// };

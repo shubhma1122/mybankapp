@@ -831,37 +831,6 @@ export default function CaseManagerDetails() {
     }
   };
 
-  // useEffect(() => {
-  //   if (!containerRef.current) return;
-
-  //   // Function to update the height state
-  //   const updateHeight = () => {
-  //     const { height: newHeight } =
-  //       containerRef.current.getBoundingClientRect();
-  //     setHeight(newHeight);
-  //   };
-
-  //   // Initial measurement
-  //   updateHeight();
-
-  //   // Re-measure on window resize
-  //   window.addEventListener("resize", updateHeight);
-
-  //   // Clean up the listener on unmount
-  //   return () => {
-  //     window.removeEventListener("resize", updateHeight);
-  //   };
-  // }, []);
-
-  // useEffect(() => {
-  //   if (selectedTab === "All Rules") {
-  //     setFilteredRules(caseRules);
-  //   } else {
-  //     const category = tabCategories[selectedTab];
-  //     setFilteredRules(caseRules.filter((rule) => rule.category === category));
-  //   }
-  // }, [selectedTab, caseRules]);
-
   if (!caseData) return <div>Loading...</div>;
 
   const riskStyle = getRiskCategoryStyle(caseData.risk_category);

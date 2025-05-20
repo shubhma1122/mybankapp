@@ -4,9 +4,10 @@ import { RulesService } from './service/rules.service';
 import { AuthModule } from 'src/auth/auth.module';
 import { RulesRepository } from './infra/rule.repository';
 import { DatabaseModule } from 'src/db/db.module';
+import { CasesModule } from 'src/cases/cases.module';
 
 @Module({
-  imports: [AuthModule, DatabaseModule],
+  imports: [AuthModule, DatabaseModule, CasesModule],
   controllers: [RulesController],
   providers: [
     RulesService,

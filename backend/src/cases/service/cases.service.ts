@@ -39,4 +39,35 @@ export class CasesService {
       throw error;
     }
   }
+
+  async createCase(caseData: any): Promise<any> {
+    try {
+      const { rulesResult, uniqueId, overall_score, overall_percentage } = caseData;
+
+      let risk_category = '';
+      if (overall_percentage > 90 && overall_percentage <= 90) {
+        risk_category = 'P1';
+      } else if (overall_percentage >= 70 && overall_percentage < 90) {
+        risk_category = 'P2';
+      } else if (overall_percentage >= 50 && overall_percentage < 70) {
+        risk_category = 'P3';
+      } else if (overall_percentage >= 40 && overall_percentage < 50) {
+        risk_category = 'P4';
+      } else {
+        risk_category = 'P5';
+      }
+      console.log('riskCategory', risk_category);
+      let caseId = await this.caseRepository.createCase(uniqueId, overall_score, risk_category);
+
+      const rulesWithCaseId = rulesResult.map(ruleObj => ({
+        caseId: caseId,
+        ruleId: Number(ruleObj.rule), // convert to integer if it's a string
+        score: ruleObj.score,
+      }));
+      await this.caseRepository.createCaseRules(rulesWithCaseId);
+    } catch (error) {
+      console.error('Error creating case in DB', error);
+      throw error;
+    }
+  }
 }

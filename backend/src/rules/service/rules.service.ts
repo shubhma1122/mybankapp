@@ -5,6 +5,7 @@ import { RuleEntity } from '../domain/entities/rules.entity';
 import { Engine, Rule } from 'json-rules-engine';
 import { AggregateDto } from 'src/aggregator/dto/aggregate.dto';
 import { flatten } from 'flat';
+import { CasesService } from 'src/cases/service/cases.service';
 
 interface RuleResult {
   rule: string;
@@ -21,6 +22,7 @@ export class RulesService {
   constructor(
     @Inject('RulesRepositoryInterface')
     private readonly rulesRepository: RulesRepositoryInterface,
+    private readonly caseService: CasesService,
   ) {}
 
   async runRuleEngine(facts: AggregateDto) {
@@ -78,12 +80,16 @@ export class RulesService {
     console.log('Final Result:', rulesResult);
 
     const totalScore = rulesResult.reduce((sum, curr) => sum + curr.score, 0);
-    const averageScore = rulesResult.length > 0 ? totalScore / rulesResult.length : 0;
+    const overallPercentage = (totalScore / (rulesResult.length * 100)) * 100;
 
-    return {
+    let ruleEngineResult = {
       rulesResult,
-      averageScore,
+      totalScore,
+      overallPercentage,
+      uniqueId: facts.onboardingUser.uniqueId,
     };
+
+    this.caseService.createCase(ruleEngineResult);
   }
 
   getEngine(): Engine {
@@ -162,7 +168,7 @@ export class RulesService {
               {
                 fact: 'identities.email.email_first_name',
                 operator: 'equal',
-                value: 'Unknown',
+                value: 'mak',
               },
             ],
           },
@@ -177,7 +183,7 @@ export class RulesService {
               {
                 fact: 'identities.email.email_first_name',
                 operator: 'notEqual',
-                value: 'Unknown',
+                value: 'mak',
               },
             ],
           },

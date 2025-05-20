@@ -90,7 +90,11 @@ export default function CaseManagerSection2() {
     const fetchCases = async () => {
       try {
         const response = await fetch(
-          `http://localhost:8003/api/v1/cases?priority=${priority}&status=${status}`
+          `http://localhost:8003/api/v1/cases?priority=${priority}&status=${status}`,
+          {
+            method: "GET",
+            credentials: "include",
+          }
         );
         const data = await response.json();
         console.log(`response-->`,response);
@@ -118,9 +122,9 @@ export default function CaseManagerSection2() {
       <Button
         variant="contained"
         style={{
-          backgroundColor: riskColors[rowData.risk_category],
+          backgroundColor: riskColors[rowData.riskCategory],
           color:
-            rowData.risk_category === "P3" || rowData.risk_category === "P5"
+            rowData.riskCategory === "P3" || rowData.riskCategory === "P5"
               ? "#666666"
               : "#fff",
           fontSize: "12px",
@@ -128,7 +132,7 @@ export default function CaseManagerSection2() {
           height: "28px",
         }}
       >
-        {rowData.risk_category}
+        {rowData.riskCategory}
       </Button>
     );
   };
@@ -149,8 +153,8 @@ export default function CaseManagerSection2() {
   };
 
   useEffect(() => {
-    const searchValue = debouncedSearchTerm.toLowerCase();
-    const filtered = casesData.filter((item) =>
+    const searchValue = debouncedSearchTerm?.toLowerCase();
+    const filtered = casesData?.filter((item) =>
       Object.values(item).some((value) =>
         value?.toString().toLowerCase().includes(searchValue)
       )
@@ -274,19 +278,19 @@ export default function CaseManagerSection2() {
     paddingBlock: "0px",
   };
 
-  const cellStyle = {
-    textAlign: "center",
-    padding: "0px",
-    paddingBlock: "6px",
-  };
+  // const cellStyle = {
+  //   textAlign: "center",
+  //   padding: "0px",
+  //   paddingBlock: "6px",
+  // };
 
-  const cellStylePaddingZero = {
-    padding: "0px",
-    paddingBlock: "0px",
-  };
+  // const cellStylePaddingZero = {
+  //   padding: "0px",
+  //   paddingBlock: "0px",
+  // };
 
   const headerStyle = {
-    marginInline:"20px  ",
+    marginInline: "20px  ",
     backgroundColor: "#ffffff",
     zIndex: 1,
   };
@@ -461,7 +465,7 @@ export default function CaseManagerSection2() {
           headerStyle={headerStyle}
         />
         <Column
-          field="risk_category"
+          field="riskCategory"
           header="Risk Category"
           body={renderRiskCategory}
           style={cellStylePaddingZero}
@@ -469,19 +473,19 @@ export default function CaseManagerSection2() {
           headerStyle={headerStyle}
         />
         <Column
-          field="unique_Id"
+          field="leadId"
           header="Lead  No."
           style={cellStylePaddingZero}
           headerStyle={headerStyle}
           sortable
         />
         <Column
-          field="created_at"
+          field="createdAt"
           header="Created Date"
           sortable
           style={cellStylePaddingZero}
           headerStyle={headerStyle}
-          body={(rowData) => formatDateToLocal(rowData.created_at)}
+          body={(rowData) => formatDateToLocal(rowData.createdAt)}
         />
         <Column
           field="balanceTime"
@@ -519,7 +523,7 @@ export default function CaseManagerSection2() {
           sortable
         />
         <Column
-          field="action"
+          field="lastAction"
           header="Action"
           style={cellStyle}
           headerStyle={headerStyle}

@@ -1,7 +1,7 @@
 import { DrizzleService } from 'src/db/drizzle.service';
 import { and, eq } from 'drizzle-orm';
-import { caseTable } from 'src/db/schema';
-import { CaseEntity } from '../domain/entities/case.entity';
+import { caseRules, caseTable } from 'src/db/schema';
+import { CaseEntity, CreateCase } from '../domain/entities/case.entity';
 import { Injectable } from '@nestjs/common';
 import { CaseQueryDto } from '../dto/casequery.dto';
 import { CaseRepositoryInterface } from '../domain/interfaces/case.repository.interface';
@@ -27,7 +27,7 @@ export class CaseRepository implements CaseRepositoryInterface {
       const casesList = await this.drizzleService.db
         .select()
         .from(caseTable)
-        .where(eq(caseTable.risk_category, priority!))
+        .where(eq(caseTable.riskCategory, priority!))
         .orderBy(caseTable.id);
 
       return casesList;
@@ -59,7 +59,7 @@ export class CaseRepository implements CaseRepositoryInterface {
       const casesList = await this.drizzleService.db
         .select()
         .from(caseTable)
-        .where(and(eq(caseTable.risk_category, priority!), eq(caseTable.status, status!)))
+        .where(and(eq(caseTable.riskCategory, priority!), eq(caseTable.status, status!)))
         .orderBy(caseTable.id);
 
       return casesList;
@@ -83,4 +83,58 @@ export class CaseRepository implements CaseRepositoryInterface {
       throw error;
     }
   }
+  async createCase(
+    uniqueId: any,
+    overall_score: any,
+    risk_category: any,
+  ): Promise<number | undefined> {
+    try {
+      const caseData: CreateCase = {
+        assignee: null,
+        riskCategory: risk_category,
+        leadId: uniqueId,
+        lastAction: null,
+        status: 'New',
+        overAllScore: overall_score,
+        createdAt: new Date().toISOString(),
+        updatedAt: null,
+        caseNote: null,
+        endTime: new Date().toISOString(),
+        closedTime: null,
+      };
+
+      console.log('caseData', caseData);
+
+      let xxx = await this.drizzleService.db
+        .insert(caseTable)
+        .values(caseData)
+        .returning({ id: caseTable.id });
+      console.log('xxxx', xxx);
+      return xxx[0].id;
+    } catch (error) {
+      console.log('error', error);
+    }
+  }
+
+  async createCaseRules(caseRulesDetails: any): Promise<void> {
+    try {
+      console.log(caseRulesDetails);
+      let yyy = await this.drizzleService.db.insert(caseRules).values(caseRulesDetails);
+      console.log('yyyyyyyyyyyyyyyy', yyy);
+    } catch (error) {
+      console.log('errrrrrror', error);
+    }
+  }
 }
+
+// id: serial('id').primaryKey(),  // generate
+// assignee: varchar('assignee', { length: 255 }), // assignee
+// risk_category: varchar('riskcategory', { length: 100 }), // calculate
+// leadId: varchar('leadid', { length: 255 }), // change to leadID or lead No // unique id
+// LastAction: varchar('lastaction', { length: 255 }), // change to lastAction // action
+// status: varchar('status', { length: 255 }).default('New'), // action
+// createdAt: date('createdat').defaultNow(), //
+// updatedAt: date('updatedat'),
+// CaseNote: text('casenote'), // change to caseNote
+// endTime: date('endtime'),
+// closedTime: date('closedtime'),
