@@ -21,7 +21,6 @@ export class AuthService {
 
   async validateUser(logininfo: LoginDto): Promise<User | null> {
     try {
-      console.log('inside validate user', logininfo);
       console.log(typeof logininfo.password);
       const user = await this.userService.findByEmail(logininfo.email);
       if (!user || !user.isActive) {
@@ -39,9 +38,7 @@ export class AuthService {
     }
   }
 
-  async login(
-    logininfo: LoginDto,
-  ): Promise<{ access_token: string } | { error: string }> {
+  async login(logininfo: LoginDto): Promise<{ access_token: string } | { error: string }> {
     console.log('inside login');
     try {
       const user = await this.validateUser(logininfo);

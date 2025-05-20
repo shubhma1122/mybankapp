@@ -20,6 +20,19 @@ export class RulesRepository implements RulesRepositoryInterface {
     }
   }
 
+  async getBlockerRules(): Promise<RuleEntity[]> {
+    try {
+      return await this.drizzleService.db
+        .select()
+        .from(allRules)
+        .where(eq(allRules.blocker, true))
+        .orderBy(allRules.id);
+    } catch (error) {
+      console.error('Error fetching blocker rules from Db', error);
+      throw error;
+    }
+  }
+
   async updateRule(updateDto: UpdateRuleDto): Promise<void> {
     try {
       await this.drizzleService.db

@@ -9,7 +9,7 @@ export class RulesController {
   @Get('/rule_configuration')
   async handleGetRules(): Promise<any[]> {
     try {
-      const rules = this.rulesService.getRules();
+      const rules = await this.rulesService.getRules();
       return rules;
     } catch (error) {
       console.error('Failed to fetch rules:', error);
