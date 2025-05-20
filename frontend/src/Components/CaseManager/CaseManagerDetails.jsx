@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
+
+import { toast } from "react-toastify";
 import {
   Box,
   Typography,
@@ -23,15 +25,22 @@ import {
 } from "@mui/material";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
+import redExclamation from "../../Assests/redExclamation.svg";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import "primereact/resources/themes/lara-light-indigo/theme.css";
 import EFR from "../../Assests/EFR.png";
 import SliderTabButton from "../RuleEngine/TabSwitch";
-
+import SearchBox from "../RuleEngine/SearchBox";
+import InfoComp from "../RuleEngine/InfoComp";
+import infoIcon from "../../Assests/infoIcon.svg";
+import greenCorrectMark from "../../Assests/greenCorrectMark.svg";
+import blackExclamation from "../../Assests/blackExclamation.svg";
+import TabsComponent from "../TabsComponent";
 const Countdown = ({ endTime, status }) => {
   const [timeRemaining, setTimeRemaining] = useState("");
 
   useEffect(() => {
+    console.log(`line 42`);
     const calculateTimeDifference = () => {
       const end = new Date(endTime);
       const now = new Date();
@@ -65,16 +74,110 @@ const Countdown = ({ endTime, status }) => {
   );
 };
 
-const getRiskCategoryStyle = (category) => {
-  const styles = {
+ const stylesRiskCategorization = {
     P1: { backgroundColor: "#8B0000", color: "white", label: "High Risky" },
     P2: { backgroundColor: "#FF0000", color: "white", label: "Risky" },
     P3: { backgroundColor: "#FFD700", color: "black", label: "Medium" },
     P4: { backgroundColor: "#90EE90", color: "black", label: "Low Risk" },
     P5: { backgroundColor: "#006400", color: "white", label: "No Risk" },
   };
-  return styles[category] || styles.P5;
+
+const getRiskCategoryStyle = (category) => {
+  return stylesRiskCategorization[category] || stylesRiskCategorization.P5;
 };
+
+// Freeze Toast JSX
+const CustomFreezeToast = ({ closeToast }) => (
+  <div
+    style={{
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "#F6D9D9",
+      color: "black",
+      padding: "10px",
+      borderRadius: "4px",
+      height: "100%",
+      width: "100%",
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        margin: "0px",
+        justifyContent: "center",
+        alignItems: "center",
+        gap: "10px",
+      }}
+    >
+      {" "}
+      <p style={{ margin: "0px" }}>Case is Freezed</p>{" "}
+      <img style={{ margin: "0px" }} src={redExclamation} />{" "}
+    </div>
+  </div>
+);
+
+// Pass Toast JSX
+const CustomPassToast = ({ closeToast }) => (
+  <div
+    style={{
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "#CFDFD3",
+      color: "black",
+      padding: "10px",
+      borderRadius: "4px",
+      height: "100%",
+      width: "100%",
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        margin: "0px",
+        justifyContent: "center",
+        alignItems: "center",
+        gap: "10px",
+      }}
+    >
+      {" "}
+      <p style={{ margin: "0px" }}>Case is Passed</p>{" "}
+      <img style={{ margin: "0px" }} src={greenCorrectMark} />{" "}
+    </div>
+  </div>
+);
+
+// Hold Toast JSZ
+const CustomHoldToast = ({ closeToast }) => (
+  <div
+    style={{
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "#CBCACA",
+      color: "black",
+      padding: "10px",
+      borderRadius: "4px",
+      height: "100%",
+      width: "100%",
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        margin: "0px",
+        justifyContent: "center",
+        alignItems: "center",
+        gap: "10px",
+      }}
+    >
+      {" "}
+      <p style={{ margin: "0px" }}>Case is on hold</p>{" "}
+      <img style={{ margin: "0px" }} src={blackExclamation} />{" "}
+    </div>
+  </div>
+);
 
 export default function CaseManagerDetails() {
   const { caseNo } = useParams();
@@ -88,13 +191,22 @@ export default function CaseManagerDetails() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState("");
   const [confirmAction, setConfirmAction] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [editingRows, setEditingRows] = useState({});
+  const containerRef = useRef(null);
+  const [height, setHeight] = useState(0);
+  const [categories, setCategories] = useState([]);
+  // for selected Category
+  const [selectedCategory, setSelectedCategory] = useState("All Rules");
+  // Ref to tabs parent component
+  const tabsParentComponent = useRef(null);
 
   const navigate = useNavigate();
 
   const handleTabChange = (event, newValue) => {
     setActiveTab(newValue);
   };
-
+  console.log(`line 206`);
   const tabCategories = {
     "All Rules": null,
     "Email Rules": "Email rules",
@@ -118,21 +230,432 @@ export default function CaseManagerDetails() {
     });
   };
 
-  useEffect(() => {
-    if (caseNo) {
-      fetchData();
-      CaseStatusOpen();
-    }
-  }, [caseNo, caseData]);
-
   const fetchData = async () => {
     try {
-      const response = await axios.get(
-        `http://localhost:7000/api/caseNo/${caseNo}`
+      // const response = await axios.get(
+      //   `http://localhost:7000/api/caseNo/${caseNo}`
+      // );
+      // console.log(`case data---------->`, response.data.caseData[0]);
+      // setCaseData(response.data.caseData[0]);
+      // setCaseRules(response.data.caseRules);
+      // setFilteredRules(response.data.caseRules);
+      let data = {
+        message: "Case and associated rules fetched successfully",
+        caseData: [
+          {
+            id: 4,
+            user_name: "Makarand asdf Gijam",
+            assignee: "Deepa Joshi",
+            risk_category: "P5",
+            start_date: null,
+            due_date: null,
+            unique_Id: "8928723615",
+            progress_percent: null,
+            estimated_time: null,
+            overall_classification: null,
+            action: "No-Action",
+            // status: "Closed",
+            status: "",
+            created_at: "2025-04-15T10:23:37.000Z",
+            updated_at: null,
+            description: null,
+            city: "Navi Mumbai",
+            countryCode: "+91",
+            dob: "2025-03-31T18:30:00.000Z",
+            employmentType: "Full-time",
+            fatherName: "xdcfvgbh",
+            firstName: "Makarand",
+            fullAddress: "Saikrupa CHS Ltd., A-1/1-02\nSector 8B, CBD Belapur",
+            lastName: "Gijam",
+            middleName: "asdf",
+            motherName: "asd",
+            email: "makarand.gijam@unitrestech.com",
+            pincode: "400614",
+            state: "Maharashtra",
+            endTime: "2025-04-15T12:30:00.000Z",
+            closedTime: "2025-04-15T10:31:48.000Z",
+          },
+        ],
+        caseRules: [
+          {
+            id: 13,
+            case_id: 4,
+            rule_id: 1,
+            custom_max_score: 25,
+            default_score: 1,
+            custom_score: 1,
+            name: "Email Rule",
+            category: "Email rules",
+            identifier: "Default",
+            custom_individual: 25,
+            default_individual: 50,
+            score: 95,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 14,
+            case_id: 4,
+            rule_id: 2,
+            custom_max_score: 50,
+            default_score: 1,
+            custom_score: 1,
+            name: "Mobile Rule",
+            category: "Mobile rules",
+            identifier: "Default",
+            custom_individual: 50,
+            default_individual: 100,
+            score: 75,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 15,
+            case_id: 4,
+            rule_id: 3,
+            custom_max_score: 75,
+            default_score: 150,
+            custom_score: 75,
+            name: "Ip Rule",
+            category: "IP rules",
+            identifier: "Default",
+            custom_individual: 75,
+            default_individual: 150,
+            score: 65,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 16,
+            case_id: 4,
+            rule_id: 4,
+            custom_max_score: 100,
+            default_score: 1,
+            custom_score: 1,
+            name: "Dark Web Rule",
+            category: "Dark Web Rules",
+            identifier: "Default",
+            custom_individual: 100,
+            default_individual: 200,
+            score: 45,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 17,
+            case_id: 4,
+            rule_id: 7,
+            custom_max_score: 100,
+            default_score: 1,
+            custom_score: 1,
+            name: "Using BOT Traffic Network",
+            category: "Bot rules",
+            identifier: "Default",
+            custom_individual: 100,
+            score: 0,
+            default_individual: 200,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 18,
+            case_id: 4,
+            rule_id: 8,
+            custom_max_score: 75,
+            default_score: 1,
+            custom_score: 1,
+            name: "Resolution Rule",
+            category: "Device rules",
+            identifier: "Default",
+            custom_individual: 75,
+            default_individual: 150,
+            score: 59,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 13,
+            case_id: 4,
+            rule_id: 1,
+            custom_max_score: 25,
+            default_score: 1,
+            custom_score: 1,
+            name: "Email Rule",
+            category: "Email rules",
+            identifier: "Default",
+            custom_individual: 25,
+            default_individual: 50,
+            score: 10,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 14,
+            case_id: 4,
+            rule_id: 2,
+            custom_max_score: 50,
+            default_score: 1,
+            custom_score: 1,
+            name: "Mobile Rule",
+            category: "Mobile rules",
+            identifier: "Default",
+            custom_individual: 50,
+            default_individual: 100,
+            score: 23,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 15,
+            case_id: 4,
+            rule_id: 3,
+            custom_max_score: 75,
+            default_score: 150,
+            custom_score: 75,
+            name: "Ip Rule",
+            category: "IP rules",
+            identifier: "Default",
+            custom_individual: 75,
+            default_individual: 150,
+            score: 13,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 16,
+            case_id: 4,
+            rule_id: 4,
+            custom_max_score: 100,
+            default_score: 1,
+            custom_score: 1,
+            name: "Dark Web Rule",
+            category: "Dark Web Rules",
+            identifier: "Default",
+            custom_individual: 100,
+            default_individual: 200,
+            score: 154,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 17,
+            case_id: 4,
+            rule_id: 7,
+            custom_max_score: 100,
+            default_score: 1,
+            custom_score: 1,
+            name: "Using BOT Traffic Network",
+            category: "Bot rules",
+            identifier: "Default",
+            custom_individual: 100,
+            default_individual: 200,
+            score: 59,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 18,
+            case_id: 4,
+            rule_id: 8,
+            custom_max_score: 75,
+            default_score: 1,
+            custom_score: 1,
+            name: "Resolution Rule",
+            category: "Device rules",
+            identifier: "Default",
+            custom_individual: 75,
+            default_individual: 150,
+            score: 59,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 13,
+            case_id: 4,
+            rule_id: 1,
+            custom_max_score: 25,
+            default_score: 1,
+            custom_score: 1,
+            name: "Email Rule",
+            category: "Email rules",
+            identifier: "Default",
+            custom_individual: 25,
+            default_individual: 50,
+            score: 10,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 14,
+            case_id: 4,
+            rule_id: 2,
+            custom_max_score: 50,
+            default_score: 1,
+            custom_score: 1,
+            name: "Mobile Rule",
+            category: "Mobile rules",
+            identifier: "Default",
+            custom_individual: 50,
+            default_individual: 100,
+            score: 23,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+
+          {
+            id: 15,
+            case_id: 4,
+            rule_id: 3,
+            custom_max_score: 75,
+            default_score: 150,
+            custom_score: 75,
+            name: "Ip Rule",
+            category: "IP rules",
+            identifier: "Default",
+            custom_individual: 75,
+            default_individual: 150,
+            score: 13,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 16,
+            case_id: 4,
+            rule_id: 4,
+            custom_max_score: 100,
+            default_score: 1,
+            custom_score: 1,
+            name: "Dark Web Rule",
+            category: "Dark Web Rules",
+            identifier: "Default",
+            custom_individual: 100,
+            default_individual: 200,
+            score: 154,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 17,
+            case_id: 4,
+            rule_id: 7,
+            custom_max_score: 100,
+            default_score: 1,
+            custom_score: 1,
+            name: "Using BOT Traffic Network",
+            category: "Bot rules",
+            identifier: "Default",
+            custom_individual: 100,
+            default_individual: 200,
+            score: 59,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 18,
+            case_id: 4,
+            rule_id: 8,
+            custom_max_score: 75,
+            default_score: 1,
+            custom_score: 1,
+            name: "Resolution Rule",
+            category: "Device rules",
+            identifier: "Default",
+            custom_individual: 75,
+            default_individual: 150,
+            score: 59,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 13,
+            case_id: 4,
+            rule_id: 1,
+            custom_max_score: 25,
+            default_score: 1,
+            custom_score: 1,
+            name: "Email Rule",
+            category: "Email rules",
+            identifier: "Default",
+            custom_individual: 25,
+            default_individual: 50,
+            score: 10,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 14,
+            case_id: 4,
+            rule_id: 2,
+            custom_max_score: 50,
+            default_score: 1,
+            custom_score: 1,
+            name: "Mobile Rule",
+            category: "Mobile rules",
+            identifier: "Default",
+            custom_individual: 50,
+            default_individual: 100,
+            score: 23,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 15,
+            case_id: 4,
+            rule_id: 3,
+            custom_max_score: 75,
+            default_score: 150,
+            custom_score: 75,
+            name: "Ip Rule",
+            category: "IP rules",
+            identifier: "Default",
+            custom_individual: 75,
+            default_individual: 150,
+            score: 13,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 16,
+            case_id: 4,
+            rule_id: 4,
+            custom_max_score: 100,
+            default_score: 1,
+            custom_score: 1,
+            name: "Dark Web Rule",
+            category: "Dark Web Rules",
+            identifier: "Default",
+            custom_individual: 100,
+            default_individual: 200,
+            score: 154,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 17,
+            case_id: 4,
+            rule_id: 7,
+            custom_max_score: 100,
+            default_score: 1,
+            custom_score: 1,
+            name: "Using BOT Traffic Network",
+            category: "Bot rules",
+            identifier: "Default",
+            custom_individual: 100,
+            score: 59,
+            default_individual: 200,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+          {
+            id: 18,
+            case_id: 4,
+            rule_id: 8,
+            custom_max_score: 75,
+            default_score: 1,
+            custom_score: 1,
+            name: "Resolution Rule",
+            category: "Device rules",
+            identifier: "Default",
+            custom_individual: 75,
+            default_individual: 150,
+            score: 59,
+            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+          },
+        ],
+      };
+      console.log(data);
+      setCaseData(data.caseData[0]);
+      setCaseRules(data.caseRules);
+      let allCategories = Array.from(
+        new Set(data.caseRules.map((ele) => ele.category.trim().split(" ")[0]))
       );
-      setCaseData(response.data.caseData[0]);
-      setCaseRules(response.data.caseRules);
-      setFilteredRules(response.data.caseRules);
+      // console.log(`allCategories --------->`, allCategories);
+      setFilteredRules(data.caseRules);
+      setCategories([
+        "All Rules",
+        "Blocker",
+        ...allCategories,
+        ...allCategories,
+        ...allCategories,
+        ...allCategories,
+      ]);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
@@ -148,6 +671,14 @@ export default function CaseManagerDetails() {
       console.error("Error fetching case details:", error);
     }
   };
+
+  useEffect(() => {
+    console.log(`useEffect 656`);
+    if (caseNo) {
+      fetchData();
+      // CaseStatusOpen();
+    }
+  }, [caseNo]);
 
   const openDialog = (action, message) => {
     setConfirmAction(() => action);
@@ -167,6 +698,7 @@ export default function CaseManagerDetails() {
     closeDialog();
   };
 
+  // EXECUTED ON HOLD CLICK
   const CaseOnHold = async () => {
     try {
       const response = await fetch(
@@ -190,6 +722,7 @@ export default function CaseManagerDetails() {
     }
   };
 
+  // EXECUTED ON FREEEZE CLICK
   const handleFreezeClick = async () => {
     try {
       const response = await fetch(
@@ -208,12 +741,65 @@ export default function CaseManagerDetails() {
 
       const data = await response.json();
       fetchData();
+      toast(CustomFreezeToast, {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: true,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light", // Change from "colored" to "light"
+
+        style: { background: "#F6D9D9", color: "#C60000" },
+      });
     } catch (error) {
       console.error("Error freezing case:", error);
     }
   };
 
-  const handleNoActionClick = async () => {
+   const tableData = useMemo(() => {
+    console.log(`searchTerm--->`, searchTerm);
+    console.log(`selectedCategory-->`, selectedCategory);
+    if (searchTerm === "") {
+      console.log(`11111111`)
+      if (selectedCategory === "All Rules") {
+        console.log(`222222222222`)
+        return caseRules;
+      } else if (selectedCategory === "Blocker") {
+         console.log(`33333333333333`)
+        return caseRules.filter((elem) => elem.isBlocker);
+      } else {
+        return caseRules.filter(
+          (elem) => elem.category.trim().split(" ")[0] === selectedCategory
+        );
+      }
+    } else {
+      if (selectedCategory === "All Rules") {
+        return caseRules.filter((elem) =>
+          elem.name.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+      } else if (selectedCategory === "Blocker") {
+        return caseRules
+          .filter((elem) => elem.isBlocker)
+          .filter((elem) =>
+            elem.name.toLowerCase().includes(searchTerm.toLowerCase())
+          );
+      } else {
+        return caseRules
+          .filter(
+            (elem) => elem.category.trim().split(" ")[0] === selectedCategory
+          )
+          .filter((elem) =>
+            elem.name.toLowerCase().includes(searchTerm.toLowerCase())
+          );
+      }
+    }
+  },[searchTerm,selectedCategory,caseRules ]);
+
+
+  // EXECUTED ON PASS CLICK
+  const handlePassClick = async () => {
     try {
       const response = await fetch(
         `http://localhost:7000/api/caseWithNoAction/${caseNo}`,
@@ -229,19 +815,21 @@ export default function CaseManagerDetails() {
       }
       const data = await response.json();
       fetchData();
+      toast(CustomPassToast, {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: true,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+        style: { background: "#CFDFD3", color: "black" },
+      });
     } catch (error) {
       console.error("Error updating case status:", error);
     }
   };
-
-  useEffect(() => {
-    if (selectedTab === "All Rules") {
-      setFilteredRules(caseRules);
-    } else {
-      const category = tabCategories[selectedTab];
-      setFilteredRules(caseRules?.filter((rule) => rule.category === category));
-    }
-  }, [selectedTab, caseRules]);
 
   if (!caseData) return <div>Loading...</div>;
 
@@ -394,10 +982,10 @@ export default function CaseManagerDetails() {
             variant="contained"
             color="error"
             onClick={() =>
-              openDialog(
-                handleFreezeClick,
-                "By this action, the case will be closed, and the onboarding process will be stopped."
-              )
+              openDialog(handleFreezeClick, {
+                label: "Confirm Hold!",
+                vaue: "You can come back to this case and freeze / pass it.",
+              })
             }
             sx={{ mb: 1 }}
             disabled={caseData.status === "Closed"}
@@ -409,10 +997,10 @@ export default function CaseManagerDetails() {
             variant="contained"
             color="success"
             onClick={() =>
-              openDialog(
-                handleNoActionClick,
-                "By this action, the case will be proceeded further without any action performed."
-              )
+              openDialog(handleNoActionClick, {
+                label: "Confirm Hold!",
+                vaue: "You can come back to this case and freeze / pass it.",
+              })
             }
             sx={{ mb: 1 }}
             disabled={caseData.status === "Closed"}
@@ -488,7 +1076,7 @@ export default function CaseManagerDetails() {
         >
           <Column field="category" header="Category" />
           <Column field="identifier" header="Identifier" />
-          <Column field="rule_name" header="Name" />
+          <Column field="name" header="Name" />
           <Column field="custom_max_score" header="Max Score" />
           <Column field="custom_score" header="Score" />
         </DataTable>
@@ -813,6 +1401,165 @@ export default function CaseManagerDetails() {
     </Box>
   );
 
+  const asideCaseDetails = [
+    { label: "Case No.", ans: caseData?.id || 1 },
+    { label: "Balanced Time", ans: "Expired" },
+    {
+      label: "Assignee",
+      ans: `${caseData?.firstName || "John"} ${caseData?.lastName || "Doe"}`,
+    },
+    {
+      label: "Total Score",
+      ans:
+        caseRules?.reduce((acc, elem, index) => acc + (elem?.score || 0), 0) ||
+        99,
+    },
+  ];
+
+  const renderAside = () => {
+    return asideCaseDetails.map((ele) => {
+      return (
+        <div>
+          <p
+            style={{ marginBlock: "0px", fontSize: "12px", textAlign: "left" }}
+          >
+            {" "}
+            {ele.label}
+          </p>
+          <p
+            style={{
+              marginBlock: "0px",
+              fontSize: "14px",
+              fontWeight: "bold",
+              textAlign: "left",
+            }}
+          >
+            {ele.ans}
+          </p>
+        </div>
+      );
+    });
+  };
+
+  const categoryBodyTemplate = (rowData) => {
+    return <p style={{ margin: "0px" }}>{rowData.category}</p>;
+  };
+
+  const IdentifierBodyTemplate = (rowData) => {
+    return <p style={{ margin: "0px" }}>{rowData.identifier}</p>;
+  };
+
+  // krishna
+  const NameBodyTemplate = (rowData) => {
+    // return <p style={{margin:"0px"}}>{rowData.name}</p>;
+    return <InfoComp rowData={rowData} infoIconSrc={infoIcon} />;
+  };
+
+  // krishna
+  const decideColor = (val) => {
+    if (val >= 90) {
+      return "#C60000";
+    } else if (val >= 70 && val < 90) {
+      return "#FE0000";
+    } else if (val >= 50 && val < 70) {
+      return "#F7BA00";
+    } else if (val >= 40 && val < 50) {
+      return "#91D14D";
+    } else {
+      return "#01AE4D";
+    }
+  };
+
+  // krishna
+  const scoreBodyTemplate = (rowData) => {
+    return (
+      <div
+        style={{
+          margin: "0px",
+          background: decideColor(rowData.score),
+          height: "100%",
+          width: "100%",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
+        <p style={{ margin: "0px" }}>{rowData.score}</p>
+      </div>
+    );
+  };
+  // krishna
+  const cellStyle = {
+    height: "33px",
+    padding: "0px",
+  };
+
+ 
+  // krishna
+  const renderDataTable = () => {
+    console.log(`-------------> tableData`,tableData);
+    return (
+      <DataTable
+        value={tableData}
+        paginator={false}
+        showGridlines={false}
+        scrollable
+        scrollHeight={`48vh`}
+        editingRows={editingRows}
+        onRowEditChange={(e) => setEditingRows(e.data)}
+        // editMode="cell"
+        style={{
+          width: "100%",
+          borderCollapse: "separate",
+          borderSpacing: "0px",
+          border: "0px",
+          minHeight: `48vh`,
+        }}
+        // Add these properties
+        rowClassName={() => "compressed-row"}
+        className="compressed-table"
+      >
+        <Column
+          field="category"
+          header="Category"
+          style={cellStyle}
+          // headerStyle={headerStyle}
+          body={categoryBodyTemplate}
+          sortable
+        />
+        <Column
+          field="identifier"
+          header="Identifier"
+          style={cellStyle}
+          // headerStyle={headerStyle}
+          body={IdentifierBodyTemplate}
+          sortable
+        />
+        <Column
+          field="name"
+          header="Name"
+          style={cellStyle}
+          // headerStyle={headerStyle}
+          body={NameBodyTemplate}
+          sortable
+        />
+        <Column
+          field="score"
+          header="Score"
+          body={scoreBodyTemplate}
+          bodyStyle={{
+            ...cellStyle,
+            width: "80px",
+            // background: "green",
+            color: "white",
+            marginRight:"1px"
+          }}
+          // headerStyle={{background:"white" , textAlign:"center" , color:"black"}}
+        />
+      </DataTable>
+    );
+  };
+
   return (
     <Box
       sx={{
@@ -823,100 +1570,294 @@ export default function CaseManagerDetails() {
         bgcolor: "#FAFAFA",
         borderRadius: "8px",
         overflow: "hidden",
+        fontFamily: "Mulish",
       }}
     >
-      <Box sx={{ display: "flex" }}></Box>
       <Box
         sx={{
           display: "flex",
-          alignItems: "center", // Vertically center the items
-          justifyContent: "space-between", // Distribute items with space
-          // mb: 3, // Margin bottom
+          justifyContent: "space-between",
+          alignItems: "center",
         }}
       >
-        {/* Button on the left */}
-        <Button
-          startIcon={<ArrowBackIcon />}
-          onClick={() => navigate(-1)}
-          sx={{ color: "#156C2D", fontWeight: "bold", textAlign: "left" }}
-        >
-          Back to Case list
-        </Button>
-
-        {/* Center-aligned Typography */}
-        <Typography
-          variant="h5"
-          sx={{
-            textAlign: "center",
-            flex: 1, // Takes remaining space for centering
-          }}
-        >
-          {caseData.user_name}
-        </Typography>
+        <SliderTabButton />
+        <p style={{ fontSize: "12px", color: "#757575" }}>
+          Case Summary / Case List / Case Details
+        </p>
       </Box>
       <Box
         sx={{
-          borderBottom: 1,
-          borderColor: "divider",
-          mb: 3,
-          textAlign: "center",
-          padding: "0px 0 0px 46%",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBlock: "15px",
         }}
       >
-        <Tabs onChange={handleTabChange}>
-          <Tab
-            label="Case Details"
-            sx={{
-              color: activeTab === 0 ? "#156C2D" : "inherit",
-              borderBottom: activeTab === 0 ? "2px solid #156C2D" : "none",
+        <p style={{ fontSize: "36px", margin: "0px", fontWeight: "bold" }}>
+          Case Details
+        </p>
+        <div
+          style={{
+            whiteSpace: "nowrap",
+            display: "flex",
+            height: "45px",
+            gap: "10px",
+          }}
+        >
+          <div>
+            <p
+              style={{
+                marginBlock: "0px",
+                fontSize: "12px",
+                textAlign: "left",
+                fontWeight: "bold",
+              }}
+            >
+              LEAD NUMBER
+            </p>
+            <p
+              style={{
+                marginBlock: "0px",
+                fontSize: "24px",
+                fontWeight: "bold",
+              }}
+            >
+              {caseData.unique_Id}
+            </p>
+          </div>
+          <div
+            style={{
+              fontSize: "15px",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              background: stylesRiskCategorization[`${caseData.risk_category}`].backgroundColor,
+              width: "45px",
+              height: "45px",
+              borderRadius: "1000px",
             }}
-          />
-          <Tab
-            label="Personal Details"
-            sx={{
-              color: activeTab === 1 ? "#156C2D" : "inherit",
-              borderBottom: activeTab === 1 ? "2px solid #156C2D" : "none",
-            }}
-          />
-          <Tab
-            label="EFR"
-            sx={{
-              color: activeTab === 2 ? "#156C2D" : "inherit",
-              borderBottom: activeTab === 2 ? "2px solid #156C2D" : "none",
-            }}
-          />
-        </Tabs>
+          >
+            <p>{caseData.risk_category}</p>
+          </div>
+        </div>
       </Box>
-      <Grid container spacing={3}>
-        <Grid item xs={3}>
-          {renderLeftPanel()}
-        </Grid>
-        <Grid item xs={9}>
-          {activeTab === 0 && renderCaseDetails()}
-          {activeTab === 1 && renderPersonalDetails()}
-          {activeTab === 2 && (
-            <>
-              {activeTab === 2 && (
-                <Box
-                  sx={{
-                    mt: 2,
-                    width: "100%",
-                    border: "1px solid #DADADA",
-                    borderRadius: "10px",
-                    height: "650px",
-                  }}
-                >
-                  <img
-                    src={EFR}
-                    alt="EFR Image"
-                    style={{ width: "90%", height: "auto" }}
-                  />
-                </Box>
-              )}
-            </>
-          )}
-        </Grid>
-      </Grid>
+
+      <main style={{ display: "flex", gap: "12px" }}>
+        <aside
+          style={{
+            padding: "15px",
+            width: "290px",
+            border: "1px solid #DEDEDE",
+            borderRadius: "10px",
+            height: "55vh",
+          }}
+        >
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: "15px",
+              marginBottom: "15px",
+            }}
+          >
+            {renderAside()}
+          </div>
+          <Button
+            sx={{
+              bgcolor: "#C60000",
+              color: "#FFFFFF",
+              fontSize: "14px",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              width: "100%",
+              fontWeight: "bold",
+              marginBottom: "5px",
+              "&.Mui-disabled": {
+                color: "#CCCCCC",
+              },
+            }}
+            onClick={() =>
+              openDialog(handleFreezeClick, {
+                label: "Confirm Freeze!",
+                labelCSS: { color: "#C60000", fontSize: "20px" },
+                value: "Note that this action cannot be undone.",
+              })
+            }
+            disabled={caseData.status === "Closed"}
+          >
+            FREEZE
+          </Button>
+          <Button
+            sx={{
+              bgcolor: "#364372",
+              color: "#FFFFFF",
+              fontSize: "14px",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              width: "100%",
+              fontWeight: "bold",
+              marginBottom: "5px",
+              "&.Mui-disabled": {
+                color: "#CCCCCC",
+              },
+            }}
+            onClick={() =>
+              openDialog(handlePassClick, {
+                label: "Confirm Pass !",
+                labelCSS: { color: "#01AE4D", fontSize: "20px" },
+                value: "Note that this action cannot be undone.",
+              })
+            }
+            disabled={caseData.status === "Closed"}
+          >
+            PASS
+          </Button>
+          <Button
+            sx={{
+              bgcolor: "#7D7B7B",
+              color: "#FFFFFF",
+              fontSize: "14px",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              width: "100%",
+              fontWeight: "bold",
+              marginBottom: "15px",
+              "&.Mui-disabled": {
+                color: "#CCCCCC",
+              },
+            }}
+            onClick={() =>
+              openDialog(CaseOnHold, {
+                label: "Confirm Hold!",
+                labelCSS: { color: "#7D7B7B", fontSize: "20px" },
+                value: "You can come back to this case and freeze / pass it.",
+              })
+            }
+            disabled={caseData.status === "Closed"}
+          >
+            HOLD
+          </Button>
+          <TextField
+            fullWidth
+            multiline
+            rows={6}
+            placeholder="Enter comments/reason"
+            required
+            value={comments}
+            onChange={(e) => setComments(e.target.value)}
+            sx={{ bgcolor: "#FBFBFB", fontSize: "100px" }}
+          />
+        </aside>
+        <section
+          style={{
+            padding: "15px",
+            // flexGrow: 1,
+            width:"calc(100% - 290px - 12px)",
+            border: "1px solid #DEDEDE",
+            borderRadius: "10px",
+            height: "55vh",
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
+          <div
+            style={{
+              height: "40px",
+              display: "flex",
+              justifyContent: "space-between",
+              marginBottom: "10px",
+      
+            }}
+          >
+             <style>
+          {`
+            #tabsParentComponent::-webkit-scrollbar {
+              display: none;
+            }
+          `}
+        </style>
+            <div id="tabsParentComponent" ref={tabsParentComponent} style={{ flexGrow:1 , overflowX:"auto" , minWidth:"0px" }} >
+              <TabsComponent
+                parentRef={tabsParentComponent}
+                tabs={categories}
+                setSelectedTab={setSelectedCategory}
+                selectedTab={selectedCategory}
+              />
+            </div>
+            <div id="left-box-contains-search-Box-add-rule">
+              <SearchBox
+                setSearchTerm={setSearchTerm}
+                searchTerm={searchTerm}
+                width="300px"
+              />
+            </div>
+          </div>  
+          <div style={{ width: "100%", flexGrow: 1 }}>{renderDataTable()}</div>
+        </section>
+      </main>
+
+      <Dialog
+        open={dialogOpen}
+        onClose={closeDialog}
+        PaperProps={{
+          sx: {
+            width: "360px",
+            height: "190px",
+            bgcolor: "#FFF",
+            borderRadius: "16x",
+            paddingInline: "40px",
+            paddingTop: "30px",
+          },
+        }}
+      >
+        <p
+          style={{
+            ...dialogMessage.labelCSS,
+            margin: "0px",
+            marginBottom: "10px",
+          }}
+        >
+          {dialogMessage.label}
+        </p>
+        <p style={{ fontSize: "14px", margin: "0px", marginBottom: "20px" }}>
+          {dialogMessage.value}
+        </p>
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
+          <Button
+            onClick={closeDialog}
+            sx={{
+              backgroundColor: "#EFEFF0",
+              height: "40px",
+              width: "130px",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              color: "#666666",
+              fontSize: "14px",
+            }}
+          >
+            <p>Cancel</p>
+          </Button>
+          <Button
+            onClick={handleConfirm}
+            sx={{
+              backgroundColor: "#666666",
+              height: "40px",
+              width: "130px",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              color: "#FFFFFF",
+              fontSize: "14px",
+            }}
+          >
+            <p>Confirm</p>
+          </Button>
+        </div>
+      </Dialog>
     </Box>
   );
 }

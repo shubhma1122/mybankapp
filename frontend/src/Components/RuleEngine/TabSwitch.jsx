@@ -3,12 +3,13 @@ import { Box, Button } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 
 const TabNavigation = () => {
-  const location = useLocation();
+  let location = useLocation();
   const navigate = useNavigate();
 
   // Check current route
-  const isCaseManagerActive = ['/caseSummary','/caseManager'].includes(location.pathname) ;
-  const isRuleEngineActive = location.pathname === '/ruleEngine';
+  const isCaseManagerActive = location.pathname.toLowerCase().includes("/casemanager") || location.pathname.toLowerCase().includes("/casesummary")   ;
+
+  const isRuleEngineActive = location.pathname.toLowerCase() === '/ruleengine';
   
   return (
     <Box
@@ -23,7 +24,7 @@ const TabNavigation = () => {
       }}
     >
       <Button
-        onClick={() => navigate('/caseSummary')}
+        onClick={() => navigate('/casemanager')}
         sx={{
           display: "flex",
           height: "37px",
@@ -48,7 +49,7 @@ const TabNavigation = () => {
         Case Manager
       </Button>
       <Button
-        onClick={() => navigate("/ruleEngine")}
+        onClick={() => navigate("/ruleengine")}
         sx={{
           display: "flex",
           height: "37px",

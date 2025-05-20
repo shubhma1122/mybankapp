@@ -4,7 +4,7 @@ import CompleteSpeedometer from "../../Assests/CompleteSpeedometer.svg";
 
 const ConcentricSpeedometer = (props) => {
   // Map value → –90°…+90°
-  const angle = (props.value / props.maxValue) * 180 - 90;
+  const angle = (props?.value / props?.maxValue) * 180 - 90;
   let { width, height } = props;
 
   // const commonProps = {

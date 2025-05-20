@@ -7,6 +7,7 @@ import {
   TextField,
   Button,
   MenuItem,
+  Typography,
   Select,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
@@ -16,6 +17,7 @@ import "primeicons/primeicons.css";
 import { styled } from "@mui/material/styles";
 import SliderTabButton from "../../Components/RuleEngine/TabSwitch";
 import { useSearchParams } from "react-router-dom";
+import { DashboardCustomize } from "@mui/icons-material";
 const Countdown = ({ endTime, status }) => {
   const [timeRemaining, setTimeRemaining] = useState("");
 
@@ -95,11 +97,11 @@ export default function CaseManagerSection2() {
           }
         );
         const data = await response.json();
-        console.log(`response-->`, response);
-        console.log(`data-->`, data);
-        console.log(`data------->`);
-        setCasesData(data);
-        setFilteredData(data);
+        console.log(`response-->`,response);
+        console.log(`data-->`,data);
+        
+        setCasesData(data.data);
+        setFilteredData(data.data);
       } catch (error) {
         console.error("Error fetching data:", error);
       }
@@ -293,6 +295,11 @@ export default function CaseManagerSection2() {
     zIndex: 1,
   };
 
+  if(!casesData || casesData.length==0 || !filteredData || filteredData.length==0)
+  {
+    return <Typography>Loading...</Typography>; 
+  }
+
   return (
     <div style={{ paddingInline: "30px" }}>
       <div
@@ -304,7 +311,7 @@ export default function CaseManagerSection2() {
         }}
       >
         <SliderTabButton />
-        <p style={{ fontSize: "12px" }}>Case Summary / Case List</p>
+        <p> <span onClick={()=>navigate(`/casesummary`)} style={{cursor:"pointer" , fontSize: "12px" }}>Case Summary</span> / <span  style={{fontSize: "12px" }}>Case List</span></p>
       </div>
       <p
         style={{
