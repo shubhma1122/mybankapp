@@ -1,6 +1,6 @@
 import { DrizzleService } from 'src/db/drizzle.service';
-import { and, eq } from 'drizzle-orm';
-import { caseRules, caseTable } from 'src/db/schema';
+import { and, eq, inArray } from 'drizzle-orm';
+import { allRules, caseRules, caseTable } from 'src/db/schema';
 import { CaseEntity, CreateCase } from '../domain/entities/case.entity';
 import { Injectable } from '@nestjs/common';
 import { CaseQueryDto } from '../dto/casequery.dto';
@@ -83,6 +83,20 @@ export class CaseRepository implements CaseRepositoryInterface {
       throw error;
     }
   }
+
+  async getCaseRules(caseId: number): Promise<any[]> {
+    try {
+      const caseRulesDetails = await this.drizzleService.db
+        .select()
+        .from(caseRules)
+        .where(eq(caseRules.caseId, caseId));
+      return caseRulesDetails;
+    } catch (error) {
+      console.error('Error fetching case rules from DB:', error);
+      throw error;
+    }
+  }
+
   async createCase(
     uniqueId: any,
     overall_score: any,

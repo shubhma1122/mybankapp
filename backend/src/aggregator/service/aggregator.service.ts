@@ -42,20 +42,14 @@ export class AggregatorService {
         visitorId: onboardingUser.visitorId,
         sessionId: onboardingUser.sessionId,
         identities: aggregateData.identities,
-        socialmedia: aggregateData.socilMedia,
+        socialmedia: aggregateData.socialMedia,
         bargadData: aggregateData.bargadData,
         timestamp: new Date(),
       });
+
       await this.ruleService.runRuleEngine(aggregateData);
     } catch (error) {
       console.error('Error in AggregatorService:', error);
     }
   }
 }
-
-// return {
-//   rulesResult,
-//   overall_score,
-//   overall_percentage,
-//   uniqueId: facts.onboardingUser.uniqueId,
-// };

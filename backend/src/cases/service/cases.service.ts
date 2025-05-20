@@ -1,14 +1,17 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { CaseDto } from '../dto/case.dto';
 import { CaseQueryDto } from '../dto/casequery.dto';
 import { CaseRepositoryInterface } from '../domain/interfaces/case.repository.interface';
 import { CaseEntity } from '../domain/entities/case.entity';
+import { RulesService } from 'src/rules/service/rules.service';
 
 @Injectable()
 export class CasesService {
   constructor(
     @Inject('CaseRepositoryInterface')
-    private readonly caseRepository: CaseRepositoryInterface, // Assuming you have a CaseRepositoryInterface
+    private readonly caseRepository: CaseRepositoryInterface,
+    @Inject(forwardRef(() => RulesService))
+    private readonly ruleService: RulesService,
   ) {}
 
   async getCases(query: CaseQueryDto): Promise<CaseEntity[]> {
@@ -30,34 +33,60 @@ export class CasesService {
     }
   }
 
-  async getCaseDetails(caseId: string): Promise<CaseEntity> {
+  async getCaseDetails(caseId: string): Promise<any> {
     try {
       const numericCaseId = Number(caseId);
-      return await this.caseRepository.getCaseDetails(numericCaseId);
+      const caseDetails = await this.caseRepository.getCaseDetails(numericCaseId);
+      console.log('caseDetails', caseDetails);
+      const caseRulesDetails = await this.caseRepository.getCaseRules(numericCaseId);
+      console.log('caseRulesDetails', caseRulesDetails);
+
+      const caseRules = await Promise.all(
+        caseRulesDetails.map(async cr => {
+          const ruleData = await this.ruleService.getRuleById(cr.ruleId);
+          return {
+            category: ruleData?.category ?? null,
+            isCustom: ruleData?.isCustom ?? null,
+            name: ruleData?.name ?? null,
+            score: cr.score,
+            isBlocker: ruleData?.blocker ?? false,
+          };
+        }),
+      );
+
+      return {
+        message: 'Case and associated rules fetched successfully',
+        data: {
+          caseData: caseDetails,
+          caseRules: caseRules,
+        },
+      };
     } catch (error) {
       console.error('Error fetching case details from DB', error);
       throw error;
     }
   }
 
-  async createCase(caseData: any): Promise<any> {
+  async createCase(caseData: any): Promise<void> {
     try {
-      const { rulesResult, uniqueId, overall_score, overall_percentage } = caseData;
+      const { rulesResult, uniqueId, totalScore, overallPercentage } = caseData;
+
+      console.log(caseData);
 
       let risk_category = '';
-      if (overall_percentage > 90 && overall_percentage <= 90) {
+      if (overallPercentage > 90 && overallPercentage <= 90) {
         risk_category = 'P1';
-      } else if (overall_percentage >= 70 && overall_percentage < 90) {
+      } else if (overallPercentage >= 70 && overallPercentage < 90) {
         risk_category = 'P2';
-      } else if (overall_percentage >= 50 && overall_percentage < 70) {
+      } else if (overallPercentage >= 50 && overallPercentage < 70) {
         risk_category = 'P3';
-      } else if (overall_percentage >= 40 && overall_percentage < 50) {
+      } else if (overallPercentage >= 40 && overallPercentage < 50) {
         risk_category = 'P4';
       } else {
         risk_category = 'P5';
       }
       console.log('riskCategory', risk_category);
-      let caseId = await this.caseRepository.createCase(uniqueId, overall_score, risk_category);
+      let caseId = await this.caseRepository.createCase(uniqueId, totalScore, risk_category);
 
       const rulesWithCaseId = rulesResult.map(ruleObj => ({
         caseId: caseId,

@@ -20,6 +20,19 @@ export class RulesRepository implements RulesRepositoryInterface {
     }
   }
 
+  async getRuleById(RuleId: number): Promise<RuleEntity | null> {
+    try {
+      const ruleDetails = await this.drizzleService.db
+        .select()
+        .from(allRules)
+        .where(eq(allRules.id, RuleId));
+      return ruleDetails[0];
+    } catch (error) {
+      console.error('Error fetching rule details from Db', error);
+      throw error;
+    }
+  }
+
   async updateRule(updateDto: UpdateRuleDto): Promise<void> {
     try {
       await this.drizzleService.db

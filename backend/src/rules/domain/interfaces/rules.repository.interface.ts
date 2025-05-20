@@ -3,5 +3,6 @@ import { RuleEntity } from '../entities/rules.entity';
 
 export interface RulesRepositoryInterface {
   getRules(): Promise<RuleEntity[]>;
+  getRuleById(RuleId: number): Promise<RuleEntity | null>;
   updateRule(updateDto: UpdateRuleDto): Promise<void>;
 }

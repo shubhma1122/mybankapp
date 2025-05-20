@@ -14,7 +14,7 @@ import { CaseDto } from '../dto/case.dto';
 import { CaseEntity } from '../domain/entities/case.entity';
 
 @Controller('api/v1')
-@UseGuards(JwtAuthGuard) // Uncomment if JWT auth is needed
+// @UseGuards(JwtAuthGuard) // Uncomment if JWT auth is needed
 export class CasesController {
   constructor(private readonly CasesService: CasesService) {}
   @Get('/cases')
