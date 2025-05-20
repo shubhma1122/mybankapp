@@ -40,7 +40,7 @@ export default function Result2() {
   }
 
   // Calculate totals for each column
-  const totals = data.data.reduce(
+  const totals = data?.data?.reduce(
     (acc, row) => {
       acc.default_range += row.default_range || 0;
       acc.custom_range += row.custom_range || 0;

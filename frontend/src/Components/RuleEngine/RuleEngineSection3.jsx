@@ -34,6 +34,7 @@ export default function RuleEngineSection3({
   searchTerm,
   data,
   setData,
+  selectedTab="All Rules"
 }) {
   // console.log(toggle_Rule)
   // const [data, setData] = useState([]);
@@ -275,22 +276,22 @@ export default function RuleEngineSection3({
   };
 
   const filteredRulesData = useMemo(() => {
-    if (toggle_Rule.toggle_Rule === "All rules") {
+    if (selectedTab === "All Rules".toLowerCase()) {
       return data;
     }
     return data.filter(
       (elem) =>
-        elem.category.toLowerCase() === toggle_Rule.toggle_Rule.toLowerCase()
+        elem.category.toLowerCase() === selectedTab.toLowerCase()
     );
-  }, [toggle_Rule, data]);
+  }, [selectedTab, data]);
 
   const tableData = useMemo(() => {
     console.log(`searchTerm`, searchTerm);
-    console.log(`toggle_Rule.toggle_Rule`, toggle_Rule.toggle_Rule);
+    console.log(`selectedTab`,selectedTab  );
     if (searchTerm == "") {
-      return toggle_Rule.toggle_Rule === "All rules" ? data : filteredRulesData;
+      return selectedTab === "All Rules" ? data : filteredRulesData;
     } else {
-      if (toggle_Rule.toggle_Rule === "All rules") {
+      if (selectedTab === "All Rules") {
         return data.filter((elem) =>
           elem.name.toLowerCase().includes(searchTerm.toLowerCase())
         );
@@ -300,7 +301,7 @@ export default function RuleEngineSection3({
         );
       }
     }
-  }, [toggle_Rule.toggle_Rule, data, filteredRulesData, searchTerm]);
+  }, [selectedTab, data, filteredRulesData, searchTerm]);
   console.log(`tableData`, tableData);
 
   return (

@@ -50,12 +50,14 @@ const Login = () => {
   const [data, setData] = useState(initialData);
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [loginError,setLoginError]=useState(false);
 
   const handleClickShowPassword = () => {
     setShowPassword(!showPassword);
   };
 
   const performLogin = async (formData) => {
+    setLoginError(false);
     try {
       const res = await fetch("http://localhost:8003/auth/login", {
         body: JSON.stringify(formData),
@@ -71,13 +73,13 @@ const Login = () => {
         navigate("/ruleEngine");
       }
     } catch (err) {
+      setLoginError(true);
       console.log(err, "err");
     }
   };
 
   const onSubmitHandler = (e) => {
     e.preventDefault();
-
     performLogin(data);
   };
 
@@ -155,7 +157,7 @@ const Login = () => {
                 name="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
-                style={{ paddingRight: "40px" }}
+                style={{ paddingRight: "40px" , border : loginError ? "1px solid red" : "1px solid #dcdcdc" }}
                 onChange={onChangeHandler}
               />
               <IconButton
@@ -172,6 +174,9 @@ const Login = () => {
                 {showPassword ? <VisibilityOff /> : <Visibility />}
               </IconButton>
             </PasswordInputWrapper>
+            { loginError &&
+              <p style={{margin:0 , marginTop:"5px"  ,textAlign:'left' , color: "red"}}>Invalid Email or Password. Please try again. </p>
+            }
           </div>
 
           <Button

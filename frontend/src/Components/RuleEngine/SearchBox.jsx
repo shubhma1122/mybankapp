@@ -19,7 +19,7 @@ const useDebounce = (value, delay = 400) => {
   return debouncedValue;
 };
 
-const SearchBox = ({ setSearchTerm, searchTerm }) => {
+const SearchBox = ({ setSearchTerm, searchTerm , width ="174px" }) => {
   // Local state for immediate input changes
   const [inputValue, setInputValue] = useState(searchTerm);
   
@@ -38,7 +38,7 @@ const SearchBox = ({ setSearchTerm, searchTerm }) => {
         border: '1px solid #dfe1e5',
         borderRadius: '4px',
         backgroundColor: 'white',
-        width: '170px',
+        width: width,
         height: '30px',
         display: 'flex',
         transition: 'box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1)',
