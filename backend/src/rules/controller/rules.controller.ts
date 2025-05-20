@@ -1,27 +1,19 @@
-import {
-  Controller,
-  Get,
-  Patch,
-  Body,
-  InternalServerErrorException,
-} from '@nestjs/common';
-import { RulesService } from '../rules.service';
+import { Controller, Get, Patch, Body, InternalServerErrorException } from '@nestjs/common';
+import { RulesService } from '../service/rules.service';
 import { UpdateRuleDto } from '../dto/updaterule.dto';
-import { RuleEntity } from '../domain/rules.entity';
+import { RuleEntity } from '../domain/entities/rules.entity';
 
 @Controller('api/v1')
 export class RulesController {
   constructor(private readonly rulesService: RulesService) {}
   @Get('/rule_configuration')
-  async handleGetRules(): Promise<RuleEntity[]> {
+  async handleGetRules(): Promise<any[]> {
     try {
-      const rules = await this.rulesService.getRules();
+      const rules = this.rulesService.getRules();
       return rules;
     } catch (error) {
       console.error('Failed to fetch rules:', error);
-      throw new InternalServerErrorException(
-        'Unable to retrieve rules at this time.',
-      );
+      throw new InternalServerErrorException('Unable to retrieve rules at this time.');
     }
   }
 

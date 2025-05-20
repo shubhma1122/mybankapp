@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { CaseDto } from '../dto/case.dto';
 import { CaseQueryDto } from '../dto/casequery.dto';
 import { CaseRepositoryInterface } from '../domain/interfaces/case.repository.interface';
+import { CaseEntity } from '../domain/entities/case.entity';
 
 @Injectable()
 export class CasesService {
@@ -10,7 +11,7 @@ export class CasesService {
     private readonly caseRepository: CaseRepositoryInterface, // Assuming you have a CaseRepositoryInterface
   ) {}
 
-  async getCases(query: CaseQueryDto): Promise<CaseDto[]> {
+  async getCases(query: CaseQueryDto): Promise<CaseEntity[]> {
     try {
       const { priority, status } = query;
 
@@ -25,6 +26,16 @@ export class CasesService {
       }
     } catch (error) {
       console.error('Error fetching cases from Db', error);
+      throw error;
+    }
+  }
+
+  async getCaseDetails(caseId: string): Promise<CaseEntity> {
+    try {
+      const numericCaseId = Number(caseId);
+      return await this.caseRepository.getCaseDetails(numericCaseId);
+    } catch (error) {
+      console.error('Error fetching case details from DB', error);
       throw error;
     }
   }

@@ -1,5 +1,5 @@
-import { UpdateRuleDto } from '../dto/updaterule.dto';
-import { RuleEntity } from './rules.entity';
+import { UpdateRuleDto } from '../../dto/updaterule.dto';
+import { RuleEntity } from '../entities/rules.entity';
 
 export interface RulesRepositoryInterface {
   getRules(): Promise<RuleEntity[]>;
