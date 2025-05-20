@@ -30,7 +30,7 @@ function DropDownMenu({ items, onSelect, selectedRule }) {
   const filtered = useMemo(
     () =>
       items.filter((t) =>
-        t?.toLowerCase().includes(query?.trim().toLowerCase())
+        t?.toLowerCase().includes(query?.trim()?.toLowerCase())
       ),
     [items, query]
   );

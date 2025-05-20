@@ -14,11 +14,10 @@ export default function Allroutes() {
     <Routes>
       {/* Public routes */}
       <Route path="/" element={<Login />} />
-       <Route path="*" element={<Navigate to="/" replace />} />
-        
+      <Route path="*" element={<Navigate to="/" replace />} />
+
       {/* Protected routes */}
       <Route element={<ProtectedRoute />}>
-       
         <Route
           path="/casemanager/casedetails/:caseNo"
           element={<CaseDetails />}
@@ -27,13 +26,12 @@ export default function Allroutes() {
         <Route path="/ruleengine" element={<RuleEngine />} />
         <Route path="/casesummary" element={<CaseSummary />} />
       </Route>
-  
     </Routes>
   );
 }
 
-
-   {/* <Route
+{
+  /* <Route
           path="/caseManager"
           element={
             <div style={{ height: "100%", overflow: "hidden" }}>
@@ -41,5 +39,8 @@ export default function Allroutes() {
               This is case CaseManager screen
             </div>
           }
-        /> */}
-        {/* <Route path="/caseSummary" element={<CaseSummary />} /> */}
+        /> */
+}
+{
+  /* <Route path="/caseSummary" element={<CaseSummary />} /> */
+}

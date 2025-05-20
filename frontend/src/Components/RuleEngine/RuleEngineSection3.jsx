@@ -132,7 +132,7 @@ export default function RuleEngineSection3({
     // rowData with updated/toggled rowData value
     const updatedRowData = {
       ...rowData,
-      isBlocker: !rowData.isBlocker,
+      blocker: !rowData.blocker,
       weightage: 0,
     };
 
@@ -181,8 +181,8 @@ export default function RuleEngineSection3({
         size="small"
         // If rowData.blocker is true, switch is NOT disabled (i.e., enabled).
         // If rowData.blocker is false, switch IS disabled.
-        disabled={rowData.blocker == false}
-        checked={rowData.blocker == true ? rowData.isBlocker : false} // This condition remains as per your original code
+        // disabled={rowData.blocker == false}
+        checked={rowData.blocker} // This condition remains as per your original code
         onChange={() => handleToggleChange(rowData)}
         sx={{
           "& .MuiSwitch-switchBase.Mui-checked": { color: "#7F0717" },
@@ -282,7 +282,7 @@ export default function RuleEngineSection3({
           fontSize: "14px",
         }}
       >
-        {rowData.identifier}
+        {rowData.isCustom ? "Custom" : "Default"}
       </p>
     );
   };
@@ -292,12 +292,12 @@ export default function RuleEngineSection3({
   };
 
   const filteredRulesData = useMemo(() => {
-    if (selectedTab === "All Rules".toLowerCase()) {
+    if (selectedTab === "All Rules"?.toLowerCase()) {
       return data;
     }
     return data.filter(
       (elem) =>
-        elem.category.toLowerCase() === selectedTab.toLowerCase()
+        elem.category?.toLowerCase() === selectedTab?.toLowerCase()
     );
   }, [selectedTab, data]);
 

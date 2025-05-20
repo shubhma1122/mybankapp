@@ -59,8 +59,8 @@ export default function CaseManagerSection2() {
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [riskFilter, setRiskFilter] = useState("");
-  const [casesData, setCasesData] = useState([]);
-  const [filteredData, setFilteredData] = useState([]);
+  const [casesData, setCasesData] = useState(null);
+  const [filteredData, setFilteredData] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
@@ -156,7 +156,7 @@ export default function CaseManagerSection2() {
     const searchValue = debouncedSearchTerm?.toLowerCase();
     const filtered = casesData?.filter((item) =>
       Object.values(item).some((value) =>
-        value?.toString().toLowerCase().includes(searchValue)
+        value?.toString()?.toLowerCase().includes(searchValue)
       )
     );
     setFilteredData(filtered);
@@ -295,10 +295,11 @@ export default function CaseManagerSection2() {
     zIndex: 1,
   };
 
-  if(!casesData || casesData.length==0 || !filteredData || filteredData.length==0)
-  {
-    return <Typography>Loading...</Typography>; 
-  }
+  // if(!casesData || casesData.length==0 || !filteredData || filteredData.length==0)
+  // if(!Array.isArray(casesData))
+  // {
+  //   return <Typography>Loading...</Typography>; 
+  // }
 
   return (
     <div style={{ paddingInline: "30px" }}>

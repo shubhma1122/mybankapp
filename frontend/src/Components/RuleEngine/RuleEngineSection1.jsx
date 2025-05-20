@@ -18,10 +18,10 @@ export default function RuleEngineSection1({ data }) {
     if (!data || !data?.length) return { maxValue: 1, value: 0 };
 
     // Calculate maximum possible value (sum of all weightages)
-    const maxValue = data?.length*100;
+    const maxValue = data.filter((elem)=>!elem.blocker)?.length*100;
     
     // Calculate current value (sum of active weightages)
-    const value = data?.reduce((acc, elem) => {
+    const value = data.filter((elem)=>!elem.blocker)?.reduce((acc, elem) => {
       return acc + (elem?.isBlocker === true ? 100 : elem?.weightage);
     }, 0);
 
