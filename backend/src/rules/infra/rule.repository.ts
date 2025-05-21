@@ -9,6 +9,14 @@ import { RulesRepositoryInterface } from '../domain/interfaces/rules.repository.
 @Injectable()
 export class RulesRepository implements RulesRepositoryInterface {
   constructor(private readonly drizzleService: DrizzleService) {}
+  async getAllRulesDetails(): Promise<RuleEntity[] | null> {
+    try {
+      let rules = await this.drizzleService.db.select().from(allRules);
+      return rules;
+    } catch (error) {
+      return null;
+    }
+  }
 
   async getRules(): Promise<RuleEntity[]> {
     try {
@@ -29,7 +37,7 @@ export class RulesRepository implements RulesRepositoryInterface {
         .orderBy(allRules.id);
     } catch (error) {
       console.error('Error fetching blocker rules from Db', error);
-         throw error;
+      throw error;
     }
   }
   async getRuleById(RuleId: number): Promise<RuleEntity | null> {

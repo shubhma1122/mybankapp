@@ -18,33 +18,57 @@ import { styled } from "@mui/material/styles";
 import SliderTabButton from "../../Components/RuleEngine/TabSwitch";
 import { useSearchParams } from "react-router-dom";
 import { DashboardCustomize } from "@mui/icons-material";
-const Countdown = ({ endTime, status }) => {
+// import React, { useEffect, useState } from "react";
+
+// import React, { useEffect, useState } from "react";
+
+const Countdown = ({ createdTime, status }) => {
   const [timeRemaining, setTimeRemaining] = useState("");
 
   useEffect(() => {
+    if (!createdTime || status === "Closed") return;
+
+    // Extract time from "19:19:39 GMT+0530" => "19:19:39"
+    const timeOnly = createdTime.split(" ")[0]; // handles if timezone is included
+    const [hours, minutes, seconds] = timeOnly.split(":").map(Number);
+
+    // Create a date using today's date and the given time
+    const now = new Date();
+    const baseTime = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate(),
+      hours,
+      minutes,
+      seconds || 0
+    );
+
+    // Add 3 hours to createdTime
+    baseTime.setHours(baseTime.getHours() + 3);
+
     const calculateTimeDifference = () => {
-      const end = new Date(endTime);
-      const now = new Date();
-      const diff = end - now;
+      const current = new Date();
+      const diff = baseTime - current;
 
       if (diff <= 0) {
         return "Expired";
       }
-      const hours = Math.floor(diff / (1000 * 60 * 60));
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      return `${hours}h ${minutes}m `;
+
+      const h = Math.floor(diff / (1000 * 60 * 60));
+      const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+      return `${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m`;
     };
 
     const updateCountdown = () => {
-      const time = calculateTimeDifference();
-      setTimeRemaining(time);
+      setTimeRemaining(calculateTimeDifference());
     };
 
     updateCountdown();
+    const interval = setInterval(updateCountdown, 60000); // Update every minute
 
-    const interval = setInterval(updateCountdown, 1000 * 60);
     return () => clearInterval(interval);
-  }, [endTime]);
+  }, [createdTime, status]);
 
   return (
     <i style={{ color: timeRemaining === "Expired" ? "red" : "green" }}>
@@ -52,6 +76,8 @@ const Countdown = ({ endTime, status }) => {
     </i>
   );
 };
+
+// export default Countdown;
 
 export default function CaseManagerSection2() {
   const navigate = useNavigate();
@@ -90,18 +116,20 @@ export default function CaseManagerSection2() {
     const fetchCases = async () => {
       try {
         const response = await fetch(
-          `${process.env.REACT_APP_BASE_URL}api/v1/cases?priority=${priority}&status=${status}`,
+          `${process.env.REACT_APP_BASE_URL}/api/v1/cases?priority=${priority}&status=${status}`,
           {
             method: "GET",
             credentials: "include",
           }
         );
         const data = await response.json();
-        // console.log(`response-->`,response);
-        // console.log(`data-->`,data);
-        
-        setCasesData(data.data);
-        setFilteredData(data.data);
+        if (!response.ok) {
+          throw new Error("Error fetching case Data");
+        }
+
+        setCasesData(data);
+        setFilteredData(data);
+        console.log(data);
       } catch (error) {
         console.error("Error fetching data:", error);
       }
@@ -181,9 +209,9 @@ export default function CaseManagerSection2() {
   };
 
   const bodyActionJSX = (rowData) => {
-    if (rowData.action === null) {
+    if (rowData.lastAction === null) {
       return "-";
-    } else if (rowData.action === "No-Action") {
+    } else if (rowData.lastAction === "Pass") {
       return (
         <div
           style={{
@@ -298,7 +326,7 @@ export default function CaseManagerSection2() {
   // if(!casesData || casesData.length==0 || !filteredData || filteredData.length==0)
   // if(!Array.isArray(casesData))
   // {
-  //   return <Typography>Loading...</Typography>; 
+  //   return <Typography>Loading...</Typography>;
   // }
 
   return (
@@ -312,7 +340,16 @@ export default function CaseManagerSection2() {
         }}
       >
         <SliderTabButton />
-        <p> <span onClick={()=>navigate(`/casesummary`)} style={{cursor:"pointer" , fontSize: "12px" }}>Case Summary</span> / <span  style={{fontSize: "12px" }}>Case List</span></p>
+        <p>
+          {" "}
+          <span
+            onClick={() => navigate(`/casesummary`)}
+            style={{ cursor: "pointer", fontSize: "12px" }}
+          >
+            Case Summary
+          </span>{" "}
+          / <span style={{ fontSize: "12px" }}>Case List</span>
+        </p>
       </div>
       <p
         style={{
@@ -494,7 +531,10 @@ export default function CaseManagerSection2() {
           style={cellStylePaddingZero}
           headerStyle={headerStyle}
           body={(rowData) => (
-            <Countdown endTime={rowData.endTime} status={rowData.status} />
+            <Countdown
+              createdTime={rowData.createdTime}
+              status={rowData.status}
+            />
           )}
           sortable
         />

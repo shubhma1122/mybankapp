@@ -74,13 +74,13 @@ const Countdown = ({ endTime, status }) => {
   );
 };
 
- const stylesRiskCategorization = {
-    P1: { backgroundColor: "#8B0000", color: "white", label: "High Risky" },
-    P2: { backgroundColor: "#FF0000", color: "white", label: "Risky" },
-    P3: { backgroundColor: "#FFD700", color: "black", label: "Medium" },
-    P4: { backgroundColor: "#90EE90", color: "black", label: "Low Risk" },
-    P5: { backgroundColor: "#006400", color: "white", label: "No Risk" },
-  };
+const stylesRiskCategorization = {
+  P1: { backgroundColor: "#8B0000", color: "white", label: "High Risky" },
+  P2: { backgroundColor: "#FF0000", color: "white", label: "Risky" },
+  P3: { backgroundColor: "#FFD700", color: "black", label: "Medium" },
+  P4: { backgroundColor: "#90EE90", color: "black", label: "Low Risk" },
+  P5: { backgroundColor: "#006400", color: "white", label: "No Risk" },
+};
 
 const getRiskCategoryStyle = (category) => {
   return stylesRiskCategorization[category] || stylesRiskCategorization.P5;
@@ -232,14 +232,14 @@ export default function CaseManagerDetails() {
 
   const fetchData = async () => {
     try {
-    
-        const response = await fetch(`${process.env.REACT_APP_BASE_URL}/api/v1/dummy/case/1`);
-        const data=await response.json();
+      const response = await fetch(
+        `${process.env.REACT_APP_BASE_URL}/api/v1/case/${caseNo}`
+      );
+      const data = await response.json();
 
-        if(!response.ok)
-        {
-          throw new Error(data.message);
-        }
+      if (!response.ok) {
+        throw new Error(data.message);
+      }
       // let data = {
       //   message: "Case and associated rules fetched successfully",
       //   caseData: [
@@ -645,15 +645,13 @@ export default function CaseManagerDetails() {
       setCaseData(data.data.caseData);
       setCaseRules(data.data.caseRules);
       let allCategories = Array.from(
-        new Set(data.data.caseRules.map((ele) => ele.category.trim().split(" ")[0]))
+        new Set(
+          data.data.caseRules.map((ele) => ele.category.trim().split(" ")[0])
+        )
       );
       // // console.log(`allCategories --------->`, allCategories);
       setFilteredRules(data.data.caseRules);
-      setCategories([
-        "All Rules",
-        "Blocker",
-        ...allCategories,
-      ]);
+      setCategories(["All Rules", "Blocker", ...allCategories]);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
@@ -756,7 +754,7 @@ export default function CaseManagerDetails() {
     }
   };
 
-   const tableData = useMemo(() => {
+  const tableData = useMemo(() => {
     // console.log(`searchTerm--->`, searchTerm);
     // console.log(`selectedCategory-->`, selectedCategory);
     if (searchTerm === "") {
@@ -765,7 +763,7 @@ export default function CaseManagerDetails() {
         // console.log(`222222222222`)
         return caseRules;
       } else if (selectedCategory === "Blocker") {
-         // console.log(`33333333333333`)
+        // console.log(`33333333333333`)
         return caseRules.filter((elem) => elem.isBlocker);
       } else {
         return caseRules.filter(
@@ -793,8 +791,7 @@ export default function CaseManagerDetails() {
           );
       }
     }
-  },[searchTerm,selectedCategory,caseRules ]);
-
+  }, [searchTerm, selectedCategory, caseRules]);
 
   // EXECUTED ON PASS CLICK
   const handlePassClick = async () => {
@@ -1409,7 +1406,7 @@ export default function CaseManagerDetails() {
     {
       label: "Total Score",
       ans:
-        // caseRules?.reduce((acc, elem, index) => acc + (elem?.score || 0), 0) 
+        // caseRules?.reduce((acc, elem, index) => acc + (elem?.score || 0), 0)
         caseData.overAllScore || 99,
     },
   ];
@@ -1444,7 +1441,9 @@ export default function CaseManagerDetails() {
   };
 
   const IdentifierBodyTemplate = (rowData) => {
-    return <p style={{ margin: "0px" }}>{rowData.identifier}</p>;
+    return (
+      <p style={{ margin: "0px" }}>{rowData.isCustom ? "Custom" : "Default"}</p>
+    );
   };
 
   // krishna
@@ -1492,7 +1491,6 @@ export default function CaseManagerDetails() {
     padding: "0px",
   };
 
- 
   // krishna
   const renderDataTable = () => {
     // console.log(`-------------> tableData`,tableData);
@@ -1550,7 +1548,7 @@ export default function CaseManagerDetails() {
             width: "80px",
             // background: "green",
             color: "white",
-            marginRight:"1px"
+            marginRight: "1px",
           }}
           // headerStyle={{background:"white" , textAlign:"center" , color:"black"}}
         />
@@ -1580,14 +1578,21 @@ export default function CaseManagerDetails() {
       >
         <SliderTabButton />
         <p style={{ fontSize: "12px", color: "#757575" }}>
-         
-         <span style={{cursor:'pointer'}}  onClick={()=>navigate(`/casesummary`)}> Case Summary </span>
-          {" "} {" "}
-          / 
-           {" "}  {" "}
-            <span style={{cursor:'pointer'}}   onClick={()=>navigate(`/casemanager`)}>Case List</span>
-           {" "}  {" "}
-           /   {" "}  {" "} Case Details
+          <span
+            style={{ cursor: "pointer" }}
+            onClick={() => navigate(`/casesummary`)}
+          >
+            {" "}
+            Case Summary{" "}
+          </span>{" "}
+          /{" "}
+          <span
+            style={{ cursor: "pointer" }}
+            onClick={() => navigate(`/casemanager`)}
+          >
+            Case List
+          </span>{" "}
+          / Case Details
         </p>
       </Box>
       <Box
@@ -1636,8 +1641,10 @@ export default function CaseManagerDetails() {
               display: "flex",
               justifyContent: "center",
               alignItems: "center",
-              background: stylesRiskCategorization[`${caseData.riskCategory}`].backgroundColor,
-              color:"white",
+              background:
+                stylesRiskCategorization[`${caseData.riskCategory}`]
+                  .backgroundColor,
+              color: "white",
               width: "45px",
               height: "45px",
               borderRadius: "1000px",
@@ -1761,7 +1768,7 @@ export default function CaseManagerDetails() {
           style={{
             padding: "15px",
             // flexGrow: 1,
-            width:"calc(100% - 290px - 12px)",
+            width: "calc(100% - 290px - 12px)",
             border: "1px solid #DEDEDE",
             borderRadius: "10px",
             height: "55vh",
@@ -1775,17 +1782,20 @@ export default function CaseManagerDetails() {
               display: "flex",
               justifyContent: "space-between",
               marginBottom: "10px",
-      
             }}
           >
-             <style>
-          {`
+            <style>
+              {`
             #tabsParentComponent::-webkit-scrollbar {
               display: none;
             }
           `}
-        </style>
-            <div id="tabsParentComponent" ref={tabsParentComponent} style={{ flexGrow:1 , overflowX:"auto" , minWidth:"0px" }} >
+            </style>
+            <div
+              id="tabsParentComponent"
+              ref={tabsParentComponent}
+              style={{ flexGrow: 1, overflowX: "auto", minWidth: "0px" }}
+            >
               <TabsComponent
                 parentRef={tabsParentComponent}
                 tabs={categories}
@@ -1800,7 +1810,7 @@ export default function CaseManagerDetails() {
                 width="300px"
               />
             </div>
-          </div>  
+          </div>
           <div style={{ width: "100%", flexGrow: 1 }}>{renderDataTable()}</div>
         </section>
       </main>

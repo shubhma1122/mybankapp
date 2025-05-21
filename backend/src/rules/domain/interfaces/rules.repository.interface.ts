@@ -6,4 +6,5 @@ export interface RulesRepositoryInterface {
   getBlockerRules(): Promise<RuleEntity[]>;
   getRuleById(RuleId: number): Promise<RuleEntity | null>;
   updateRule(updateDto: UpdateRuleDto): Promise<void>;
+  getAllRulesDetails(): Promise<RuleEntity[] | null>;
 }

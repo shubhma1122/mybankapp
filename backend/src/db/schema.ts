@@ -81,6 +81,7 @@ export const caseTable = pgTable('case', {
   overAllScore: integer('overallscore'),
   status: varchar('status', { length: 255 }).default('New'),
   createdAt: date('createdate').defaultNow(),
+  createdTime: varchar('createdTime'),
   updatedAt: date('updatedat'),
   caseNote: text('casenote'), // change to caseNote
   endTime: date('endtime'),

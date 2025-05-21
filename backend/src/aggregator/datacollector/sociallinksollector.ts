@@ -29,7 +29,7 @@ export class SocialLinksCollector implements DataCollectorInterface {
       let SocialLinksPostResponseData: any;
       try {
         const response = await axios.post(
-          `${baseUrl}/search/?api_key=${apiKey}&report=false&exclude_social_search=false`,
+          `${baseUrl}/search/?api_key=${apiKey}&report=false&exclude_social_search=true`,
           requestBody,
           {
             headers: {
@@ -54,7 +54,7 @@ export class SocialLinksCollector implements DataCollectorInterface {
 
       // Second API call (with retry)
       let attempts = 0;
-      const maxAttempts = 10;
+      const maxAttempts = 15;
       let socialLinkData: any;
       2;
       const startTime = process.hrtime.bigint();

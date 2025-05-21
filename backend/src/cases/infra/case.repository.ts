@@ -107,24 +107,22 @@ export class CaseRepository implements CaseRepositoryInterface {
         assignee: null,
         riskCategory: risk_category,
         leadId: uniqueId,
-        lastAction: null,
-        status: 'New',
+        lastAction: risk_category === 'P1' ? 'Frezzed' : risk_category === 'P5' ? 'Pass' : null,
+        status: risk_category === 'P1' || 'P5' ? 'Closed' : 'New',
         overAllScore: overall_score,
         createdAt: new Date().toISOString(),
+        createdTime: new Date().toTimeString(),
         updatedAt: null,
         caseNote: null,
         endTime: new Date().toISOString(),
         closedTime: null,
       };
 
-      console.log('caseData', caseData);
-
-      let xxx = await this.drizzleService.db
+      let caseId = await this.drizzleService.db
         .insert(caseTable)
         .values(caseData)
         .returning({ id: caseTable.id });
-      console.log('xxxx', xxx);
-      return xxx[0].id;
+      return caseId[0].id;
     } catch (error) {
       console.log('error', error);
     }
@@ -132,11 +130,9 @@ export class CaseRepository implements CaseRepositoryInterface {
 
   async createCaseRules(caseRulesDetails: any): Promise<void> {
     try {
-      console.log(caseRulesDetails);
-      let yyy = await this.drizzleService.db.insert(caseRules).values(caseRulesDetails);
-      console.log('yyyyyyyyyyyyyyyy', yyy);
+      await this.drizzleService.db.insert(caseRules).values(caseRulesDetails);
     } catch (error) {
-      console.log('errrrrrror', error);
+      console.log('error', error);
     }
   }
 }

@@ -221,4 +221,12 @@ export class RulesService {
       throw error;
     }
   }
+  async getAllRulesDetails(): Promise<RuleEntity[] | null> {
+    try {
+      let rules = await this.rulesRepository.getAllRulesDetails();
+      return rules;
+    } catch (error) {
+      return null;
+    }
+  }
 }

@@ -34,7 +34,7 @@ export default function RuleEngineSection3({
   searchTerm,
   data,
   setData,
-  selectedTab="All Rules"
+  selectedTab = "All Rules",
 }) {
   // console.log(toggle_Rule)
   // const [data, setData] = useState([]);
@@ -282,8 +282,8 @@ export default function RuleEngineSection3({
           fontSize: "14px",
         }}
       >
-        {/* {rowData.isCustom ? "Custom" : "Default"} */}
-        {rowData.id}
+        {rowData.isCustom ? "Custom" : "Default"}
+        {/* {rowData.id} */}
       </p>
     );
   };
@@ -297,14 +297,13 @@ export default function RuleEngineSection3({
       return data;
     }
     return data.filter(
-      (elem) =>
-        elem.category?.toLowerCase() === selectedTab?.toLowerCase()
+      (elem) => elem.category?.toLowerCase() === selectedTab?.toLowerCase()
     );
   }, [selectedTab, data]);
 
   const tableData = useMemo(() => {
     console.log(`searchTerm`, searchTerm);
-    console.log(`selectedTab`,selectedTab  );
+    console.log(`selectedTab`, selectedTab);
     if (searchTerm == "") {
       return selectedTab === "All Rules" ? data : filteredRulesData;
     } else {
