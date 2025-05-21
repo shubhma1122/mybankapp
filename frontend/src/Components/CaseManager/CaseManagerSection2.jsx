@@ -59,8 +59,8 @@ export default function CaseManagerSection2() {
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [riskFilter, setRiskFilter] = useState("");
-  const [casesData, setCasesData] = useState([]);
-  const [filteredData, setFilteredData] = useState([]);
+  const [casesData, setCasesData] = useState(null);
+  const [filteredData, setFilteredData] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
@@ -90,15 +90,15 @@ export default function CaseManagerSection2() {
     const fetchCases = async () => {
       try {
         const response = await fetch(
-          `http://localhost:8003/api/v1/cases?priority=${priority}&status=${status}`,
+          `${process.env.REACT_APP_BASE_URL}api/v1/cases?priority=${priority}&status=${status}`,
           {
             method: "GET",
             credentials: "include",
           }
         );
         const data = await response.json();
-        console.log(`response-->`,response);
-        console.log(`data-->`,data);
+        // console.log(`response-->`,response);
+        // console.log(`data-->`,data);
         
         setCasesData(data.data);
         setFilteredData(data.data);
@@ -138,7 +138,7 @@ export default function CaseManagerSection2() {
   };
 
   // const formatDateToLocal = (dateString) => {
-  //   console.log(`date String`,dateString);
+  //   // console.log(`date String`,dateString);
   //   if (dateString === null) return "-";
   //   const date = new Date(dateString);
   //   return date.toLocaleString();
@@ -156,7 +156,7 @@ export default function CaseManagerSection2() {
     const searchValue = debouncedSearchTerm?.toLowerCase();
     const filtered = casesData?.filter((item) =>
       Object.values(item).some((value) =>
-        value?.toString().toLowerCase().includes(searchValue)
+        value?.toString()?.toLowerCase().includes(searchValue)
       )
     );
     setFilteredData(filtered);
@@ -295,10 +295,11 @@ export default function CaseManagerSection2() {
     zIndex: 1,
   };
 
-  if(!casesData || casesData.length==0 || !filteredData || filteredData.length==0)
-  {
-    return <Typography>Loading...</Typography>; 
-  }
+  // if(!casesData || casesData.length==0 || !filteredData || filteredData.length==0)
+  // if(!Array.isArray(casesData))
+  // {
+  //   return <Typography>Loading...</Typography>; 
+  // }
 
   return (
     <div style={{ paddingInline: "30px" }}>

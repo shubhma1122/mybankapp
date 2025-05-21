@@ -33,7 +33,7 @@ export default function RuleEngineSection2({
   data = [],
   setData,
 }) {
-  // console.log("selected_toggle_Rule",data.selected_toggle_Rule)
+  // // console.log("selected_toggle_Rule",data.selected_toggle_Rule)
   const parentContainerForTabs = useRef(null);
   const [showMore, setShowMore] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -50,7 +50,7 @@ export default function RuleEngineSection2({
   //   "Dark Web Rules",
   //   "Custom Rules",
   // ]);
-  console.log(data);
+  // console.log(data);
   const rules = useMemo(() => {
     return Array.isArray(data)
       ? Array.from(
@@ -112,7 +112,7 @@ export default function RuleEngineSection2({
       return;
     }
     let data = JSON.parse(localStorage.getItem("CheckRuleData"));
-    console.log("max_range", data[0]?.Custom_Overall);
+    // console.log("max_range", data[0]?.Custom_Overall);
     let max_range = data[0]?.Custom_Overall;
     if (max_range) {
       let ans = 200 / default_range;
@@ -136,7 +136,7 @@ export default function RuleEngineSection2({
       api_key &&
       apiRequestType
     ) {
-      const response = await fetch("http://localhost:7000/add_rule", {
+      const response = await fetch(`${process.env.REACT_APP_BASE_URL}/add_rule`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -168,7 +168,7 @@ export default function RuleEngineSection2({
         functionFetch(1);
       }
     } else {
-      console.log("Please fill in all required fields");
+      // console.log("Please fill in all required fields");
       alert("Please fill in all required fields");
     }
   };
@@ -188,7 +188,7 @@ export default function RuleEngineSection2({
 
   const ruleChangeHandler = (rule) => {
     selected_toggle_Rule(rule);
-    console.log(`rule selcted`, rule);
+    // console.log(`rule selcted`, rule);
     setSelectedRule(rule);
   };
 
@@ -208,7 +208,7 @@ export default function RuleEngineSection2({
   useEffect(() => {
     // async function fetchWhitelistedHosts() {
     //   const response = await fetch(
-    //     "http://localhost:7000/get_whitelisted_hosts"
+    //     `${process.env.REACT_APP_BASE_URL}/get_whitelisted_hosts`
     //   );
     //   const data = await response.json();
     //   setWhitelistedHosts(data);

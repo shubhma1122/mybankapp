@@ -40,7 +40,7 @@ const Countdown = ({ endTime, status }) => {
   const [timeRemaining, setTimeRemaining] = useState("");
 
   useEffect(() => {
-    console.log(`line 42`);
+    // console.log(`line 42`);
     const calculateTimeDifference = () => {
       const end = new Date(endTime);
       const now = new Date();
@@ -206,7 +206,7 @@ export default function CaseManagerDetails() {
   const handleTabChange = (event, newValue) => {
     setActiveTab(newValue);
   };
-  console.log(`line 206`);
+  // console.log(`line 206`);
   const tabCategories = {
     "All Rules": null,
     "Email Rules": "Email rules",
@@ -232,428 +232,426 @@ export default function CaseManagerDetails() {
 
   const fetchData = async () => {
     try {
-      // const response = await axios.get(
-      //   `http://localhost:7000/api/caseNo/${caseNo}`
-      // );
-      // console.log(`case data---------->`, response.data.caseData[0]);
-      // setCaseData(response.data.caseData[0]);
-      // setCaseRules(response.data.caseRules);
-      // setFilteredRules(response.data.caseRules);
-      let data = {
-        message: "Case and associated rules fetched successfully",
-        caseData: [
-          {
-            id: 4,
-            user_name: "Makarand asdf Gijam",
-            assignee: "Deepa Joshi",
-            risk_category: "P5",
-            start_date: null,
-            due_date: null,
-            unique_Id: "8928723615",
-            progress_percent: null,
-            estimated_time: null,
-            overall_classification: null,
-            action: "No-Action",
-            // status: "Closed",
-            status: "",
-            created_at: "2025-04-15T10:23:37.000Z",
-            updated_at: null,
-            description: null,
-            city: "Navi Mumbai",
-            countryCode: "+91",
-            dob: "2025-03-31T18:30:00.000Z",
-            employmentType: "Full-time",
-            fatherName: "xdcfvgbh",
-            firstName: "Makarand",
-            fullAddress: "Saikrupa CHS Ltd., A-1/1-02\nSector 8B, CBD Belapur",
-            lastName: "Gijam",
-            middleName: "asdf",
-            motherName: "asd",
-            email: "makarand.gijam@unitrestech.com",
-            pincode: "400614",
-            state: "Maharashtra",
-            endTime: "2025-04-15T12:30:00.000Z",
-            closedTime: "2025-04-15T10:31:48.000Z",
-          },
-        ],
-        caseRules: [
-          {
-            id: 13,
-            case_id: 4,
-            rule_id: 1,
-            custom_max_score: 25,
-            default_score: 1,
-            custom_score: 1,
-            name: "Email Rule",
-            category: "Email rules",
-            identifier: "Default",
-            custom_individual: 25,
-            default_individual: 50,
-            score: 95,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 14,
-            case_id: 4,
-            rule_id: 2,
-            custom_max_score: 50,
-            default_score: 1,
-            custom_score: 1,
-            name: "Mobile Rule",
-            category: "Mobile rules",
-            identifier: "Default",
-            custom_individual: 50,
-            default_individual: 100,
-            score: 75,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 15,
-            case_id: 4,
-            rule_id: 3,
-            custom_max_score: 75,
-            default_score: 150,
-            custom_score: 75,
-            name: "Ip Rule",
-            category: "IP rules",
-            identifier: "Default",
-            custom_individual: 75,
-            default_individual: 150,
-            score: 65,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 16,
-            case_id: 4,
-            rule_id: 4,
-            custom_max_score: 100,
-            default_score: 1,
-            custom_score: 1,
-            name: "Dark Web Rule",
-            category: "Dark Web Rules",
-            identifier: "Default",
-            custom_individual: 100,
-            default_individual: 200,
-            score: 45,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 17,
-            case_id: 4,
-            rule_id: 7,
-            custom_max_score: 100,
-            default_score: 1,
-            custom_score: 1,
-            name: "Using BOT Traffic Network",
-            category: "Bot rules",
-            identifier: "Default",
-            custom_individual: 100,
-            score: 0,
-            default_individual: 200,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 18,
-            case_id: 4,
-            rule_id: 8,
-            custom_max_score: 75,
-            default_score: 1,
-            custom_score: 1,
-            name: "Resolution Rule",
-            category: "Device rules",
-            identifier: "Default",
-            custom_individual: 75,
-            default_individual: 150,
-            score: 59,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 13,
-            case_id: 4,
-            rule_id: 1,
-            custom_max_score: 25,
-            default_score: 1,
-            custom_score: 1,
-            name: "Email Rule",
-            category: "Email rules",
-            identifier: "Default",
-            custom_individual: 25,
-            default_individual: 50,
-            score: 10,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 14,
-            case_id: 4,
-            rule_id: 2,
-            custom_max_score: 50,
-            default_score: 1,
-            custom_score: 1,
-            name: "Mobile Rule",
-            category: "Mobile rules",
-            identifier: "Default",
-            custom_individual: 50,
-            default_individual: 100,
-            score: 23,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 15,
-            case_id: 4,
-            rule_id: 3,
-            custom_max_score: 75,
-            default_score: 150,
-            custom_score: 75,
-            name: "Ip Rule",
-            category: "IP rules",
-            identifier: "Default",
-            custom_individual: 75,
-            default_individual: 150,
-            score: 13,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 16,
-            case_id: 4,
-            rule_id: 4,
-            custom_max_score: 100,
-            default_score: 1,
-            custom_score: 1,
-            name: "Dark Web Rule",
-            category: "Dark Web Rules",
-            identifier: "Default",
-            custom_individual: 100,
-            default_individual: 200,
-            score: 154,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 17,
-            case_id: 4,
-            rule_id: 7,
-            custom_max_score: 100,
-            default_score: 1,
-            custom_score: 1,
-            name: "Using BOT Traffic Network",
-            category: "Bot rules",
-            identifier: "Default",
-            custom_individual: 100,
-            default_individual: 200,
-            score: 59,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 18,
-            case_id: 4,
-            rule_id: 8,
-            custom_max_score: 75,
-            default_score: 1,
-            custom_score: 1,
-            name: "Resolution Rule",
-            category: "Device rules",
-            identifier: "Default",
-            custom_individual: 75,
-            default_individual: 150,
-            score: 59,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 13,
-            case_id: 4,
-            rule_id: 1,
-            custom_max_score: 25,
-            default_score: 1,
-            custom_score: 1,
-            name: "Email Rule",
-            category: "Email rules",
-            identifier: "Default",
-            custom_individual: 25,
-            default_individual: 50,
-            score: 10,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 14,
-            case_id: 4,
-            rule_id: 2,
-            custom_max_score: 50,
-            default_score: 1,
-            custom_score: 1,
-            name: "Mobile Rule",
-            category: "Mobile rules",
-            identifier: "Default",
-            custom_individual: 50,
-            default_individual: 100,
-            score: 23,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
+    
+        const response = await fetch(`${process.env.REACT_APP_BASE_URL}/api/v1/dummy/case/1`);
+        const data=await response.json();
 
-          {
-            id: 15,
-            case_id: 4,
-            rule_id: 3,
-            custom_max_score: 75,
-            default_score: 150,
-            custom_score: 75,
-            name: "Ip Rule",
-            category: "IP rules",
-            identifier: "Default",
-            custom_individual: 75,
-            default_individual: 150,
-            score: 13,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 16,
-            case_id: 4,
-            rule_id: 4,
-            custom_max_score: 100,
-            default_score: 1,
-            custom_score: 1,
-            name: "Dark Web Rule",
-            category: "Dark Web Rules",
-            identifier: "Default",
-            custom_individual: 100,
-            default_individual: 200,
-            score: 154,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 17,
-            case_id: 4,
-            rule_id: 7,
-            custom_max_score: 100,
-            default_score: 1,
-            custom_score: 1,
-            name: "Using BOT Traffic Network",
-            category: "Bot rules",
-            identifier: "Default",
-            custom_individual: 100,
-            default_individual: 200,
-            score: 59,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 18,
-            case_id: 4,
-            rule_id: 8,
-            custom_max_score: 75,
-            default_score: 1,
-            custom_score: 1,
-            name: "Resolution Rule",
-            category: "Device rules",
-            identifier: "Default",
-            custom_individual: 75,
-            default_individual: 150,
-            score: 59,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 13,
-            case_id: 4,
-            rule_id: 1,
-            custom_max_score: 25,
-            default_score: 1,
-            custom_score: 1,
-            name: "Email Rule",
-            category: "Email rules",
-            identifier: "Default",
-            custom_individual: 25,
-            default_individual: 50,
-            score: 10,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 14,
-            case_id: 4,
-            rule_id: 2,
-            custom_max_score: 50,
-            default_score: 1,
-            custom_score: 1,
-            name: "Mobile Rule",
-            category: "Mobile rules",
-            identifier: "Default",
-            custom_individual: 50,
-            default_individual: 100,
-            score: 23,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 15,
-            case_id: 4,
-            rule_id: 3,
-            custom_max_score: 75,
-            default_score: 150,
-            custom_score: 75,
-            name: "Ip Rule",
-            category: "IP rules",
-            identifier: "Default",
-            custom_individual: 75,
-            default_individual: 150,
-            score: 13,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 16,
-            case_id: 4,
-            rule_id: 4,
-            custom_max_score: 100,
-            default_score: 1,
-            custom_score: 1,
-            name: "Dark Web Rule",
-            category: "Dark Web Rules",
-            identifier: "Default",
-            custom_individual: 100,
-            default_individual: 200,
-            score: 154,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 17,
-            case_id: 4,
-            rule_id: 7,
-            custom_max_score: 100,
-            default_score: 1,
-            custom_score: 1,
-            name: "Using BOT Traffic Network",
-            category: "Bot rules",
-            identifier: "Default",
-            custom_individual: 100,
-            score: 59,
-            default_individual: 200,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-          {
-            id: 18,
-            case_id: 4,
-            rule_id: 8,
-            custom_max_score: 75,
-            default_score: 1,
-            custom_score: 1,
-            name: "Resolution Rule",
-            category: "Device rules",
-            identifier: "Default",
-            custom_individual: 75,
-            default_individual: 150,
-            score: 59,
-            description: "bla bla bla bla bla bla bla bla bla bla bla bla",
-          },
-        ],
-      };
-      console.log(data);
-      setCaseData(data.caseData[0]);
-      setCaseRules(data.caseRules);
+        if(!response.ok)
+        {
+          throw new Error(data.message);
+        }
+      // let data = {
+      //   message: "Case and associated rules fetched successfully",
+      //   caseData: [
+      //     {
+      //       id: 4,
+      //       user_name: "Makarand asdf Gijam",
+      //       assignee: "Deepa Joshi",
+      //       risk_category: "P5",
+      //       start_date: null,
+      //       due_date: null,
+      //       unique_Id: "8928723615",
+      //       progress_percent: null,
+      //       estimated_time: null,
+      //       overall_classification: null,
+      //       action: "No-Action",
+      //       // status: "Closed",
+      //       status: "",
+      //       created_at: "2025-04-15T10:23:37.000Z",
+      //       updated_at: null,
+      //       description: null,
+      //       city: "Navi Mumbai",
+      //       countryCode: "+91",
+      //       dob: "2025-03-31T18:30:00.000Z",
+      //       employmentType: "Full-time",
+      //       fatherName: "xdcfvgbh",
+      //       firstName: "Makarand",
+      //       fullAddress: "Saikrupa CHS Ltd., A-1/1-02\nSector 8B, CBD Belapur",
+      //       lastName: "Gijam",
+      //       middleName: "asdf",
+      //       motherName: "asd",
+      //       email: "makarand.gijam@unitrestech.com",
+      //       pincode: "400614",
+      //       state: "Maharashtra",
+      //       endTime: "2025-04-15T12:30:00.000Z",
+      //       closedTime: "2025-04-15T10:31:48.000Z",
+      //     },
+      //   ],
+      //   caseRules: [
+      //     {
+      //       id: 13,
+      //       case_id: 4,
+      //       rule_id: 1,
+      //       custom_max_score: 25,
+      //       default_score: 1,
+      //       custom_score: 1,
+      //       name: "Email Rule",
+      //       category: "Email rules",
+      //       identifier: "Default",
+      //       custom_individual: 25,
+      //       default_individual: 50,
+      //       score: 95,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 14,
+      //       case_id: 4,
+      //       rule_id: 2,
+      //       custom_max_score: 50,
+      //       default_score: 1,
+      //       custom_score: 1,
+      //       name: "Mobile Rule",
+      //       category: "Mobile rules",
+      //       identifier: "Default",
+      //       custom_individual: 50,
+      //       default_individual: 100,
+      //       score: 75,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 15,
+      //       case_id: 4,
+      //       rule_id: 3,
+      //       custom_max_score: 75,
+      //       default_score: 150,
+      //       custom_score: 75,
+      //       name: "Ip Rule",
+      //       category: "IP rules",
+      //       identifier: "Default",
+      //       custom_individual: 75,
+      //       default_individual: 150,
+      //       score: 65,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 16,
+      //       case_id: 4,
+      //       rule_id: 4,
+      //       custom_max_score: 100,
+      //       default_score: 1,
+      //       custom_score: 1,
+      //       name: "Dark Web Rule",
+      //       category: "Dark Web Rules",
+      //       identifier: "Default",
+      //       custom_individual: 100,
+      //       default_individual: 200,
+      //       score: 45,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 17,
+      //       case_id: 4,
+      //       rule_id: 7,
+      //       custom_max_score: 100,
+      //       default_score: 1,
+      //       custom_score: 1,
+      //       name: "Using BOT Traffic Network",
+      //       category: "Bot rules",
+      //       identifier: "Default",
+      //       custom_individual: 100,
+      //       score: 0,
+      //       default_individual: 200,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 18,
+      //       case_id: 4,
+      //       rule_id: 8,
+      //       custom_max_score: 75,
+      //       default_score: 1,
+      //       custom_score: 1,
+      //       name: "Resolution Rule",
+      //       category: "Device rules",
+      //       identifier: "Default",
+      //       custom_individual: 75,
+      //       default_individual: 150,
+      //       score: 59,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 13,
+      //       case_id: 4,
+      //       rule_id: 1,
+      //       custom_max_score: 25,
+      //       default_score: 1,
+      //       custom_score: 1,
+      //       name: "Email Rule",
+      //       category: "Email rules",
+      //       identifier: "Default",
+      //       custom_individual: 25,
+      //       default_individual: 50,
+      //       score: 10,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 14,
+      //       case_id: 4,
+      //       rule_id: 2,
+      //       custom_max_score: 50,
+      //       default_score: 1,
+      //       custom_score: 1,
+      //       name: "Mobile Rule",
+      //       category: "Mobile rules",
+      //       identifier: "Default",
+      //       custom_individual: 50,
+      //       default_individual: 100,
+      //       score: 23,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 15,
+      //       case_id: 4,
+      //       rule_id: 3,
+      //       custom_max_score: 75,
+      //       default_score: 150,
+      //       custom_score: 75,
+      //       name: "Ip Rule",
+      //       category: "IP rules",
+      //       identifier: "Default",
+      //       custom_individual: 75,
+      //       default_individual: 150,
+      //       score: 13,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 16,
+      //       case_id: 4,
+      //       rule_id: 4,
+      //       custom_max_score: 100,
+      //       default_score: 1,
+      //       custom_score: 1,
+      //       name: "Dark Web Rule",
+      //       category: "Dark Web Rules",
+      //       identifier: "Default",
+      //       custom_individual: 100,
+      //       default_individual: 200,
+      //       score: 154,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 17,
+      //       case_id: 4,
+      //       rule_id: 7,
+      //       custom_max_score: 100,
+      //       default_score: 1,
+      //       custom_score: 1,
+      //       name: "Using BOT Traffic Network",
+      //       category: "Bot rules",
+      //       identifier: "Default",
+      //       custom_individual: 100,
+      //       default_individual: 200,
+      //       score: 59,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 18,
+      //       case_id: 4,
+      //       rule_id: 8,
+      //       custom_max_score: 75,
+      //       default_score: 1,
+      //       custom_score: 1,
+      //       name: "Resolution Rule",
+      //       category: "Device rules",
+      //       identifier: "Default",
+      //       custom_individual: 75,
+      //       default_individual: 150,
+      //       score: 59,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 13,
+      //       case_id: 4,
+      //       rule_id: 1,
+      //       custom_max_score: 25,
+      //       default_score: 1,
+      //       custom_score: 1,
+      //       name: "Email Rule",
+      //       category: "Email rules",
+      //       identifier: "Default",
+      //       custom_individual: 25,
+      //       default_individual: 50,
+      //       score: 10,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 14,
+      //       case_id: 4,
+      //       rule_id: 2,
+      //       custom_max_score: 50,
+      //       default_score: 1,
+      //       custom_score: 1,
+      //       name: "Mobile Rule",
+      //       category: "Mobile rules",
+      //       identifier: "Default",
+      //       custom_individual: 50,
+      //       default_individual: 100,
+      //       score: 23,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+
+      //     {
+      //       id: 15,
+      //       case_id: 4,
+      //       rule_id: 3,
+      //       custom_max_score: 75,
+      //       default_score: 150,
+      //       custom_score: 75,
+      //       name: "Ip Rule",
+      //       category: "IP rules",
+      //       identifier: "Default",
+      //       custom_individual: 75,
+      //       default_individual: 150,
+      //       score: 13,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 16,
+      //       case_id: 4,
+      //       rule_id: 4,
+      //       custom_max_score: 100,
+      //       default_score: 1,
+      //       custom_score: 1,
+      //       name: "Dark Web Rule",
+      //       category: "Dark Web Rules",
+      //       identifier: "Default",
+      //       custom_individual: 100,
+      //       default_individual: 200,
+      //       score: 154,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 17,
+      //       case_id: 4,
+      //       rule_id: 7,
+      //       custom_max_score: 100,
+      //       default_score: 1,
+      //       custom_score: 1,
+      //       name: "Using BOT Traffic Network",
+      //       category: "Bot rules",
+      //       identifier: "Default",
+      //       custom_individual: 100,
+      //       default_individual: 200,
+      //       score: 59,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 18,
+      //       case_id: 4,
+      //       rule_id: 8,
+      //       custom_max_score: 75,
+      //       default_score: 1,
+      //       custom_score: 1,
+      //       name: "Resolution Rule",
+      //       category: "Device rules",
+      //       identifier: "Default",
+      //       custom_individual: 75,
+      //       default_individual: 150,
+      //       score: 59,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 13,
+      //       case_id: 4,
+      //       rule_id: 1,
+      //       custom_max_score: 25,
+      //       default_score: 1,
+      //       custom_score: 1,
+      //       name: "Email Rule",
+      //       category: "Email rules",
+      //       identifier: "Default",
+      //       custom_individual: 25,
+      //       default_individual: 50,
+      //       score: 10,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 14,
+      //       case_id: 4,
+      //       rule_id: 2,
+      //       custom_max_score: 50,
+      //       default_score: 1,
+      //       custom_score: 1,
+      //       name: "Mobile Rule",
+      //       category: "Mobile rules",
+      //       identifier: "Default",
+      //       custom_individual: 50,
+      //       default_individual: 100,
+      //       score: 23,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 15,
+      //       case_id: 4,
+      //       rule_id: 3,
+      //       custom_max_score: 75,
+      //       default_score: 150,
+      //       custom_score: 75,
+      //       name: "Ip Rule",
+      //       category: "IP rules",
+      //       identifier: "Default",
+      //       custom_individual: 75,
+      //       default_individual: 150,
+      //       score: 13,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 16,
+      //       case_id: 4,
+      //       rule_id: 4,
+      //       custom_max_score: 100,
+      //       default_score: 1,
+      //       custom_score: 1,
+      //       name: "Dark Web Rule",
+      //       category: "Dark Web Rules",
+      //       identifier: "Default",
+      //       custom_individual: 100,
+      //       default_individual: 200,
+      //       score: 154,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 17,
+      //       case_id: 4,
+      //       rule_id: 7,
+      //       custom_max_score: 100,
+      //       default_score: 1,
+      //       custom_score: 1,
+      //       name: "Using BOT Traffic Network",
+      //       category: "Bot rules",
+      //       identifier: "Default",
+      //       custom_individual: 100,
+      //       score: 59,
+      //       default_individual: 200,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //     {
+      //       id: 18,
+      //       case_id: 4,
+      //       rule_id: 8,
+      //       custom_max_score: 75,
+      //       default_score: 1,
+      //       custom_score: 1,
+      //       name: "Resolution Rule",
+      //       category: "Device rules",
+      //       identifier: "Default",
+      //       custom_individual: 75,
+      //       default_individual: 150,
+      //       score: 59,
+      //       description: "bla bla bla bla bla bla bla bla bla bla bla bla",
+      //     },
+      //   ],
+      // };
+      // // console.log(data);
+      setCaseData(data.data.caseData);
+      setCaseRules(data.data.caseRules);
       let allCategories = Array.from(
-        new Set(data.caseRules.map((ele) => ele.category.trim().split(" ")[0]))
+        new Set(data.data.caseRules.map((ele) => ele.category.trim().split(" ")[0]))
       );
-      // console.log(`allCategories --------->`, allCategories);
-      setFilteredRules(data.caseRules);
+      // // console.log(`allCategories --------->`, allCategories);
+      setFilteredRules(data.data.caseRules);
       setCategories([
         "All Rules",
         "Blocker",
-        ...allCategories,
-        ...allCategories,
-        ...allCategories,
         ...allCategories,
       ]);
     } catch (error) {
@@ -664,16 +662,16 @@ export default function CaseManagerDetails() {
   const CaseStatusOpen = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:7000/api/caseisopened/${caseNo}`
+        `${process.env.REACT_APP_BASE_URL}/api/caseisopened/${caseNo}`
       );
-      console.log("Case details response:", response.data);
+      // console.log("Case details response:", response.data);
     } catch (error) {
       console.error("Error fetching case details:", error);
     }
   };
 
   useEffect(() => {
-    console.log(`useEffect 656`);
+    // console.log(`useEffect 656`);
     if (caseNo) {
       fetchData();
       // CaseStatusOpen();
@@ -702,7 +700,7 @@ export default function CaseManagerDetails() {
   const CaseOnHold = async () => {
     try {
       const response = await fetch(
-        `http://localhost:7000/api/caseOnHold/${caseNo}`,
+        `${process.env.REACT_APP_BASE_URL}/api/caseOnHold/${caseNo}`,
         {
           method: "GET",
           headers: {
@@ -726,7 +724,7 @@ export default function CaseManagerDetails() {
   const handleFreezeClick = async () => {
     try {
       const response = await fetch(
-        `http://localhost:7000/api/caseOnFrezze/${caseNo}`,
+        `${process.env.REACT_APP_BASE_URL}/api/caseOnFrezze/${caseNo}`,
         {
           method: "GET",
           headers: {
@@ -759,15 +757,15 @@ export default function CaseManagerDetails() {
   };
 
    const tableData = useMemo(() => {
-    console.log(`searchTerm--->`, searchTerm);
-    console.log(`selectedCategory-->`, selectedCategory);
+    // console.log(`searchTerm--->`, searchTerm);
+    // console.log(`selectedCategory-->`, selectedCategory);
     if (searchTerm === "") {
-      console.log(`11111111`)
+      // console.log(`11111111`)
       if (selectedCategory === "All Rules") {
-        console.log(`222222222222`)
+        // console.log(`222222222222`)
         return caseRules;
       } else if (selectedCategory === "Blocker") {
-         console.log(`33333333333333`)
+         // console.log(`33333333333333`)
         return caseRules.filter((elem) => elem.isBlocker);
       } else {
         return caseRules.filter(
@@ -777,13 +775,13 @@ export default function CaseManagerDetails() {
     } else {
       if (selectedCategory === "All Rules") {
         return caseRules.filter((elem) =>
-          elem.name.toLowerCase().includes(searchTerm.toLowerCase())
+          elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
         );
       } else if (selectedCategory === "Blocker") {
         return caseRules
           .filter((elem) => elem.isBlocker)
           .filter((elem) =>
-            elem.name.toLowerCase().includes(searchTerm.toLowerCase())
+            elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
           );
       } else {
         return caseRules
@@ -791,7 +789,7 @@ export default function CaseManagerDetails() {
             (elem) => elem.category.trim().split(" ")[0] === selectedCategory
           )
           .filter((elem) =>
-            elem.name.toLowerCase().includes(searchTerm.toLowerCase())
+            elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
           );
       }
     }
@@ -802,7 +800,7 @@ export default function CaseManagerDetails() {
   const handlePassClick = async () => {
     try {
       const response = await fetch(
-        `http://localhost:7000/api/caseWithNoAction/${caseNo}`,
+        `${process.env.REACT_APP_BASE_URL}/api/caseWithNoAction/${caseNo}`,
         {
           method: "GET",
           headers: {
@@ -1406,13 +1404,13 @@ export default function CaseManagerDetails() {
     { label: "Balanced Time", ans: "Expired" },
     {
       label: "Assignee",
-      ans: `${caseData?.firstName || "John"} ${caseData?.lastName || "Doe"}`,
+      ans: caseData.assignee ?? `John Doe`,
     },
     {
       label: "Total Score",
       ans:
-        caseRules?.reduce((acc, elem, index) => acc + (elem?.score || 0), 0) ||
-        99,
+        // caseRules?.reduce((acc, elem, index) => acc + (elem?.score || 0), 0) 
+        caseData.overAllScore || 99,
     },
   ];
 
@@ -1497,7 +1495,7 @@ export default function CaseManagerDetails() {
  
   // krishna
   const renderDataTable = () => {
-    console.log(`-------------> tableData`,tableData);
+    // console.log(`-------------> tableData`,tableData);
     return (
       <DataTable
         value={tableData}
@@ -1582,7 +1580,14 @@ export default function CaseManagerDetails() {
       >
         <SliderTabButton />
         <p style={{ fontSize: "12px", color: "#757575" }}>
-          Case Summary / Case List / Case Details
+         
+         <span style={{cursor:'pointer'}}  onClick={()=>navigate(`/casesummary`)}> Case Summary </span>
+          {" "} {" "}
+          / 
+           {" "}  {" "}
+            <span style={{cursor:'pointer'}}   onClick={()=>navigate(`/casemanager`)}>Case List</span>
+           {" "}  {" "}
+           /   {" "}  {" "} Case Details
         </p>
       </Box>
       <Box
@@ -1622,7 +1627,7 @@ export default function CaseManagerDetails() {
                 fontWeight: "bold",
               }}
             >
-              {caseData.unique_Id}
+              {caseData.leadId}
             </p>
           </div>
           <div
@@ -1631,13 +1636,14 @@ export default function CaseManagerDetails() {
               display: "flex",
               justifyContent: "center",
               alignItems: "center",
-              background: stylesRiskCategorization[`${caseData.risk_category}`].backgroundColor,
+              background: stylesRiskCategorization[`${caseData.riskCategory}`].backgroundColor,
+              color:"white",
               width: "45px",
               height: "45px",
               borderRadius: "1000px",
             }}
           >
-            <p>{caseData.risk_category}</p>
+            <p>{caseData.riskCategory}</p>
           </div>
         </div>
       </Box>

@@ -46,7 +46,7 @@ export default function CaseSummary() {
     const fetchData = async () => {
       try {
         const response = await axios.get(
-          "http://localhost:7000/api/caseSummary"
+          `${process.env.REACT_APP_BASE_URL}/api/caseSummary`
         );
         setCaseSummary(response.data.data[0]);
         console.log(caseSummary); // Assuming the first object in the array is needed

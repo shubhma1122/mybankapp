@@ -5,6 +5,9 @@ import logo from "../Assests/BargadLogo.png";
 import { useLocation } from "react-router-dom";
 import LogoutBTN from "../Components/RuleEngine/LogoutBTN";
 import { useNavigate } from "react-router-dom";
+import DropDown from "../Components/DropDown";
+import B_SECURE from "../Assests/B_SECURE.svg";
+
 const Navbar = () => {
   const theme = useTheme();
   const location = useLocation();
@@ -42,9 +45,11 @@ const Navbar = () => {
         }}
       >
         <img
-          src={"https://whatsloan.com/assets/img/logo.svg"}
+          // src={"https://whatsloan.com/assets/img/logo.svg"}
+          src={B_SECURE}
           alt="Logo"
-          style={{ width: "150px", paddingTop: "10px", paddingLeft: "10px" }}
+          // style={{ width: "150px", paddingTop: "10px", paddingLeft: "10px" }}
+          style={{height:'6vh'}}
         />
         {/* <Typography
           sx={{
@@ -56,7 +61,7 @@ const Navbar = () => {
         >
           Bargad.ai
         </Typography> */}
-        {display && <LogoutBTN />}
+        {display && <DropDown />}
       </Box>
       {/* </Toolbar> */}
     </AppBar>

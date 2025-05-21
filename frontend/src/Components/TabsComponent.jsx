@@ -44,7 +44,7 @@ const TabsComponent = ({
     if (parentRef.current) {
       const parentWidth = parentRef.current.offsetWidth;
       setContainerWidth(parentWidth);
-      console.log(`parentWidth`,parentWidth);
+      // console.log(`parentWidth`,parentWidth);
       // if(!needsArrowState && tabWidth*tab)
       // {
       //   // TabFItFunction();
@@ -84,7 +84,7 @@ const TabsComponent = ({
     const potentialVisibleTabs = Math.floor(containerWidth / tabWidth);
     const needsArrows = tabs.length > potentialVisibleTabs;
     setNeedsArrowState(needsArrows);
-    console.log(`needsArrows`, needsArrows);
+    // console.log(`needsArrows`, needsArrows);
 
     // Total width minus the space for buttons and gaps if needed
     const availableWidth = containerWidth - (needsArrows ? 132 : 0);

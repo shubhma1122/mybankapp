@@ -59,7 +59,7 @@ const Login = () => {
   const performLogin = async (formData) => {
     setLoginError(false);
     try {
-      const res = await fetch("http://localhost:8003/auth/login", {
+      const res = await fetch(`${process.env.REACT_APP_BASE_URL}/auth/login`, {
         body: JSON.stringify(formData),
         headers: {
           "Content-Type": "application/json",
@@ -74,7 +74,7 @@ const Login = () => {
       }
     } catch (err) {
       setLoginError(true);
-      console.log(err, "err");
+      // console.log(err, "err");
     }
   };
 

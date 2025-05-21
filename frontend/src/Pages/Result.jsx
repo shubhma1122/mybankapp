@@ -19,7 +19,7 @@ console.log("data-------->",data)
   //     console.log(uniqueId);
 
   //     try {
-  //       let response = await fetch('http://localhost:7000/execute_rules', {
+  //       let response = await fetch(`${process.env.REACT_APP_BASE_URL}/execute_rules`, {
   //         method: 'POST',
   //         headers: {
   //           'Content-Type': 'application/json',

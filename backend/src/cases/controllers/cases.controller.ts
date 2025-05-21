@@ -50,4 +50,47 @@ export class CasesController {
       throw new InternalServerErrorException('Failed to fetch case-rules details');
     }
   }
+  @Get('/dummy/case/1')
+  async getDummyCaseDetails(@Param('caseId') caseId: string): Promise<any> {
+    try {
+      return {
+        message: 'Case and associated rules fetched successfully',
+        data: {
+          caseData: {
+            id: 1,
+            assignee: null,
+            riskCategory: 'P5',
+            leadId: '7021913227',
+            lastAction: null,
+            overAllScore: 50,
+            status: 'New',
+            createdAt: '2025-05-19',
+            updatedAt: null,
+            caseNote: null,
+            endTime: '2025-05-19',
+            closedTime: null,
+          },
+          caseRules: [
+            {
+              category: 'Email',
+              isCustom: false,
+              name: 'Email Disposal',
+              score: 0,
+              isBlocker: false,
+            },
+            {
+              category: 'Email',
+              isCustom: false,
+              name: 'Email First Name',
+              score: 50,
+              isBlocker: false,
+            },
+          ],
+        },
+      };
+    } catch (error) {
+      console.error('Error fetching case details:', error);
+      throw new InternalServerErrorException('Failed to fetch case details');
+    }
+  }
 }
