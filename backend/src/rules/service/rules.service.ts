@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { RulesRepositoryInterface } from '../domain/interfaces/rules.repository.interface';
 import { UpdateRuleDto } from '../dto/updaterule.dto';
 import { RuleEntity } from '../domain/entities/rules.entity';
@@ -18,6 +18,7 @@ export class RulesService {
   private blockerEngine: any;
   private rules: Rule[];
   private blockerRules: Rule[];
+  private ruleWeightageMap: Map<number, number> = new Map();
 
   constructor(
     @Inject('RulesRepositoryInterface')
@@ -26,42 +27,36 @@ export class RulesService {
   ) {}
 
   async runRuleEngine(facts: AggregateDto) {
-    const ruleWeightageMap = new Map([
-      [1, 25],
-      [2, 50],
-      [3, 75],
-      // Add more rules as needed
-    ]);
-
     let rulesResult: RuleResult[] = [];
 
     const flattenedFacts = flatten(facts);
-    // console.log('Flattened Facts:', flattenedFacts);
 
-    // this.getBlockerRules();
-    // this.getBlockerEngine();
+    this.getBlockerRules();
 
-    // var { events } = await this.blockerEngine.run(flattenedFacts);
-    // const blockerEvents = events;
+    if (this.blockerRules) {
+      this.getBlockerEngine();
+      var { events } = await this.blockerEngine.run(flattenedFacts);
+      const blockerEvents = events;
 
-    // for (const event of blockerEvents) {
-    //   if (event.params.score === 100) {
-    //     rulesResult = [
-    //       {
-    //         rule: event.type,
-    //         score: event.params.score,
-    //       },
-    //     ];
-    //     return rulesResult;
-    //   } else {
-    //     rulesResult.push({
-    //       rule: event.type,
-    //       score: event.params.score,
-    //     });
-    //   }
+      for (const event of blockerEvents) {
+        if (event.params.score === 100) {
+          rulesResult = [
+            {
+              rule: event.type,
+              score: event.params.score,
+            },
+          ];
+          return rulesResult;
+        } else {
+          rulesResult.push({
+            rule: event.type,
+            score: event.params.score,
+          });
+        }
 
-    // if (event.params.score === 100) return rulesResult;
-    // }
+        if (event.params.score === 100) return rulesResult;
+      }
+    }
 
     // this.getRules();
     await this.getAllRulesExceptBlocker();
@@ -70,15 +65,14 @@ export class RulesService {
     var { events } = await this.engine.run(flattenedFacts);
 
     for (const event of events) {
-      const weightage = ruleWeightageMap.get(Number(event.type));
+      const weightage = this.ruleWeightageMap.get(Number(event.type));
 
+      // make ruleWeightageMap
       rulesResult.push({
         rule: event.type,
         score: (event.params.score * weightage!) / 100,
       });
     }
-
-    console.log('Final Result:', rulesResult);
 
     const totalScore = rulesResult.reduce((sum, curr) => sum + curr.score, 0);
     const overallPercentage = (totalScore / (rulesResult.length * 100)) * 100;
@@ -89,7 +83,6 @@ export class RulesService {
       overallPercentage,
       uniqueId: facts.onboardingUser.uniqueId,
     };
-
     this.caseService.createCase(ruleEngineResult);
   }
 
@@ -127,12 +120,11 @@ export class RulesService {
   async getRules() {
     try {
       let rulesData = await this.rulesRepository.getRules();
-      console.log('rulesData', rulesData);
+
       // let rulesJson=rulesData.map((ele)=>ele.rulesJson) as Rule[];
       let rulesJson = rulesData.map(ele => ele.rulesJson).flat() as Rule[];
 
       this.rules = rulesJson;
-      console.log('mak', this.rules);
 
       return rulesJson;
     } catch (error) {
@@ -149,17 +141,21 @@ export class RulesService {
       // 1) Fetch every rule entity
       const allEntities: RuleEntity[] = await this.rulesRepository.getRules();
 
+      // shailesh
+      this.ruleWeightageMap = new Map(
+        allEntities.map(entity => [entity.id, entity.weightage ?? 0]),
+      );
+
       // 2) Filter out blockers
       const normalEntities = allEntities.filter(entity => !entity.blocker);
 
       // 3) Parse each JSON blob into Rule objects
       const parsedRules: Rule[] = normalEntities.flatMap(entity => {
         try {
-          // Assert that rulesJson is a string
-          const jsonString = entity.rulesJson as string;
+          const jsonString = entity.rulesJson;
 
           // Parse the JSON
-          const rawDefs = JSON.parse(jsonString) as Array<{
+          const rawDefs = jsonString as Array<{
             conditions: any;
             event: any;
           }>;
@@ -194,7 +190,7 @@ export class RulesService {
       let rulesData = await this.rulesRepository.getBlockerRules();
       // let rulesJson=rulesData.map((ele)=>ele.rulesJson) as Rule[];
       let rulesJson = rulesData.map(ele => ele.rulesJson).flat() as Rule[];
-
+      rulesJson = rulesJson || [];
       this.blockerRules = rulesJson;
 
       return rulesJson;
