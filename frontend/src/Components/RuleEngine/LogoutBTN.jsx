@@ -7,7 +7,7 @@ function LogoutBTN() {
   const navigate = useNavigate();
 
   const logoutHandler = async () => {
-    const res = await fetch(`http://localhost:8003/auth/logout`, {
+    const res = await fetch(`${process.env.REACT_APP_BASE_URL}/auth/logout`, {
       method: "POST",
       credentials: "include",
     });

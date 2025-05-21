@@ -7,7 +7,7 @@ function ProtectedRoute({ children }) {
 
   const checkingValidCookies = async () => {
     try {
-      const res = await fetch("http://localhost:8003/api/v1/cases", {
+      const res = await fetch(`${process.env.REACT_APP_BASE_URL}/api/v1/cases`, {
         method: "GET",
         credentials: "include",
       });
@@ -18,7 +18,7 @@ function ProtectedRoute({ children }) {
         setIsAuthenticated(true);
       }
     } catch (err) {
-      console.log(err);
+      // console.log(err);
       setIsAuthenticated(false);
     }
   };

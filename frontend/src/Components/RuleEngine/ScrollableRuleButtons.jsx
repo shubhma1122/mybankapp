@@ -29,9 +29,9 @@ const ScrollableRuleButtons = ({
       setCanScrollRight(
         container.scrollLeft < container.scrollWidth - container.clientWidth - 10
       );
-      console.log(`container.scrollLeft`,container.scrollLeft)
-      console.log(`container.scrollWidth - container.clientWidth`,container.scrollWidth - container.clientWidth)
-      console.log(`container.scrollLeft < container.scrollWidth - container.clientWidth`,container.scrollLeft < container.scrollWidth - container.clientWidth)
+      // console.log(`container.scrollLeft`,container.scrollLeft)
+      // console.log(`container.scrollWidth - container.clientWidth`,container.scrollWidth - container.clientWidth)
+      // console.log(`container.scrollLeft < container.scrollWidth - container.clientWidth`,container.scrollLeft < container.scrollWidth - container.clientWidth)
     }
   };
 
@@ -49,7 +49,7 @@ const ScrollableRuleButtons = ({
   const scrollRight = () => {
 
     const container = scrollContainerRef.current;
-    // console.log(`scroll right`,container.scrollLeft)
+    // // console.log(`scroll right`,container.scrollLeft)
     if (container) {
       container.scrollBy({ left: 150, behavior: 'smooth' });
     }
@@ -57,7 +57,7 @@ const ScrollableRuleButtons = ({
 
   // Function to toggle rule selection (keep as is)
   const selected_toggle_Rule = (rule) => {
-    console.log(`Rule selected: ${rule}`);
+    // console.log(`Rule selected: ${rule}`);
   };
 
   // useEffect hook (keep as is)
