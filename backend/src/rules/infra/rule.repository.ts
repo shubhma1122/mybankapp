@@ -29,6 +29,18 @@ export class RulesRepository implements RulesRepositoryInterface {
         .orderBy(allRules.id);
     } catch (error) {
       console.error('Error fetching blocker rules from Db', error);
+         throw error;
+    }
+  }
+  async getRuleById(RuleId: number): Promise<RuleEntity | null> {
+    try {
+      const ruleDetails = await this.drizzleService.db
+        .select()
+        .from(allRules)
+        .where(eq(allRules.id, RuleId));
+      return ruleDetails[0];
+    } catch (error) {
+      console.error('Error fetching rule details from Db', error);
       throw error;
     }
   }

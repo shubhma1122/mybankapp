@@ -90,35 +90,7 @@ export class CaseRepository implements CaseRepositoryInterface {
         .select()
         .from(caseRules)
         .where(eq(caseRules.caseId, caseId));
-
-      if (caseRulesDetails.length === 0) {
-        return [];
-      }
-
-      const ruleIds = caseRulesDetails.map(cr => cr.ruleId);
-
-      const rulesDetails = await this.drizzleService.db
-        .select()
-        .from(allRules)
-        .where(inArray(allRules.id, ruleIds));
-
-      const rulesMap = new Map<number, (typeof rulesDetails)[0]>();
-      rulesDetails.forEach(rule => {
-        rulesMap.set(rule.id, rule);
-      });
-
-      const response = caseRulesDetails.map(caseRule => {
-        const ruleDetail = rulesMap.get(caseRule.ruleId);
-        return {
-          category: ruleDetail?.category ?? null,
-          identifier: caseRule.ruleId,
-          name: ruleDetail?.name ?? null,
-          score: caseRule.score,
-          isBlocker: ruleDetail?.blocker ?? false,
-        };
-      });
-
-      return response;
+      return caseRulesDetails;
     } catch (error) {
       console.error('Error fetching case rules from DB:', error);
       throw error;

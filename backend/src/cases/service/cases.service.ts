@@ -1,14 +1,17 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { CaseDto } from '../dto/case.dto';
 import { CaseQueryDto } from '../dto/casequery.dto';
 import { CaseRepositoryInterface } from '../domain/interfaces/case.repository.interface';
 import { CaseEntity } from '../domain/entities/case.entity';
+import { RulesService } from 'src/rules/service/rules.service';
 
 @Injectable()
 export class CasesService {
   constructor(
     @Inject('CaseRepositoryInterface')
-    private readonly caseRepository: CaseRepositoryInterface, // Assuming you have a CaseRepositoryInterface
+    private readonly caseRepository: CaseRepositoryInterface,
+    @Inject(forwardRef(() => RulesService))
+    private readonly ruleService: RulesService,
   ) {}
 
   async getCases(query: CaseQueryDto): Promise<CaseEntity[]> {
@@ -30,10 +33,34 @@ export class CasesService {
     }
   }
 
-  async getCaseDetails(caseId: string): Promise<CaseEntity> {
+  async getCaseDetails(caseId: string): Promise<any> {
     try {
       const numericCaseId = Number(caseId);
-      return await this.caseRepository.getCaseDetails(numericCaseId);
+      const caseDetails = await this.caseRepository.getCaseDetails(numericCaseId);
+      console.log('caseDetails', caseDetails);
+      const caseRulesDetails = await this.caseRepository.getCaseRules(numericCaseId);
+      console.log('caseRulesDetails', caseRulesDetails);
+
+      const caseRules = await Promise.all(
+        caseRulesDetails.map(async cr => {
+          const ruleData = await this.ruleService.getRuleById(cr.ruleId);
+          return {
+            category: ruleData?.category ?? null,
+            isCustom: ruleData?.isCustom ?? null,
+            name: ruleData?.name ?? null,
+            score: cr.score,
+            isBlocker: ruleData?.blocker ?? false,
+          };
+        }),
+      );
+
+      return {
+        message: 'Case and associated rules fetched successfully',
+        data: {
+          caseData: caseDetails,
+          caseRules: caseRules,
+        },
+      };
     } catch (error) {
       console.error('Error fetching case details from DB', error);
       throw error;

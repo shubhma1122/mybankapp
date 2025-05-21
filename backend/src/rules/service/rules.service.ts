@@ -200,6 +200,16 @@ export class RulesService {
     }
   }
 
+  async getRuleById(ruleId: number): Promise<RuleEntity | null> {
+    try {
+      const ruleDetails = await this.rulesRepository.getRuleById(ruleId);
+      return ruleDetails;
+    } catch (error) {
+      console.error('Error in service while fetching rule details', error);
+      throw error;
+    }
+  }
+
   async updateRules(updateDtos: UpdateRuleDto[]): Promise<void> {
     try {
       // Loop through each rule and update it

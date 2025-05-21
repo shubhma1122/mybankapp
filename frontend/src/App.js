@@ -4,6 +4,7 @@ import Navbar from "./Components/Navbar";
 import Form from "./Pages/Form";
 import Allroutes from "./Routes/Allroutes";
 // import { Bargad } from "./Custom-Build/dist2024-02-28/bargad-bundle";
+import { ToastContainer } from "react-toastify";
 
 function App() {
   // useEffect(() => {
@@ -38,9 +39,21 @@ function App() {
   // }, []);
 
   return (
-    <div className="App" style={{height:"100vh"}}>
+    <div className="App" style={{ height: "100vh" }}>
       <Navbar />
       <Allroutes />
+      <ToastContainer
+        position="top-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick={false}
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+      />
     </div>
   );
 }
