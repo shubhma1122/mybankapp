@@ -3,7 +3,8 @@ import { Box } from "@mui/material";
 import Bg from "../Assests/RuleEngineBg.png";
 import CaseManagerSection1 from "../Components/CaseManager/CaseManagerSection1";
 import CaseManagerSection2 from "../Components/CaseManager/CaseManagerSection2";
-import BlueBg from "../Assests/blueBackground.svg";
+// import BlueBg from "../Assests/blueBackground.svg";
+import RuleEngineGreen from "../Assests/RuleEngineGreen.svg";
 
 export default function CaseManager() {
   return (
@@ -11,7 +12,8 @@ export default function CaseManager() {
       sx={{
         width: "100%",
         height:"92.8vh",
-        backgroundImage: `url(${BlueBg})`,
+        // backgroundImage: `url(${BlueBg})`,
+        backgroundImage: `url(${RuleEngineGreen})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundAttachment: "fixed",

@@ -1,13 +1,14 @@
 import React from "react";
 import CaseManagerDetails from "../Components/CaseManager/CaseManagerDetails";
 import Bg from "../Assests/RuleEngineBg.png";
-import BlueBg from "../Assests/blueBackground.svg";
+// import BlueBg from "../Assests/blueBackground.svg";
+import RuleEngineGreen from "../Assests/RuleEngineGreen.svg";
 
 export default function CaseDetails() {
   return (
     <div
       style={{
-        backgroundImage: `url(${BlueBg})`,
+        backgroundImage: `url(${RuleEngineGreen})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundAttachment: "fixed",
