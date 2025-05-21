@@ -21,8 +21,6 @@ export class AuthService {
 
   async validateUser(logininfo: LoginDto): Promise<User | null> {
     try {
-      console.log('inside validate user', logininfo);
-      console.log(typeof logininfo.password);
       const user = await this.userService.findByEmail(logininfo.email);
       if (!user || !user.isActive) {
         return null;
@@ -39,14 +37,10 @@ export class AuthService {
     }
   }
 
-  async login(
-    logininfo: LoginDto,
-  ): Promise<{ access_token: string } | { error: string }> {
-    console.log('inside login');
+  async login(logininfo: LoginDto): Promise<{ access_token: string } | { error: string }> {
     try {
       const user = await this.validateUser(logininfo);
       if (!user) return { error: 'Invalid credentials' };
-      console.log('logininfo', logininfo);
       await this.userService.updateLastLogin(user.id);
       const payload = { username: user.username };
       return { access_token: this.jwtService.sign(payload) };

@@ -67,6 +67,16 @@ export class CasesService {
     }
   }
 
+  async getCaseRules(caseId: string): Promise<any> {
+    try {
+      const numericCaseId = Number(caseId);
+      return await this.caseRepository.getCaseRules(numericCaseId);
+    } catch (error) {
+      console.error('Error fetching case details from DB', error);
+      throw error;
+    }
+  }
+
   async createCase(caseData: any): Promise<void> {
     try {
       const { rulesResult, uniqueId, totalScore, overallPercentage } = caseData;
