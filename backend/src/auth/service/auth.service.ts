@@ -38,11 +38,10 @@ export class AuthService {
   }
 
   async login(logininfo: LoginDto): Promise<{ access_token: string } | { error: string }> {
-    console.log('inside login');
     try {
       const user = await this.validateUser(logininfo);
       if (!user) return { error: 'Invalid credentials' };
-      console.log('logininfo', logininfo);
+      .log('logininfo', logininfo);
       await this.userService.updateLastLogin(user.id);
       const payload = { username: user.username };
       return { access_token: this.jwtService.sign(payload) };
