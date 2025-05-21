@@ -21,7 +21,6 @@ export class AuthService {
 
   async validateUser(logininfo: LoginDto): Promise<User | null> {
     try {
-      console.log(typeof logininfo.password);
       const user = await this.userService.findByEmail(logininfo.email);
       if (!user || !user.isActive) {
         return null;
