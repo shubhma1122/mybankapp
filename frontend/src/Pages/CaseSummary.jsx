@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import BlueBg from "../Assests/blueBackground.svg";
+// import BlueBg from "../Assests/blueBackground.svg";
+import RuleEngineGreen from "../Assests/RuleEngineGreen.svg";
 import {
   Box,
   Typography,
@@ -101,7 +102,7 @@ export default function CaseSummary() {
       sx={{
         width: "100%",
         height: "92.8vh",
-        backgroundImage: `url(${BlueBg})`,
+        backgroundImage: `url(${RuleEngineGreen})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundAttachment: "fixed",

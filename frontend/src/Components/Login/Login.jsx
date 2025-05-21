@@ -9,7 +9,8 @@ import {
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { styled } from "@mui/system";
 import { useNavigate } from "react-router-dom";
-import blueMan from "../../Assests/blueMan.svg";
+// import blueMan from "../../Assests/blueMan.svg";
+import loginPage from "../../Assests/loginPage.svg";
 import pattern from "../../Assests/pattern.svg";
 import BargadLogo from "../../Assests/BargadLogo.png";
 import bargadLogoTransparent from "../../Assests/bargadLogoTransparent.svg";
@@ -97,14 +98,15 @@ const Login = () => {
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
-          bgcolor: "#D0E7ED",
+          // bgcolor: "#D0E7ED",
+          bgcolor: "#E5F1E8",
           position: "relative",
         }}
       >
-        <img
+        {/* <img
           src={pattern}
           style={{ position: "absolute", top: "-200px", left: "-200px" }}
-        />
+        /> */}
         <form
           onSubmit={onSubmitHandler}
           style={{
@@ -208,14 +210,16 @@ const Login = () => {
         style={{
           width: "25%",
           height: "100%",
-          background:
-            "linear-gradient(to bottom, #d4e9f0 0%, #a5d7e8 33%, #7ac1da 66%, #4aafce 100%)",
+          // background:
+            // "linear-gradient(to bottom, #d4e9f0 0%, #a5d7e8 33%, #7ac1da 66%, #4aafce 100%)",
+            background: "linear-gradient(to bottom, #01AE50, #004821)",
           backgroundSize: "100% 100%",
           boxShadow: "inset 15px 0 10px -6px rgba(0, 0, 0, 0.2)",
         }}
       >
         <img
-          src={blueMan}
+          // src={blueMan}
+          src={loginPage}
           style={{ position: "fixed", bottom: "1%", right: "5%" }}
         />
       </div>

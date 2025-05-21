@@ -239,6 +239,7 @@ export default function RuleEngineSection3({
     //   onChangeHandler={onChangeHandler}
     // />
     <Slider
+    key={`slider-${rowData.id}-${rowData.weightage}`}
       initialWt={rowData.weightage}
       ruleObj={rowData}
       onChangeHandler={onChangeHandler}
@@ -404,6 +405,8 @@ export default function RuleEngineSection3({
             sortable
           />
           <Column
+          field="weightage"
+          sortable
             header={<WeightageTextUI />}
             body={actionBodyTemplate}
             style={cellStyle}
@@ -411,6 +414,8 @@ export default function RuleEngineSection3({
           />
           <Column
             header="Blocker Rule"
+            field="blocker"
+            sortable
             body={BlockerRuleBodyTemplate}
             style={cellStyle}
             headerStyle={headerStyle}
