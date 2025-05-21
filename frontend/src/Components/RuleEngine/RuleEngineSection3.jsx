@@ -101,7 +101,7 @@ export default function RuleEngineSection3({
 
     try {
       const response = await fetch(
-        "http://localhost:8003/api/v1/updaterules/rule_configuration",
+        `${process.env.REACT_APP_BASE_URL}/api/v1/updaterules/rule_configuration`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -138,7 +138,7 @@ export default function RuleEngineSection3({
 
     // Data from LocalStorage
     let DataFromLC = JSON.parse(localStorage.getItem("RuleData")) || [];
-    console.log(`old Data from LC ---->`, DataFromLC);
+    // console.log(`old Data from LC ---->`, DataFromLC);
 
     // newData -> updating DataFromLC with updatedRowData
     let newData = DataFromLC.map((elem) => {
@@ -225,9 +225,9 @@ export default function RuleEngineSection3({
   };
 
   const onChangeHandler = (newData) => {
-    console.log(`State before Updation -->`, data);
+    // console.log(`State before Updation -->`, data);
     setData(newData);
-    console.log(`State after updation-->`, newData);
+    // console.log(`State after updation-->`, newData);
   };
 
   const actionBodyTemplate = (rowData) => (
@@ -282,7 +282,8 @@ export default function RuleEngineSection3({
           fontSize: "14px",
         }}
       >
-        {rowData.isCustom ? "Custom" : "Default"}
+        {/* {rowData.isCustom ? "Custom" : "Default"} */}
+        {rowData.id}
       </p>
     );
   };

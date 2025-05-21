@@ -40,7 +40,7 @@ const Countdown = ({ endTime, status }) => {
   const [timeRemaining, setTimeRemaining] = useState("");
 
   useEffect(() => {
-    console.log(`line 42`);
+    // console.log(`line 42`);
     const calculateTimeDifference = () => {
       const end = new Date(endTime);
       const now = new Date();
@@ -206,7 +206,7 @@ export default function CaseManagerDetails() {
   const handleTabChange = (event, newValue) => {
     setActiveTab(newValue);
   };
-  console.log(`line 206`);
+  // console.log(`line 206`);
   const tabCategories = {
     "All Rules": null,
     "Email Rules": "Email rules",
@@ -232,10 +232,8 @@ export default function CaseManagerDetails() {
 
   const fetchData = async () => {
     try {
-      // const response = await axios.get(
-      //   `http://localhost:7000/api/caseNo/${caseNo}`
-      // );
-        const response = await fetch(`http://localhost:8003/api/v1/dummy/case/1`);
+    
+        const response = await fetch(`${process.env.REACT_APP_BASE_URL}/api/v1/dummy/case/1`);
         const data=await response.json();
 
         if(!response.ok)
@@ -643,13 +641,13 @@ export default function CaseManagerDetails() {
       //     },
       //   ],
       // };
-      // console.log(data);
+      // // console.log(data);
       setCaseData(data.data.caseData);
       setCaseRules(data.data.caseRules);
       let allCategories = Array.from(
         new Set(data.data.caseRules.map((ele) => ele.category.trim().split(" ")[0]))
       );
-      // console.log(`allCategories --------->`, allCategories);
+      // // console.log(`allCategories --------->`, allCategories);
       setFilteredRules(data.data.caseRules);
       setCategories([
         "All Rules",
@@ -664,16 +662,16 @@ export default function CaseManagerDetails() {
   const CaseStatusOpen = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:7000/api/caseisopened/${caseNo}`
+        `${process.env.REACT_APP_BASE_URL}/api/caseisopened/${caseNo}`
       );
-      console.log("Case details response:", response.data);
+      // console.log("Case details response:", response.data);
     } catch (error) {
       console.error("Error fetching case details:", error);
     }
   };
 
   useEffect(() => {
-    console.log(`useEffect 656`);
+    // console.log(`useEffect 656`);
     if (caseNo) {
       fetchData();
       // CaseStatusOpen();
@@ -702,7 +700,7 @@ export default function CaseManagerDetails() {
   const CaseOnHold = async () => {
     try {
       const response = await fetch(
-        `http://localhost:7000/api/caseOnHold/${caseNo}`,
+        `${process.env.REACT_APP_BASE_URL}/api/caseOnHold/${caseNo}`,
         {
           method: "GET",
           headers: {
@@ -726,7 +724,7 @@ export default function CaseManagerDetails() {
   const handleFreezeClick = async () => {
     try {
       const response = await fetch(
-        `http://localhost:7000/api/caseOnFrezze/${caseNo}`,
+        `${process.env.REACT_APP_BASE_URL}/api/caseOnFrezze/${caseNo}`,
         {
           method: "GET",
           headers: {
@@ -759,15 +757,15 @@ export default function CaseManagerDetails() {
   };
 
    const tableData = useMemo(() => {
-    console.log(`searchTerm--->`, searchTerm);
-    console.log(`selectedCategory-->`, selectedCategory);
+    // console.log(`searchTerm--->`, searchTerm);
+    // console.log(`selectedCategory-->`, selectedCategory);
     if (searchTerm === "") {
-      console.log(`11111111`)
+      // console.log(`11111111`)
       if (selectedCategory === "All Rules") {
-        console.log(`222222222222`)
+        // console.log(`222222222222`)
         return caseRules;
       } else if (selectedCategory === "Blocker") {
-         console.log(`33333333333333`)
+         // console.log(`33333333333333`)
         return caseRules.filter((elem) => elem.isBlocker);
       } else {
         return caseRules.filter(
@@ -802,7 +800,7 @@ export default function CaseManagerDetails() {
   const handlePassClick = async () => {
     try {
       const response = await fetch(
-        `http://localhost:7000/api/caseWithNoAction/${caseNo}`,
+        `${process.env.REACT_APP_BASE_URL}/api/caseWithNoAction/${caseNo}`,
         {
           method: "GET",
           headers: {
@@ -1497,7 +1495,7 @@ export default function CaseManagerDetails() {
  
   // krishna
   const renderDataTable = () => {
-    console.log(`-------------> tableData`,tableData);
+    // console.log(`-------------> tableData`,tableData);
     return (
       <DataTable
         value={tableData}

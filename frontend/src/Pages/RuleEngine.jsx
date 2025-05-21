@@ -34,7 +34,7 @@ export default function RuleEngine() {
 
       // setTimeout(async () => {
         // fetching rules from backend
-        let res = await fetch("http://localhost:8003/api/v1/rule_configuration");
+        let res = await fetch(`${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration`);
         let resData = await res.json();
         //  let resData=[
         //   {
@@ -43,7 +43,7 @@ export default function RuleEngine() {
         //     description: "The Email Validation Rule is a comprehensive mechanism designed to enforce the integrity and deliverability of email addresses provided by users or integrated systems. It performs syntactic analysis to confirm correct placement of the ‘@’ symbol and validates both local and domain segments against established length and format conventions. Beyond formatting checks, this rule conducts DNS lookups to verify that corresponding mail exchange (MX) records exist and that destination servers are reachable. By filtering out malformed or unreachable addresses, organizations can reduce bounce rates, minimize spam exploits, and strengthen overall system reliability. Seamless integration into the validation pipeline safeguards communication channels and enhances user trust through robust email hygiene practices.",
         //     category: "Email rules",
         //     identifier: "Default",
-        //     weightage: 50,
+        //     weightage: 0,
         //     blocker: true,
         //     isEditable: false,
         //     isDeleteable: false,
@@ -73,7 +73,7 @@ export default function RuleEngine() {
         //     description: "The IP Reputation Rule evaluates the trustworthiness of incoming IP addresses by cross-referencing multiple threat intelligence sources and historical abuse databases. It analyzes patterns such as spam activity, distributed denial-of-service (DDoS) participation, botnet affiliations, and prior blacklisting events to compute a dynamic risk score. When an IP address exhibits suspicious behavior or scores beyond configurable thresholds, the rule triggers alerts or blocks traffic, preventing malicious actors from compromising application endpoints. By continuously updating reputation feeds and applying machine learning-driven anomaly detection, organizations can adapt to evolving attack vectors. This proactive filtering enhances network security, reduces fraud, and maintains service availability for legitimate users.",
         //     category: "IP rules",
         //     identifier: "Default",
-        //     weightage: 50,
+        //     weightage: 0,
         //     blocker: true,
         //     isEditable: false,
         //     isDeleteable: false,
@@ -103,7 +103,7 @@ export default function RuleEngine() {
         //     description: "The High-Risk Phone Usage Rule identifies telephone numbers with a history of abuse patterns such as fraud, spam campaigns, and suspicious call volumes. It analyzes call detail records (CDRs), user reports, and external threat feeds to assign risk tiers. Numbers flagged as high-risk trigger downstream workflows that can include additional authentication steps, manual review, or outright blocking of transactions. By enforcing this rule, organizations can proactively mitigate phone-based social engineering attacks, voice-phishing (vishing), and subscription fraud. Configurable parameters allow tuning of response actions based on risk appetite. This targeted approach enhances communication integrity while maintaining a frictionless experience for legitimate callers.",
         //     category: "Mobile rules",
         //     identifier: "Default",
-        //     weightage: 0,
+        //     weightage: 50,
         //     blocker: false,
         //     isEditable: false,
         //     isDeleteable: false,
@@ -133,7 +133,7 @@ export default function RuleEngine() {
         //     description: "The Malicious Bot Network Rule identifies clusters of coordinated bot activity by correlating traffic patterns across multiple IPs, geolocations, and device fingerprints. It constructs graph-based models to detect distributed request bursts, shared header anomalies, and synchronized session behaviors indicative of botnets. Once a network is flagged, automated blocks or throttling policies can be applied to all associated endpoints, preventing large-scale scraping, fraud campaigns, or denial-of-service attempts. This rule integrates with threat intelligence platforms to receive updated signatures of known botnet controllers. By proactively disrupting malicious bot infrastructures, organizations safeguard application performance and protect sensitive data from automated harvesting.",
         //     category: "Bot rules",
         //     identifier: "Default",
-        //     weightage: 75,
+        //     weightage: 0,
         //     blocker: true,
         //     isEditable: false,
         //     isDeleteable: false,
@@ -178,7 +178,7 @@ export default function RuleEngine() {
         //     description: "The Transaction Velocity Rule monitors the pace and frequency of financial or transactional operations initiated by a single user, account, or payment instrument within a rolling time window. It counts events such as purchases, transfers, or login attempts, comparing them against dynamic thresholds that adapt to user behavior patterns. Sudden spikes or sustained high volumes beyond acceptable limits trigger mitigation actions like risk scoring, multi-factor authentication prompts, or temporary holds. By correlating velocity anomalies with geolocation changes and device fingerprints, this rule helps detect account takeover, card-testing, or money-laundering schemes. Implementing this control reduces fraud losses while maintaining legitimate customer convenience.",
         //     category: "Transaction rules",
         //     identifier: "Custom",
-        //     weightage: 25,
+        //     weightage: 0,
         //     blocker: true,
         //     isEditable: true,
         //     isDeleteable: true,
@@ -193,7 +193,7 @@ export default function RuleEngine() {
         //     description: "The Custom Proxy Routing Rule enables dynamic redirection of API calls through user-defined proxy endpoints for specialized processing or enrichment. Developers can configure custom base URLs, request transformation logic, and authentication headers to integrate with external rule engines, data enrichment services, or legacy systems. The rule validates request structures, appends necessary metadata, and handles retries or failover scenarios in case of endpoint unavailability. By abstracting proxy logic within a centralized rule, teams maintain consistency across services and simplify maintenance. This customizable rule empowers organizations to extend core validation pipelines with bespoke business logic without modifying underlying application codebases.",
         //     category: "Custom",
         //     identifier: "Custom",
-        //     weightage: 100,
+        //     weightage: 0,
         //     blocker: true,
         //     isEditable: true,
         //     isDeleteable: true,
@@ -238,7 +238,7 @@ export default function RuleEngine() {
         //     description: "The Custom IP Inspector Rule delegates IP address evaluation to user-defined endpoints, allowing integration with specialized threat intelligence or compliance services. Requests containing IP data are routed to the configured API, where advanced risk assessments or regulatory checks are performed. Responses may include risk scores, geo-location metadata, and compliance flags. The rule supports secure authentication, error handling, and fallback logic to default behavior when external services are unavailable. By encapsulating custom inspection logic within a dedicated rule, organizations can maintain modularity and upgrade external integrations independently of the core processing pipeline.",
         //     category: "IP rules",
         //     identifier: "Custom",
-        //     weightage: 75,
+        //     weightage: 0  ,
         //     blocker: true,
         //     isEditable: true,
         //     isDeleteable: true,
@@ -269,10 +269,10 @@ export default function RuleEngine() {
         //   throw new Error(resData.message);
         // }
         
-        if(!res.ok)
-        {
-          throw new Error(resData.message ||  "Failed to fetch Data");
-        }
+        // if(!res.ok)
+        // {
+        //   throw new Error(resData.message ||  "Failed to fetch Data");
+        // }
         
         console.log(`res--------->`,resData);
         // and saving it in the localeStorage

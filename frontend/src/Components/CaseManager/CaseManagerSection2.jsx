@@ -90,15 +90,15 @@ export default function CaseManagerSection2() {
     const fetchCases = async () => {
       try {
         const response = await fetch(
-          `http://localhost:8003/api/v1/cases?priority=${priority}&status=${status}`,
+          `${process.env.REACT_APP_BASE_URL}api/v1/cases?priority=${priority}&status=${status}`,
           {
             method: "GET",
             credentials: "include",
           }
         );
         const data = await response.json();
-        console.log(`response-->`,response);
-        console.log(`data-->`,data);
+        // console.log(`response-->`,response);
+        // console.log(`data-->`,data);
         
         setCasesData(data.data);
         setFilteredData(data.data);
@@ -138,7 +138,7 @@ export default function CaseManagerSection2() {
   };
 
   // const formatDateToLocal = (dateString) => {
-  //   console.log(`date String`,dateString);
+  //   // console.log(`date String`,dateString);
   //   if (dateString === null) return "-";
   //   const date = new Date(dateString);
   //   return date.toLocaleString();

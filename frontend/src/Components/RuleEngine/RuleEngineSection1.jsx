@@ -7,11 +7,11 @@ import useWindow from "../../customHooks/useWindow";
 
 
 export default function RuleEngineSection1({ data }) {
-  console.log(`RuleEngineSection1`,data )
+  // console.log(`RuleEngineSection1`,data )
   const [isSpeedometerVisible, setIsSpeedometerVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const xy=useWindow();
-  console.log(`-------------------------------->>>>>>>>>>>>>>>>>>.`,xy);
+  // console.log(`-------------------------------->>>>>>>>>>>>>>>>>>.`,xy);
 
   // Calculate speedometer values using useMemo with data dependency
   const speedometerValues = useMemo(() => {
@@ -27,7 +27,7 @@ export default function RuleEngineSection1({ data }) {
 
     return { maxValue, value };
   }, [data]);
-  console.log(`speedometerValues`,speedometerValues);
+  // console.log(`speedometerValues`,speedometerValues);
 
   // useEffect(() => {
   //   // Simulate loading for visual effect

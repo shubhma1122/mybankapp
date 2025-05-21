@@ -25,12 +25,12 @@ const UserDropdown = () => {
   };
 
   const handleLogout =async () => {
-    const res = await fetch(`http://localhost:8003/auth/logout`, {
+    const res = await fetch(`${process.env.REACT_APP_BASE_URL}/auth/logout`, {
       method: "POST",
       credentials: "include",
     });
     const resData = await res.json();
-    console.log("resData", resData);
+    // console.log("resData", resData);
 
     if (res.status === 200 && resData.message === "Logged out") {
       navigate("/");

@@ -110,8 +110,8 @@ const SolidColorSlider = styled(Slider, {
       border: "none",
     },
     "& .MuiSlider-thumb": {
-      height: 10,
-      width: 10,
+      height: blocker ? 6 : 10,
+      width: blocker ? 6 : 10,
       backgroundColor: currentColor,
       border: `1.5px solid ${borderColor}`,
       boxShadow: `0 0 0 2px ${shadowColor}`,
@@ -138,8 +138,8 @@ const SolidColorSlider = styled(Slider, {
     },
     "& .MuiSlider-mark": {
       backgroundColor: "#C0C5CB",
-      height: 4,
-      width: 4,
+      height: blocker ? 0 : 4,
+      width: blocker ? 0 : 4,
       borderRadius: "50%",
       top: "50%",
       transform: "translateY(-50%)",
@@ -159,7 +159,7 @@ const SolidColorSlider = styled(Slider, {
       transform: "translateX(-50%)",
       opacity: 0,
       transition: "opacity 300ms",
-      '&[data-index="0"]': { color: blocker ? "grey" : labelColors[1] },
+      '&[data-index="0"]': { color: blocker ? "transparent" : labelColors[1] },
       '&[data-index="1"]': { color: labelColors[2] },
       '&[data-index="2"]': { color: labelColors[3] },
       '&[data-index="3"]': { color: labelColors[4] },
@@ -248,7 +248,7 @@ export default function CustomSolidColorSlider({
           "& .MuiSlider-thumb.Mui-disabled": {
             backgroundColor: "grey", // Set your desired grey color here
           },
-          transform: "translateY(-20%)",
+          transform: "translateY(-10%) translateX(-0%)",
         }}
       />
     </Box>
