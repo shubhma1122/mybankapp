@@ -38,7 +38,11 @@
     "flat": "^6.0.1",
     "json-rules-engine": "^7.3.1",
     "mysql2": "^3.14.0",
+    "nestjs-pino": "^4.4.0",
     "pg": "^8.15.5",
+    "pino": "^9.7.0",
+    "pino-multi-stream": "^6.0.0",
+    "pino-pretty": "^13.0.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
   },

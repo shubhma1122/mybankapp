@@ -1,12 +1,16 @@
 import { ConfigService } from '@nestjs/config';
 import { DataCollectorInterface } from './datacollector.interface';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { Logger } from 'nestjs-pino';
 import { AggregateDto } from '../dto/aggregate.dto';
 import axios from 'axios';
 
 @Injectable()
 export class SocialLinksCollector implements DataCollectorInterface {
-  constructor(private readonly configService: ConfigService) {}
+  constructor(
+    private readonly configService: ConfigService,
+    private readonly logger: Logger, // Inject the logger
+  ) {}
 
   private sleep(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
@@ -42,7 +46,7 @@ export class SocialLinksCollector implements DataCollectorInterface {
         );
         SocialLinksPostResponseData = response.data;
       } catch (error) {
-        Logger.error(
+        this.logger.error(
           'Error in initial social link request',
           error?.response?.data || error.message,
         );
@@ -59,7 +63,7 @@ export class SocialLinksCollector implements DataCollectorInterface {
       2;
       const startTime = process.hrtime.bigint();
       while (attempts < maxAttempts) {
-        console.log('attempts', attempts);
+        this.logger.debug('attempts', attempts);
         try {
           const resultResponse = await axios.get(
             `${baseUrl}/search/task/${id}?api_key=${apiKey}&report=false`,
@@ -75,12 +79,12 @@ export class SocialLinksCollector implements DataCollectorInterface {
 
           socialLinkData = resultResponse.data.report;
           // console.log('socialLinkData', socialLinkData);
-          console.log('STATUS===>', socialLinkData.status);
+          this.logger.debug('STATUS===>', socialLinkData.status);
 
           if (socialLinkData.status === 'COMPLETE') {
             const endTime = process.hrtime.bigint();
             const timeTakenMs = Number(endTime - startTime) / 1_000_000;
-            console.log(`Time Taken: ${timeTakenMs.toFixed(3)} ms`);
+            this.logger.debug(`Time Taken: ${timeTakenMs.toFixed(3)} ms`);
             const data = socialLinkData;
 
             // Map data to aggregateData
@@ -329,13 +333,13 @@ export class SocialLinksCollector implements DataCollectorInterface {
 
             return;
           } else {
-            Logger.log(
+            this.logger.debug(
               `Status is IN_PROGRESS. Retrying in 10 seconds... (${attempts + 1}/${maxAttempts})`,
             );
             await this.sleep(10000);
           }
         } catch (error) {
-          Logger.error(
+          this.logger.error(
             'Error in follow-up social link request',
             error?.response?.data || error.message,
           );
@@ -347,7 +351,7 @@ export class SocialLinksCollector implements DataCollectorInterface {
 
       throw new Error('Max retries reached. Social link data still in progress.');
     } catch (err) {
-      Logger.error('SocialLinksCollector error:', err.message);
+      this.logger.error('SocialLinksCollector error:', err.message);
       throw err;
     }
   }
