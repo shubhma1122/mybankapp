@@ -1,19 +1,18 @@
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
-import { ConfigService } from '@nestjs/config';
-import { ValidationPipe } from '@nestjs/common';
-import {
-  FastifyAdapter,
-  NestFastifyApplication,
-} from '@nestjs/platform-fastify';
 import fastifyCookie from '@fastify/cookie';
+import { ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { NestFactory } from '@nestjs/core';
+import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
+import { Logger } from 'nestjs-pino';
+import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestFastifyApplication>(
-    AppModule,
-    new FastifyAdapter(),
-  );
+  const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter(), {
+    bufferLogs: true,
+  });
   const configService = app.get(ConfigService);
+
+  app.useLogger(app.get(Logger));
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -30,14 +29,8 @@ async function bootstrap() {
 
   app.enableCors({
     origin: configService.get('CORS_ORIGIN', allowedOrigins),
-    methods: configService.get(
-      'CORS_METHODS',
-      'GET,HEAD,PUT,PATCH,POST,DELETE',
-    ),
-    allowedHeaders: configService.get(
-      'CORS_ALLOWED_HEADERS',
-      'Content-Type,x-api-key',
-    ), // Added x-api-key
+    methods: configService.get('CORS_METHODS', 'GET,HEAD,PUT,PATCH,POST,DELETE'),
+    allowedHeaders: configService.get('CORS_ALLOWED_HEADERS', 'Content-Type,x-api-key'), // Added x-api-key
     // credentials: configService.get('CORS_CREDENTIALS', 'false') === 'true',
     credentials: true,
     maxAge: parseInt(configService.get('CORS_MAX_AGE', '86400')),
