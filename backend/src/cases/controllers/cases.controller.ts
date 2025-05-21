@@ -43,7 +43,6 @@ export class CasesController {
   async getCaseRules(@Param('caseId') caseId: string): Promise<any[]> {
     try {
       const caseRules = await this.CasesService.getCaseRules(caseId);
-      console.log('caseRules', caseRules);
       return caseRules;
     } catch (error) {
       console.error('Error fetching case-rules details:', error);
