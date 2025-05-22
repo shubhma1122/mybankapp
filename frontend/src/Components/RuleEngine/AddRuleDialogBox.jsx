@@ -314,9 +314,10 @@ function AddRuleDialogBox({
         ruleSelectedForEditting.name = nameState;
         ruleSelectedForEditting.category = ruleCategoryState;
         ruleSelectedForEditting.description = ruleDescriptionState;
-        ruleSelectedForEditting.ruleJson = ruleJsonState;
+        ruleSelectedForEditting.rulesJson = ruleJson;
 
         console.log("after", ruleSelectedForEditting);
+        console.log("ruleCategoryState", ruleCategoryState);
 
         let updateRule = await axios.patch(
           "http://localhost:8003/api/v1/updaterules/rule_configuration",
@@ -330,9 +331,9 @@ function AddRuleDialogBox({
           }
         );
         console.log("xxxxxxxxxxxxxx", updateRule);
-      fetchData();
-      setOpenDialog((prev) => !prev);
-        toast.success(" NEW Rule has been added successfully !", {
+        fetchData();
+        setOpenDialog((prev) => !prev);
+        toast.success(" Rule has been updated successfully!", {
           position: "top-right",
           autoClose: 5000,
           hideProgressBar: false,
@@ -341,15 +342,14 @@ function AddRuleDialogBox({
           draggable: true,
           progress: undefined,
           theme: "light",
-          transition: Bounce,
-           style: { zIndex: 100000 }
+          style: { zIndex: 100000 },
         });
       } else {
         let data = {
           name: nameState,
-          category: categoryKeyState.name,
+          category: ruleCategoryState,
           description: ruleDescriptionState,
-          ruleJson: ruleJsonState,
+          ruleJson: ruleJson,
         };
         let addRule = await axios.post(
           "http://localhost:8003/api/v1/rule_configuration/addrule",
@@ -365,21 +365,19 @@ function AddRuleDialogBox({
 
         fetchData();
         setOpenDialog((prev) => !prev);
-        toast.success("Rule has been editted successfully!", {
-  position: "top-right",
-  autoClose: 5000,
-  hideProgressBar: false,
-  closeOnClick: false,
-  pauseOnHover: true,
-  draggable: true,
-  progress: undefined,
-  theme: "light",
-  transition: Bounce,
-  style: { zIndex: 100000 }
-});
+        toast.success("Rule has been added successfully!", {
+          position: "top-right",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: false,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+          style: { zIndex: 100000 },
+        });
         console.log(addRule);
       }
-      
     } catch (error) {
       console.log(error);
     }
