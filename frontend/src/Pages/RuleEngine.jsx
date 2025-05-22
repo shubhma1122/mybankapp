@@ -302,9 +302,9 @@ export default function RuleEngine() {
     };
   }, []);
 
-  if (!data || data.length == 0) {
-    return <Typography>Loading...</Typography>;
-  }
+  // if (!data || data.length == 0) {
+  //   return <Typography>Loading...</Typography>;
+  // }
 
   return (
     <Box
@@ -322,7 +322,7 @@ export default function RuleEngine() {
         // marginTop: "-75px",
         alignItems: "center",
         justifyContent: "center",
-        position:"relative"
+        position: "relative",
       }}
     >
       {openDialog && (
