@@ -37,9 +37,11 @@ export default function RuleEngineSection3({
   toggle_Rule,
   functionFetch,
   searchTerm,
-  data,
+  data, setOpenDialog,
+  openDialog,
   setData,
-  selectedTab = "All Rules",
+  selectedTab="All Rules",
+  setRuleSelectedForEditting
 }) {
   // console.log(toggle_Rule)
   // const [data, setData] = useState([]);
@@ -219,7 +221,10 @@ export default function RuleEngineSection3({
      
           <SmallIconButton
             aria-label="edit"
-            onClick={() => console.log("edit", rowData)}
+            onClick={() => {
+              setOpenDialog(true)
+              setRuleSelectedForEditting(()=>rowData);
+            }}
           >
             <img src={editIcon} alt="Edit" />
           </SmallIconButton>

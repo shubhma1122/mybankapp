@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState , useRef } from "react";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import Bg from "../Assests/RuleEngineBg.png";
 // import BlueBg from "../Assests/blueBackground.svg";
@@ -22,7 +22,9 @@ export default function RuleEngine() {
   const [loading, setLoading] = useState(true);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [data, setData] = useState([]);
-    const [openDialog, setOpenDialog] = useState(false);
+  const [openDialog, setOpenDialog] = useState(false);
+  const [ruleSelectedForEditting,setRuleSelectedForEditting]=useState(null);
+  const ListOfCategories=useRef(null);
 
   const fetchData = async (val = 0) => {
     try {
@@ -275,6 +277,7 @@ export default function RuleEngine() {
       localStorage.setItem("RuleData", JSON.stringify(resData));
       // localStorage.setItem("ActualRuleData", JSON.stringify(resData));
       setData(resData);
+      ListOfCategories.current=resData.reduce((acc,elem)=>acc.concat(elem.category),[]);
       localStorage.setItem("CheckRuleData", JSON.stringify(resData));
 
       if (isInitialLoad) {
@@ -324,7 +327,10 @@ export default function RuleEngine() {
     >
       {openDialog && (
     <Box
-    onClick={()=>setOpenDialog((prev)=>!prev)}
+    onClick={()=>{
+      setOpenDialog((prev)=>!prev)
+      setRuleSelectedForEditting(null);
+    }}
       sx={{
         position: "absolute",
         top: 0,
@@ -361,11 +367,14 @@ export default function RuleEngine() {
         >
           <RuleEngineSection1 data={data} />
           <RuleEngineSection2
+          ListOfCategories={ListOfCategories}
             setOpenDialog={setOpenDialog}
             openDialog={openDialog}
             data={data}
             setData={setData}
             functionFetch={fetchData}
+            setRuleSelectedForEditting={setRuleSelectedForEditting}
+            ruleSelectedForEditting={ruleSelectedForEditting}
           />
         </Box>
       )}
