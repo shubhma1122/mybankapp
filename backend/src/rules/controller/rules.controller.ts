@@ -7,6 +7,7 @@ import {
   Put,
   Delete,
   Param,
+  Post,
 } from '@nestjs/common';
 import { RulesService } from '../service/rules.service';
 import { UpdateRuleDto } from '../dto/updaterule.dto';
@@ -35,9 +36,10 @@ export class RulesController {
     return this.rulesService.updateRules(updateDto);
   }
 
-  @Put('/rule_configuration/addrule')
+  @Post('/rule_configuration/addrule')
   async addRule(@Body() addRuleDto: addRuleDto): Promise<void | null> {
     try {
+      console.log(addRuleDto);
       let rule = this.rulesService.addRule(addRuleDto);
       if (!rule) {
         return null;

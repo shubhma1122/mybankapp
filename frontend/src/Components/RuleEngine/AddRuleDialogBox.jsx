@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
+import axios from "axios";
 // ruleEditorData[0]?.subcategories[0]?.datapoints;
 const ruleEditorData = [
   {
@@ -157,216 +158,354 @@ const ruleEditorData = [
   },
 ];
 
-
-
-
-function AddRuleDialogBox({setOpenDialog , mode = "ADD" , ruleObj={} }) {
+function AddRuleDialogBox({ setOpenDialog, mode = "ADD", ruleObj = {} }) {
   // State for all controlled components
   // Section 1
-  const [nameState, setNameState] = useState('');
+  const [nameState, setNameState] = useState("");
   const [ruleCategoryState, setRuleCategoryState] = useState("");
-  const [ruleDescriptionState, setRuleDescriptionState] = useState('');
+  const [ruleDescriptionState, setRuleDescriptionState] = useState("");
 
   // Section 2
 
+  const [categoryKeyState, setCategoryKeyState] = useState(
+    (() => {
+      let name =
+        ruleEditorData.length > 0 ? ruleEditorData[0]?.category || "" : "";
+      // if category does not exist on 0th index object then too , the index will be 0 and not -1
+      let index = ruleEditorData.length > 0 ? 0 : -1;
 
-  const [categoryKeyState,setCategoryKeyState]=useState((()=>
-  {
-    let name=ruleEditorData.length > 0 ?  (ruleEditorData[0]?.category||"") : "";
-    // if category does not exist on 0th index object then too , the index will be 0 and not -1
-    let index=ruleEditorData.length > 0 ?  0 : -1;
+      return { name, index };
+    })()
+  );
 
-    return  {name , index};
-  })());
+  const [subCategoryKeyState, setSubCategoryKeyState] = useState(
+    (() => {
+      let name =
+        ruleEditorData.length > 0
+          ? ruleEditorData[0]?.subcategories?.length > 0
+            ? ruleEditorData[0]?.subcategories[0]?.name
+            : ""
+          : "";
 
-  const [subCategoryKeyState, setSubCategoryKeyState]=useState((()=>
-  {
+      return { name, index: name === "" ? -1 : 0 };
+    })()
+  );
 
-    let name=ruleEditorData.length > 0 ?  (ruleEditorData[0]?.subcategories?.length >  0 ?  ruleEditorData[0]?.subcategories[0]?.name : "")  : "";
+  const [categoryState, setCategoryState] = useState(
+    (() => {
+      let allCategories = ruleEditorData?.reduce((acc, elem) => {
+        return acc.concat(elem?.category || "NO-DATA");
+      }, []);
+      return allCategories;
+    })()
+  );
 
-    return {name, index: name==="" ? -1 : 0};
-  })());
+  const [subCategoryState, setSubCategoryState] = useState(
+    (() => {
+      let allSubCategories = ruleEditorData[0]?.subcategories?.reduce(
+        (acc, elem) => {
+          return acc.concat(elem?.name || "NO-DATA");
+        },
+        []
+      );
+      return allSubCategories;
+    })()
+  );
 
-  
-  const [categoryState, setCategoryState] = useState((()=>{
-    let allCategories=ruleEditorData?.reduce((acc,elem)=>{
-      return acc.concat(elem?.category || "NO-DATA");
-    },[])
-    return allCategories;
-  })());
-  
-  const [subCategoryState, setSubCategoryState] = useState((()=>{
-    let allSubCategories=ruleEditorData[0]?.subcategories?.reduce((acc,elem)=>{
-      return acc.concat(elem?.name || "NO-DATA");
-    },[])
-    return allSubCategories;
-  })());
-  
-  const [dataPointState, setDataPointState] = useState((()=>{
-    return ruleEditorData[0]?.subcategories[0]?.datapoints || ruleEditorData[0]?.datapoints || [];
-  })());
-  
+  const [dataPointState, setDataPointState] = useState(
+    (() => {
+      return (
+        ruleEditorData[0]?.subcategories[0]?.datapoints ||
+        ruleEditorData[0]?.datapoints ||
+        []
+      );
+    })()
+  );
+
   // Section 3
-  const [ruleJsonState, setRuleJsonState] = useState('');
-
+  const [ruleJsonState, setRuleJsonState] = useState("");
 
   // DONE
-  const handleCategoryChange=(category)=>
-  {
+  const handleCategoryChange = (category) => {
     // index of category
-    const findIndex=ruleEditorData.findIndex((elem)=>elem.category===category);
+    const findIndex = ruleEditorData.findIndex(
+      (elem) => elem.category === category
+    );
     // all subcategories for that category
     // if no subcategires then empty array
-     let allSubCategories=ruleEditorData[findIndex]?.subcategories?.reduce((acc,elem)=>{
-      return acc.concat(elem?.name);
-    },[])
+    let allSubCategories = ruleEditorData[findIndex]?.subcategories?.reduce(
+      (acc, elem) => {
+        return acc.concat(elem?.name);
+      },
+      []
+    );
     // console.log(allSubCategories);
 
     setSubCategoryState(allSubCategories);
-    let allDataPointsCorrespondingToSubCategoies= allSubCategories?.length===0 ? ruleEditorData[findIndex]?.datapoints : ( ruleEditorData[findIndex]?.subcategories[0]?.datapoints || [] );
-    setCategoryKeyState({name:category,index:findIndex});
+    let allDataPointsCorrespondingToSubCategoies =
+      allSubCategories?.length === 0
+        ? ruleEditorData[findIndex]?.datapoints
+        : ruleEditorData[findIndex]?.subcategories[0]?.datapoints || [];
+    setCategoryKeyState({ name: category, index: findIndex });
     setDataPointState(allDataPointsCorrespondingToSubCategoies);
-  }
+  };
 
-  // 
-  const handleSubCategoryChange=(subcategoriesValue)=>
-  {
-    const { name , index }=categoryKeyState;
-    console.log(`categoryKeyState`,  name , index )
-    let allDataPointsCorrespondingToSubCategoies=ruleEditorData[index]?.subcategories?.filter((elem)=>elem.name===subcategoriesValue)[0]?.datapoints || [];
+  //
+  const handleSubCategoryChange = (subcategoriesValue) => {
+    const { name, index } = categoryKeyState;
+    console.log(`categoryKeyState`, name, index);
+    let allDataPointsCorrespondingToSubCategoies =
+      ruleEditorData[index]?.subcategories?.filter(
+        (elem) => elem.name === subcategoriesValue
+      )[0]?.datapoints || [];
     console.log(allDataPointsCorrespondingToSubCategoies);
 
-    setSubCategoryKeyState({name:subcategoriesValue , index:-1});
+    setSubCategoryKeyState({ name: subcategoriesValue, index: -1 });
     setDataPointState(allDataPointsCorrespondingToSubCategoies);
-  }
+  };
 
-  return (  
-    <div id="parentDiv" style={{height:'80vh', width:"80vw", backgroundColor:"white", position:"fixed", top:"10vh", left:"10vw", zIndex:1000, borderRadius:'20px', padding:"20px"}}>
+  const handleSaveRule = async () => {
+    console.log("name", nameState);
+    console.log("category", categoryKeyState);
+    console.log("description", ruleDescriptionState);
+    console.log("subCategory", subCategoryKeyState);
+    console.log("RuleJson", ruleJsonState);
+
+    try {
+      let data = {
+        name: nameState,
+        category: categoryKeyState.name,
+        description: ruleDescriptionState,
+        ruleJson: ruleJsonState,
+      };
+      console.log(data);
+      let addRule = await axios.post(
+        "http://localhost:8003/api/v1/rule_configuration/addrule",
+        data,
+        {
+          withCredentials: true,
+          headers: {
+            "Content-Type": "application/json",
+            // 'Authorization': `Bearer ${yourAuthToken}` // if needed
+          },
+        }
+      );
+
+      console.log(addRule);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  return (
+    <div
+      id="parentDiv"
+      style={{
+        height: "80vh",
+        width: "80vw",
+        backgroundColor: "white",
+        position: "fixed",
+        top: "10vh",
+        left: "10vw",
+        zIndex: 1000,
+        borderRadius: "20px",
+        padding: "20px",
+      }}
+    >
       {/* Header */}
-      <h2 style={{ color: 'green', textAlign: 'center', marginBottom: '20px' }}>Rule Details</h2>
-      
+      <h2 style={{ color: "green", textAlign: "center", marginBottom: "20px" }}>
+        Rule Details
+      </h2>
+
       {/* First Section: Name and Rule Category */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
-        <div style={{ width: '48%' }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          marginBottom: "20px",
+        }}
+      >
+        <div style={{ width: "48%" }}>
           <label>Name:</label>
-          <input 
-            type="text" 
-            style={{ width: '100%', padding: '8px', marginTop: '5px', borderRadius: '5px', border: '1px solid #ccc' }}
+          <input
+            type="text"
+            style={{
+              width: "100%",
+              padding: "8px",
+              marginTop: "5px",
+              borderRadius: "5px",
+              border: "1px solid #ccc",
+            }}
             value={nameState}
             onChange={(e) => setNameState(e.target.value)}
           />
         </div>
-        <div style={{ width: '48%' }}>
+        <div style={{ width: "48%" }}>
           <label>Rule Category:</label>
-          <select 
-            style={{ width: '100%', padding: '8px', marginTop: '5px', borderRadius: '5px', border: '1px solid #ccc' }}
+          <select
+            style={{
+              width: "100%",
+              padding: "8px",
+              marginTop: "5px",
+              borderRadius: "5px",
+              border: "1px solid #ccc",
+            }}
             value={ruleCategoryState}
             onChange={(e) => setRuleCategoryState(e.target.value)}
           >
-            {mode==="ADD" ? categoryState?.map((category, index) => (
-              <option key={index} value={category}>{category}</option>
-            )) : []?.map((category, index) => (
-              <option key={index} value={category}>{category}</option>
-            ))  }
+            {mode === "ADD"
+              ? categoryState?.map((category, index) => (
+                  <option key={index} value={category}>
+                    {category}
+                  </option>
+                ))
+              : []?.map((category, index) => (
+                  <option key={index} value={category}>
+                    {category}
+                  </option>
+                ))}
           </select>
         </div>
       </div>
-      
+
       {/* Rule Description - changed to 2 rows */}
-      <div style={{ marginBottom: '20px' }}>
+      <div style={{ marginBottom: "20px" }}>
         <label>Rule Description:</label>
-        <textarea 
-          style={{ width: '100%', padding: '8px', marginTop: '5px', borderRadius: '5px', border: '1px solid #ccc' }}
+        <textarea
+          style={{
+            width: "100%",
+            padding: "8px",
+            marginTop: "5px",
+            borderRadius: "5px",
+            border: "1px solid #ccc",
+          }}
           rows={2}
           value={ruleDescriptionState}
           onChange={(e) => setRuleDescriptionState(e.target.value)}
         />
       </div>
-      
+
       {/* ------------------------> SECTION 2 */}
 
       {/* Datapoints Reference section - all 3 select boxes on same line */}
-      <div style={{ borderTop: '1px solid black', borderBottom: '1px solid black', padding: '15px 0', marginBottom: '15px' }}>
-        <h3 style={{ margin: '0 0 15px 0' }}>Datapoints Reference:</h3>
-        
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <div style={{ width: '30%' }}>
+      <div
+        style={{
+          borderTop: "1px solid black",
+          borderBottom: "1px solid black",
+          padding: "15px 0",
+          marginBottom: "15px",
+        }}
+      >
+        <h3 style={{ margin: "0 0 15px 0" }}>Datapoints Reference:</h3>
+
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
+          <div style={{ width: "30%" }}>
             <label>Category:</label>
-            <select 
+            <select
               // disabled={categoryKeyState.index===-1}
-              style={{ width: '100%', padding: '8px', marginTop: '5px', borderRadius: '5px', border: '1px solid #ccc' }}
+              style={{
+                width: "100%",
+                padding: "8px",
+                marginTop: "5px",
+                borderRadius: "5px",
+                border: "1px solid #ccc",
+              }}
               value={categoryKeyState.name}
               onChange={(e) => handleCategoryChange(e.target.value)}
             >
               {categoryState?.map((category, index) => (
-                <option key={index} value={category}>{category}</option>
+                <option key={index} value={category}>
+                  {category}
+                </option>
               ))}
             </select>
           </div>
-          
-          <div style={{ width: '30%' }}>
+
+          <div style={{ width: "30%" }}>
             <label>Sub-Category:</label>
-            <select 
-              disabled={subCategoryState?.length===0}
-              style={{ width: '100%', padding: '8px', marginTop: '5px', borderRadius: '5px', border: '1px solid #ccc' }}
+            <select
+              disabled={subCategoryState?.length === 0}
+              style={{
+                width: "100%",
+                padding: "8px",
+                marginTop: "5px",
+                borderRadius: "5px",
+                border: "1px solid #ccc",
+              }}
               value={subCategoryKeyState.name}
               onChange={(e) => handleSubCategoryChange(e.target.value)}
             >
               {subCategoryState?.map((subCategory, index) => (
-                <option key={index} value={subCategory}>{subCategory}</option>
+                <option key={index} value={subCategory}>
+                  {subCategory}
+                </option>
               ))}
             </select>
           </div>
-          
-          <div style={{ width: '30%' }}>
+
+          <div style={{ width: "30%" }}>
             <label>Data-Points:</label>
-            <select 
-            disabled={dataPointState?.length===0}
-              style={{ width: '100%', padding: '8px', marginTop: '5px', borderRadius: '5px', border: '1px solid #ccc' }}
+            <select
+              disabled={dataPointState?.length === 0}
+              style={{
+                width: "100%",
+                padding: "8px",
+                marginTop: "5px",
+                borderRadius: "5px",
+                border: "1px solid #ccc",
+              }}
             >
               {dataPointState?.map((dataPoint, index) => (
-                <option key={index} value={dataPoint}>{dataPoint}</option>
+                <option key={index} value={dataPoint}>
+                  {dataPoint}
+                </option>
               ))}
             </select>
           </div>
         </div>
       </div>
-      
+
       {/* Rule JSON - changed to 5 rows */}
-      <div style={{ marginBottom: '20px' }}>
+      <div style={{ marginBottom: "20px" }}>
         <label>Rule JSON:</label>
-        <textarea 
-          style={{ width: '100%', padding: '8px', marginTop: '5px', borderRadius: '5px', border: '1px solid #ccc' }}
+        <textarea
+          style={{
+            width: "100%",
+            padding: "8px",
+            marginTop: "5px",
+            borderRadius: "5px",
+            border: "1px solid #ccc",
+          }}
           rows={5}
           value={ruleJsonState}
           onChange={(e) => setRuleJsonState(e.target.value)}
           placeholder="<<json>>"
         />
       </div>
-      
+
       {/* Save Button */}
-      <div style={{ display: 'flex', justifyContent: 'center'  , gap:"100px"}}>
-        <button 
-          style={{ 
-            padding: '8px 24px', 
-            backgroundColor: 'white', 
-            border: '1px solid #ccc', 
-            borderRadius: '5px',
-            cursor: 'pointer'
+      <div style={{ display: "flex", justifyContent: "center", gap: "100px" }}>
+        <button
+          style={{
+            padding: "8px 24px",
+            backgroundColor: "white",
+            border: "1px solid #ccc",
+            borderRadius: "5px",
+            cursor: "pointer",
           }}
-          onClick={() => console.log('Save clicked')}
+          onClick={handleSaveRule}
         >
           Save
         </button>
-         <button 
-          style={{ 
-            padding: '8px 24px', 
-            backgroundColor: 'white', 
-            border: '1px solid #ccc', 
-            borderRadius: '5px',
-            cursor: 'pointer'
+        <button
+          style={{
+            padding: "8px 24px",
+            backgroundColor: "white",
+            border: "1px solid #ccc",
+            borderRadius: "5px",
+            cursor: "pointer",
           }}
-          onClick={() => setOpenDialog((prev)=>!prev)}
+          onClick={() => setOpenDialog((prev) => !prev)}
         >
           Cancel
         </button>
