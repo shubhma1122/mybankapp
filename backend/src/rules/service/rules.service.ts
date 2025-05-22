@@ -1,11 +1,12 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { RulesRepositoryInterface } from '../domain/interfaces/rules.repository.interface';
 import { UpdateRuleDto } from '../dto/updaterule.dto';
-import { RuleEntity } from '../domain/entities/rules.entity';
+import { AddRuleEntity, RuleEntity } from '../domain/entities/rules.entity';
 import { Engine, Rule } from 'json-rules-engine';
 import { AggregateDto } from 'src/aggregator/dto/aggregate.dto';
 import { flatten } from 'flat';
 import { CasesService } from 'src/cases/service/cases.service';
+import { addRuleDto } from '../dto/addrule.dto';
 
 interface RuleResult {
   rule: string;
@@ -225,6 +226,28 @@ export class RulesService {
     try {
       let rules = await this.rulesRepository.getAllRulesDetails();
       return rules;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  async addRule(addRuleDto: addRuleDto): Promise<void | null> {
+    try {
+      const entity: AddRuleEntity = {
+        name: addRuleDto.name,
+        description: addRuleDto.description,
+        category: addRuleDto.category,
+        rulesJson: addRuleDto.ruleJson,
+      };
+      await this.rulesRepository.addRule(entity);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  async deleteRule(id: string): Promise<void | null> {
+    try {
+      await this.rulesRepository.deleteRule(id);
     } catch (error) {
       return null;
     }

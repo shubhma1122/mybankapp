@@ -48,11 +48,11 @@ export const webDataAggregation = pgTable('web_data_aggregation', {
 // TABLE: all_rules
 //
 export const allRules = pgTable('all_rules', {
-  id: integer('id').primaryKey(),
+  id: serial('id').primaryKey(),
   name: varchar('name', { length: 100 }),
   description: text('description'),
   category: varchar('category', { length: 100 }),
-  weightage: integer('weightage'), //check small int data type
+  weightage: integer('weightage').default(0), //check small int data type
   isCustom: boolean('isCustom').default(false),
   blocker: boolean('blocker').default(false),
   rulesJson: jsonb('rulesJson'),

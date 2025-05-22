@@ -1,10 +1,11 @@
 import { DrizzleService } from 'src/db/drizzle.service';
 import { allRules } from 'src/db/schema';
-import { RuleEntity } from '../domain/entities/rules.entity';
+import { AddRuleEntity, RuleEntity } from '../domain/entities/rules.entity';
 import { Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { UpdateRuleDto } from '../dto/updaterule.dto';
 import { RulesRepositoryInterface } from '../domain/interfaces/rules.repository.interface';
+import { addRuleDto } from '../dto/addrule.dto';
 
 @Injectable()
 export class RulesRepository implements RulesRepositoryInterface {
@@ -63,6 +64,24 @@ export class RulesRepository implements RulesRepositoryInterface {
     } catch (error) {
       console.error('Error updating rule in Db', error);
       throw error;
+    }
+  }
+
+  async addRule(addRule: AddRuleEntity): Promise<void | null> {
+    try {
+      await this.drizzleService.db.insert(allRules).values(addRule);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  async deleteRule(id: string): Promise<void | null> {
+    try {
+      let ruleId = Number(id);
+      await this.drizzleService.db.delete(allRules).where(eq(allRules.id, ruleId!)).execute();
+    } catch (error) {
+      console.error('Error deleting rule from Db', error);
+      return null;
     }
   }
 }

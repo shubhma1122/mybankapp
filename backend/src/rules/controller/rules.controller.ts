@@ -1,7 +1,17 @@
-import { Controller, Get, Patch, Body, InternalServerErrorException } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Patch,
+  Body,
+  InternalServerErrorException,
+  Put,
+  Delete,
+  Param,
+} from '@nestjs/common';
 import { RulesService } from '../service/rules.service';
 import { UpdateRuleDto } from '../dto/updaterule.dto';
 import { RuleEntity } from '../domain/entities/rules.entity';
+import { addRuleDto } from '../dto/addrule.dto';
 
 @Controller('api/v1')
 export class RulesController {
@@ -23,5 +33,28 @@ export class RulesController {
   @Patch('/updaterules/rule_configuration')
   async handleUpdateRules(@Body() updateDto: UpdateRuleDto[]): Promise<void> {
     return this.rulesService.updateRules(updateDto);
+  }
+
+  @Put('/rule_configuration/addrule')
+  async addRule(@Body() addRuleDto: addRuleDto): Promise<void | null> {
+    try {
+      let rule = this.rulesService.addRule(addRuleDto);
+      if (!rule) {
+        return null;
+      }
+      return;
+    } catch (error) {
+      console.error('Failed to add rule:', error);
+      throw new InternalServerErrorException('Unable to add rule at this time.');
+    }
+  }
+  @Delete('/rule_configuration/ruleid/:id')
+  async deleteRule(@Param('id') id: string): Promise<void | null> {
+    try {
+      return this.rulesService.deleteRule(id);
+    } catch (error) {
+      console.log('failed to delete rule');
+      throw new InternalServerErrorException('Unable to delete rule at this time.');
+    }
   }
 }
