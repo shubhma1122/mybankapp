@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
 // ruleEditorData[0]?.subcategories[0]?.datapoints;
@@ -200,7 +199,6 @@ function AddRuleDialogBox({
   const [ruleCategoryState, setRuleCategoryState] = useState("");
   const [ruleDescriptionState, setRuleDescriptionState] = useState("");
   const [ruleJson, setRuleJson] = useState("");
-  
 
   // Section 2
 
@@ -306,31 +304,51 @@ function AddRuleDialogBox({
     setRuleCategoryState(ruleSelectedForEditting?.category || "");
     setRuleDescriptionState(ruleSelectedForEditting?.description || "");
   }, [ruleSelectedForEditting]);
-  
-  
+
   const handleSaveRule = async () => {
-
     try {
-      let data = {
-        name: nameState,
-        category: categoryKeyState.name,
-        description: ruleDescriptionState,
-        ruleJson: ruleJsonState,
-      };
-      console.log(data);
-      let addRule = await axios.post(
-        "http://localhost:8003/api/v1/rule_configuration/addrule",
-        data,
-        {
-          withCredentials: true,
-          headers: {
-            "Content-Type": "application/json",
-            // 'Authorization': `Bearer ${yourAuthToken}` // if needed
-          },
-        }
-      );
+      if (ruleSelectedForEditting) {
+        console.log(ruleSelectedForEditting);
+        ruleSelectedForEditting.name = nameState;
+        ruleSelectedForEditting.category = ruleCategoryState;
+        ruleSelectedForEditting.description = ruleDescriptionState;
+        ruleSelectedForEditting.ruleJson = ruleJsonState;
 
-      console.log(addRule);
+        console.log("after", ruleSelectedForEditting);
+
+        let updateRule = await axios.patch(
+          "http://localhost:8003/api/v1/updaterules/rule_configuration",
+          [ruleSelectedForEditting],
+          {
+            withCredentials: true,
+            headers: {
+              "Content-Type": "application/json",
+              // 'Authorization': `Bearer ${yourAuthToken}` // if needed
+            },
+          }
+        );
+        console.log("xxxxxxxxxxxxxx", updateRule);
+      } else {
+        let data = {
+          name: nameState,
+          category: categoryKeyState.name,
+          description: ruleDescriptionState,
+          ruleJson: ruleJsonState,
+        };
+        let addRule = await axios.post(
+          "http://localhost:8003/api/v1/rule_configuration/addrule",
+          data,
+          {
+            withCredentials: true,
+            headers: {
+              "Content-Type": "application/json",
+              // 'Authorization': `Bearer ${yourAuthToken}` // if needed
+            },
+          }
+        );
+
+        console.log(addRule);
+      }
     } catch (error) {
       console.log(error);
     }
