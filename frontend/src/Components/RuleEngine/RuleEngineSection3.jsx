@@ -16,15 +16,16 @@ import editIcon from "../../Assests/editIcon.svg";
 import Slider from "../Slider";
 import infoIcon from "../../Assests/infoIcon.svg";
 import InfoComp from "./InfoComp";
+import axios from "axios";
 
 const SmallIconButton = styled(IconButton)({
   width: 22,
   height: 22,
   padding: 0,
-  scale:'0.8',
-  transition:"all 0.3s", 
+  scale: "0.8",
+  transition: "all 0.3s",
   "&:hover": {
-    scale:'1.25'
+    scale: "1.25",
   },
   "& img": {
     width: "100%",
@@ -172,6 +173,15 @@ export default function RuleEngineSection3({
     setOpenSnackbar(true);
   };
 
+  const deleteRule = async (id) => {
+    try {
+      let deleteRuleData = await axios.delete(
+        `http://localhost:8003/api/v1/rule_configuration/ruleid/${id}`
+      );
+      console.log(deleteRuleData);
+    } catch (error) {}
+  };
+
   const BlockerRuleBodyTemplate = (rowData) => {
     // Assuming handleToggleChange is defined in the parent component's scope
     // and passed down or accessible here.
@@ -209,21 +219,19 @@ export default function RuleEngineSection3({
   const EditDeleteBodyTemplate = (rowData) => {
     return (
       <div style={{ display: "flex", gap: 5 }}>
-          <SmallIconButton
-            aria-label="delete"
-            onClick={() => console.log("delete", rowData)}
-          >
-            <img src={deleteIcon} alt="Delete" />
-          </SmallIconButton>
-        
-     
-          <SmallIconButton
-            aria-label="edit"
-            onClick={() => console.log("edit", rowData)}
-          >
-            <img src={editIcon} alt="Edit" />
-          </SmallIconButton>
-        
+        <SmallIconButton
+          aria-label="delete"
+          onClick={() => deleteRule(rowData.id)}
+        >
+          <img src={deleteIcon} alt="Delete" />
+        </SmallIconButton>
+
+        <SmallIconButton
+          aria-label="edit"
+          onClick={() => console.log("edit", rowData)}
+        >
+          <img src={editIcon} alt="Edit" />
+        </SmallIconButton>
       </div>
     );
   };
@@ -243,7 +251,7 @@ export default function RuleEngineSection3({
     //   onChangeHandler={onChangeHandler}
     // />
     <Slider
-    key={`slider-${rowData.id}-${rowData.weightage}`}
+      key={`slider-${rowData.id}-${rowData.weightage}`}
       initialWt={rowData.weightage}
       ruleObj={rowData}
       onChangeHandler={onChangeHandler}
@@ -409,8 +417,8 @@ export default function RuleEngineSection3({
             sortable
           />
           <Column
-          field="weightage"
-          sortable
+            field="weightage"
+            sortable
             header={<WeightageTextUI />}
             body={actionBodyTemplate}
             style={cellStyle}
