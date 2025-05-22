@@ -21,6 +21,11 @@ const SmallIconButton = styled(IconButton)({
   width: 22,
   height: 22,
   padding: 0,
+  scale:'0.8',
+  transition:"all 0.3s", 
+  "&:hover": {
+    scale:'1.25'
+  },
   "& img": {
     width: "100%",
     height: "100%",
@@ -204,22 +209,21 @@ export default function RuleEngineSection3({
   const EditDeleteBodyTemplate = (rowData) => {
     return (
       <div style={{ display: "flex", gap: 5 }}>
-        {rowData.isEditable && (
           <SmallIconButton
             aria-label="delete"
             onClick={() => console.log("delete", rowData)}
           >
             <img src={deleteIcon} alt="Delete" />
           </SmallIconButton>
-        )}
-        {rowData.isDeleteable && (
+        
+     
           <SmallIconButton
             aria-label="edit"
             onClick={() => console.log("edit", rowData)}
           >
             <img src={editIcon} alt="Edit" />
           </SmallIconButton>
-        )}
+        
       </div>
     );
   };

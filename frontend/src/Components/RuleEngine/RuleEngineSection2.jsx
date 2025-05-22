@@ -27,9 +27,12 @@ import ScrollableRuleButtons from "./ScrollableRuleButtons";
 import TabsOptionsBTN from "./TabsOptionsBTN";
 import SearchBox from "./SearchBox";
 import TabsComponent from "../TabsComponent";
+import AddRuleDialogBox from "../RuleEngine/AddRuleDialogBox"
 
 export default function RuleEngineSection2({
   functionFetch,
+  setOpenDialog,
+  openDialog,
   data = [],
   setData,
 }) {
@@ -37,7 +40,7 @@ export default function RuleEngineSection2({
   const parentContainerForTabs = useRef(null);
   const [showMore, setShowMore] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [openDialog, setOpenDialog] = useState(false);
+
   const [isOpen, setIsOpen] = useState(false);
   let [toggle_Rule, selected_toggle_Rule] = useState("All rules");
   // const [newRule, setNewRule] = useState('');
@@ -304,7 +307,7 @@ export default function RuleEngineSection2({
             <SearchBox setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
             <Button
               variant="outlined"
-              disabled={true} // use boolean, not string
+              // disabled={true} // use boolean, not string
               onClick={() => setOpenDialog(true)}
               sx={{
                 border: "none",
@@ -657,7 +660,7 @@ export default function RuleEngineSection2({
             </Button>
           </DialogActions>
         </Dialog> */}
-        <Drawer
+        {/* <Drawer
           anchor="right"
           open={openDialog} // Whether the Drawer is open
           onClose={handleClose} // Close the Drawer
@@ -673,7 +676,7 @@ export default function RuleEngineSection2({
           }}
         >
           <Box>
-            {/* Rule Name */}
+           =
             <TextField
               inputRef={inputRef} // Attach the ref to the TextField
               margin="dense"
@@ -702,7 +705,7 @@ export default function RuleEngineSection2({
               }}
             />
 
-            {/* Category */}
+
             <InputLabel
               sx={{ marginBottom: "5px", mt: "10px", color: "#000000" }}
             >
@@ -734,7 +737,7 @@ export default function RuleEngineSection2({
                 ))}
             </Select>
 
-            {/* Default Range */}
+
             <InputLabel
               sx={{ marginBottom: "-5px", mt: "10px", color: "#000000" }}
             >
@@ -783,7 +786,6 @@ export default function RuleEngineSection2({
               </Box>
             </Box>
 
-            {/* Base URL */}
             <InputLabel
               sx={{ marginBottom: "5px", mt: "10px", color: "#000000" }}
             >
@@ -811,7 +813,6 @@ export default function RuleEngineSection2({
               ))}
             </Select>
 
-            {/* Endpoint */}
             <InputLabel
               sx={{ marginBottom: "-5px", mt: "10px", color: "#000000" }}
             >
@@ -834,7 +835,7 @@ export default function RuleEngineSection2({
               }
             />
 
-            {/* API Key */}
+           
             <InputLabel
               sx={{ marginBottom: "-5px", mt: "10px", color: "#000000" }}
             >
@@ -857,7 +858,7 @@ export default function RuleEngineSection2({
               }
             />
 
-            {/* Save Button */}
+            
             <Box
               sx={{ display: "flex", justifyContent: "space-between", mt: 2 }}
             >
@@ -876,7 +877,8 @@ export default function RuleEngineSection2({
               </Button>
             </Box>
           </Box>
-        </Drawer>
+        </Drawer> */}
+        
       </Box>
       <Snackbar
         open={openSnackbar}
@@ -900,6 +902,7 @@ export default function RuleEngineSection2({
         searchTerm={searchTerm}
         selectedTab={selectedRule}
       />
+        {  openDialog && <AddRuleDialogBox setOpenDialog={setOpenDialog}/>}
     </Box>
   );
 }

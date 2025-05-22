@@ -22,6 +22,7 @@ export default function RuleEngine() {
   const [loading, setLoading] = useState(true);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [data, setData] = useState([]);
+    const [openDialog, setOpenDialog] = useState(false);
 
   const fetchData = async (val = 0) => {
     try {
@@ -318,8 +319,23 @@ export default function RuleEngine() {
         // marginTop: "-75px",
         alignItems: "center",
         justifyContent: "center",
+        position:"relative"
       }}
     >
+      {openDialog && (
+    <Box
+    onClick={()=>setOpenDialog((prev)=>!prev)}
+      sx={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        width: "100%",
+        height: "100%",
+        backgroundColor: "rgba(0,0,0,0.8)",
+        zIndex: 800, // Ensures it's above the background but below content
+      }}
+    />
+  )}
       {loading ? (
         <Box
           sx={{
@@ -345,6 +361,8 @@ export default function RuleEngine() {
         >
           <RuleEngineSection1 data={data} />
           <RuleEngineSection2
+            setOpenDialog={setOpenDialog}
+            openDialog={openDialog}
             data={data}
             setData={setData}
             functionFetch={fetchData}
