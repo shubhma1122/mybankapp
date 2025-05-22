@@ -203,7 +203,7 @@ function AddRuleDialogBox({setOpenDialog , mode = "ADD" , ruleObj={} }) {
   })());
   
   const [dataPointState, setDataPointState] = useState((()=>{
-    return ruleEditorData[0]?.subcategories[0]?.datapoints;
+    return ruleEditorData[0]?.subcategories[0]?.datapoints || ruleEditorData[0]?.datapoints || [];
   })());
   
   // Section 3
