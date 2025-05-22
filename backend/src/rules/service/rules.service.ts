@@ -30,6 +30,7 @@ export class RulesService {
     let rulesResult: RuleResult[] = [];
 
     const flattenedFacts = flatten(facts);
+    console.log('flattenedFacts', flattenedFacts);
 
     this.getBlockerRules();
 
@@ -192,6 +193,7 @@ export class RulesService {
       let rulesJson = rulesData.map(ele => ele.rulesJson).flat() as Rule[];
       rulesJson = rulesJson || [];
       this.blockerRules = rulesJson;
+      console.log('blockerRules', this.blockerRules);
 
       return rulesJson;
     } catch (error) {

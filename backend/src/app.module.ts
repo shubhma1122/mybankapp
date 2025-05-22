@@ -30,7 +30,7 @@ const streams = [
       target: 'pino-pretty',
       options: {
         colorize: true,
-        translateTime: 'SYS:standard',
+
         ignore: 'pid,hostname',
       },
     }),
@@ -39,13 +39,31 @@ const streams = [
   { level: 'debug', stream: pino.destination({ dest: 'logs/debug.log', sync: false }) },
 ];
 
-const logger = pino(
-  {
-    level: 'debug',
+const logger = pino({
+  level: 'debug',
+  transport: {
+    targets: [
+      {
+        target: 'pino-pretty',
+        level: 'debug',
+        options: {
+          colorize: true,
+          translateTime: 'SYS:standard',
+          ignore: 'pid,hostname',
+        },
+      },
+      {
+        target: 'pino/file',
+        level: 'debug',
+        options: {
+          destination: logFilePath,
+          mkdir: true,
+          append: true, // if you prefer appending instead of wiping on each run
+        },
+      },
+    ],
   },
-  multistream.multistream(streams),
-);
-
+});
 @Module({
   imports: [
     LoggerModule.forRootAsync({

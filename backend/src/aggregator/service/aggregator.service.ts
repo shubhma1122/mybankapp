@@ -42,7 +42,8 @@ export class AggregatorService {
         visitorId: onboardingUser.visitorId,
         sessionId: onboardingUser.sessionId,
         identities: aggregateData.identities,
-        socialmedia: aggregateData.socialMedia,
+        // socialmedia: aggregateData.socialMedia,
+        darknet: aggregateData.darknet,
         bargadData: aggregateData.bargadData,
         timestamp: new Date(),
       });
