@@ -150,9 +150,9 @@ const TabsComponent = ({
     const { scrollLeft, scrollWidth, clientWidth } = tabsContainerRef.current;
     const remainingScroll = scrollWidth - clientWidth - scrollLeft;
 
-    if (remainingScroll > clientWidth) {
+    if (remainingScroll > tabWidth* (maxVisibleTabs-1)) {
       // Scroll by full width of visible area
-      tabsContainerRef.current.scrollLeft += clientWidth;
+      tabsContainerRef.current.scrollLeft += tabWidth* (maxVisibleTabs-1);
     } else {
       // Scroll by just what's left
       tabsContainerRef.current.scrollLeft += remainingScroll;
@@ -167,7 +167,7 @@ const TabsComponent = ({
 
     if (scrollLeft > clientWidth) {
       // Scroll by full width of visible area
-      tabsContainerRef.current.scrollLeft -= clientWidth;
+      tabsContainerRef.current.scrollLeft -= tabWidth* (maxVisibleTabs-1);
     } else {
       // Scroll back to start
       tabsContainerRef.current.scrollLeft = 0;

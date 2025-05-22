@@ -73,6 +73,13 @@ const Login = () => {
       if (res.status === 201 && resData.message === "login done") {
         navigate("/ruleEngine");
       }
+
+      if(!res.ok)
+      {
+        throw new Error(resData.message);
+      }
+
+
     } catch (err) {
       setLoginError(true);
       // console.log(err, "err");
