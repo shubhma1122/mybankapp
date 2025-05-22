@@ -42,8 +42,9 @@ export default function RuleEngineSection3({
   setOpenDialog,
   openDialog,
   setData,
-  selectedTab = "All Rules",
+  selectedTab="All Rules",
   setRuleSelectedForEditting,
+  fetchData
 }) {
   // console.log(toggle_Rule)
   // const [data, setData] = useState([]);
@@ -182,6 +183,7 @@ export default function RuleEngineSection3({
         `http://localhost:8003/api/v1/rule_configuration/ruleid/${id}`
       );
       console.log(deleteRuleData);
+      fetchData();
     } catch (error) {}
   };
 
@@ -392,7 +394,7 @@ export default function RuleEngineSection3({
             borderCollapse: "separate",
             borderSpacing: "0px",
             border: "0px",
-            minHeight: "50vh",
+            height: "50vh",
           }}
           // Add these properties
           rowClassName={() => "compressed-row"}

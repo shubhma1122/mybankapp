@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
+import { toast } from "react-toastify";
 // ruleEditorData[0]?.subcategories[0]?.datapoints;
 const ruleEditorData = [
   {
@@ -191,6 +192,7 @@ function AddRuleDialogBox({
   setRuleSelectedForEditting,
   ruleSelectedForEditting,
   ListOfCategories,
+  fetchData,
 }) {
   console.log(`chosen `, ruleSelectedForEditting);
   // State for all controlled components
@@ -328,6 +330,20 @@ function AddRuleDialogBox({
           }
         );
         console.log("xxxxxxxxxxxxxx", updateRule);
+      fetchData();
+      setOpenDialog((prev) => !prev);
+        toast.success(" NEW Rule has been added successfully !", {
+          position: "top-right",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: false,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+          transition: Bounce,
+           style: { zIndex: 100000 }
+        });
       } else {
         let data = {
           name: nameState,
@@ -347,8 +363,23 @@ function AddRuleDialogBox({
           }
         );
 
+        fetchData();
+        setOpenDialog((prev) => !prev);
+        toast.success("Rule has been editted successfully!", {
+  position: "top-right",
+  autoClose: 5000,
+  hideProgressBar: false,
+  closeOnClick: false,
+  pauseOnHover: true,
+  draggable: true,
+  progress: undefined,
+  theme: "light",
+  transition: Bounce,
+  style: { zIndex: 100000 }
+});
         console.log(addRule);
       }
+      
     } catch (error) {
       console.log(error);
     }

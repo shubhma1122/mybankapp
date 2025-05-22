@@ -37,7 +37,8 @@ export default function RuleEngineSection2({
   setData,
   setRuleSelectedForEditting,
   ruleSelectedForEditting,
-  ListOfCategories
+  ListOfCategories,
+  fetchData
 }) {
   // // console.log("selected_toggle_Rule",data.selected_toggle_Rule)
   const parentContainerForTabs = useRef(null);
@@ -908,11 +909,13 @@ export default function RuleEngineSection2({
   openDialog={openDialog}
   setRuleSelectedForEditting={setRuleSelectedForEditting}
   ruleSelectedForEditting={ruleSelectedForEditting}
+  fetchData={fetchData}
       />
         {  openDialog && <AddRuleDialogBox setOpenDialog={setOpenDialog}
         ListOfCategories={ListOfCategories}
         setRuleSelectedForEditting={setRuleSelectedForEditting}
         ruleSelectedForEditting={ruleSelectedForEditting}
+        fetchData={fetchData}
         />}
     </Box>
   );
