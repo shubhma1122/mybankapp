@@ -1,4 +1,6 @@
+
 import React, { useEffect, useState, useRef } from "react";
+import axios from "axios";
 // ruleEditorData[0]?.subcategories[0]?.datapoints;
 const ruleEditorData = [
   {
@@ -257,7 +259,7 @@ function AddRuleDialogBox({
     })()
   );
 
-  // Section 3
+  const [ruleJsonState, setRuleJsonState] = useState("");
 
   // DONE
   const handleCategoryChange = (category) => {
@@ -304,6 +306,35 @@ function AddRuleDialogBox({
     setRuleCategoryState(ruleSelectedForEditting?.category || "");
     setRuleDescriptionState(ruleSelectedForEditting?.description || "");
   }, [ruleSelectedForEditting]);
+  
+  
+  const handleSaveRule = async () => {
+
+    try {
+      let data = {
+        name: nameState,
+        category: categoryKeyState.name,
+        description: ruleDescriptionState,
+        ruleJson: ruleJsonState,
+      };
+      console.log(data);
+      let addRule = await axios.post(
+        "http://localhost:8003/api/v1/rule_configuration/addrule",
+        data,
+        {
+          withCredentials: true,
+          headers: {
+            "Content-Type": "application/json",
+            // 'Authorization': `Bearer ${yourAuthToken}` // if needed
+          },
+        }
+      );
+
+      console.log(addRule);
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   return (
     <div
@@ -391,7 +422,6 @@ function AddRuleDialogBox({
             marginTop: "5px",
             borderRadius: "5px",
             border: "1px solid #ccc",
-            // resize: "none"
           }}
           rows={2}
           value={ruleDescriptionState}
@@ -489,7 +519,6 @@ function AddRuleDialogBox({
             marginTop: "5px",
             borderRadius: "5px",
             border: "1px solid #ccc",
-            // resize: "none"
           }}
           rows={5}
           value={ruleJson}
@@ -508,12 +537,7 @@ function AddRuleDialogBox({
             borderRadius: "5px",
             cursor: "pointer",
           }}
-          onClick={() => {
-            console.log(`name`, nameState);
-            console.log(`category`, ruleCategoryState);
-            console.log(`description`, ruleDescriptionState);
-            console.log(`JSON`, ruleJson);
-          }}
+          onClick={handleSaveRule}
         >
           Save
         </button>
