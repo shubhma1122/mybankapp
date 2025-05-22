@@ -1,14 +1,15 @@
-import React, { useState } from "react";
+
+import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
 // ruleEditorData[0]?.subcategories[0]?.datapoints;
 const ruleEditorData = [
   {
     id: 1,
-    category: "Identities",
+    category: "identities",
     subcategories: [
       {
         id: 1,
-        name: "Email",
+        name: "email",
         datapoints: [
           "email",
           "disposable",
@@ -40,31 +41,30 @@ const ruleEditorData = [
       },
       {
         id: 2,
-        name: "Phone",
+        name: "phone",
         datapoints: [
-          "phone_valid",
-          "phone_fraud_score",
-          "phone_recent_abuse",
-          "phone_voip",
-          "phone_prepaid",
-          "phone_risky",
-          "phone_name",
+          "valid",
+          "fraud_score",
+          "recent_abuse",
+          "voip",
+          "prepaid",
+          "risky",
+          "name",
           "true_caller_operator",
-          "phone_line_type",
+          "line_type",
           "true_caller_address",
           "true_caller__city",
           "true_caller_country_code",
           "true_caller_zipcode",
           "true_caller_timezone",
-          "phone_spammer",
+          "spammer",
           "telegram_status",
-          "phone_associated_emails",
+          "associated_emails",
         ],
       },
-
       {
-        id: 2,
-        name: "Ip",
+        id: 3,
+        name: "ip",
         datapoints: [
           "proxy",
           "hostname",
@@ -94,47 +94,8 @@ const ruleEditorData = [
     ],
   },
   {
-    id: 2,
-    category: "Social Media",
-    subcategories: [
-      {
-        id: 1,
-        name: "Insta, Telegram, True_caller, FB, You_tube",
-        datapoints: [],
-      },
-      {
-        id: 2,
-        name: "Extended data",
-        datapoints: [
-          "alias",
-          "nickname",
-          "mother_name",
-          "brand",
-          "device_serial_number",
-          "profile_youtube",
-          "profile_facebook",
-          "profile_twitter",
-          "profile_yahoo",
-          "profile_telegram",
-          "profile_skype",
-          "profile_paypal",
-          "profile_linkedin",
-          "profile_instagram",
-          "profile_google",
-          "profile_github",
-          "profile_amazon",
-        ],
-      },
-      {
-        id: 3,
-        name: "LinkedIn",
-        datapoints: [],
-      },
-    ],
-  },
-  {
     id: 3,
-    category: "Darknet",
+    category: "darknet",
     subcategories: [],
     datapoints: [
       "data_leaks_first_seen",
@@ -144,26 +105,102 @@ const ruleEditorData = [
       "data_leaks_email_list",
     ],
   },
-  {
-    id: 4,
-    category: "Reverse Image",
-    subcategories: [],
-    datapoints: [],
-  },
+  //   {
+  //     id: 4,
+  //     category: "Reverse Image",
+  //     subcategories: [],
+  //     datapoints: [],
+  //   },
   {
     id: 5,
-    category: "Bargad SDK",
+    category: "bargadData",
     subcategories: [],
-    datapoints: [],
+    datapoints: [
+      "mobileNumber",
+      "timeToFillForm",
+      "singleOtpAttempt",
+      "multipleOtpAttempts",
+      "timeSpentPerPage",
+      "mockSetting",
+      "routedDevice",
+      "remoteAccessDetected",
+      "accelerometerEvents",
+      "installedApplications",
+      "batteryStatus",
+      "callStatus",
+      "clipboardCopyEvents",
+      "clipboardPasteEvents",
+      "clipboardCutEvents",
+      "keyEvents",
+      "backspaceCount",
+      "deleteKeyCount",
+      "remoteAccessTrojanDetected",
+      "numericKeyTypeInfo",
+      "ambientLightLevel",
+      "deviceLocation",
+      "longPressEvents",
+      "swipeEvents",
+      "gyroscopeData",
+      "orientation3D",
+      "screenResolutionInches",
+      "pinchEventsCount",
+      "proximitySensorData",
+      "screenOrientation",
+      "significantMotionEvents",
+      "tapEvents",
+      "wifiConnection",
+      "screenElements",
+      "androidId",
+      "imeiNumber",
+      "appName",
+      "appVersion",
+      "bluetoothDevices",
+      "coreCount",
+      "deviceFingerprint",
+      "deviceHardware",
+      "deviceHardwareValue",
+      "deviceManufacturer",
+      "deviceManufacturerName",
+      "deviceModel",
+      "deviceProduct",
+      "timeZoneOffset",
+      "isEmulator",
+      "botDetected",
+      "displaySettingsResolution",
+      "availableKeyboards",
+      "availableLanguages",
+      "localIpAddress",
+      "globalIpAddress",
+      "macAddress",
+      "mainLanguage",
+      "deviceMemoryRam",
+      "networkInterfaces",
+      "osVersion",
+      "sensorList",
+      "simData",
+      "wifiHistory",
+      "tlsDetails",
+      "audioSettings",
+      "fontsInfo",
+      "domSettings",
+    ],
   },
 ];
 
-function AddRuleDialogBox({ setOpenDialog, mode = "ADD", ruleObj = {} }) {
+function AddRuleDialogBox({
+  setOpenDialog,
+  setRuleSelectedForEditting,
+  ruleSelectedForEditting,
+  ListOfCategories,
+}) {
+  console.log(`chosen `, ruleSelectedForEditting);
   // State for all controlled components
   // Section 1
   const [nameState, setNameState] = useState("");
   const [ruleCategoryState, setRuleCategoryState] = useState("");
   const [ruleDescriptionState, setRuleDescriptionState] = useState("");
+  const [ruleJson, setRuleJson] = useState("");
+  
 
   // Section 2
 
@@ -222,7 +259,6 @@ function AddRuleDialogBox({ setOpenDialog, mode = "ADD", ruleObj = {} }) {
     })()
   );
 
-  // Section 3
   const [ruleJsonState, setRuleJsonState] = useState("");
 
   // DONE
@@ -264,12 +300,15 @@ function AddRuleDialogBox({ setOpenDialog, mode = "ADD", ruleObj = {} }) {
     setDataPointState(allDataPointsCorrespondingToSubCategoies);
   };
 
+  useEffect(() => {
+    setRuleJson(JSON.stringify(ruleSelectedForEditting?.rulesJson || []));
+    setNameState(ruleSelectedForEditting?.name || "");
+    setRuleCategoryState(ruleSelectedForEditting?.category || "");
+    setRuleDescriptionState(ruleSelectedForEditting?.description || "");
+  }, [ruleSelectedForEditting]);
+  
+  
   const handleSaveRule = async () => {
-    console.log("name", nameState);
-    console.log("category", categoryKeyState);
-    console.log("description", ruleDescriptionState);
-    console.log("subCategory", subCategoryKeyState);
-    console.log("RuleJson", ruleJsonState);
 
     try {
       let data = {
@@ -314,7 +353,7 @@ function AddRuleDialogBox({ setOpenDialog, mode = "ADD", ruleObj = {} }) {
     >
       {/* Header */}
       <h2 style={{ color: "green", textAlign: "center", marginBottom: "20px" }}>
-        Rule Details
+        {!ruleSelectedForEditting ? "Add " : "Edit "}Rule Details
       </h2>
 
       {/* First Section: Name and Rule Category */}
@@ -353,13 +392,18 @@ function AddRuleDialogBox({ setOpenDialog, mode = "ADD", ruleObj = {} }) {
             value={ruleCategoryState}
             onChange={(e) => setRuleCategoryState(e.target.value)}
           >
-            {mode === "ADD"
-              ? categoryState?.map((category, index) => (
+            {/* {mode==="ADD" ? [ruleSelectedForEditting===null ? ...categoryState : ruleCategoryState  ].categoryState?.map((category, index) => (
+              <option key={index} value={category}>{category}</option>
+            )) : []?.map((category, index) => (
+              <option key={index} value={category}>{category}</option>
+            ))  } */}
+            {ruleSelectedForEditting === null
+              ? categoryState.map((category, index) => (
                   <option key={index} value={category}>
                     {category}
                   </option>
                 ))
-              : []?.map((category, index) => (
+              : [...ListOfCategories.current].map((category, index) => (
                   <option key={index} value={category}>
                     {category}
                   </option>
@@ -477,8 +521,8 @@ function AddRuleDialogBox({ setOpenDialog, mode = "ADD", ruleObj = {} }) {
             border: "1px solid #ccc",
           }}
           rows={5}
-          value={ruleJsonState}
-          onChange={(e) => setRuleJsonState(e.target.value)}
+          value={ruleJson}
+          onChange={(e) => setRuleJson(e.target.value)}
           placeholder="<<json>>"
         />
       </div>
@@ -505,7 +549,10 @@ function AddRuleDialogBox({ setOpenDialog, mode = "ADD", ruleObj = {} }) {
             borderRadius: "5px",
             cursor: "pointer",
           }}
-          onClick={() => setOpenDialog((prev) => !prev)}
+          onClick={() => {
+            setRuleSelectedForEditting(() => null);
+            setOpenDialog((prev) => !prev);
+          }}
         >
           Cancel
         </button>

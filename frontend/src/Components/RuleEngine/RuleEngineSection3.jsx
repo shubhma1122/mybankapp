@@ -38,9 +38,11 @@ export default function RuleEngineSection3({
   toggle_Rule,
   functionFetch,
   searchTerm,
-  data,
+  data, setOpenDialog,
+  openDialog,
   setData,
-  selectedTab = "All Rules",
+  selectedTab="All Rules",
+  setRuleSelectedForEditting
 }) {
   // console.log(toggle_Rule)
   // const [data, setData] = useState([]);
