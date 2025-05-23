@@ -29,11 +29,11 @@ export class RulesService {
 
   async runRuleEngine(facts: AggregateDto) {
     let rulesResult: RuleResult[] = [];
-
+    let blockerRuleHit = false;
     const flattenedFacts = flatten(facts);
+    // console.log('flattenedFacts', flattenedFacts);
 
-    this.getBlockerRules();
-
+    await this.getBlockerRules();
     if (this.blockerRules) {
       this.getBlockerEngine();
       var { events } = await this.blockerEngine.run(flattenedFacts);
@@ -47,32 +47,33 @@ export class RulesService {
               score: event.params.score,
             },
           ];
-          return rulesResult;
+          blockerRuleHit = true;
+          break;
         } else {
           rulesResult.push({
             rule: event.type,
             score: event.params.score,
           });
         }
-
-        if (event.params.score === 100) return rulesResult;
       }
     }
 
-    // this.getRules();
-    await this.getAllRulesExceptBlocker();
-    this.getEngine();
+    if (!blockerRuleHit) {
+      // this.getRules();
+      await this.getAllRulesExceptBlocker();
+      this.getEngine();
 
-    var { events } = await this.engine.run(flattenedFacts);
+      var { events } = await this.engine.run(flattenedFacts);
 
-    for (const event of events) {
-      const weightage = this.ruleWeightageMap.get(Number(event.type));
+      for (const event of events) {
+        const weightage = this.ruleWeightageMap.get(Number(event.type));
 
-      // make ruleWeightageMap
-      rulesResult.push({
-        rule: event.type,
-        score: (event.params.score * weightage!) / 100,
-      });
+        // make ruleWeightageMap
+        rulesResult.push({
+          rule: event.type,
+          score: (event.params.score * weightage!) / 100,
+        });
+      }
     }
 
     const totalScore = rulesResult.reduce((sum, curr) => sum + curr.score, 0);
@@ -186,15 +187,13 @@ export class RulesService {
     }
   }
 
-  async getBlockerRules() {
+  async getBlockerRules(): Promise<void> {
     try {
       let rulesData = await this.rulesRepository.getBlockerRules();
       // let rulesJson=rulesData.map((ele)=>ele.rulesJson) as Rule[];
       let rulesJson = rulesData.map(ele => ele.rulesJson).flat() as Rule[];
       rulesJson = rulesJson || [];
       this.blockerRules = rulesJson;
-
-      return rulesJson;
     } catch (error) {
       console.error('Failed to get BlockerRules', error);
       throw error;

@@ -1,17 +1,20 @@
 import { Controller, Get } from '@nestjs/common';
-import { Logger } from 'nestjs-pino';
+import { InjectPinoLogger, Logger } from 'nestjs-pino';
 import { AppService } from './app.service';
 
 @Controller()
 export class AppController {
   constructor(
     private readonly appService: AppService,
-    private readonly logger: Logger,
+    @InjectPinoLogger(AppController.name) private readonly logger: Logger,
   ) {}
 
   @Get()
-  getHello(): string {
-    this.logger.debug('Hello World!');
-    return this.appService.getHello();
+  getHello(): void {
+    try {
+      throw new Error('Test error');
+    } catch (error) {
+      this.logger.error(error, 'Error in getHello:');
+    }
   }
 }

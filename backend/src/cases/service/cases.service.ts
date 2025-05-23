@@ -78,7 +78,7 @@ export class CasesService {
       const { rulesResult, uniqueId, totalScore, overallPercentage } = caseData;
 
       let risk_category = '';
-      if (overallPercentage > 90 && overallPercentage <= 90) {
+      if (overallPercentage >= 90) {
         risk_category = 'P1';
       } else if (overallPercentage >= 70 && overallPercentage < 90) {
         risk_category = 'P2';
