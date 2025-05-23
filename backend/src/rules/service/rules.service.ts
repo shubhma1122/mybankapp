@@ -30,18 +30,15 @@ export class RulesService {
     let rulesResult: RuleResult[] = [];
     let blockerRuleHit = false;
     const flattenedFacts = flatten(facts);
-    console.log('flattenedFacts', flattenedFacts);
+    // console.log('flattenedFacts', flattenedFacts);
 
     await this.getBlockerRules();
-
-    console.log('this.blockerRules', this.blockerRules);
     if (this.blockerRules) {
       this.getBlockerEngine();
       var { events } = await this.blockerEngine.run(flattenedFacts);
       const blockerEvents = events;
 
       for (const event of blockerEvents) {
-        console.log('mk', event.params.score);
         if (event.params.score === 100) {
           rulesResult = [
             {
@@ -60,10 +57,7 @@ export class RulesService {
       }
     }
 
-    console.log('blockerRuleHit', blockerRuleHit, 'rule-mak', rulesResult);
-
     if (!blockerRuleHit) {
-      console.log('inside other rules');
       // this.getRules();
       await this.getAllRulesExceptBlocker();
       this.getEngine();
@@ -199,7 +193,6 @@ export class RulesService {
       let rulesJson = rulesData.map(ele => ele.rulesJson).flat() as Rule[];
       rulesJson = rulesJson || [];
       this.blockerRules = rulesJson;
-      console.log('blockerRules', this.blockerRules);
     } catch (error) {
       console.error('Failed to get BlockerRules', error);
       throw error;
