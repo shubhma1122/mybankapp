@@ -101,8 +101,8 @@ const ruleEditorData = [
       "data_leaks_first_seen",
       "data_leaks_last_seen",
       "data_leaks_count",
-      "data_leaks_phone_list",
-      "data_leaks_email_list",
+      "data_leaks_phone_list ( [ ] )",
+      "data_leaks_email_list ( [ ] )",
     ],
   },
   //   {
@@ -111,7 +111,7 @@ const ruleEditorData = [
   //     subcategories: [],
   //     datapoints: [],
   //   },
-  {
+ {
     id: 5,
     category: "bargadData",
     subcategories: [],
@@ -131,14 +131,14 @@ const ruleEditorData = [
       "clipboardCopyEvents",
       "clipboardPasteEvents",
       "clipboardCutEvents",
-      "keyEvents",
+      "keyEvents[]",
       "backspaceCount",
       "deleteKeyCount",
       "remoteAccessTrojanDetected",
       "numericKeyTypeInfo",
       "ambientLightLevel",
       "deviceLocation",
-      "longPressEvents",
+      "longPressEvents[]",
       "swipeEvents",
       "gyroscopeData",
       "orientation3D",
@@ -149,12 +149,12 @@ const ruleEditorData = [
       "significantMotionEvents",
       "tapEvents",
       "wifiConnection",
-      "screenElements",
+      "screenElements[]",
       "androidId",
       "imeiNumber",
       "appName",
       "appVersion",
-      "bluetoothDevices",
+      "bluetoothDevices[]",
       "coreCount",
       "deviceFingerprint",
       "deviceHardware",
@@ -168,7 +168,7 @@ const ruleEditorData = [
       "botDetected",
       "displaySettingsResolution",
       "availableKeyboards",
-      "availableLanguages",
+      "availableLanguages[]",
       "localIpAddress",
       "globalIpAddress",
       "macAddress",
@@ -176,12 +176,12 @@ const ruleEditorData = [
       "deviceMemoryRam",
       "networkInterfaces",
       "osVersion",
-      "sensorList",
+      "sensorList[]",
       "simData",
       "wifiHistory",
       "tlsDetails",
       "audioSettings",
-      "fontsInfo",
+      "fontsInfo[]",
       "domSettings",
     ],
   },
@@ -286,7 +286,6 @@ function AddRuleDialogBox({
     setDataPointState(allDataPointsCorrespondingToSubCategoies);
   };
 
-  //
   const handleSubCategoryChange = (subcategoriesValue) => {
     const { name, index } = categoryKeyState;
     console.log(`categoryKeyState`, name, index);
@@ -336,7 +335,7 @@ function AddRuleDialogBox({
         toast.success(" Rule has been updated successfully!", {
           position: "top-right",
           autoClose: 5000,
-          hideProgressBar: false,
+          hideProgressBar: true,
           closeOnClick: false,
           pauseOnHover: true,
           draggable: true,
@@ -344,6 +343,7 @@ function AddRuleDialogBox({
           theme: "light",
           style: { zIndex: 100000 },
         });
+        
       } else {
         let data = {
           name: nameState,
@@ -368,7 +368,7 @@ function AddRuleDialogBox({
         toast.success("Rule has been added successfully!", {
           position: "top-right",
           autoClose: 5000,
-          hideProgressBar: false,
+          hideProgressBar: true,
           closeOnClick: false,
           pauseOnHover: true,
           draggable: true,
@@ -412,7 +412,7 @@ function AddRuleDialogBox({
         }}
       >
         <div style={{ width: "48%" }}>
-          <label>Name:</label>
+          <label>Rule Name:</label>
           <input
             type="text"
             style={{

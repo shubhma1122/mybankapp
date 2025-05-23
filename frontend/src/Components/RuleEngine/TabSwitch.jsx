@@ -24,7 +24,7 @@ const TabNavigation = () => {
       }}
     >
       <Button
-        onClick={() => navigate('/casemanager')}
+        onClick={() => navigate('/casesummary')}
         sx={{
           display: "flex",
           height: "37px",

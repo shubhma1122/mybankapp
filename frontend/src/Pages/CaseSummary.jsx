@@ -25,6 +25,15 @@ import calenderInfoIcon from "../Assests/calenderInfoIcon.svg";
 
 import SliderTabButton from "../Components/RuleEngine/TabSwitch";
 
+
+const colorP={
+  "P1":"#C60000",
+  "P2":"#FE0000",
+  "P3":"#F7BA00",
+  "P4":"#91D14D",
+  "P5":"#01AE4D"
+}
+
 export default function CaseSummary() {
   const [caseSummary, setCaseSummary] = useState(null);
   const navigate = useNavigate();
@@ -46,10 +55,11 @@ export default function CaseSummary() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await axios.get(
-          `${process.env.REACT_APP_BASE_URL}/api/caseSummary`
-        );
-        setCaseSummary(response.data.data[0]);
+       const response = await axios.get(
+  `${process.env.REACT_APP_BASE_URL}/api/v1/casesummaryinfo`,
+  { withCredentials: true }
+);
+        setCaseSummary(response);
         console.log(caseSummary); // Assuming the first object in the array is needed
       } catch (error) {
         console.error("Error fetching case summary:", error);
@@ -58,6 +68,7 @@ export default function CaseSummary() {
 
     fetchData();
   }, []);
+
   if (!caseSummary) {
     return <Typography>Loading...</Typography>;
   }
@@ -65,7 +76,7 @@ export default function CaseSummary() {
   const statusData = [
     {
       label: "New Cases",
-      count: caseSummary.Total_New_Case,
+      count: caseSummary.totalNewCase || 0,
       color: "#DBE5EE",
       textColour: "#3C4043",
       APICall: "New",
@@ -73,7 +84,7 @@ export default function CaseSummary() {
     },
     {
       label: "Open Cases",
-      count: caseSummary.Total_Opened_Case,
+      count: caseSummary.totalOpenedCase || 0,
       color: "#DBE5EE",
       textColour: "#3C4043",
       APICall: "Opened",
@@ -81,7 +92,7 @@ export default function CaseSummary() {
     },
     {
       label: "In-Progress Cases",
-      count: caseSummary.Total_In_Progress_Case,
+      count: caseSummary.totalInProgressCase || 0,
       color: "#DBE5EE",
       textColour: "#3C4043",
       APICall: "In-Progress",
@@ -89,7 +100,7 @@ export default function CaseSummary() {
     },
     {
       label: "Closed Cases",
-      count: caseSummary.Total_Closed_Case,
+      count: caseSummary.totalClosedCase || 0,
       color: "#DBE5EE",
       textColour: "#3C4043",
       APICall: "Closed",
@@ -125,7 +136,7 @@ export default function CaseSummary() {
           margin: "0 auto",
           bgcolor: "#FAFAFA",
           borderRadius: "8px",
-          overflow:"hidden"
+          overflow: "hidden",
         }}
       >
         <SliderTabButton />
@@ -176,7 +187,7 @@ export default function CaseSummary() {
                 border: "1px solid rgb(255,255,255,0.2)",
                 textAlign: "left",
                 backgroundImage:
-                  "linear-gradient(to bottom, #536298 , #364372)",
+                  "linear-gradient(to bottom, #1B8C3A , #16B040)",
                 borderRadius: "14px",
                 height: "145px",
                 color: "white",
@@ -213,7 +224,7 @@ export default function CaseSummary() {
                     marginBottom: "5px",
                   }}
                 >
-                  {status.label}
+                  {status.label || "label"}
                 </p>
               </div>
               <Typography
@@ -224,7 +235,7 @@ export default function CaseSummary() {
                   marginLeft: "6px",
                 }}
               >
-                {status.count}
+                {status.count || 0}
                 {/* 10 */}
               </Typography>
             </Paper>
@@ -232,33 +243,39 @@ export default function CaseSummary() {
         </Box>
 
         <div style={{ height: "38vh", overflow: "hidden" }}>
+          {/*  height of this  */}
           <Typography
             variant="h6"
-            sx={{ mb: 2, textAlign: "left", fontSize: "20px" }}
+            sx={{ mb: 1, textAlign: "left", fontSize: "20px" }}
           >
             All cases according to priority
           </Typography>
 
-          <TableContainer component={Paper}>
-            <Table>
+          <TableContainer sx={{height:"calc( 38vh - 40px )"}} component={Paper}>
+            <Table sx={{}}>
               <TableHead>
                 <TableRow
-                  sx={
-                    {
-                      // Adjust for header row height
-                    }
-                  }
+                  sx={{
+                    height: "calc((38vh - 40px) / 6)",
+                    padding:"0px",
+                    width:"100%"
+                  }}
                 >
                   <TableCell
                     sx={{
                       fontWeight: "bold",
                       textAlign: "center",
+                      height: "auto", // Allow cell to inherit row height
+                      height: "calc((38vh - 40px) / 6)",
+                      padding:"0px",
+                      width:"10vw",
+                      padding:'5px',
                     }}
                   >
                     <Button
                       variant="contained"
                       color="primary"
-                      sx={{ bgcolor: "rgb(21, 128, 61)" }}
+                      sx={{ bgcolor: "#156E2D" , width:"100%"}}
                       onClick={() => handleCellClick(null, null)}
                     >
                       See All Cases
@@ -269,178 +286,201 @@ export default function CaseSummary() {
                     sx={{
                       fontSize: "16px",
                       fontWeight: "700",
-                      bgcolor: "#76302E",
                       color: "#fff",
                       cursor: "pointer",
-                      "&:hover": {
-                        bgcolor: "#5A2623",
-                      },
+                      height: "calc((38vh - 40px) / 6)",
+                      padding:"0px",
+                      // width:"calc( (100% - 220px)/ 4 )",
+                      width:"15vw",
+                      padding:'5px'
                     }}
-                    onClick={() => handleCellClick("P1", null)}
+                    // onClick={() => handleCellClick("P1", null)}
                   >
-                    P1
+                    
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      sx={{ bgcolor: "#156E2D" ,  width:"100%"  }}
+                      onClick={() => handleCellClick(null, "New")}
+                    >
+                      New 
+                    </Button>
                   </TableCell>
                   <TableCell
                     align="center"
                     sx={{
                       fontSize: "16px",
                       fontWeight: "700",
-                      bgcolor: "#F76561",
                       color: "#fff",
                       cursor: "pointer",
-                      "&:hover": {
-                        bgcolor: "#D65350",
-                      },
+                       height: "calc((38vh - 40px) / 6)",
+                      padding:"5px",
+                      // width:"calc( (100% - 220px)/ 4 )"
+                      width:"15vw",
                     }}
-                    onClick={() => handleCellClick("P2", null)}
+                    // onClick={() => handleCellClick("P2", null)}
                   >
-                    P2
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      sx={{ bgcolor: "#156E2D" ,  width:"100%"  }}
+                      onClick={() => handleCellClick(null, "Opened")}
+                    >
+                      OPENED
+                    </Button>
                   </TableCell>
                   <TableCell
                     align="center"
                     sx={{
                       fontSize: "16px",
                       fontWeight: "700",
-                      bgcolor: "#F2E1A4",
                       color: "#78756E",
+                       height: "calc((38vh - 40px) / 6)",
                       cursor: "pointer",
-                      "&:hover": {
-                        bgcolor: "#E0D295",
-                      },
+                      padding:"0px",
+                      // width:"calc( (100% - 220px)/ 4 )"
+                      width:"15vw",
                     }}
-                    onClick={() => handleCellClick("P3", null)}
+                    // onClick={() => handleCellClick("P3", null)}
                   >
-                    P3
+                      <Button
+                      variant="contained"
+                      color="primary"
+                      sx={{ bgcolor: "#156E2D" ,  width:"100%"  }}
+                      onClick={() => handleCellClick(null, "In-Progress" )}
+                    >
+                      IN PROGRESS
+                    </Button>
                   </TableCell>
                   <TableCell
                     align="center"
                     sx={{
                       fontSize: "16px",
                       fontWeight: "700",
-                      bgcolor: "#11AF22",
                       color: "#fff",
+                       height: "calc((38vh - 40px) / 6)",
                       cursor: "pointer",
-                      "&:hover": {
-                        bgcolor: "#159A1A",
-                      },
+                      padding:"5px",
+                      // width:"calc( (100% - 220px)/ 4 )"
+                      width:"15vw",
                     }}
-                    onClick={() => handleCellClick("P4", null)}
+                    // onClick={() => handleCellClick("P4", null)}
                   >
-                    P4
-                  </TableCell>
-                  <TableCell
-                    align="center"
-                    sx={{
-                      fontSize: "16px",
-                      fontWeight: "700",
-                      bgcolor: "#B2FFC5",
-                      color: "#156E2D",
-                      cursor: "pointer",
-                      "&:hover": {
-                        bgcolor: "#9AEFB0",
-                      },
-                    }}
-                    onClick={() => handleCellClick("P5", null)}
-                  >
-                    P5
+                     <Button
+                      variant="contained"
+                      color="primary"
+                      sx={{ bgcolor: "#156E2D" ,  width:"100%"  }}
+                      onClick={() => handleCellClick(null, "Closed")}
+                    >
+                      CLOSED
+                    </Button>
                   </TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {[
                   {
-                    status: "New",
+                    priority: "P1",
                     values: [
-                      caseSummary.Dark_Red_New,
-                      caseSummary.Red_New,
-                      caseSummary.Amber_New,
-                      caseSummary.Green_New,
-                      caseSummary.Light_Green_New,
+                      caseSummary.darkRedNew,
+                      caseSummary.darkRedOpened,
+                      caseSummary.darkRedInProgress,
+                      caseSummary.darkRedClosed,
                     ],
                   },
                   {
-                    status: "Opened",
+                    priority: "P2",
                     values: [
-                      caseSummary.Dark_Red_Opened,
-                      caseSummary.Red_Opened,
-                      caseSummary.Amber_Opened,
-                      caseSummary.Green_Opened,
-                      caseSummary.Light_Green_Opened,
+                      caseSummary.redNew,
+                      caseSummary.redOpened,
+                      caseSummary.redInProgress,
+                      caseSummary.redClosed,
                     ],
                   },
                   {
-                    status: "In-Progress",
+                    priority: "P3",
                     values: [
-                      caseSummary.Dark_Red_In_Progress,
-                      caseSummary.Red_In_Progress,
-                      caseSummary.Amber_In_Progress,
-                      caseSummary.Green_In_Progress,
-                      caseSummary.Light_Green_In_Progress,
+                      caseSummary.amberNew,
+                      caseSummary.amberOpened,
+                      caseSummary.amberInProgress,
+                      caseSummary.amberClosed,
                     ],
                   },
                   {
-                    status: "Closed",
+                    priority: "P4",
                     values: [
-                      caseSummary.Dark_Red_Closed,
-                      caseSummary.Red_Closed,
-                      caseSummary.Amber_Closed,
-                      caseSummary.Green_Closed,
-                      caseSummary.Light_Green_Closed,
+                      caseSummary.greenNew,
+                      caseSummary.greenOpened,
+                      caseSummary.greenInProgress,
+                      caseSummary.greenClosed,
+                    ],
+                  },
+                  {
+                    priority: "P5",
+                    values: [
+                      caseSummary.lightGreenNew,
+                      caseSummary.lightGreenOpened,
+                      caseSummary.lightGreenInProgress,
+                      caseSummary.lightGreenClosed,
                     ],
                   },
                 ].map((row, rowIndex) => (
                   <TableRow
                     key={rowIndex}
-                    sx={
-                      {
-                        // Adjust for body row height
-                      }
-                    }
+                    sx={{
+                      height: "calc((38vh - 40px) / 6)"
+                    }}
                   >
                     <TableCell
                       sx={{
                         textAlign: "center",
                         cursor: "pointer",
-                        width: "250px",
+                        width: "10vw",
                         backgroundColor: "#FFFFFF",
+                        height: "auto",
+                        padding:"5px",
                       }}
                     >
                       <Button
-                        onClick={() => handleCellClick(null, row.status)}
+                        onClick={() => handleCellClick(row.priority,null)}
                         sx={{
                           fontWeight: "bold",
-                          width: "150px",
+                          width: "100%",
                           textTransform: "none",
                           background:
-                            "linear-gradient(to right, #77D081, #5D9F64)",
+                            colorP[row.priority],
                           color: "#fff",
-                          "&:hover": {
-                            backgroundColor: "#FFFFFF",
-                            border: "1px solid #5D9F29",
-                          },
                         }}
                       >
-                        {row.status}
+                        {row.priority}
                       </Button>
                     </TableCell>
                     {row.values.map((value, colIndex) => {
-                      const priorities = ["P1", "P2", "P3", "P4", "P5"];
+                      const status = ["New","Opened","In-Progress","Closed"];
                       return (
                         <TableCell
                           key={colIndex}
                           align="center"
                           sx={{
-                            fontWeight: "bold",
                             cursor: "pointer",
+                            width:"15vw",
+                            height: "auto", // Allow cell to inherit row height
+                            padding:'5px'
+                          }}
+                          onClick={() =>
+                            handleCellClick(row.priority,status[colIndex])
+                          }
+                        >
+                          <Button sx={{
                             "&:hover": {
                               backgroundColor: "#DEDEDE",
                             },
-                          }}
-                          onClick={() =>
-                            handleCellClick(priorities[colIndex], row.status)
-                          }
-                        >
-                          {value}
+                            fontWeight: "bold",
+                            border:"1px solid #DEDEDE",
+                            width:"100%"
+                          }} >
+                          {value || 0 }
+                          </Button>
                         </TableCell>
                       );
                     })}
@@ -481,16 +521,33 @@ export default function CaseSummary() {
               border: "1px solid #DEDEDE",
               flexGrow: 1,
               borderRadius: "0 10px 10px 0",
-              padding:"5px"
+              padding: "5px",
             }}
           >
-            <ul className="myList" style={{margin:"0" , color:'#3C4043' , marginLeft:'-18px' , marginTop:"-2px"}}>
+            <ul
+              className="myList"
+              style={{
+                margin: "0",
+                color: "#3C4043",
+                marginLeft: "-18px",
+                marginTop: "-2px",
+              }}
+            >
               {[
                 "P1 & P5 are not actionable.",
                 "P2, P3 P4 can be configured.",
                 "The Severity of the Risk moves from P1 High Risk cases to P5 Low risk Cases.",
               ].map((ele, index) => (
-                <li style={{ textAlign: "left" , fontSize:"11px" , margin:"0px" , paddingLeft:'0px' }}>{ele}</li>
+                <li
+                  style={{
+                    textAlign: "left",
+                    fontSize: "11px",
+                    margin: "0px",
+                    paddingLeft: "0px",
+                  }}
+                >
+                  {ele}
+                </li>
               ))}
             </ul>
           </div>

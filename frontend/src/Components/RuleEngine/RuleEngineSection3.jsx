@@ -18,6 +18,8 @@ import infoIcon from "../../Assests/infoIcon.svg";
 import InfoComp from "./InfoComp";
 import axios from "axios";
 
+import { toast } from "react-toastify";
+
 const SmallIconButton = styled(IconButton)({
   width: 22,
   height: 22,
@@ -52,33 +54,6 @@ export default function RuleEngineSection3({
   let [updatedData, setUpdatedData] = useState([]);
   const [editingRows, setEditingRows] = useState({});
   const [openSnackbar, setOpenSnackbar] = useState(false);
-
-  // const fetchData = () => {
-  //   const response = JSON.parse(localStorage.getItem("RuleData"));
-  //   let filteredData;
-  //
-  //   // Apply category-based filtering
-  //   if (toggle_Rule.toggle_Rule === "Custom Rules") {
-  //     filteredData = response.filter((rule) => rule.Identifier === "Custom");
-  //   } else {
-  //     filteredData =
-  //       toggle_Rule.toggle_Rule === "All rules"
-  //         ? response
-  //         : response.filter(
-  //             (rule) => rule.Category === toggle_Rule.toggle_Rule
-  //           );
-  //   }
-  //
-  //   // Now filter the data based on the searchTerm
-  //   if (searchTerm) {
-  //     filteredData = filteredData.filter((rule) => {
-  //       return rule.Name.toLowerCase().includes(searchTerm.toLowerCase());
-  //     });
-  //   }
-  //
-  //   setData(filteredData);
-  // };
-  // window.location.reload();
 
   useEffect(() => {
     // fetchData();
@@ -129,14 +104,6 @@ export default function RuleEngineSection3({
     }
   };
 
-  // const cellStyle = {
-  //   padding: "0.5rem",
-  //   // border: "1px solid #dee2e6", // Original might be something like this
-  //   border: "1px solid #dee2e6", // Keep top/bottom if needed from gridlines
-  //   borderLeft: "none",        // Remove left border
-  //   borderRight: "none",       // Remove right border
-  //   textAlign: "left",
-  // };
 
   const handleToggleChange = (rowData) => {
     // rowData with updated/toggled rowData value
@@ -184,18 +151,22 @@ export default function RuleEngineSection3({
       );
       console.log(deleteRuleData);
       fetchData();
+      toast.success("Rule has been deleted successfully!", {
+                position: "top-right",
+                autoClose: 5000,
+                hideProgressBar: true,
+                closeOnClick: false,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                theme: "light",
+                style: { zIndex: 100000 },
+              });
     } catch (error) {}
   };
 
   const BlockerRuleBodyTemplate = (rowData) => {
-    // Assuming handleToggleChange is defined in the parent component's scope
-    // and passed down or accessible here.
-    // For example:
-    // const handleToggleChange = (data) => {
-    //   console.log("Toggled:", data);
-    //   // Add your logic to update the state based on the toggle
-    // };
-
+ 
     return (
       <Switch
         size="small"
@@ -251,13 +222,6 @@ export default function RuleEngineSection3({
   };
 
   const actionBodyTemplate = (rowData) => (
-    // <WeightageComponent
-    //   // in the future initialActive will be weightage value
-    //   initialWt={rowData.Weightage}
-    //   // initialWt={0}
-    //   ruleObj={rowData}
-    //   onChangeHandler={onChangeHandler}
-    // />
     <Slider
       key={`slider-${rowData.id}-${rowData.weightage}`}
       initialWt={rowData.weightage}
