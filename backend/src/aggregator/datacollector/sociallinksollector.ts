@@ -134,7 +134,7 @@ export class SocialLinksCollector implements DataCollectorInterface {
                 true_caller_zipcode: data?.profiles?.true_caller?.[0]?.zipcode, //key missing in reposne
                 true_caller_timezone: data?.profiles?.true_caller?.[0]?.timezone,
                 spammer: data?.phone_spammer,
-                telegram_status: data?.telegram_status, //key missing in reposne
+                telegram_status: data?.profiles?.telegram?.[0]?.status,
                 associated_emails: data?.phone_associated_emails,
               },
 
