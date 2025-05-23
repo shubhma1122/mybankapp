@@ -4,6 +4,8 @@ import { CaseQueryDto } from '../dto/casequery.dto';
 import { CaseRepositoryInterface } from '../domain/interfaces/case.repository.interface';
 import { CaseEntity } from '../domain/entities/case.entity';
 import { RulesService } from 'src/rules/service/rules.service';
+import { CaseSummaryDto } from '../dto/casesummary.dto';
+import { CaseDetailsDto } from '../dto/casedetails.dto';
 
 @Injectable()
 export class CasesService {
@@ -14,7 +16,7 @@ export class CasesService {
     private readonly ruleService: RulesService,
   ) {}
 
-  async getCases(query: CaseQueryDto): Promise<CaseEntity[]> {
+  async getCases(query: CaseQueryDto): Promise<CaseDto[]> {
     try {
       const { priority, status } = query;
 
@@ -28,18 +30,15 @@ export class CasesService {
         return await this.caseRepository.getPriorityStausCases(query);
       }
     } catch (error) {
-      console.error('Error fetching cases from Db', error);
       throw error;
     }
   }
 
-  async getCaseDetails(caseId: string): Promise<any> {
+  async getCaseDetails(caseId: string): Promise<CaseDetailsDto> {
     try {
       const numericCaseId = Number(caseId);
       const caseDetails = await this.caseRepository.getCaseDetails(numericCaseId);
-      console.log('caseDetails', caseDetails);
       const caseRulesDetails = await this.caseRepository.getCaseRules(numericCaseId);
-      console.log('caseRulesDetails', caseRulesDetails);
 
       const caseRules = await Promise.all(
         caseRulesDetails.map(async cr => {
@@ -50,38 +49,33 @@ export class CasesService {
             name: ruleData?.name ?? null,
             score: cr.score,
             isBlocker: ruleData?.blocker ?? false,
+            description: ruleData?.description,
           };
         }),
       );
 
       return {
-        message: 'Case and associated rules fetched successfully',
-        data: {
-          caseData: caseDetails,
-          caseRules: caseRules,
-        },
+        caseData: caseDetails,
+        caseRules: caseRules,
       };
     } catch (error) {
-      console.error('Error fetching case details from DB', error);
       throw error;
     }
   }
 
-  async getCaseRules(caseId: string): Promise<any> {
-    try {
-      const numericCaseId = Number(caseId);
-      return await this.caseRepository.getCaseRules(numericCaseId);
-    } catch (error) {
-      console.error('Error fetching case details from DB', error);
-      throw error;
-    }
-  }
+  // async getCaseRules(caseId: string): Promise<any> {
+  //   try {
+  //     const numericCaseId = Number(caseId);
+  //     return await this.caseRepository.getCaseRules(numericCaseId);
+  //   } catch (error) {
+  //     console.error('Error fetching case details from DB', error);
+  //     throw error;
+  //   }
+  // }
 
   async createCase(caseData: any): Promise<void> {
     try {
       const { rulesResult, uniqueId, totalScore, overallPercentage } = caseData;
-
-      console.log(caseData);
 
       let risk_category = '';
       if (overallPercentage > 90 && overallPercentage <= 90) {
@@ -95,7 +89,6 @@ export class CasesService {
       } else {
         risk_category = 'P5';
       }
-      console.log('riskCategory', risk_category);
       let caseId = await this.caseRepository.createCase(uniqueId, totalScore, risk_category);
 
       const rulesWithCaseId = rulesResult.map(ruleObj => ({
@@ -105,8 +98,16 @@ export class CasesService {
       }));
       await this.caseRepository.createCaseRules(rulesWithCaseId);
     } catch (error) {
-      console.error('Error creating case in DB', error);
       throw error;
+    }
+  }
+
+  async getCaseSummaryInfo(): Promise<CaseSummaryDto | null> {
+    try {
+      let caseSummInfo = this.caseRepository.getCaseSummaryInfo();
+      return caseSummInfo;
+    } catch (error) {
+      return null;
     }
   }
 }

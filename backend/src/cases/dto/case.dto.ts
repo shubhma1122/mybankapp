@@ -1,13 +1,15 @@
 export interface CaseDto {
   id: number | null;
   assignee: string | null;
-  risk_category: string | null;
+  riskCategory: string | null;
   leadId: string | null;
-  LastAction: string | null;
+  lastAction: string | null;
+  overAllScore: number | null;
   status: string | null;
-  created_at: string | null;
-  updated_at: string | null;
-  CaseNote: string | null;
-  end_time: string | null;
-  closed_time: string | null;
+  createdAt: string | null;
+  createdTime: string | null;
+  updatedAt: string | null;
+  caseNote: string | null;
+  endTime: string | null;
+  closedTime: string | null;
 }

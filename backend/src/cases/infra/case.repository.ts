@@ -1,7 +1,9 @@
 import { DrizzleService } from 'src/db/drizzle.service';
 import { and, eq, inArray } from 'drizzle-orm';
-import { allRules, caseRules, caseTable } from 'src/db/schema';
-import { CaseEntity, CreateCase } from '../domain/entities/case.entity';
+import { allRules, caseRules, caseSummaryInfo, caseTable } from 'src/db/schema';
+import { CaseEntity, CreateCaseEntity } from '../domain/entities/case.entity';
+import { CaseRulesEntity } from '../domain/entities/caserules.entity';
+import { GetCaseSummaryInfoEntity } from '../domain/entities/casesummary.entity';
 import { Injectable } from '@nestjs/common';
 import { CaseQueryDto } from '../dto/casequery.dto';
 import { CaseRepositoryInterface } from '../domain/interfaces/case.repository.interface';
@@ -16,7 +18,6 @@ export class CaseRepository implements CaseRepositoryInterface {
 
       return casesList;
     } catch (error) {
-      console.error('Error fetching cases from DB:', error);
       throw error;
     }
   }
@@ -32,7 +33,6 @@ export class CaseRepository implements CaseRepositoryInterface {
 
       return casesList;
     } catch (error) {
-      console.error('Error fetching priority cases from DB:', error);
       throw error;
     }
   }
@@ -48,7 +48,6 @@ export class CaseRepository implements CaseRepositoryInterface {
 
       return casesList;
     } catch (error) {
-      console.error('Error fetching status cases from DB:', error);
       throw error;
     }
   }
@@ -64,7 +63,6 @@ export class CaseRepository implements CaseRepositoryInterface {
 
       return casesList;
     } catch (error) {
-      console.error('Error fetching priority and status cases from DB:', error);
       throw error;
     }
   }
@@ -79,12 +77,11 @@ export class CaseRepository implements CaseRepositoryInterface {
 
       return caseDetails[0];
     } catch (error) {
-      console.error('Error fetching case details from DB:', error);
       throw error;
     }
   }
 
-  async getCaseRules(caseId: number): Promise<any[]> {
+  async getCaseRules(caseId: number): Promise<CaseRulesEntity[]> {
     try {
       const caseRulesDetails = await this.drizzleService.db
         .select()
@@ -92,7 +89,6 @@ export class CaseRepository implements CaseRepositoryInterface {
         .where(eq(caseRules.caseId, caseId));
       return caseRulesDetails;
     } catch (error) {
-      console.error('Error fetching case rules from DB:', error);
       throw error;
     }
   }
@@ -103,7 +99,7 @@ export class CaseRepository implements CaseRepositoryInterface {
     risk_category: any,
   ): Promise<number | undefined> {
     try {
-      const caseData: CreateCase = {
+      const caseData: CreateCaseEntity = {
         assignee: null,
         riskCategory: risk_category,
         leadId: uniqueId,
@@ -124,7 +120,7 @@ export class CaseRepository implements CaseRepositoryInterface {
         .returning({ id: caseTable.id });
       return caseId[0].id;
     } catch (error) {
-      console.log('error', error);
+      throw error;
     }
   }
 
@@ -132,7 +128,16 @@ export class CaseRepository implements CaseRepositoryInterface {
     try {
       await this.drizzleService.db.insert(caseRules).values(caseRulesDetails);
     } catch (error) {
-      console.log('error', error);
+      throw error;
+    }
+  }
+
+  async getCaseSummaryInfo(): Promise<GetCaseSummaryInfoEntity | null> {
+    try {
+      return (await this.drizzleService.db.select().from(caseSummaryInfo))[0];
+      // return summaryInfo;
+    } catch (error) {
+      return null;
     }
   }
 }
