@@ -1,6 +1,6 @@
 import { CaseQueryDto } from 'src/cases/dto/casequery.dto';
 import { CaseEntity, CreateCaseEntity } from '../entities/case.entity';
-import { GetCaseSummaryInfoEntity, updateCaseSummaryEntity } from '../entities/casesummary.entity';
+import { GetCaseSummaryInfoEntity, UpdateCaseSummaryEntity } from '../entities/casesummary.entity';
 import { UpdateCaseStatusActionDto } from 'src/cases/dto/updatestatusaction.dto';
 import { CaseRulesEntity, CreateCaseRulesEntity } from '../entities/caserules.entity';
 
@@ -19,5 +19,5 @@ export interface CaseRepositoryInterface {
   createCaseRules(caseRules: CreateCaseRulesEntity): Promise<void>;
   getCaseSummaryInfo(): Promise<GetCaseSummaryInfoEntity>;
   updateCase(id: number, data: CreateCaseEntity): Promise<CaseEntity>;
-  updateCaseSummary(id: number, data: updateCaseSummaryEntity): Promise<void>;
+  updateCaseSummary(id: number, data: UpdateCaseSummaryEntity): Promise<void>;
 }
