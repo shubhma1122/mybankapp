@@ -6,10 +6,10 @@ export interface CaseDetailsDto {
 }
 
 interface CaseRules {
-  category: string;
-  isCustom: boolean;
-  name: string;
-  score: number;
-  isBlocker: boolean;
-  description: string;
+  category?: string | null;
+  isCustom?: boolean | null;
+  name?: string | null;
+  score?: number | null;
+  isBlocker?: boolean | null;
+  description?: string | null;
 }

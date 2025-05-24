@@ -129,10 +129,10 @@ export const caseSummaryInfo = pgTable('case_summary_info', {
   greenInProgress: integer('greeninprogress').default(0).notNull(),
   greenClosed: integer('greenclosed').default(0).notNull(),
 
-  lightGreenNew: integer('lightgreennew').default(0).notNull(),
-  lightGreenOpened: integer('lightgreenopened').default(0).notNull(),
-  lightGreenInProgress: integer('lightgreeninprogress').default(0).notNull(),
-  lightGreenClosed: integer('lightgreenclosed').default(0).notNull(),
+  darkGreenNew: integer('darkgreennew').default(0).notNull(),
+  darkGreenOpened: integer('darkgreenopened').default(0).notNull(),
+  darkGreenInProgress: integer('darkgreeninprogress').default(0).notNull(),
+  darkGreenClosed: integer('darkgreenclosed').default(0).notNull(),
 
   totalNewCase: integer('totalnewcase').default(0).notNull(),
   totalOpenedCase: integer('totalopenedcase').default(0).notNull(),
