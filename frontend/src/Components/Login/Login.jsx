@@ -70,13 +70,24 @@ const Login = () => {
       });
       const resData = await res.json();
 
-      if (res.status === 201 && resData.message === "login done") {
-        navigate("/ruleEngine");
-      }
+      const data={role:"user"};
+
 
       if(!res.ok)
       {
         throw new Error(resData.message);
+      }
+
+      let roleSavedInLC=localStorage.getItem("role");
+      if(roleSavedInLC)
+      {
+        localStorage.removeItem("role");
+      }
+
+      localStorage.setItem("role",data.role)
+
+      if (res.status === 201 && resData.message === "login done") {
+        navigate("/ruleEngine");
       }
 
 

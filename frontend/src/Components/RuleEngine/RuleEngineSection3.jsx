@@ -44,9 +44,10 @@ export default function RuleEngineSection3({
   setOpenDialog,
   openDialog,
   setData,
-  selectedTab="All Rules",
+  selectedTab = "All Rules",
   setRuleSelectedForEditting,
-  fetchData
+  fetchData,
+  role,
 }) {
   // console.log(toggle_Rule)
   // const [data, setData] = useState([]);
@@ -104,7 +105,6 @@ export default function RuleEngineSection3({
     }
   };
 
-
   const handleToggleChange = (rowData) => {
     // rowData with updated/toggled rowData value
     const updatedRowData = {
@@ -152,21 +152,20 @@ export default function RuleEngineSection3({
       console.log(deleteRuleData);
       fetchData();
       toast.success("Rule has been deleted successfully!", {
-                position: "top-right",
-                autoClose: 5000,
-                hideProgressBar: true,
-                closeOnClick: false,
-                pauseOnHover: true,
-                draggable: true,
-                progress: undefined,
-                theme: "light",
-                style: { zIndex: 100000 },
-              });
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: true,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+        style: { zIndex: 100000 },
+      });
     } catch (error) {}
   };
 
   const BlockerRuleBodyTemplate = (rowData) => {
- 
     return (
       <Switch
         size="small"
@@ -195,22 +194,26 @@ export default function RuleEngineSection3({
   const EditDeleteBodyTemplate = (rowData) => {
     return (
       <div style={{ display: "flex", gap: 5 }}>
-        <SmallIconButton
-          aria-label="delete"
-          onClick={() => deleteRule(rowData.id)}
-        >
-          <img src={deleteIcon} alt="Delete" />
-        </SmallIconButton>
+        {role === "Admin" ? 
+        (<>
+            <SmallIconButton
+              aria-label="delete"
+              onClick={() => deleteRule(rowData.id)}
+            >
+              <img src={deleteIcon} alt="Delete" />
+            </SmallIconButton>
 
-        <SmallIconButton
-          aria-label="edit"
-          onClick={() => {
-            setOpenDialog(true);
-            setRuleSelectedForEditting(() => rowData);
-          }}
-        >
-          <img src={editIcon} alt="Edit" />
-        </SmallIconButton>
+            <SmallIconButton
+              aria-label="edit"
+              onClick={() => {
+                setOpenDialog(true);
+                setRuleSelectedForEditting(() => rowData);
+              }}
+            >
+              <img src={editIcon} alt="Edit" />
+            </SmallIconButton>
+          </>) : (<p style={{width:"100%" , textAlign:"center"}}> - </p>)
+        }
       </div>
     );
   };
@@ -360,7 +363,6 @@ export default function RuleEngineSection3({
             border: "0px",
             height: "50vh",
           }}
-          // Add these properties
           rowClassName={() => "compressed-row"}
           className="compressed-table"
         >

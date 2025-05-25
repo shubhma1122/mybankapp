@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
+import DataTableLoader from "../CaseDetailsLoader";
 
 import { toast } from "react-toastify";
 import {
@@ -35,6 +36,7 @@ import InfoComp from "../RuleEngine/InfoComp";
 import infoIcon from "../../Assests/infoIcon.svg";
 import greenCorrectMark from "../../Assests/greenCorrectMark.svg";
 import blackExclamation from "../../Assests/blackExclamation.svg";
+import whiteExclamation from "../../Assests/whiteExclamation.svg";
 import TabsComponent from "../TabsComponent";
 const Countdown = ({ endTime, status }) => {
   const [timeRemaining, setTimeRemaining] = useState("");
@@ -116,6 +118,51 @@ const CustomFreezeToast = ({ closeToast }) => (
     </div>
   </div>
 );
+const CustomFreezeToastFailed = ({ closeToast }) => (
+  <div
+    style={{
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "#CD5C5C",
+      color: "white",
+      padding: "10px",
+      borderRadius: "4px",
+      height: "100%",
+      width: "100%",
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        margin: "0px",
+        justifyContent: "center",
+        alignItems: "center",
+        gap: "10px",
+      }}
+    >
+      {" "}
+      <p style={{ margin: "0px", textWeight: "bold" }}>
+        Failed to Freeze Case
+      </p>{" "}
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        style={{ height: "32px", width: "32px" }}
+        fill="none"
+        viewBox="0 0 24 24"
+        strokeWidth={1.5}
+        stroke="currentColor"
+        className="size-2"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
+        />
+      </svg>
+    </div>
+  </div>
+);
 
 // Pass Toast JSX
 const CustomPassToast = ({ closeToast }) => (
@@ -148,6 +195,52 @@ const CustomPassToast = ({ closeToast }) => (
   </div>
 );
 
+const CustomPassToastFailed = ({ closeToast }) => (
+  <div
+    style={{
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "#CD5C5C",
+      color: "white",
+      padding: "10px",
+      borderRadius: "4px",
+      height: "100%",
+      width: "100%",
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        margin: "0px",
+        justifyContent: "center",
+        alignItems: "center",
+        gap: "10px",
+      }}
+    >
+      {" "}
+      <p style={{ margin: "0px", textWeight: "bold" }}>
+        Failed to Pass Case
+      </p>{" "}
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        style={{ height: "32px", width: "32px" }}
+        fill="none"
+        viewBox="0 0 24 24"
+        strokeWidth={1.5}
+        stroke="currentColor"
+        className="size-2"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
+        />
+      </svg>
+    </div>
+  </div>
+);
+
 // Hold Toast JSZ
 const CustomHoldToast = ({ closeToast }) => (
   <div
@@ -155,7 +248,7 @@ const CustomHoldToast = ({ closeToast }) => (
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: "#CBCACA",
+      backgroundColor: "transparent",
       color: "black",
       padding: "10px",
       borderRadius: "4px",
@@ -173,18 +266,129 @@ const CustomHoldToast = ({ closeToast }) => (
       }}
     >
       {" "}
-      <p style={{ margin: "0px" }}>Case is on hold</p>{" "}
+      <p style={{ margin: "0px" }}>Case is Kept on HOLD</p>{" "}
       <img style={{ margin: "0px" }} src={blackExclamation} />{" "}
     </div>
   </div>
 );
 
+const CustomHoldToastFailed = ({ closeToast }) => (
+  <div
+    style={{
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "#CD5C5C",
+      color: "white",
+      padding: "10px",
+      borderRadius: "4px",
+      height: "100%",
+      width: "100%",
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        margin: "0px",
+        justifyContent: "center",
+        alignItems: "center",
+        gap: "10px",
+      }}
+    >
+      {" "}
+      <p style={{ margin: "0px", textWeight: "bold" }}>
+        Failed to Keep the case on HOLD
+      </p>{" "}
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        style={{ height: "32px", width: "32px" }}
+        fill="none"
+        viewBox="0 0 24 24"
+        strokeWidth={1.5}
+        stroke="currentColor"
+        className="size-2"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
+        />
+      </svg>
+    </div>
+  </div>
+);
+
+const TabsToggleRules_JSONRules = ({ setTab, tab , setIsDataTableLoading , setSelectedCategory}) => {
+  
+   const handleTabChange = (newTab) => {
+    setSelectedCategory("All Rules")
+    if (newTab === "JSON RULES" && tab !== "JSON RULES") {
+      setIsDataTableLoading(true);
+    }
+    setTab(newTab);
+  };
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        width: "381px",
+        height: "41px",
+        padding: "2px",
+        alignItems: "center",
+        borderRadius: "8px",
+        background: "rgba(118, 118, 128, 0.12)",
+      }}
+    >
+      <Button
+        onClick={() => handleTabChange("RULES")}
+        sx={{
+          display: "flex",
+          height: "37px",
+          padding: "4px",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "center",
+          color: "black",
+          backgroundColor: tab === "RULES" ? "white" : "transparent",
+          borderRadius: "6px",
+          flex: 1,
+          textTransform: "none",
+          fontSize: "15px",
+          fontWeight: "bold",
+        }}
+      >
+        RULES
+      </Button>
+      <Button
+        onClick={() => handleTabChange("JSON RULES")}
+        sx={{
+          display: "flex",
+          height: "37px",
+          padding: "4px",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "center",
+          color: "black",
+          backgroundColor: tab === "JSON RULES" ? "white" : "transparent",
+          borderRadius: "6px",
+          flex: 1,
+          textTransform: "none",
+          fontSize: "15px",
+          fontWeight: "bold",
+        }}
+      >
+        JSON RULES
+      </Button>
+    </Box>
+  );
+};
+
 export default function CaseManagerDetails() {
   const { caseNo } = useParams();
+  const [tab, setTab] = useState("RULES");
   const [caseData, setCaseData] = useState(null);
   const [caseRules, setCaseRules] = useState([]);
   const [filteredRules, setFilteredRules] = useState([]);
-  const [selectedTab, setSelectedTab] = useState("All Rules");
   const [activeTab, setActiveTab] = useState(0);
   const [selectedType, setSelectedType] = useState("");
   const [comments, setComments] = useState("");
@@ -196,38 +400,18 @@ export default function CaseManagerDetails() {
   const containerRef = useRef(null);
   const [height, setHeight] = useState(0);
   const [categories, setCategories] = useState([]);
+  const [JSONRulesCategories,setJSONRulesCategories]=useState([])
   // for selected Category
   const [selectedCategory, setSelectedCategory] = useState("All Rules");
   // Ref to tabs parent component
   const tabsParentComponent = useRef(null);
+  const [jsonRules, setJsonRules] = useState(null);
+  const [isDataTableLoading, setIsDataTableLoading] = useState(false);
 
   const navigate = useNavigate();
 
   const handleTabChange = (event, newValue) => {
     setActiveTab(newValue);
-  };
-  // console.log(`line 206`);
-  const tabCategories = {
-    "All Rules": null,
-    "Email Rules": "Email rules",
-    "IP Rules": "IP rules",
-    "Mobile Rules": "Mobile rules",
-    "Bot Rules": "Bot rules",
-    "Dark Web Rules": "Dark Web Rules",
-    "Custom Rules": "Custom rules",
-  };
-
-  const formatDateToLocal = (dateString) => {
-    if (dateString === null) return "-";
-    const date = new Date(dateString);
-    return date.toLocaleString(undefined, {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false, // Use 24-hour format; set to `true` for 12-hour format
-    });
   };
 
   const fetchData = async () => {
@@ -235,12 +419,10 @@ export default function CaseManagerDetails() {
       const response = await fetch(
         `${process.env.REACT_APP_BASE_URL}/api/v1/case/${caseNo}`,
         {
-          method: "GET", // or 'POST', 'PUT', etc., depending on your API
-          credentials: "include", // Include cookies and other credentials
+          method: "GET",
+          credentials: "include",
           headers: {
             "Content-Type": "application/json",
-            // Add other headers here if needed, e.g.:
-            // 'Authorization': `Bearer ${yourToken}`
           },
         }
       );
@@ -255,9 +437,91 @@ export default function CaseManagerDetails() {
       let allCategories = Array.from(
         new Set(data.caseRules.map((ele) => ele.category.trim().split(" ")[0]))
       );
-      // // console.log(`allCategories --------->`, allCategories);
+
       setFilteredRules(data.caseRules);
       setCategories(["All Rules", "Blocker", ...allCategories]);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  };
+
+  const fetchJSONRulesData = async () => {
+    try {
+      const response = await fetch(
+        `${process.env.REACT_APP_BASE_URL}/dummy-for-testing/data`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      let data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message);
+      }
+
+      data = data.map((elem) => {
+        for (const key in elem.data) {
+          if (
+            typeof elem.data[`${key}`] === "object" &&
+            elem.data[`${key}`] !== null &&
+            !Array.isArray(elem.data[`${key}`]) &&
+            Object.prototype.toString.call(elem.data[`${key}`]) ===
+              "[object Object]"
+          ) {
+            elem.subCategory = true;
+          } else {
+            elem.subCategory = false;
+          }
+          break;
+        }
+        return elem;
+      });
+
+      const categories=data.map((ele)=>ele.category);
+      setJSONRulesCategories(["All Rules",...categories]);
+
+      //       category - categry
+      // identiiftier - subCategiry , blank
+      // name - dataoit name
+      // score - value - number
+
+      data = data.reduce((acc, elem) => {
+        let category = elem.category;
+        let subCategory = elem.subCategory;
+        let rows = [];
+        if (subCategory) {
+          for (const parentKey in elem.data) {
+            for (const childKey in elem.data[parentKey]) {
+              rows.push({
+                category: category,
+                subCategory: parentKey,
+                name: childKey,
+                value: elem.data[`${parentKey}`][`${childKey}`],
+              });
+            }
+          }
+        } else {
+          for (const parentKey in elem.data) {
+            rows.push({
+              category: category,
+              subCategory: "-",
+              name: parentKey,
+              value: elem.data[`${parentKey}`],
+            });
+          }
+        }
+
+        return [...acc, ...rows];
+      }, []);
+
+      console.log(`dataaaaaaaaaaaaaaaaaaaaaaaaaa`, data);
+
+      
+      setJsonRules(data);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
@@ -278,9 +542,21 @@ export default function CaseManagerDetails() {
     // console.log(`useEffect 656`);
     if (caseNo) {
       fetchData();
+      fetchJSONRulesData();
       // CaseStatusOpen();
     }
   }, [caseNo]);
+
+useEffect(() => {
+  if (tab === "JSON RULES" && isDataTableLoading) {
+    const timer = setTimeout(() => {
+      setIsDataTableLoading(false);
+    }, 2000);
+    
+    return () => clearTimeout(timer);
+  }
+}, [tab, jsonRules, isDataTableLoading]);
+
 
   const openDialog = (action, message) => {
     setConfirmAction(() => action);
@@ -319,7 +595,31 @@ export default function CaseManagerDetails() {
       }
 
       const data = await response.json();
+
+      toast(CustomHoldToast, {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: true,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+        style: { background: "#CFDFD3", color: "black" },
+      });
     } catch (error) {
+      toast(CustomHoldToastFailed, {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: true,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+        style: { background: "#CD5C5C", color: "black" },
+      });
+
       console.error("Error calling the API:", error);
     }
   };
@@ -328,12 +628,18 @@ export default function CaseManagerDetails() {
   const handleFreezeClick = async () => {
     try {
       const response = await fetch(
-        `${process.env.REACT_APP_BASE_URL}/api/caseOnFrezze/${caseNo}`,
+        `${process.env.REACT_APP_BASE_URL}/api/v1/case/${caseNo}/setactionandstatus`,
         {
-          method: "GET",
+          method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
+          body: JSON.stringify({
+            currentStatus: caseData.status,
+            updateStatus: "Closed",
+            updateAction: "Freeze",
+            riskCategory: caseData.riskCategory,
+          }),
         }
       );
 
@@ -356,48 +662,62 @@ export default function CaseManagerDetails() {
         style: { background: "#F6D9D9", color: "#C60000" },
       });
     } catch (error) {
+      toast(CustomFreezeToastFailed, {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: true,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light", // Change from "colored" to "light"
+
+        style: { background: "#CD5C5C", color: "#C60000", fontWeight: "bold" },
+      });
       console.error("Error freezing case:", error);
     }
   };
 
   const tableData = useMemo(() => {
-    // console.log(`searchTerm--->`, searchTerm);
-    // console.log(`selectedCategory-->`, selectedCategory);
-    if (searchTerm === "") {
-      // console.log(`11111111`)
-      if (selectedCategory === "All Rules") {
-        // console.log(`222222222222`)
-        return caseRules;
-      } else if (selectedCategory === "Blocker") {
-        // console.log(`33333333333333`)
-        return caseRules.filter((elem) => elem.isBlocker);
+    if (tab === "RULES") {
+      if (searchTerm === "") {
+        // console.log(`11111111`)
+        if (selectedCategory === "All Rules") {
+          // console.log(`222222222222`)
+          return caseRules;
+        } else if (selectedCategory === "Blocker") {
+          // console.log(`33333333333333`)
+          return caseRules.filter((elem) => elem.isBlocker);
+        } else {
+          return caseRules.filter(
+            (elem) => elem.category.trim().split(" ")[0] === selectedCategory
+          );
+        }
       } else {
-        return caseRules.filter(
-          (elem) => elem.category.trim().split(" ")[0] === selectedCategory
-        );
+        if (selectedCategory === "All Rules") {
+          return caseRules.filter((elem) =>
+            elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+          );
+        } else if (selectedCategory === "Blocker") {
+          return caseRules
+            .filter((elem) => elem.isBlocker)
+            .filter((elem) =>
+              elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+            );
+        } else {
+          return caseRules
+            .filter(
+              (elem) => elem.category.trim().split(" ")[0] === selectedCategory
+            )
+            .filter((elem) =>
+              elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+            );
+        }
       }
     } else {
-      if (selectedCategory === "All Rules") {
-        return caseRules.filter((elem) =>
-          elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
-        );
-      } else if (selectedCategory === "Blocker") {
-        return caseRules
-          .filter((elem) => elem.isBlocker)
-          .filter((elem) =>
-            elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
-          );
-      } else {
-        return caseRules
-          .filter(
-            (elem) => elem.category.trim().split(" ")[0] === selectedCategory
-          )
-          .filter((elem) =>
-            elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
-          );
-      }
+      return jsonRules;
     }
-  }, [searchTerm, selectedCategory, caseRules]);
+  }, [searchTerm, selectedCategory, caseRules , tab]);
 
   // EXECUTED ON PASS CLICK
   const handlePassClick = async () => {
@@ -428,6 +748,17 @@ export default function CaseManagerDetails() {
         style: { background: "#CFDFD3", color: "black" },
       });
     } catch (error) {
+      toast(CustomPassToastFailed, {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: true,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light", // Change from "colored" to "light"
+        style: { background: "#CD5C5C", color: "#C60000", fontWeight: "bold" },
+      });
       console.error("Error updating case status:", error);
     }
   };
@@ -436,571 +767,6 @@ export default function CaseManagerDetails() {
 
   const riskStyle = getRiskCategoryStyle(caseData.risk_category);
 
-  const renderLeftPanel = () => (
-    <Paper elevation={0} sx={{ p: 2, height: "100%" }}>
-      <Grid container spacing={2}>
-        <Grid container spacing={2}>
-          {[
-            {
-              label: "Risk Category",
-              value: (
-                <Chip
-                  label={getRiskCategoryStyle(caseData.risk_category).label}
-                  sx={{
-                    borderRadius: "5px",
-                    padding: "5px 10px",
-                    backgroundColor: getRiskCategoryStyle(
-                      caseData.risk_category
-                    ).backgroundColor,
-                    color: getRiskCategoryStyle(caseData.risk_category).color,
-                    mt: 1,
-                  }}
-                />
-              ),
-            },
-            { label: "Case No.", value: caseData.id },
-            {
-              label: "Status",
-              value: (
-                <Typography
-                  sx={{
-                    fontWeight: "bold",
-                    color:
-                      caseData.status === "New" || caseData.status === "Opened"
-                        ? "green"
-                        : caseData.status === "In-Progress"
-                        ? "goldenrod"
-                        : caseData.status === "Closed"
-                        ? "red"
-                        : "inherit", // Default color if status is not matched
-                  }}
-                >
-                  {caseData.status || "N/A"}
-                </Typography>
-              ),
-            },
-            {
-              label: "Action",
-              value: caseData.action ? caseData.action : "-",
-            },
-            {
-              label: "Assignee",
-              value: <Typography>{caseData.assignee || "N/A"}</Typography>,
-            },
-            {
-              label: "Start Date",
-              value: new Date(caseData.created_at).toLocaleDateString(),
-            },
-            {
-              label: "Due Date",
-              value: caseData.endTime
-                ? new Date(caseData.endTime).toLocaleDateString()
-                : "-",
-            },
-            {
-              label: "Case Closed Time",
-              value: caseData.closedTime
-                ? formatDateToLocal(caseData.closedTime)
-                : "-",
-            },
-            {
-              label: "Estimated Time",
-              // <Countdown endTime={rowData.endTime} status={rowData.status} />
-              value: (
-                <>
-                  <Countdown
-                    endTime={caseData.endTime}
-                    status={caseData.status}
-                  />
-                </>
-              ), // Call the function directly
-            },
-            { label: "Case ID.", value: caseData.unique_Id },
-          ].map((item, index) => (
-            <Grid item xs={12} key={index}>
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  mb: item.mb || -1,
-                  color: "#666666",
-                }}
-              >
-                <Typography
-                  variant="subtitle2"
-                  sx={{
-                    fontWeight: "bold",
-                    color: "#666666",
-                    fontSize: "16px",
-                  }}
-                >
-                  {item.label}
-                </Typography>
-                <Typography>
-                  <Box
-                    sx={{
-                      width: "150px",
-                      alignItems: "left",
-                    }}
-                  >
-                    {item.value}
-                  </Box>
-                </Typography>
-              </Box>
-            </Grid>
-          ))}
-        </Grid>
-
-        <Grid item xs={12} sx={{ mt: 2 }}>
-          <FormControl fullWidth>
-            <InputLabel>Select Type</InputLabel>
-            <Select
-              value={selectedType}
-              onChange={(e) => setSelectedType(e.target.value)}
-              sx={{ bgcolor: "#fff" }}
-            >
-              <MenuItem value="">Select Type</MenuItem>
-              <MenuItem value="type1">Standard Reason</MenuItem>
-            </Select>
-          </FormControl>
-        </Grid>
-        <Grid item xs={12}>
-          <TextField
-            fullWidth
-            multiline
-            rows={2}
-            placeholder="Enter comments/reason"
-            required
-            value={comments}
-            onChange={(e) => setComments(e.target.value)}
-            sx={{ bgcolor: "#fff" }}
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <Button
-            fullWidth
-            variant="contained"
-            color="error"
-            onClick={() =>
-              openDialog(handleFreezeClick, {
-                label: "Confirm Hold!",
-                vaue: "You can come back to this case and freeze / pass it.",
-              })
-            }
-            sx={{ mb: 1 }}
-            disabled={caseData.status === "Closed"}
-          >
-            Freeze
-          </Button>
-          <Button
-            fullWidth
-            variant="contained"
-            color="success"
-            onClick={() =>
-              openDialog(handleNoActionClick, {
-                label: "Confirm Hold!",
-                vaue: "You can come back to this case and freeze / pass it.",
-              })
-            }
-            sx={{ mb: 1 }}
-            disabled={caseData.status === "Closed"}
-          >
-            No Action
-          </Button>
-          <Button
-            fullWidth
-            variant="outlined"
-            onClick={() =>
-              openDialog(
-                CaseOnHold,
-                "By this action, the case will be on hold, and mandatory actions can be performed later."
-              )
-            }
-            disabled={caseData.status === "Closed"}
-          >
-            Hold
-          </Button>
-        </Grid>
-
-        {/* Confirmation Dialog */}
-        <Dialog open={dialogOpen} onClose={closeDialog}>
-          <DialogTitle>Confirm Action</DialogTitle>
-          <DialogContent>
-            <DialogContentText>{dialogMessage}</DialogContentText>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={closeDialog} color="primary">
-              Cancel
-            </Button>
-            <Button onClick={handleConfirm} color="secondary">
-              Confirm
-            </Button>
-          </DialogActions>
-        </Dialog>
-      </Grid>
-    </Paper>
-  );
-
-  const renderCaseDetails = () => (
-    <Box
-      sx={{
-        width: "100%",
-        border: "1px solid #DADADA",
-        borderRadius: "10px",
-        height: "650px",
-      }}
-    >
-      <Tabs
-        value={selectedTab}
-        onChange={(e, newValue) => setSelectedTab(newValue)}
-        sx={{
-          "& .MuiTab-root": {
-            color: "#666",
-            "&.Mui-selected": {
-              color: "#156C2D",
-              borderBottom: "2px solid #156C2D",
-            },
-          },
-        }}
-      >
-        {Object.keys(tabCategories).map((tab) => (
-          <Tab key={tab} label={tab} value={tab} />
-        ))}
-      </Tabs>
-      <Box sx={{ mt: 2, bgcolor: "#F5F5F5", borderRadius: "8px", p: 2 }}>
-        <DataTable
-          value={filteredRules}
-          scrollable
-          scrollHeight="550px"
-          className="custom-datatable"
-        >
-          <Column field="category" header="Category" />
-          <Column field="identifier" header="Identifier" />
-          <Column field="name" header="Name" />
-          <Column field="custom_max_score" header="Max Score" />
-          <Column field="custom_score" header="Score" />
-        </DataTable>
-      </Box>
-    </Box>
-  );
-
-  const renderPersonalDetails = () => (
-    <Box
-      sx={{
-        p: 3,
-        border: "1px solid #DEDEDE",
-        borderRadius: "10px",
-        height: "650px",
-      }}
-    >
-      <Typography
-        variant="h6"
-        sx={{
-          mb: 5,
-          fontWeight: "bold",
-          color: "#000000",
-          textAlign: "left",
-        }}
-      >
-        User Details
-      </Typography>
-      <Grid
-        container
-        spacing={3}
-        sx={{
-          border: "1px solid #d2d2d2",
-          borderRadius: "10px",
-          backgroundColor: "#f2f2f2",
-          marginLeft: "-12px",
-        }}
-      >
-        {/* First Box - CONTACT DETAILS */}
-        <Grid item xs={6}>
-          <Paper elevation={0} sx={{ p: 3, backgroundColor: "#f2f2f2" }}>
-            <Typography
-              variant="subtitle1"
-              sx={{
-                mb: 3,
-                color: "#000",
-                fontWeight: "bold",
-                textAlign: "left",
-              }}
-            >
-              CONTACT DETAILS
-            </Typography>
-            <Grid container spacing={2}>
-              <Grid item xs={6}>
-                <Typography
-                  variant="subtitle2"
-                  sx={{
-                    fontWeight: "bold",
-                    color: "#666666",
-                    textAlign: "left",
-                  }}
-                >
-                  Full Name
-                </Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography
-                  sx={{
-                    textAlign: "left",
-                    color: "#666666",
-                  }}
-                >
-                  {caseData.user_name || "N/A"}
-                </Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography
-                  variant="subtitle2"
-                  sx={{
-                    fontWeight: "bold",
-                    color: "#666666",
-                    textAlign: "left",
-                  }}
-                >
-                  E-Mail
-                </Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography
-                  sx={{
-                    textAlign: "left",
-                    color: "#666666",
-                  }}
-                >
-                  {caseData.email || "N/A"}
-                </Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography
-                  variant="subtitle2"
-                  sx={{
-                    fontWeight: "bold",
-                    color: "#666666",
-                    textAlign: "left",
-                  }}
-                >
-                  Primary Phone No
-                </Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography
-                  sx={{
-                    textAlign: "left",
-                    color: "#666666",
-                  }}
-                >
-                  {caseData.countryCode + " " + caseData.unique_Id || "N/A"}
-                </Typography>
-              </Grid>
-            </Grid>
-          </Paper>
-        </Grid>
-
-        {/* Second Box - PERSONAL DATA */}
-        <Grid item xs={6}>
-          <Paper elevation={0} sx={{ p: 3, backgroundColor: "#f2f2f2" }}>
-            <Typography
-              variant="subtitle1"
-              sx={{
-                mb: 3,
-                color: "#000",
-                fontWeight: "bold",
-                textAlign: "left",
-              }}
-            >
-              PERSONAL DATA
-            </Typography>
-            <Grid container spacing={2}>
-              <Grid item xs={6}>
-                <Typography
-                  variant="subtitle2"
-                  sx={{
-                    fontWeight: "bold",
-                    color: "#666666",
-                    textAlign: "left",
-                  }}
-                >
-                  Father's Name
-                </Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography
-                  sx={{
-                    textAlign: "left",
-                    color: "#666666",
-                  }}
-                >
-                  {caseData.fatherName || "N/A"}
-                </Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography
-                  variant="subtitle2"
-                  sx={{
-                    fontWeight: "bold",
-                    color: "#666666",
-                    textAlign: "left",
-                  }}
-                >
-                  Mother's Name
-                </Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography
-                  sx={{
-                    textAlign: "left",
-                    color: "#666666",
-                  }}
-                >
-                  {caseData.motherName || "N/A"}
-                </Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography
-                  variant="subtitle2"
-                  sx={{
-                    fontWeight: "bold",
-                    color: "#666666",
-                    textAlign: "left",
-                  }}
-                >
-                  DOB
-                </Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography
-                  sx={{
-                    textAlign: "left",
-                    color: "#666666",
-                  }}
-                >
-                  {new Date(caseData.dob).toLocaleDateString() || "N/A"}
-                </Typography>
-              </Grid>
-            </Grid>
-          </Paper>
-        </Grid>
-
-        {/* Third Box - RESIDENTIAL DATA */}
-        <Grid item xs={6}>
-          <Paper elevation={0} sx={{ p: 3, backgroundColor: "#f2f2f2" }}>
-            <Typography
-              variant="subtitle1"
-              sx={{
-                mb: 3,
-                color: "#000",
-                fontWeight: "bold",
-                textAlign: "left",
-              }}
-            >
-              RESIDENTIAL DATA
-            </Typography>
-            <Grid container spacing={2}>
-              <Grid item xs={6}>
-                <Typography
-                  variant="subtitle2"
-                  sx={{
-                    fontWeight: "bold",
-                    color: "#666666",
-                    textAlign: "left",
-                  }}
-                >
-                  Address
-                </Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography
-                  sx={{
-                    textAlign: "left",
-                    color: "#666666",
-                  }}
-                >
-                  {caseData.fullAddress || "N/A"}
-                </Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography
-                  variant="subtitle2"
-                  sx={{
-                    fontWeight: "bold",
-                    color: "#666666",
-                    textAlign: "left",
-                  }}
-                >
-                  State
-                </Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography
-                  sx={{
-                    textAlign: "left",
-                    color: "#666666",
-                  }}
-                >
-                  {caseData.state || "N/A"}
-                </Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography
-                  variant="subtitle2"
-                  sx={{
-                    fontWeight: "bold",
-                    color: "#666666",
-                    textAlign: "left",
-                  }}
-                >
-                  Pincode
-                </Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography
-                  sx={{
-                    textAlign: "left",
-                    color: "#666666",
-                  }}
-                >
-                  {caseData.pincode || "N/A"}
-                </Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography
-                  variant="subtitle2"
-                  sx={{
-                    fontWeight: "bold",
-                    color: "#666666",
-                    textAlign: "left",
-                  }}
-                >
-                  City
-                </Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography
-                  sx={{
-                    textAlign: "left",
-                    color: "#666666",
-                  }}
-                >
-                  {caseData.city || "N/A"}
-                </Typography>
-              </Grid>
-            </Grid>
-          </Paper>
-        </Grid>
-
-        {/* Fourth Box - Empty Space */}
-        <Grid item xs={6}>
-          <Paper elevation={0} sx={{ p: 3, backgroundColor: "#f2f2f2" }}>
-            {/* This box remains empty */}
-          </Paper>
-        </Grid>
-      </Grid>
-    </Box>
-  );
 
   const asideCaseDetails = [
     { label: "Case No.", ans: caseData?.id || 1 },
@@ -1013,7 +779,7 @@ export default function CaseManagerDetails() {
       label: "Total Score",
       ans:
         // caseRules?.reduce((acc, elem, index) => acc + (elem?.score || 0), 0)
-        caseData.overAllScore || 99,
+        caseData.overAllScore ?? 99,
     },
   ];
 
@@ -1049,6 +815,12 @@ export default function CaseManagerDetails() {
   const IdentifierBodyTemplate = (rowData) => {
     return (
       <p style={{ margin: "0px" }}>{rowData.isCustom ? "Custom" : "Default"}</p>
+    );
+  };
+
+  const subCategoryBodyTemplate = (rowData) => {
+    return (
+      <p style={{ margin: "0px" }}>{rowData.subCategory}</p>
     );
   };
 
@@ -1091,6 +863,35 @@ export default function CaseManagerDetails() {
       </div>
     );
   };
+
+   const ValueBodyTemplate = (rowData) => {
+
+    let displayValue;
+    if(rowData.value==="")
+    {
+      displayValue="-";
+    }
+    else
+    {
+      displayValue=JSON.stringify(rowData.value);
+    }
+    return (
+      <div
+        style={{
+          margin: "0px",
+          background: "transparent",
+          height: "100%",
+          width: "100%",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
+        <p style={{ margin: "0px" }}>{displayValue}</p>
+      </div>
+    );
+  };
+
   // krishna
   const cellStyle = {
     height: "33px",
@@ -1098,8 +899,21 @@ export default function CaseManagerDetails() {
   };
 
   // krishna
-  const renderDataTable = () => {
-    // console.log(`-------------> tableData`,tableData);
+ const renderDataTable = () => {
+  // Show loading for JSON RULES when switching tabs
+  // if (tab === "JSON RULES" && isDataTableLoading) {
+  //   return <DataTableLoader />;
+  // }
+
+  // Define common cell style
+  const cellStyle = {
+    height: "33px",
+    padding: "0px",
+  };
+  
+
+  if (tab === "RULES") {
+
     return (
       <DataTable
         value={tableData}
@@ -1109,7 +923,6 @@ export default function CaseManagerDetails() {
         scrollHeight={`48vh`}
         editingRows={editingRows}
         onRowEditChange={(e) => setEditingRows(e.data)}
-        // editMode="cell"
         style={{
           width: "100%",
           borderCollapse: "separate",
@@ -1117,7 +930,6 @@ export default function CaseManagerDetails() {
           border: "0px",
           minHeight: `48vh`,
         }}
-        // Add these properties
         rowClassName={() => "compressed-row"}
         className="compressed-table"
       >
@@ -1125,7 +937,6 @@ export default function CaseManagerDetails() {
           field="category"
           header="Category"
           style={cellStyle}
-          // headerStyle={headerStyle}
           body={categoryBodyTemplate}
           sortable
         />
@@ -1133,7 +944,6 @@ export default function CaseManagerDetails() {
           field="identifier"
           header="Identifier"
           style={cellStyle}
-          // headerStyle={headerStyle}
           body={IdentifierBodyTemplate}
           sortable
         />
@@ -1141,7 +951,6 @@ export default function CaseManagerDetails() {
           field="name"
           header="Name"
           style={cellStyle}
-          // headerStyle={headerStyle}
           body={NameBodyTemplate}
           sortable
         />
@@ -1152,15 +961,69 @@ export default function CaseManagerDetails() {
           bodyStyle={{
             ...cellStyle,
             width: "80px",
-            // background: "green",
             color: "white",
             marginRight: "1px",
           }}
-          // headerStyle={{background:"white" , textAlign:"center" , color:"black"}}
         />
       </DataTable>
     );
-  };
+  } else {
+    // JSON RULES tab
+    return (
+      <DataTable
+        value={tableData}
+        paginator={false}
+        showGridlines={false}
+        scrollable
+        scrollHeight={`48vh`}
+        editingRows={editingRows}
+        onRowEditChange={(e) => setEditingRows(e.data)}
+        style={{
+          width: "100%",
+          borderCollapse: "separate",
+          borderSpacing: "0px",
+          border: "0px",
+          minHeight: `48vh`,
+        }}
+        rowClassName={() => "compressed-row"}
+        className="compressed-table"
+      >
+        <Column
+          field="category"
+          header="Category"
+          style={cellStyle}
+          body={categoryBodyTemplate}
+          sortable
+        />
+        <Column
+          field="subCategory"
+          header="Sub-Category"
+          style={cellStyle}
+          body={subCategoryBodyTemplate}
+          sortable
+        />
+        <Column
+          field="name"
+          header="Name"
+          style={cellStyle}
+          body={NameBodyTemplate}
+          sortable
+        />
+        <Column
+          field="score"
+          header="Score"
+          body={ValueBodyTemplate}
+          bodyStyle={{
+            ...cellStyle,
+            width: "150px",
+            marginRight: "1px",
+          }}
+        />
+      </DataTable>
+    );
+  }
+};
+
 
   return (
     <Box
@@ -1204,14 +1067,25 @@ export default function CaseManagerDetails() {
       <Box
         sx={{
           display: "flex",
-          justifyContent: "space-between",
+          // justifyContent: "",
           alignItems: "center",
           marginBlock: "15px",
         }}
       >
-        <p style={{ fontSize: "36px", margin: "0px", fontWeight: "bold" }}>
+        <p
+          style={{
+            fontSize: "36px",
+            margin: "0px",
+            fontWeight: "bold",
+            width: "290px",
+          }}
+        >
           Case Details
         </p>
+        <div style={{ marginRight: "auto", marginLeft: "12px" }}>
+          <TabsToggleRules_JSONRules setSelectedCategory={setSelectedCategory}  setIsDataTableLoading={setIsDataTableLoading} setTab={setTab} tab={tab} />
+        </div>
+
         <div
           style={{
             whiteSpace: "nowrap",
@@ -1329,7 +1203,9 @@ export default function CaseManagerDetails() {
                 value: "Note that this action cannot be undone.",
               })
             }
-            disabled={caseData.status === "Closed"}
+            disabled={
+              caseData.status === "Closed" || caseData.status == "In-Progress"
+            }
           >
             PASS
           </Button>
@@ -1404,7 +1280,7 @@ export default function CaseManagerDetails() {
             >
               <TabsComponent
                 parentRef={tabsParentComponent}
-                tabs={categories}
+                tabs={tab==="RULES" ? categories : JSONRulesCategories } 
                 setSelectedTab={setSelectedCategory}
                 selectedTab={selectedCategory}
               />
@@ -1480,6 +1356,23 @@ export default function CaseManagerDetails() {
           </Button>
         </div>
       </Dialog>
+      <button
+        onClick={() => {
+          toast(CustomHoldToastFailed, {
+            position: "top-right",
+            autoClose: 5000,
+            hideProgressBar: true,
+            closeOnClick: false,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "light",
+            style: { background: "#CD5C5C", color: "black" },
+          });
+        }}
+      >
+        ewfwef
+      </button>
     </Box>
   );
 }

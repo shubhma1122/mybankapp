@@ -96,6 +96,7 @@ const RuleNameDisplayWithCustomPopup = ({ rowData, infoIconSrc }) => {
       </Typography>
       
       {/* Container for the icon and its positioned popup */}
+      { rowData?.description &&
       <Box 
         sx={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}
         onMouseEnter={handleMouseEnter}
@@ -126,7 +127,7 @@ const RuleNameDisplayWithCustomPopup = ({ rowData, infoIconSrc }) => {
             {popupContent}
           </Box>
         )}
-      </Box>
+      </Box>}
     </Box>
   );
 };

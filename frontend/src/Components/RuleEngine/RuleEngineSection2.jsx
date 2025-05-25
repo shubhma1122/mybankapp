@@ -29,6 +29,7 @@ import SearchBox from "./SearchBox";
 import TabsComponent from "../TabsComponent";
 import AddRuleDialogBox from "../RuleEngine/AddRuleDialogBox"
 
+
 export default function RuleEngineSection2({
   functionFetch,
   setOpenDialog,
@@ -38,7 +39,8 @@ export default function RuleEngineSection2({
   setRuleSelectedForEditting,
   ruleSelectedForEditting,
   ListOfCategories,
-  fetchData
+  fetchData,
+  role
 }) {
   // // console.log("selected_toggle_Rule",data.selected_toggle_Rule)
   const parentContainerForTabs = useRef(null);
@@ -305,10 +307,12 @@ export default function RuleEngineSection2({
               gap: 2, // Add a gap between the child components inside the box
               marginRight: "0px", // Add a little space to the right of the parent box
               marginBottom: "5px",
-              width:"303px"
+              width:"303px",
+              justifyContent:'right'
             }}
           >
             <SearchBox setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
+            {role==="Admin" &&
             <Button
               variant="outlined"
               // disabled={true} // use boolean, not string
@@ -336,7 +340,7 @@ export default function RuleEngineSection2({
               }}
             >
               Add Rule
-            </Button>
+            </Button>}
           </Box>
 
           {/* <Button
@@ -899,6 +903,7 @@ export default function RuleEngineSection2({
         </Alert>
       </Snackbar>
       <RuleEngineSection3
+      role={role}
         data={data}
         setData={setData}
         toggle_Rule={{ toggle_Rule }}

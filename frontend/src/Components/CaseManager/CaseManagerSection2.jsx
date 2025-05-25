@@ -293,7 +293,7 @@ export default function CaseManagerSection2() {
   };
 
   const handleRowClick = (e) => {
-    navigate(`/caseManager/caseDetails/${e.data.id}`);
+      navigate(`/caseManager/caseDetails/${e.data.id}`);
   };
   const cellStyle = {
     textAlign: "center",

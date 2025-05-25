@@ -5,6 +5,7 @@ import Bg from "../Assests/RuleEngineBg.png";
 import RuleEngineGreen from "../Assests/RuleEngineGreen.svg";
 import RuleEngineSection1 from "../Components/RuleEngine/RuleEngineSection1";
 import RuleEngineSection2 from "../Components/RuleEngine/RuleEngineSection2";
+import {useNavigate} from "react-router-dom";
 
 const getValueForButton = (buttonNumber) => {
   const valueMap = {
@@ -24,6 +25,8 @@ export default function RuleEngine() {
   const [data, setData] = useState([]);
   const [openDialog, setOpenDialog] = useState(false);
   const [ruleSelectedForEditting,setRuleSelectedForEditting]=useState(null);
+  const [role,setRole]=useState(null);
+  const navigate=useNavigate();
 
   const ListOfCategories=useRef(null);
 
@@ -79,6 +82,33 @@ export default function RuleEngine() {
   // if (!data || data.length == 0) {
   //   return <Typography>Loading...</Typography>;
   // }
+
+  const logoutHandler = async () => {
+    const res = await fetch(`${process.env.REACT_APP_BASE_URL}/auth/logout`, {
+      method: "POST",
+      credentials: "include",
+    });
+    const resData = await res.json();
+    console.log("resData", resData);
+
+    if (res.status === 200 && resData.message === "Logged out") {
+      navigate("/");
+    }
+  };
+
+
+  useEffect(()=>
+  {
+    const getRole=localStorage.getItem("role");
+    // if getRole is does not exist it will return null
+    if(!getRole)
+    {
+      console.log(`role does not exist in localStorage , that why i have directed the page back to login and removed the refresh token`)
+      logoutHandler();
+    }
+
+    setRole(getRole);
+  },[])
 
   return (
     <Box
@@ -141,7 +171,8 @@ export default function RuleEngine() {
         >
           <RuleEngineSection1 data={data} />
           <RuleEngineSection2
-          ListOfCategories={ListOfCategories}
+            role={role}
+            ListOfCategories={ListOfCategories}
             setOpenDialog={setOpenDialog}
             openDialog={openDialog}
             data={data}
