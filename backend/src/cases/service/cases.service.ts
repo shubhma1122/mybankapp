@@ -4,15 +4,18 @@ import { CaseQueryDto } from '../dto/casequery.dto';
 import { CaseRepositoryInterface } from '../domain/interfaces/case.repository.interface';
 import { RulesService } from 'src/rules/service/rules.service';
 import { CaseSummaryDto } from '../dto/casesummary.dto';
-import { CaseDetailsDto } from '../dto/casedetails.dto';
+import { AggDataDto, CaseDetailsDto } from '../dto/casedetails.dto';
 import { UpdateCaseStatusActionDto } from '../dto/updatestatusaction.dto';
 import { CaseEntity, CreateCaseEntity } from '../domain/entities/case.entity';
+import { clearScreenDown } from 'readline';
+import { AggregatorRepository } from 'src/aggregator/infra/aggregator.repository';
 
 @Injectable()
 export class CasesService {
   constructor(
     @Inject('CaseRepositoryInterface')
     private readonly caseRepository: CaseRepositoryInterface,
+    private readonly aggregator: AggregatorRepository,
     @Inject(forwardRef(() => RulesService))
     private readonly ruleService: RulesService,
   ) {}
@@ -51,6 +54,7 @@ export class CasesService {
       }
       caseDetails = await this.caseRepository.getCaseDetails(numericCaseId);
       const caseRulesDetails = await this.caseRepository.getCaseRules(numericCaseId);
+      let aggregatedData = await this.aggregator.getAggregatedData(caseDetails.sessionId!);
 
       const caseRules = await Promise.all(
         caseRulesDetails.map(async cr => {
@@ -69,6 +73,7 @@ export class CasesService {
       return {
         caseData: caseDetails,
         caseRules: caseRules,
+        aggregatedData: aggregatedData,
       };
     } catch (error) {
       throw error;
@@ -87,7 +92,7 @@ export class CasesService {
 
   async createCase(caseData: any): Promise<void> {
     try {
-      const { rulesResult, uniqueId, totalScore, overallPercentage } = caseData;
+      const { rulesResult, uniqueId, totalScore, overallPercentage, aggregateData } = caseData;
 
       let risk_category = '';
       if (overallPercentage >= 90) {
@@ -101,12 +106,17 @@ export class CasesService {
       } else {
         risk_category = 'P5';
       }
-      let caseId = await this.caseRepository.createCase(uniqueId, totalScore, risk_category);
+      let caseId = await this.caseRepository.createCase(
+        uniqueId,
+        totalScore,
+        risk_category,
+        aggregateData.onboardingUser.sessionId,
+      );
 
       let caseSummaryData = {
         currentStatus: null,
-        updateStatus: 'New',
-        updateAction: null,
+        updateStatus: risk_category === 'P1' || risk_category === 'P5' ? 'Closed' : 'New',
+        updateAction: risk_category === 'P5' ? 'Pass' : risk_category === 'P1' ? 'Frezzed' : null,
         riskCategory: risk_category,
       };
 
@@ -152,6 +162,8 @@ export class CasesService {
   async setActionAndStatus(id: number, body: UpdateCaseStatusActionDto): Promise<void> {
     try {
       // const { currentStatus, updateStatus, updateAction, riskCategory } = body;
+
+      console.log(id, body);
       const { riskCategory } = body;
 
       let summaryInfo: CaseSummaryDto = await this.caseRepository.getCaseSummaryInfo();
@@ -175,10 +187,14 @@ export class CasesService {
         updatedSummaryInfo = this.updateP5Case(summaryInfo, body);
       }
 
+      console.log('id', summaryInfo.id);
+      console.log('updatedSummaryInfo', updatedSummaryInfo);
+
       let updateSummaryTable = await this.caseRepository.updateCaseSummary(
         summaryInfo.id,
-        summaryInfo,
+        updatedSummaryInfo,
       );
+      console.log(updateSummaryTable);
     } catch (error) {
       throw new Error('Case Summary table not updated');
     }
@@ -208,6 +224,7 @@ export class CasesService {
       summaryInfo.totalClosedCase = summaryInfo.totalClosedCase + 1;
     } else if (updateStatus === 'New') {
       summaryInfo.darkRedNew = summaryInfo.darkRedNew + 1;
+      summaryInfo.totalNewCase = summaryInfo.totalNewCase + 1;
     }
     return summaryInfo;
   }
@@ -235,6 +252,7 @@ export class CasesService {
       summaryInfo.totalClosedCase = summaryInfo.totalClosedCase + 1;
     } else if (updateStatus === 'New') {
       summaryInfo.redNew = summaryInfo.redNew + 1;
+      summaryInfo.totalNewCase = summaryInfo.totalNewCase + 1;
     }
     return summaryInfo;
   }
@@ -262,6 +280,7 @@ export class CasesService {
       summaryInfo.totalClosedCase = summaryInfo.totalClosedCase + 1;
     } else if (updateStatus === 'New') {
       summaryInfo.amberNew = summaryInfo.amberNew + 1;
+      summaryInfo.totalNewCase = summaryInfo.totalNewCase + 1;
     }
     return summaryInfo;
   }
@@ -289,6 +308,7 @@ export class CasesService {
       summaryInfo.totalClosedCase = summaryInfo.totalClosedCase + 1;
     } else if (updateStatus === 'New') {
       summaryInfo.greenNew = summaryInfo.greenNew + 1;
+      summaryInfo.totalNewCase = summaryInfo.totalNewCase + 1;
     }
     return summaryInfo;
   }
@@ -316,6 +336,7 @@ export class CasesService {
       summaryInfo.totalClosedCase = summaryInfo.totalClosedCase + 1;
     } else if (updateStatus === 'New') {
       summaryInfo.darkGreenNew = summaryInfo.darkGreenNew + 1;
+      summaryInfo.totalNewCase = summaryInfo.totalNewCase + 1;
     }
     return summaryInfo;
   }

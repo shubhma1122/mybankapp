@@ -102,9 +102,11 @@ export class CaseRepository implements CaseRepositoryInterface {
     uniqueId: any,
     overall_score: any,
     risk_category: any,
+    sessionId: string,
   ): Promise<number | undefined> {
     try {
       const caseData: CreateCaseEntity = {
+        sessionId: sessionId,
         assignee: null,
         riskCategory: risk_category,
         leadId: uniqueId,

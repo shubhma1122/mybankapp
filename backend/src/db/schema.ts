@@ -1,3 +1,4 @@
+// import { primaryKey } from 'drizzle-orm/gel-core';
 import {
   pgTable,
   varchar,
@@ -10,6 +11,7 @@ import {
   index,
   real,
   jsonb,
+  primaryKey,
 } from 'drizzle-orm/pg-core';
 
 //
@@ -34,16 +36,29 @@ export const event = pgTable(
 //
 // TABLE: web_data_aggregation
 //
-export const webDataAggregation = pgTable('web_data_aggregation', {
-  uniqueId: varchar('uniqueid', { length: 50 }).primaryKey(),
-  timestamp: timestamp('createdat'),
-  visitorId: varchar('visitorid', { length: 100 }),
-  sessionId: varchar('sessionid', { length: 100 }),
-  identities: jsonb('identitiesjson'),
-  darknet: jsonb('darknetjson'),
-  // socialmedia: jsonb('socialmediajson'),
-  bargadData: jsonb('bargadDatajson'),
-});
+export const webDataAggregation = pgTable(
+  'web_data_aggregation',
+  {
+    uniqueId: varchar('uniqueid', { length: 50 }),
+    timestamp: timestamp('createdate'),
+    visitorId: varchar('visitorid', { length: 100 }),
+    sessionId: varchar('sessionid', { length: 100 }),
+    identities: jsonb('identitiesjson'),
+    darknet: jsonb('darknetjson'),
+    bargadData: jsonb('bargadDatajson'),
+  },
+  table => ({
+    // ✅ Composite PRIMARY KEY with modern syntax
+    pk: primaryKey({ columns: [table.uniqueId, table.sessionId, table.visitorId] }),
+
+    // ✅ Composite INDEX
+    uniqueVisitorSessionIdx: index('unique_visitor_session_idx').on(
+      table.uniqueId,
+      table.visitorId,
+      table.sessionId,
+    ),
+  }),
+);
 
 //
 // TABLE: all_rules
@@ -75,6 +90,7 @@ export const whitelistedHost = pgTable('whitelistedhost', {
 //
 export const caseTable = pgTable('case', {
   id: serial('id').primaryKey(),
+  sessionId: varchar('sessionId', { length: 100 }),
   assignee: varchar('assignee', { length: 255 }),
   riskCategory: varchar('riskcategory', { length: 100 }),
   leadId: varchar('leadid', { length: 255 }), // change to leadID or lead No
