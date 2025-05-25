@@ -84,6 +84,7 @@ export class RulesService {
       totalScore,
       overallPercentage,
       uniqueId: facts.onboardingUser.uniqueId,
+      aggregateData: facts,
     };
     this.caseService.createCase(ruleEngineResult);
   }

@@ -20,10 +20,10 @@ export interface CaseSummaryDto {
   greenInProgress: number;
   greenClosed: number;
 
-  lightGreenNew: number;
-  lightGreenOpened: number;
-  lightGreenInProgress: number;
-  lightGreenClosed: number;
+  darkGreenNew: number;
+  darkGreenOpened: number;
+  darkGreenInProgress: number;
+  darkGreenClosed: number;
 
   totalNewCase: number;
   totalOpenedCase: number;

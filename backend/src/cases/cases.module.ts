@@ -5,9 +5,15 @@ import { AuthModule } from 'src/auth/auth.module';
 import { CaseRepository } from './infra/case.repository'; // Adjust the import path as necessary
 import { DatabaseModule } from 'src/db/db.module';
 import { RulesModule } from 'src/rules/rules.module';
+import { AggregatorModule } from 'src/aggregator/aggregator.module';
 
 @Module({
-  imports: [AuthModule, DatabaseModule, forwardRef(() => RulesModule)],
+  imports: [
+    AuthModule,
+    DatabaseModule,
+    forwardRef(() => RulesModule),
+    forwardRef(() => AggregatorModule),
+  ],
   controllers: [CasesController],
   providers: [
     CasesService,

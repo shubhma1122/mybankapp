@@ -1,9 +1,11 @@
 // src/cases/cases.controller.ts
 import {
+  Body,
   Controller,
   Get,
   InternalServerErrorException,
   Param,
+  Patch,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -14,6 +16,7 @@ import { CaseDto } from '../dto/case.dto';
 import { CaseEntity } from '../domain/entities/case.entity';
 import { CaseSummaryDto } from '../dto/casesummary.dto';
 import { CaseDetailsDto } from '../dto/casedetails.dto';
+import { UpdateCaseStatusActionDto } from '../dto/updatestatusaction.dto';
 
 @Controller('api/v1')
 @UseGuards(JwtAuthGuard) // Uncomment if JWT auth is needed
@@ -58,6 +61,21 @@ export class CasesController {
       return caseSummaryInfo;
     } catch (error) {
       throw new InternalServerErrorException('Failed to fetch case summary info', error);
+    }
+  }
+
+  @Patch('/case/:id/setactionandstatus')
+  async setAction(
+    @Param('id') id: string,
+    @Body() body: UpdateCaseStatusActionDto,
+  ): Promise<{ message: string }> {
+    try {
+      const caseid = Number(id);
+      await this.casesService.setActionAndStatus(caseid, body);
+
+      return { message: 'Status updated successfully' }; // ✅ Send success response
+    } catch (error) {
+      throw new InternalServerErrorException('Error in setAction', error);
     }
   }
 }

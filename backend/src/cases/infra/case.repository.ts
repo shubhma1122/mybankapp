@@ -2,11 +2,16 @@ import { DrizzleService } from 'src/db/drizzle.service';
 import { and, eq, inArray } from 'drizzle-orm';
 import { allRules, caseRules, caseSummaryInfo, caseTable } from 'src/db/schema';
 import { CaseEntity, CreateCaseEntity } from '../domain/entities/case.entity';
-import { CaseRulesEntity } from '../domain/entities/caserules.entity';
-import { GetCaseSummaryInfoEntity } from '../domain/entities/casesummary.entity';
+import { CaseRulesEntity, CreateCaseRulesEntity } from '../domain/entities/caserules.entity';
+import {
+  GetCaseSummaryInfoEntity,
+  UpdateCaseSummaryEntity,
+} from '../domain/entities/casesummary.entity';
 import { Injectable } from '@nestjs/common';
 import { CaseQueryDto } from '../dto/casequery.dto';
 import { CaseRepositoryInterface } from '../domain/interfaces/case.repository.interface';
+import { Http2ServerRequest } from 'http2';
+import { CaseSummaryDto } from '../dto/casesummary.dto';
 
 @Injectable()
 export class CaseRepository implements CaseRepositoryInterface {
@@ -97,9 +102,11 @@ export class CaseRepository implements CaseRepositoryInterface {
     uniqueId: any,
     overall_score: any,
     risk_category: any,
+    sessionId: string,
   ): Promise<number | undefined> {
     try {
       const caseData: CreateCaseEntity = {
+        sessionId: sessionId,
         assignee: null,
         riskCategory: risk_category,
         leadId: uniqueId,
@@ -124,7 +131,7 @@ export class CaseRepository implements CaseRepositoryInterface {
     }
   }
 
-  async createCaseRules(caseRulesDetails: any): Promise<void> {
+  async createCaseRules(caseRulesDetails: CreateCaseRulesEntity): Promise<void> {
     try {
       await this.drizzleService.db.insert(caseRules).values(caseRulesDetails);
     } catch (error) {
@@ -132,24 +139,35 @@ export class CaseRepository implements CaseRepositoryInterface {
     }
   }
 
-  async getCaseSummaryInfo(): Promise<GetCaseSummaryInfoEntity | null> {
+  async getCaseSummaryInfo(): Promise<GetCaseSummaryInfoEntity> {
     try {
       return (await this.drizzleService.db.select().from(caseSummaryInfo))[0];
       // return summaryInfo;
     } catch (error) {
-      return null;
+      throw new Error('Error fetching case summary info');
+      // return;
+    }
+  }
+  async updateCaseSummary(summaryId: number, data: UpdateCaseSummaryEntity): Promise<void> {
+    try {
+      await this.drizzleService.db
+        .update(caseSummaryInfo)
+        .set(data)
+        .where(eq(caseSummaryInfo.id, summaryId));
+    } catch (error) {
+      throw new Error('Error updating case summary info table');
+    }
+  }
+
+  async updateCase(id: number, body: CreateCaseEntity): Promise<CaseEntity> {
+    try {
+      let updatedCase = await this.drizzleService.db
+        .update(caseTable)
+        .set(body)
+        .where(eq(caseTable.id, id));
+      return updatedCase;
+    } catch (error) {
+      throw new Error('Error updating case table');
     }
   }
 }
-
-// id: serial('id').primaryKey(),  // generate
-// assignee: varchar('assignee', { length: 255 }), // assignee
-// risk_category: varchar('riskcategory', { length: 100 }), // calculate
-// leadId: varchar('leadid', { length: 255 }), // change to leadID or lead No // unique id
-// LastAction: varchar('lastaction', { length: 255 }), // change to lastAction // action
-// status: varchar('status', { length: 255 }).default('New'), // action
-// createdAt: date('createdat').defaultNow(), //
-// updatedAt: date('updatedat'),
-// CaseNote: text('casenote'), // change to caseNote
-// endTime: date('endtime'),
-// closedTime: date('closedtime'),

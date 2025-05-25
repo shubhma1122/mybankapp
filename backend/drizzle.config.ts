@@ -5,8 +5,12 @@ config({
   path: '../../.env',
 });
 
+const isProduction = process.env.NODE_ENV === 'production';
+
+const schemaPath = isProduction ? './src/db/schema.js' : './src/db/schema.ts';
+
 export default defineConfig({
-  schema: './schema.ts',
+  schema: schemaPath,
   out: './drizzle/migrations',
   dialect: 'postgresql',
   dbCredentials: {

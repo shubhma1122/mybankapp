@@ -2,20 +2,32 @@ import { Injectable, Logger } from '@nestjs/common';
 import { DrizzleService } from '../../db/drizzle.service';
 import { webDataAggregation } from '../../db/schema';
 import { AggregatorRepositoryInterface } from '../domain/aggregator.repository.interface';
-import { AggregateInsertEntity } from '../domain/aggregate.entity';
+import { AggregateEntity, AggregateInsertEntity } from '../domain/aggregate.entity';
+import { eq } from 'drizzle-orm';
 
 @Injectable()
 export class AggregatorRepository implements AggregatorRepositoryInterface {
   constructor(private readonly drizzleService: DrizzleService) {}
-  async insertAggregatedData(
-    aggregatedData: AggregateInsertEntity,
-  ): Promise<void> {
+  async insertAggregatedData(aggregatedData: AggregateInsertEntity): Promise<void> {
     try {
-      await this.drizzleService.db
-        .insert(webDataAggregation)
-        .values(aggregatedData);
+      await this.drizzleService.db.insert(webDataAggregation).values(aggregatedData);
     } catch (error) {
       Logger.error('Error inserting Aggregated Data in Db', error);
+    }
+  }
+  async getAggregatedData(sessionId: string): Promise<AggregateEntity> {
+    try {
+      const result = await this.drizzleService.db
+        .select()
+        .from(webDataAggregation)
+        .where(eq(webDataAggregation.sessionId, sessionId));
+
+      const aggregatedData: AggregateEntity = result[0];
+
+      return aggregatedData || null;
+    } catch (error) {
+      // return null;
+      throw new error('error getting aggregated Data');
     }
   }
 }
