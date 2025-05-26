@@ -1,4 +1,5 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { Inject, Injectable } from '@nestjs/common';
 import { RulesRepositoryInterface } from '../domain/interfaces/rules.repository.interface';
 import { UpdateRuleDto } from '../dto/updaterule.dto';
 import { AddRuleEntity, RuleEntity } from '../domain/entities/rules.entity';
@@ -21,8 +22,12 @@ export class RulesService {
   private rules: Rule[];
   private blockerRules: Rule[];
   private ruleWeightageMap: Map<number, number> = new Map();
+  private lastChecked: Date = new Date();
+  private cacheUpdatedTime: Date = new Date();
+  private updatedTime: Date = new Date();
 
   constructor(
+    private readonly configService: ConfigService,
     @Inject('RulesRepositoryInterface')
     private readonly rulesRepository: RulesRepositoryInterface,
     private readonly caseService: CasesService,
@@ -35,9 +40,9 @@ export class RulesService {
     const flattenedFacts = flatten(facts);
     // console.log('flattenedFacts', flattenedFacts);
 
-    await this.getBlockerRules();
-    if (this.blockerRules) {
-      this.getBlockerEngine();
+    await this.getBlockerEngine();
+
+    if (this.blockerEngine) {
       var { events } = await this.blockerEngine.run(flattenedFacts);
       const blockerEvents = events;
 
@@ -59,6 +64,10 @@ export class RulesService {
         }
       }
     }
+
+    //handle error for blocker engine  build step
+
+    return;
 
     if (!blockerRuleHit) {
       // this.getRules();
@@ -91,6 +100,19 @@ export class RulesService {
     this.caseService.createCase(ruleEngineResult);
   }
 
+  isCacheUpdated(): boolean {
+    const minutes = this.configService.get<number>('RULE_ENGINE_CHECK_INTERVAL');
+    console.log('minutes', minutes);
+    const interval = (minutes ?? 10) * 60 * 1000;
+    const currentTime = new Date();
+
+    if (currentTime.getTime() > this.lastChecked.getTime() + interval) {
+      return this.updatedTime > this.cacheUpdatedTime;
+    }
+
+    return false;
+  }
+
   getEngine(): Engine {
     if (!this.engine) {
       this.engine = this.buildEngine(this.rules);
@@ -98,10 +120,13 @@ export class RulesService {
     return this.engine;
   }
 
-  getBlockerEngine(): Engine {
-    if (!this.blockerEngine) {
-      this.blockerEngine = this.buildBlockerEngine(this.blockerRules);
+  async getBlockerEngine(): Promise<Engine> {
+    console.log('this.blockerEngine--------------->', this.blockerEngine);
+    if (!this.blockerEngine || this.isCacheUpdated()) {
+      console.log('building BL engine');
+      this.blockerEngine = await this.buildBlockerEngine();
     }
+    console.log('this.blockerEngine ready===>', this.blockerEngine);
     return this.blockerEngine;
   }
 
@@ -113,9 +138,10 @@ export class RulesService {
     return this.engine;
   }
 
-  buildBlockerEngine(blockerRules: Rule[]): Engine {
+  async buildBlockerEngine(): Promise<Engine> {
+    await this.getBlockerRules();
     this.blockerEngine = new Engine();
-    for (const blockerRule of blockerRules) {
+    for (const blockerRule of this.blockerRules) {
       this.blockerEngine.addRule(blockerRule);
     }
     return this.blockerEngine;
