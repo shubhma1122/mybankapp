@@ -1,7 +1,35 @@
-import React, { useEffect, useState, useRef, useMemo } from "react";
+import React, {
+  useEffect,
+  useState,
+  useRef,
+  useMemo,
+  useCallback,
+} from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import DataTableLoader from "../CaseDetailsLoader";
+
+import RedirectingComp from "../CaseManager/RedirectingComp.jsx"
+
+// --------------------------->
+import { AgGridReact } from "ag-grid-react";
+import { AllCommunityModule, ModuleRegistry } from "ag-grid-community";
+import "ag-grid-community/styles/ag-grid.css";
+import "ag-grid-community/styles/ag-theme-alpine.css";
+
+// Register AG Grid modules
+ModuleRegistry.registerModules([AllCommunityModule]);
+
+import {
+  CategoryCellRenderer,
+  IdentifierCellRenderer,
+  SubCategoryCellRenderer,
+  NameCellRenderer,
+  ScoreCellRenderer,
+  ValueCellRenderer,
+} from "./AgTable.jsx";
+
+// --------------------------->
 
 import { toast } from "react-toastify";
 import {
@@ -24,6 +52,7 @@ import {
   InputLabel,
   DialogContentText,
 } from "@mui/material";
+
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import redExclamation from "../../Assests/redExclamation.svg";
@@ -318,70 +347,122 @@ const CustomHoldToastFailed = ({ closeToast }) => (
   </div>
 );
 
-const TabsToggleRules_JSONRules = ({ setTab, tab , setIsDataTableLoading , setSelectedCategory}) => {
-  
-   const handleTabChange = (newTab) => {
-    setSelectedCategory("All Rules")
-    if (newTab === "JSON RULES" && tab !== "JSON RULES") {
-      setIsDataTableLoading(true);
-    }
-    setTab(newTab);
-  };
-  return (
-    <Box
-      sx={{
-        display: "flex",
-        width: "381px",
-        height: "41px",
-        padding: "2px",
-        alignItems: "center",
-        borderRadius: "8px",
-        background: "rgba(118, 118, 128, 0.12)",
-      }}
-    >
-      <Button
-        onClick={() => handleTabChange("RULES")}
+// --------------------------------> AG TABLE EXP
+
+const TabsToggleRules_JSONRules = React.memo(
+  ({ setTab, tab, setIsDataTableLoading, setSelectedCategory }) => {
+    const handleTabChange = useCallback(
+      (newTab) => {
+        // React 18+ automatically batches these updates
+        setSelectedCategory("All Rules");
+        if (newTab === "JSON RULES" && tab !== "JSON RULES") {
+          // setIsDataTableLoading(true);
+        }
+        setTab(newTab);
+      },
+      [setTab, setSelectedCategory, setIsDataTableLoading, tab]
+    );
+
+    return (
+      <Box
         sx={{
           display: "flex",
-          height: "37px",
-          padding: "4px",
-          flexDirection: "column",
-          justifyContent: "center",
+          width: "381px",
+          height: "41px",
+          padding: "2px",
           alignItems: "center",
-          color: "black",
-          backgroundColor: tab === "RULES" ? "white" : "transparent",
-          borderRadius: "6px",
-          flex: 1,
-          textTransform: "none",
-          fontSize: "15px",
-          fontWeight: "bold",
+          borderRadius: "8px",
+          background: "rgba(118, 118, 128, 0.12)",
         }}
       >
-        RULES
-      </Button>
-      <Button
-        onClick={() => handleTabChange("JSON RULES")}
-        sx={{
-          display: "flex",
-          height: "37px",
-          padding: "4px",
-          flexDirection: "column",
-          justifyContent: "center",
-          alignItems: "center",
-          color: "black",
-          backgroundColor: tab === "JSON RULES" ? "white" : "transparent",
-          borderRadius: "6px",
-          flex: 1,
-          textTransform: "none",
-          fontSize: "15px",
-          fontWeight: "bold",
-        }}
-      >
-        JSON RULES
-      </Button>
-    </Box>
-  );
-};
+        <Button
+          onClick={() => handleTabChange("RULES")}
+          sx={{
+            display: "flex",
+            height: "37px",
+            padding: "4px",
+            flexDirection: "column",
+            justifyContent: "center",
+            alignItems: "center",
+            color: "black",
+            backgroundColor: tab === "RULES" ? "white" : "transparent",
+            borderRadius: "6px",
+            flex: 1,
+            textTransform: "none",
+            fontSize: "15px",
+            fontWeight: "bold",
+          }}
+        >
+          RULES
+        </Button>
+        <Button
+          onClick={() => handleTabChange("JSON RULES")}
+          sx={{
+            display: "flex",
+            height: "37px",
+            padding: "4px",
+            flexDirection: "column",
+            justifyContent: "center",
+            alignItems: "center",
+            color: "black",
+            backgroundColor: tab === "JSON RULES" ? "white" : "transparent",
+            borderRadius: "6px",
+            flex: 1,
+            textTransform: "none",
+            fontSize: "15px",
+            fontWeight: "bold",
+          }}
+        >
+          Data
+        </Button>
+      </Box>
+    );
+  }
+);
+
+// --------------------------------> AG TABLE EXP
+
+
+// const RedirectingComp=()=>
+// {
+//   const [timer,setTimer]=useState(5);
+
+//   useEffect(()=>
+//   {
+//     let timer=setInterval(()=>
+//     {
+//       if(timer>0)
+//       {
+
+//         setTimer((timer)=>--timer);
+//       }
+//       else
+//       {
+//         clearInterval(timer)
+//       }
+//     },1000)
+
+
+//     return ()=>
+//     {
+//       clearInterval(timer);
+//     }
+//   },[])
+
+//    if(timer===0)
+//     {
+//       return <Navigate to="/casemanager" replace />
+//     }
+
+//   return (
+//     <div style={{display:"flex" , justifyContent:"center" , alignItems:"center"}}>
+//     <div style={{padding:"10px" , height:"200px" , width:"400px" , display:'flex' , flexDirection:'column' , justifyContent:'center' , alignItems:'center' , backgroundColor:"white" , borderRadius:"10px"}}>
+//       <p style={{margin:0 , marginBottom:"5px"}}>No Such Case Exists</p>
+//       <p  style={{margin:0}} >Redirecting you to Case List page in <span style={{color:'red' , fontSize:"20px" , fontWeight:"bold"}}>{timer}</span> </p>
+//     </div>
+//     </div>
+//   )
+// }
 
 export default function CaseManagerDetails() {
   const { caseNo } = useParams();
@@ -400,7 +481,7 @@ export default function CaseManagerDetails() {
   const containerRef = useRef(null);
   const [height, setHeight] = useState(0);
   const [categories, setCategories] = useState([]);
-  const [JSONRulesCategories,setJSONRulesCategories]=useState([])
+  const [JSONRulesCategories, setJSONRulesCategories] = useState([]);
   // for selected Category
   const [selectedCategory, setSelectedCategory] = useState("All Rules");
   // Ref to tabs parent component
@@ -429,23 +510,29 @@ export default function CaseManagerDetails() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message);
+        throw new Error("Failed to Get Data");
       }
       setCaseData(data.caseData);
       setCaseRules(data.caseRules);
-      console.log(data);
       let allCategories = Array.from(
         new Set(data.caseRules.map((ele) => ele.category.trim().split(" ")[0]))
       );
-
       setFilteredRules(data.caseRules);
       setCategories(["All Rules", "Blocker", ...allCategories]);
+
+
+
     } catch (error) {
+      setCaseData("redirect");
       console.error("Error fetching data:", error);
     }
   };
 
-  const fetchJSONRulesData = async () => {
+  // -------------------------------------->AG TABLE EXP
+
+  
+
+  const fetchJSONRulesData = useCallback(async () => {
     try {
       const response = await fetch(
         `${process.env.REACT_APP_BASE_URL}/dummy-for-testing/data`,
@@ -463,69 +550,101 @@ export default function CaseManagerDetails() {
         throw new Error(data.message);
       }
 
-      data = data.map((elem) => {
-        for (const key in elem.data) {
-          if (
-            typeof elem.data[`${key}`] === "object" &&
-            elem.data[`${key}`] !== null &&
-            !Array.isArray(elem.data[`${key}`]) &&
-            Object.prototype.toString.call(elem.data[`${key}`]) ===
-              "[object Object]"
-          ) {
-            elem.subCategory = true;
-          } else {
-            elem.subCategory = false;
-          }
-          break;
-        }
-        return elem;
+      //  marking wheather subCategory exists or not
+      const processedData = data.map((elem) => {
+        const firstKey = Object.keys(elem.data)[0];
+        const hasSubCategory =
+          firstKey &&
+          typeof elem.data[firstKey] === "object" &&
+          elem.data[firstKey] !== null &&
+          !Array.isArray(elem.data[firstKey]);
+
+        return { ...elem, subCategory: hasSubCategory };
       });
 
-      const categories=data.map((ele)=>ele.category);
-      setJSONRulesCategories(["All Rules",...categories]);
+      const categories = [...new Set(data.map((ele) => ele.category))];
+      setJSONRulesCategories(["All Rules", ...categories]);
 
-      //       category - categry
-      // identiiftier - subCategiry , blank
-      // name - dataoit name
-      // score - value - number
+      const checkIfAnObject = (val) =>
+        val && typeof val === "object" && val !== null && !Array.isArray(val);
 
-      data = data.reduce((acc, elem) => {
-        let category = elem.category;
-        let subCategory = elem.subCategory;
-        let rows = [];
+      const checkIfAnArray = (val) =>
+        val && typeof val === "object" && val !== null && Array.isArray(val);
+
+      // Transform data more efficiently
+      const transformedData = processedData.flatMap((elem) => {
+        const rows = [];
+        const { category, subCategory, data: elemData } = elem;
+
         if (subCategory) {
-          for (const parentKey in elem.data) {
-            for (const childKey in elem.data[parentKey]) {
-              rows.push({
-                category: category,
-                subCategory: parentKey,
-                name: childKey,
-                value: elem.data[`${parentKey}`][`${childKey}`],
+          Object.entries(elemData).forEach(([parentKey, parentValue]) => {
+            if (typeof parentValue === "object" && parentValue !== null) {
+              Object.entries(parentValue).forEach(([childKey, childValue]) => {
+                if (checkIfAnObject(childValue)) {
+                  Object.entries(childValue).forEach(
+                    ([grandChildKey, grandChildValue]) => {
+                      rows.push({
+                        category,
+                        subCategory: parentKey,
+                        name: `${childKey}_${grandChildKey}`,
+                        value: grandChildValue ?? "-",
+                      });
+                    }
+                  );
+                } else {
+                  rows.push({
+                    category,
+                    subCategory: parentKey,
+                    name: childKey,
+                    value: childValue ?? "-",
+                  });
+                }
               });
             }
-          }
+          });
         } else {
-          for (const parentKey in elem.data) {
-            rows.push({
-              category: category,
-              subCategory: "-",
-              name: parentKey,
-              value: elem.data[`${parentKey}`],
-            });
-          }
+          Object.entries(elemData).forEach(([parentKey, parentValue]) => {
+            if (checkIfAnObject(parentValue)) {
+              Object.entries(parentValue).forEach(
+                ([grandChildKey, grandChildValue]) => {
+                  rows.push({
+                    category,
+                    subCategory: parentKey,
+                    name: `${parentKey}_${grandChildKey}`,
+                    value: grandChildValue ?? "-",
+                  });
+
+                  rows.push({
+                    category,
+                    subCategory: "-",
+                    name: `${parentKey}_${grandChildKey}`,
+                    value: grandChildValue ?? "-",
+                  });
+                }
+              );
+            } else {
+              rows.push({
+                category,
+                subCategory: "-",
+                name: parentKey,
+                value: parentValue ?? "-",
+              });
+            }
+          });
         }
 
-        return [...acc, ...rows];
-      }, []);
-
-      console.log(`dataaaaaaaaaaaaaaaaaaaaaaaaaa`, data);
-
-      
-      setJsonRules(data);
+        return rows;
+      });
+      console.log(`transformedData`, transformedData);
+      setJsonRules(transformedData);
+      setIsDataTableLoading(false);
     } catch (error) {
       console.error("Error fetching data:", error);
+      setIsDataTableLoading(false);
     }
-  };
+  }, []);
+
+  // -------------------------------------->AG TABLE EXP
 
   const CaseStatusOpen = async () => {
     try {
@@ -538,6 +657,189 @@ export default function CaseManagerDetails() {
     }
   };
 
+  // ------------------------------------------------------> AG TABLE EXP
+  // Column definitions for RULES tab
+  const rulesColumnDefs = useMemo(
+    () => [
+      {
+        field: "category",
+        headerName: "Category",
+        cellRenderer: CategoryCellRenderer,
+        sortable: true,
+        filter: true,
+        flex: 1,
+        minWidth: 150,
+        cellStyle: {
+          height: "33px",
+          padding: "0px",
+          display: "flex",
+          alignItems: "center",
+         justifyContent: "flex-start",
+         marginLeft:"7px"
+        },
+      },
+      {
+        field: "identifier",
+        headerName: "Identifier",
+        cellRenderer: IdentifierCellRenderer,
+        sortable: true,
+        filter: true,
+        flex: 1,
+        minWidth: 120,
+        cellStyle: {
+          height: "33px",
+          padding: "0px",
+          display: "flex",
+          alignItems: "center",
+      justifyContent: "flex-start"
+        },
+      },
+      {
+        field: "name",
+        headerName: "Name",
+        cellRenderer: NameCellRenderer,
+        sortable: true,
+        filter: true,
+        flex: 2,
+        minWidth: 200,
+        cellStyle: {
+          height: "33px",
+          padding: "0px",
+          display: "flex",
+          alignItems: "center",
+         justifyContent: "flex-start"
+        },
+      },
+      {
+        field: "score",
+        headerName: "Score",
+        cellRenderer: ScoreCellRenderer,
+        sortable: true,
+        filter: "agNumberColumnFilter",
+        width: 80,
+        suppressSizeToFit: true,
+        cellStyle: {
+          height: "33px",
+          padding: "0px",
+        },
+      },
+    ],
+    []
+  );
+
+  // Column definitions for JSON RULES tab
+const jsonRulesColumnDefs = useMemo(() => [
+  {
+    field: "category",
+    headerName: "Category",
+    cellRenderer: CategoryCellRenderer,
+    sortable: true,
+    filter: true,
+    flex: 1, // 20% (1 out of 5 total flex units)
+    minWidth: 100, // Pixel value, not percentage
+    cellStyle: {
+      height: "33px",
+      padding: "0px",
+      display: "flex",
+      alignItems: "center",
+  justifyContent: "flex-start",
+  marginLeft:"7px"
+    },
+  },
+  {
+    field: "subCategory", 
+    headerName: "Sub-Category",
+    cellRenderer: SubCategoryCellRenderer,
+    sortable: true,
+    filter: true,
+    flex: 1, // 20% (1 out of 5 total flex units)
+    minWidth: 100,
+    cellStyle: {
+      height: "33px",
+      padding: "0px",
+      display: "flex",
+      alignItems: "center", 
+      justifyContent: "flex-start"
+    },
+  },
+  {
+    field: "name",
+    headerName: "Name",
+    cellRenderer: NameCellRenderer,
+    sortable: true,
+    filter: true,
+    flex: 2, // 20% (1 out of 5 total flex units)
+    minWidth: 250,
+    cellStyle: {
+      height: "33px",
+      padding: "0px",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "flex-start"
+    },
+  },
+  {
+    field: "value",
+    headerName: "Value", 
+    cellRenderer: ValueCellRenderer,
+    sortable: true,
+    filter: true,
+    flex: 2, // 40% (2 out of 5 total flex units)
+    minWidth: 250,
+    cellStyle: {
+      padding: "0px",
+      display: "flex",
+      alignItems: "flex-start", // For array content
+    justifyContent: "flex-start"
+    },
+  },
+], []);
+
+
+const defaultColDef = useMemo(
+  () => ({
+    resizable: true,
+    sortable: true,
+    filter: false, // Changed from true to false - removes filter icons
+    floatingFilter: false,
+    suppressMenu: true, // Already there - removes menu icons
+    suppressHeaderMenuButton: true, // Add this - extra assurance
+    suppressHeaderFilterButton: true, // Add this - removes filter button
+    cellStyle: {
+      fontSize: "10px",
+      fontFamily: "Mulish",
+    },
+  }),
+  []
+);
+
+
+  const gridOptions = useMemo(
+    () => ({
+      rowHeight: null,
+  getRowHeight: (params) => {
+    if (params.data.value && Array.isArray(params.data.value)) {
+      const itemCount = params.data.value.length;
+      return Math.max(33, itemCount * 16 + 10); // 25px per item 
+    }
+    return 33; 
+  },
+  headerHeight: 40,
+  animateRows: true,
+      enableRangeSelection: false,
+      suppressRowClickSelection: true,
+      suppressCellFocus: true,
+      suppressRowHoverHighlight: false,
+      rowSelection: "single",
+      overlayNoRowsTemplate:
+        '<span style="padding: 10px; border: 2px solid #444;">No data to display</span>',
+      getRowStyle: () => ({ fontSize: "12px" }),
+    }),
+    []
+  );
+
+  // ------------------------------------------------------> AG TABLE EXP
+
   useEffect(() => {
     // console.log(`useEffect 656`);
     if (caseNo) {
@@ -547,16 +849,15 @@ export default function CaseManagerDetails() {
     }
   }, [caseNo]);
 
-useEffect(() => {
-  if (tab === "JSON RULES" && isDataTableLoading) {
-    const timer = setTimeout(() => {
-      setIsDataTableLoading(false);
-    }, 2000);
-    
-    return () => clearTimeout(timer);
-  }
-}, [tab, jsonRules, isDataTableLoading]);
+  // useEffect(() => {
+  //   if (tab === "JSON RULES" && isDataTableLoading) {
+  //     const timer = setTimeout(() => {
+  //       setIsDataTableLoading(false);
+  //     }, 2000);
 
+  //     return () => clearTimeout(timer);
+  //   }
+  // }, [tab, jsonRules, isDataTableLoading]);
 
   const openDialog = (action, message) => {
     setConfirmAction(() => action);
@@ -576,16 +877,23 @@ useEffect(() => {
     closeDialog();
   };
 
-  // EXECUTED ON HOLD CLICK
+  // EXECUTED ON HOLD CLICK------------------------------------------------------->
   const CaseOnHold = async () => {
     try {
-      const response = await fetch(
-        `${process.env.REACT_APP_BASE_URL}/api/caseOnHold/${caseNo}`,
+     const response = await fetch(
+        `${process.env.REACT_APP_BASE_URL}/api/v1/case/${caseNo}/setactionandstatus`,
         {
-          method: "GET",
+          method: "PATCH",
           headers: {
             "Content-Type": "application/json",
           },
+          body: JSON.stringify({
+            currentStatus: caseData.status,
+            updateStatus: "In-Progress",
+            updateAction: "Hold",
+            riskCategory: caseData.riskCategory,
+          }),
+          credentials:'include'
         }
       );
 
@@ -593,8 +901,11 @@ useEffect(() => {
         const errorData = await response.json();
         throw new Error(errorData.message || "Failed to update case status");
       }
-
       const data = await response.json();
+
+      setCaseData((data)=>
+      ({...data,status:"In-Progress" ,lastAction:"Hold" }))
+      
 
       toast(CustomHoldToast, {
         position: "top-right",
@@ -624,13 +935,13 @@ useEffect(() => {
     }
   };
 
-  // EXECUTED ON FREEEZE CLICK
+  // EXECUTED ON FREEEZE CLICK ----------------------------------------------->
   const handleFreezeClick = async () => {
     try {
       const response = await fetch(
         `${process.env.REACT_APP_BASE_URL}/api/v1/case/${caseNo}/setactionandstatus`,
         {
-          method: "POST",
+          method: "PATCH",
           headers: {
             "Content-Type": "application/json",
           },
@@ -640,15 +951,16 @@ useEffect(() => {
             updateAction: "Freeze",
             riskCategory: caseData.riskCategory,
           }),
+          credentials:'include'
         }
       );
 
       if (!response.ok) {
         throw new Error("Failed to freeze the case");
       }
-
       const data = await response.json();
-      fetchData();
+      setCaseData((data)=>
+      ({...data,status:"Closed" ,lastAction:"Freeze" }))
       toast(CustomFreezeToast, {
         position: "top-right",
         autoClose: 5000,
@@ -658,7 +970,6 @@ useEffect(() => {
         draggable: true,
         progress: undefined,
         theme: "light", // Change from "colored" to "light"
-
         style: { background: "#F6D9D9", color: "#C60000" },
       });
     } catch (error) {
@@ -679,63 +990,94 @@ useEffect(() => {
   };
 
   const tableData = useMemo(() => {
-    if (tab === "RULES") {
-      if (searchTerm === "") {
-        // console.log(`11111111`)
-        if (selectedCategory === "All Rules") {
-          // console.log(`222222222222`)
-          return caseRules;
-        } else if (selectedCategory === "Blocker") {
-          // console.log(`33333333333333`)
-          return caseRules.filter((elem) => elem.isBlocker);
-        } else {
-          return caseRules.filter(
-            (elem) => elem.category.trim().split(" ")[0] === selectedCategory
-          );
-        }
+  if (tab === "RULES") {
+    if (searchTerm === "") {
+      if (selectedCategory === "All Rules") {
+        return caseRules;
+      } else if (selectedCategory === "Blocker") {
+        return caseRules.filter((elem) => elem.isBlocker);
       } else {
-        if (selectedCategory === "All Rules") {
-          return caseRules.filter((elem) =>
-            elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
-          );
-        } else if (selectedCategory === "Blocker") {
-          return caseRules
-            .filter((elem) => elem.isBlocker)
-            .filter((elem) =>
-              elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
-            );
-        } else {
-          return caseRules
-            .filter(
-              (elem) => elem.category.trim().split(" ")[0] === selectedCategory
-            )
-            .filter((elem) =>
-              elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
-            );
-        }
+        return caseRules.filter(
+          (elem) => elem.category.trim().split(" ")[0] === selectedCategory
+        );
       }
     } else {
-      return jsonRules;
+      if (selectedCategory === "All Rules") {
+        return caseRules.filter((elem) =>
+          elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+        );
+      } else if (selectedCategory === "Blocker") {
+        return caseRules
+          .filter((elem) => elem.isBlocker)
+          .filter((elem) =>
+            elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+          );
+      } else {
+        return caseRules
+          .filter(
+            (elem) => elem.category.trim().split(" ")[0] === selectedCategory
+          )
+          .filter((elem) =>
+            elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+          );
+      }
     }
-  }, [searchTerm, selectedCategory, caseRules , tab]);
+  } else {
+    // JSON RULES filtering implementation
+    if (!jsonRules) return [];
+    
+    if (searchTerm === "") {
+      if (selectedCategory === "All Rules") {
+        return jsonRules;
+      } else {
+        // Filter by specific category for JSON rules
+        return jsonRules.filter(
+          (elem) => elem.category === selectedCategory
+        );
+      }
+    } else {
+      if (selectedCategory === "All Rules") {
+        // Search across all JSON rules
+        return jsonRules.filter((elem) =>
+          elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+        );
+      } else {
+        // Filter by category first, then apply search
+        return jsonRules
+          .filter((elem) => elem.category === selectedCategory)
+          .filter((elem) =>
+            elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+          );
+      }
+    }
+  }
+}, [searchTerm, selectedCategory, caseRules, jsonRules, tab]);
 
-  // EXECUTED ON PASS CLICK
+  // EXECUTED ON PASS CLICK ----------------------------------------------------------->
   const handlePassClick = async () => {
     try {
       const response = await fetch(
-        `${process.env.REACT_APP_BASE_URL}/api/caseWithNoAction/${caseNo}`,
+        `${process.env.REACT_APP_BASE_URL}/api/v1/case/${caseNo}/setactionandstatus`,
         {
-          method: "GET",
+          method: "PATCH",
           headers: {
             "Content-Type": "application/json",
           },
+          body: JSON.stringify({
+            currentStatus: caseData.status,
+            updateStatus: "Closed",
+            updateAction: "Pass",
+            riskCategory: caseData.riskCategory,
+          }),
+          credentials:"include"
         }
       );
       if (!response.ok) {
         throw new Error("Failed to update case status");
       }
       const data = await response.json();
-      fetchData();
+      setCaseData((data)=>
+      ({...data,status:"Closed" ,lastAction:"Pass" }))
       toast(CustomPassToast, {
         position: "top-right",
         autoClose: 5000,
@@ -763,10 +1105,16 @@ useEffect(() => {
     }
   };
 
-  if (!caseData) return <div>Loading...</div>;
+  if (caseData===null) 
+    {
+      return <div>Loading...</div>;
+    }
+    else if(caseData==="redirect")
+      {
+      return <RedirectingComp/>;
+    }
 
   const riskStyle = getRiskCategoryStyle(caseData.risk_category);
-
 
   const asideCaseDetails = [
     { label: "Case No.", ans: caseData?.id || 1 },
@@ -819,9 +1167,7 @@ useEffect(() => {
   };
 
   const subCategoryBodyTemplate = (rowData) => {
-    return (
-      <p style={{ margin: "0px" }}>{rowData.subCategory}</p>
-    );
+    return <p style={{ margin: "0px" }}>{rowData.subCategory}</p>;
   };
 
   // krishna
@@ -864,16 +1210,12 @@ useEffect(() => {
     );
   };
 
-   const ValueBodyTemplate = (rowData) => {
-
+  const ValueBodyTemplate = (rowData) => {
     let displayValue;
-    if(rowData.value==="")
-    {
-      displayValue="-";
-    }
-    else
-    {
-      displayValue=JSON.stringify(rowData.value);
+    if (rowData.value === "") {
+      displayValue = "-";
+    } else {
+      displayValue = JSON.stringify(rowData.value);
     }
     return (
       <div
@@ -899,131 +1241,178 @@ useEffect(() => {
   };
 
   // krishna
- const renderDataTable = () => {
-  // Show loading for JSON RULES when switching tabs
-  // if (tab === "JSON RULES" && isDataTableLoading) {
-  //   return <DataTableLoader />;
-  // }
+  //  const renderDataTable = () => {
+  //   // Show loading for JSON RULES when switching tabs
+  //   // if (tab === "JSON RULES" && isDataTableLoading) {
+  //   //   return <DataTableLoader />;
+  //   // }
 
-  // Define common cell style
-  const cellStyle = {
-    height: "33px",
-    padding: "0px",
+  //   // Define common cell style
+  //   const cellStyle = {
+  //     height: "33px",
+  //     padding: "0px",
+  //   };
+
+  //   if (tab === "RULES") {
+
+  //     return (
+  //       <DataTable
+  //         value={tableData}
+  //         paginator={false}
+  //         showGridlines={false}
+  //         scrollable
+  //         scrollHeight={`48vh`}
+  //         editingRows={editingRows}
+  //         onRowEditChange={(e) => setEditingRows(e.data)}
+  //         style={{
+  //           width: "100%",
+  //           borderCollapse: "separate",
+  //           borderSpacing: "0px",
+  //           border: "0px",
+  //           minHeight: `48vh`,
+  //         }}
+  //         rowClassName={() => "compressed-row"}
+  //         className="compressed-table"
+  //       >
+  //         <Column
+  //           field="category"
+  //           header="Category"
+  //           style={cellStyle}
+  //           body={categoryBodyTemplate}
+  //           sortable
+  //         />
+  //         <Column
+  //           field="identifier"
+  //           header="Identifier"
+  //           style={cellStyle}
+  //           body={IdentifierBodyTemplate}
+  //           sortable
+  //         />
+  //         <Column
+  //           field="name"
+  //           header="Name"
+  //           style={cellStyle}
+  //           body={NameBodyTemplate}
+  //           sortable
+  //         />
+  //         <Column
+  //           field="score"
+  //           header="Score"
+  //           body={scoreBodyTemplate}
+  //           bodyStyle={{
+  //             ...cellStyle,
+  //             width: "80px",
+  //             color: "white",
+  //             marginRight: "1px",
+  //           }}
+  //         />
+  //       </DataTable>
+  //     );
+  //   } else {
+  //     // JSON RULES tab
+  //     return (
+  //       <DataTable
+  //         value={tableData}
+  //         paginator={false}
+  //         showGridlines={false}
+  //         scrollable
+  //         scrollHeight={`48vh`}
+  //         editingRows={editingRows}
+  //         onRowEditChange={(e) => setEditingRows(e.data)}
+  //         style={{
+  //           width: "100%",
+  //           borderCollapse: "separate",
+  //           borderSpacing: "0px",
+  //           border: "0px",
+  //           minHeight: `48vh`,
+  //         }}
+  //         rowClassName={() => "compressed-row"}
+  //         className="compressed-table"
+  //       >
+  //         <Column
+  //           field="category"
+  //           header="Category"
+  //           style={cellStyle}
+  //           body={categoryBodyTemplate}
+  //           sortable
+  //         />
+  //         <Column
+  //           field="subCategory"
+  //           header="Sub-Category"
+  //           style={cellStyle}
+  //           body={subCategoryBodyTemplate}
+  //           sortable
+  //         />
+  //         <Column
+  //           field="name"
+  //           header="Name"
+  //           style={cellStyle}
+  //           body={NameBodyTemplate}
+  //           sortable
+  //         />
+  //         <Column
+  //           field="score"
+  //           header="Score"
+  //           body={ValueBodyTemplate}
+  //           bodyStyle={{
+  //             ...cellStyle,
+  //             width: "150px",
+  //             marginRight: "1px",
+  //           }}
+  //         />
+  //       </DataTable>
+  //     );
+  //   }
+  // };
+
+  // -------------------------->AG TABLE EXP
+
+  const renderDataTable = () => {
+    // Show loading for JSON RULES when switching tabs
+    if (tab === "JSON RULES" && isDataTableLoading) {
+      return <DataTableLoader />;
+    }
+
+    // Get current column definitions and data
+    const currentColumnDefs =
+      tab === "RULES" ? rulesColumnDefs : jsonRulesColumnDefs;
+    const currentData = tableData || [];
+
+    return (
+      <div
+        className="ag-theme-alpine"
+        style={{
+          height: "48vh",
+          width: "100%",
+          minHeight: "400px",
+          "--ag-header-height": "40px",
+          "--ag-row-height": "33px",
+          "--ag-font-size": "12px",
+          "--ag-header-foreground-color": "#333",
+          "--ag-header-background-color": "#f8f9fa",
+          "--ag-odd-row-background-color": "#fafafa",
+          "--ag-row-hover-color": "#e3f2fd",
+          "--ag-border-color": "#ddd",
+        }}
+      >
+        <AgGridReact
+          rowData={currentData}
+          columnDefs={currentColumnDefs}
+          defaultColDef={defaultColDef}
+          gridOptions={gridOptions}
+          onGridReady={(params) => {
+            params.api.sizeColumnsToFit();
+          }}
+          onFirstDataRendered={(params) => {
+            params.api.sizeColumnsToFit();
+          }}
+          suppressRowTransform={true}
+        />
+      </div>
+    );
   };
-  
 
-  if (tab === "RULES") {
-
-    return (
-      <DataTable
-        value={tableData}
-        paginator={false}
-        showGridlines={false}
-        scrollable
-        scrollHeight={`48vh`}
-        editingRows={editingRows}
-        onRowEditChange={(e) => setEditingRows(e.data)}
-        style={{
-          width: "100%",
-          borderCollapse: "separate",
-          borderSpacing: "0px",
-          border: "0px",
-          minHeight: `48vh`,
-        }}
-        rowClassName={() => "compressed-row"}
-        className="compressed-table"
-      >
-        <Column
-          field="category"
-          header="Category"
-          style={cellStyle}
-          body={categoryBodyTemplate}
-          sortable
-        />
-        <Column
-          field="identifier"
-          header="Identifier"
-          style={cellStyle}
-          body={IdentifierBodyTemplate}
-          sortable
-        />
-        <Column
-          field="name"
-          header="Name"
-          style={cellStyle}
-          body={NameBodyTemplate}
-          sortable
-        />
-        <Column
-          field="score"
-          header="Score"
-          body={scoreBodyTemplate}
-          bodyStyle={{
-            ...cellStyle,
-            width: "80px",
-            color: "white",
-            marginRight: "1px",
-          }}
-        />
-      </DataTable>
-    );
-  } else {
-    // JSON RULES tab
-    return (
-      <DataTable
-        value={tableData}
-        paginator={false}
-        showGridlines={false}
-        scrollable
-        scrollHeight={`48vh`}
-        editingRows={editingRows}
-        onRowEditChange={(e) => setEditingRows(e.data)}
-        style={{
-          width: "100%",
-          borderCollapse: "separate",
-          borderSpacing: "0px",
-          border: "0px",
-          minHeight: `48vh`,
-        }}
-        rowClassName={() => "compressed-row"}
-        className="compressed-table"
-      >
-        <Column
-          field="category"
-          header="Category"
-          style={cellStyle}
-          body={categoryBodyTemplate}
-          sortable
-        />
-        <Column
-          field="subCategory"
-          header="Sub-Category"
-          style={cellStyle}
-          body={subCategoryBodyTemplate}
-          sortable
-        />
-        <Column
-          field="name"
-          header="Name"
-          style={cellStyle}
-          body={NameBodyTemplate}
-          sortable
-        />
-        <Column
-          field="score"
-          header="Score"
-          body={ValueBodyTemplate}
-          bodyStyle={{
-            ...cellStyle,
-            width: "150px",
-            marginRight: "1px",
-          }}
-        />
-      </DataTable>
-    );
-  }
-};
-
+  // -------------------------->AG TABLE EXP
 
   return (
     <Box
@@ -1038,6 +1427,49 @@ useEffect(() => {
         fontFamily: "Mulish",
       }}
     >
+      <style>
+        {`
+            #tabsParentComponent::-webkit-scrollbar {
+              display: none;
+            }
+
+            /* AG Grid custom styles */
+.ag-theme-alpine .ag-header-cell {
+  padding-left: 8px;
+  padding-right: 8px;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.ag-theme-alpine .ag-cell {
+  padding-left: 4px;
+  padding-right: 4px;
+  font-size: 12px;
+}
+
+.ag-theme-alpine .ag-row {
+  border-bottom: 1px solid #ddd;
+}
+
+.ag-theme-alpine .ag-header-cell-menu-button {
+  display: none;
+}
+
+.ag-theme-alpine .ag-column-drop {
+  display: none;
+}
+
+/* Compressed row styling similar to your original */
+.ag-theme-alpine .ag-row {
+  min-height: 33px !important;
+}
+
+.ag-theme-alpine .ag-cell {
+  line-height: 33px;
+}
+
+          `}
+      </style>
       <Box
         sx={{
           display: "flex",
@@ -1083,7 +1515,12 @@ useEffect(() => {
           Case Details
         </p>
         <div style={{ marginRight: "auto", marginLeft: "12px" }}>
-          <TabsToggleRules_JSONRules setSelectedCategory={setSelectedCategory}  setIsDataTableLoading={setIsDataTableLoading} setTab={setTab} tab={tab} />
+          <TabsToggleRules_JSONRules
+            setSelectedCategory={setSelectedCategory}
+            setIsDataTableLoading={setIsDataTableLoading}
+            setTab={setTab}
+            tab={tab}
+          />
         </div>
 
         <div
@@ -1204,7 +1641,7 @@ useEffect(() => {
               })
             }
             disabled={
-              caseData.status === "Closed" || caseData.status == "In-Progress"
+              caseData.status === "Closed"
             }
           >
             PASS
@@ -1231,7 +1668,7 @@ useEffect(() => {
                 value: "You can come back to this case and freeze / pass it.",
               })
             }
-            disabled={caseData.status === "Closed"}
+            disabled={caseData.status === "Closed" || caseData.status == "In-Progress"}
           >
             HOLD
           </Button>
@@ -1266,13 +1703,6 @@ useEffect(() => {
               marginBottom: "10px",
             }}
           >
-            <style>
-              {`
-            #tabsParentComponent::-webkit-scrollbar {
-              display: none;
-            }
-          `}
-            </style>
             <div
               id="tabsParentComponent"
               ref={tabsParentComponent}
@@ -1280,7 +1710,7 @@ useEffect(() => {
             >
               <TabsComponent
                 parentRef={tabsParentComponent}
-                tabs={tab==="RULES" ? categories : JSONRulesCategories } 
+                tabs={tab === "RULES" ? categories : JSONRulesCategories}
                 setSelectedTab={setSelectedCategory}
                 selectedTab={selectedCategory}
               />
