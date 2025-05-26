@@ -150,6 +150,7 @@ export class RulesService {
   // async getRules(): Promise<RuleEntity[]> {
   async getRules() {
     try {
+      // let rulesData = await this.rulesRepository.getRules();
       let rulesData = await this.rulesRepository.getRules();
 
       // let rulesJson=rulesData.map((ele)=>ele.rulesJson) as Rule[];
@@ -170,7 +171,10 @@ export class RulesService {
   async getAllRulesExceptBlocker(): Promise<Rule[]> {
     try {
       // 1) Fetch every rule entity
-      const allEntities: RuleEntity[] = await this.rulesRepository.getRules();
+      // const allEntities: RuleEntity[] = await this.rulesRepository.getRules();
+      const cacheData: any = await this.ruleCacheService.getAllRules();
+      console.log('cacheData', cacheData);
+      const allEntities: RuleEntity[] = cacheData.rules || [];
 
       // shailesh
       this.ruleWeightageMap = new Map(
@@ -218,7 +222,10 @@ export class RulesService {
 
   async getBlockerRules(): Promise<void> {
     try {
-      let rulesData = await this.rulesRepository.getBlockerRules();
+      // let rulesData = await this.rulesRepository.getBlockerRules();
+      let rulesData = await this.ruleCacheService.getAllRules;
+      console.log('rulesData', rulesData);
+
       // let rulesJson=rulesData.map((ele)=>ele.rulesJson) as Rule[];
       let rulesJson = rulesData.map(ele => ele.rulesJson).flat() as Rule[];
       rulesJson = rulesJson || [];
@@ -252,9 +259,9 @@ export class RulesService {
   }
   async getAllRulesDetails(): Promise<RuleEntity[] | null> {
     try {
-      // let rules = await this.rulesRepository.getAllRulesDetails();
-      const allEntities: RuleEntity[] = await this.ruleCacheService.getAllRules();
-      return allEntities;
+      let rules = await this.rulesRepository.getAllRulesDetails();
+      // const allEntities: RuleEntity[] = await this.ruleCacheService.getAllRules();
+      return rules;
     } catch (error) {
       return null;
     }
