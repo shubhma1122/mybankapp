@@ -3,7 +3,7 @@ import { DrizzleService } from '../../db/drizzle.service';
 import { webDataAggregation } from '../../db/schema';
 import { AggregatorRepositoryInterface } from '../domain/aggregator.repository.interface';
 import { AggregateEntity, AggregateInsertEntity } from '../domain/aggregate.entity';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
 @Injectable()
 export class AggregatorRepository implements AggregatorRepositoryInterface {
@@ -15,12 +15,22 @@ export class AggregatorRepository implements AggregatorRepositoryInterface {
       Logger.error('Error inserting Aggregated Data in Db', error);
     }
   }
-  async getAggregatedData(sessionId: string): Promise<AggregateEntity> {
+  async getAggregatedData(
+    sessionId: string,
+    visitorId: string,
+    uniqueId: string,
+  ): Promise<AggregateEntity> {
     try {
       const result = await this.drizzleService.db
         .select()
         .from(webDataAggregation)
-        .where(eq(webDataAggregation.sessionId, sessionId));
+        .where(
+          and(
+            eq(webDataAggregation.sessionId, sessionId),
+            eq(webDataAggregation.visitorId, visitorId),
+            eq(webDataAggregation.uniqueId, uniqueId),
+          ),
+        );
 
       const aggregatedData: AggregateEntity = result[0];
 

@@ -16,6 +16,7 @@ export interface CaseRepositoryInterface {
     overall_score: number,
     risk_category: any,
     sessionId: string,
+    visitorId: string,
   ): Promise<number | undefined>;
   createCaseRules(caseRules: CreateCaseRulesEntity): Promise<void>;
   getCaseSummaryInfo(): Promise<GetCaseSummaryInfoEntity>;

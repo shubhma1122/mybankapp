@@ -4,6 +4,7 @@ import {
   Controller,
   Get,
   InternalServerErrorException,
+  NotFoundException,
   Param,
   Patch,
   Query,
@@ -35,7 +36,11 @@ export class CasesController {
   @Get('/case/:caseId')
   async getCaseDetails(@Param('caseId') caseId: string): Promise<CaseDetailsDto> {
     try {
-      return await this.casesService.getCaseDetails(caseId);
+      let caseDetails = await this.casesService.getCaseDetails(caseId);
+      if (caseDetails === null) {
+        throw new NotFoundException(`Case with ID ${caseId} not found`);
+      }
+      return caseDetails;
     } catch (error) {
       throw new InternalServerErrorException('Failed to fetch case details');
     }

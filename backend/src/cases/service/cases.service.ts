@@ -7,15 +7,16 @@ import { CaseSummaryDto } from '../dto/casesummary.dto';
 import { AggDataDto, CaseDetailsDto } from '../dto/casedetails.dto';
 import { UpdateCaseStatusActionDto } from '../dto/updatestatusaction.dto';
 import { CaseEntity, CreateCaseEntity } from '../domain/entities/case.entity';
-import { clearScreenDown } from 'readline';
-import { AggregatorRepository } from 'src/aggregator/infra/aggregator.repository';
+import { AggregatedEntryDTO } from 'src/aggregator/dto/aggregateentry.dto';
+import { AggregatorService } from 'src/aggregator/service/aggregator.service';
 
 @Injectable()
 export class CasesService {
   constructor(
     @Inject('CaseRepositoryInterface')
     private readonly caseRepository: CaseRepositoryInterface,
-    private readonly aggregator: AggregatorRepository,
+    @Inject(forwardRef(() => AggregatorService))
+    private readonly aggregator: AggregatorService,
     @Inject(forwardRef(() => RulesService))
     private readonly ruleService: RulesService,
   ) {}
@@ -54,7 +55,28 @@ export class CasesService {
       }
       caseDetails = await this.caseRepository.getCaseDetails(numericCaseId);
       const caseRulesDetails = await this.caseRepository.getCaseRules(numericCaseId);
-      let aggregatedData = await this.aggregator.getAggregatedData(caseDetails.sessionId!);
+      let aggregatedData = await this.aggregator.getAggregatedData(
+        caseDetails.sessionId!,
+        caseDetails.visitorId!,
+        caseDetails.leadId!,
+      );
+
+      const mappedAggregatedData: { data: AggregatedEntryDTO[] } = {
+        data: [],
+      };
+
+      let id = 1;
+
+      // Loop through each top-level key you want to extract
+      ['identities', 'bargadData', 'darknet'].forEach(category => {
+        if (aggregatedData![category]) {
+          mappedAggregatedData.data.push({
+            id: id++,
+            category: category,
+            data: aggregatedData![category],
+          });
+        }
+      });
 
       const caseRules = await Promise.all(
         caseRulesDetails.map(async cr => {
@@ -73,7 +95,7 @@ export class CasesService {
       return {
         caseData: caseDetails,
         caseRules: caseRules,
-        aggregatedData: aggregatedData,
+        aggregatedData: mappedAggregatedData,
       };
     } catch (error) {
       throw error;
@@ -111,6 +133,7 @@ export class CasesService {
         totalScore,
         risk_category,
         aggregateData.onboardingUser.sessionId,
+        aggregateData.onboardingUser.visitorId,
       );
 
       let caseSummaryData = {
@@ -162,9 +185,13 @@ export class CasesService {
   async setActionAndStatus(id: number, body: UpdateCaseStatusActionDto): Promise<void> {
     try {
       // const { currentStatus, updateStatus, updateAction, riskCategory } = body;
-
-      console.log(id, body);
       const { riskCategory } = body;
+
+      let caseDetails = await this.caseRepository.getCaseDetails(id);
+
+      if (caseDetails === null) {
+        throw new Error('Case Not Found');
+      }
 
       let summaryInfo: CaseSummaryDto = await this.caseRepository.getCaseSummaryInfo();
       let updateCase = await this.updateCase(id, body);

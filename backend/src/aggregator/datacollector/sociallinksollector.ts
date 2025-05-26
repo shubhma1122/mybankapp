@@ -23,10 +23,12 @@ export class SocialLinksCollector implements DataCollectorInterface {
 
       const { uniqueId, email, ip } = aggregateData.onboardingUser;
       const requestBody = {
-        phone: [`91${uniqueId}`],
-        email: [email],
-        ip: [`${ip || '202.189.251.191'}`],
+        phone: `91${uniqueId}`,
+        email: email,
+        ip: ip,
         exclude_social_search: true,
+        first_name: '',
+        last_name: '',
       };
 
       // First API call
