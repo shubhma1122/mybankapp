@@ -243,12 +243,14 @@ export class RulesService {
   async updateRules(updateDtos: UpdateRuleDto[]): Promise<void> {
     try {
       // Loop through each rule and update it
+      console.log('updateRules');
       for (const updateDto of updateDtos) {
         await this.rulesRepository.updateRule(updateDto);
       }
+      console.log('updateRules done');
 
       // setupdatetime
-      await this.rulesRepository.setUpdatedTime;
+      await this.rulesRepository.setUpdatedTime();
     } catch (error) {
       console.error('Error in service while updating rules', error);
       throw error;
@@ -275,7 +277,7 @@ export class RulesService {
       };
       await this.rulesRepository.addRule(entity);
       // setupdatetime
-      await this.rulesRepository.setUpdatedTime;
+      await this.rulesRepository.setUpdatedTime();
     } catch (error) {
       return null;
     }
@@ -285,7 +287,7 @@ export class RulesService {
     try {
       await this.rulesRepository.deleteRule(id);
       // setupdatetime
-      await this.rulesRepository.setUpdatedTime;
+      await this.rulesRepository.setUpdatedTime();
     } catch (error) {
       return null;
     }

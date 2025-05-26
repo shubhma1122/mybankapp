@@ -48,11 +48,12 @@ export class RulesRepository implements RulesRepositoryInterface {
   async setUpdatedTime(): Promise<void> {
     try {
       const now = new Date();
-
+      console.log('setUpdatedTime', now);
       await this.drizzleService.db
         .update(tenant)
         .set({ ruleUpdationTime: now })
         .where(eq(tenant.id, 1)); // use number, not string
+      console.log('updaTE DONE IN DB');
     } catch (error) {
       console.error('Error updating ruleUpdationTime in DB:', error);
       throw error;
