@@ -91,6 +91,7 @@ export const whitelistedHost = pgTable('whitelistedhost', {
 export const caseTable = pgTable('case', {
   id: serial('id').primaryKey(),
   sessionId: varchar('sessionId', { length: 100 }),
+  visitorId: varchar('visitorId', { length: 100 }),
   assignee: varchar('assignee', { length: 255 }),
   riskCategory: varchar('riskcategory', { length: 100 }),
   leadId: varchar('leadid', { length: 255 }), // change to leadID or lead No

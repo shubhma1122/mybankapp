@@ -5,6 +5,7 @@ import { EventRepositoryInterface } from 'src/event/domain/events.repository.int
 import { AggregatorRepository } from '../infra/aggregator.repository';
 import { AggregateDto } from '../dto/aggregate.dto';
 import { RulesService } from 'src/rules/service/rules.service';
+import { getaggregatedataDto } from '../dto/getaggregatedata.dto';
 
 @Injectable()
 export class AggregatorService {
@@ -50,7 +51,28 @@ export class AggregatorService {
 
       await this.ruleService.runRuleEngine(aggregateData);
     } catch (error) {
-      console.error('Error in AggregatorService:', error);
+      throw new error();
+    }
+  }
+
+  async getAggregatedData(
+    sessionId: string,
+    visitorId: string,
+    uniqueId: string,
+  ): Promise<getaggregatedataDto | null> {
+    try {
+      const aggregatedData: getaggregatedataDto = await this.aggregateRepository.getAggregatedData(
+        sessionId,
+        visitorId,
+        uniqueId,
+      );
+      if (!aggregatedData) {
+        return null;
+      }
+
+      return aggregatedData;
+    } catch (error) {
+      throw error;
     }
   }
 }

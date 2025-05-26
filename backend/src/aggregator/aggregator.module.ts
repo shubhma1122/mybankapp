@@ -23,9 +23,6 @@ import { RulesModule } from 'src/rules/rules.module';
       useFactory: (...collectors: DataCollectorInterface[]) => collectors,
       inject: [SocialLinksCollector, EventDataCollector],
     },
-    // {
-    //   provide:'RulesRepository',"'
-    // }
   ],
   exports: [AggregatorService, AggregatorRepository],
 })
