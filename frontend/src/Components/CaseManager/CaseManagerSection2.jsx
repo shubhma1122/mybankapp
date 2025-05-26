@@ -7,6 +7,7 @@ import {
   TextField,
   Button,
   MenuItem,
+  Typography,
   Select,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
@@ -16,33 +17,58 @@ import "primeicons/primeicons.css";
 import { styled } from "@mui/material/styles";
 import SliderTabButton from "../../Components/RuleEngine/TabSwitch";
 import { useSearchParams } from "react-router-dom";
-const Countdown = ({ endTime, status }) => {
+import { DashboardCustomize } from "@mui/icons-material";
+// import React, { useEffect, useState } from "react";
+
+// import React, { useEffect, useState } from "react";
+
+const Countdown = ({ createdTime, status }) => {
   const [timeRemaining, setTimeRemaining] = useState("");
 
   useEffect(() => {
+    if (!createdTime || status === "Closed") return;
+
+    // Extract time from "19:19:39 GMT+0530" => "19:19:39"
+    const timeOnly = createdTime.split(" ")[0]; // handles if timezone is included
+    const [hours, minutes, seconds] = timeOnly.split(":").map(Number);
+
+    // Create a date using today's date and the given time
+    const now = new Date();
+    const baseTime = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate(),
+      hours,
+      minutes,
+      seconds || 0
+    );
+
+    // Add 3 hours to createdTime
+    baseTime.setHours(baseTime.getHours() + 3);
+
     const calculateTimeDifference = () => {
-      const end = new Date(endTime);
-      const now = new Date();
-      const diff = end - now;
+      const current = new Date();
+      const diff = baseTime - current;
 
       if (diff <= 0) {
         return "Expired";
       }
-      const hours = Math.floor(diff / (1000 * 60 * 60));
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      return `${hours}h ${minutes}m `;
+
+      const h = Math.floor(diff / (1000 * 60 * 60));
+      const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+      return `${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m`;
     };
 
     const updateCountdown = () => {
-      const time = calculateTimeDifference();
-      setTimeRemaining(time);
+      setTimeRemaining(calculateTimeDifference());
     };
 
     updateCountdown();
+    const interval = setInterval(updateCountdown, 60000); // Update every minute
 
-    const interval = setInterval(updateCountdown, 1000 * 60);
     return () => clearInterval(interval);
-  }, [endTime]);
+  }, [createdTime, status]);
 
   return (
     <i style={{ color: timeRemaining === "Expired" ? "red" : "green" }}>
@@ -51,14 +77,16 @@ const Countdown = ({ endTime, status }) => {
   );
 };
 
+// export default Countdown;
+
 export default function CaseManagerSection2() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [riskFilter, setRiskFilter] = useState("");
-  const [casesData, setCasesData] = useState([]);
-  const [filteredData, setFilteredData] = useState([]);
+  const [casesData, setCasesData] = useState(null);
+  const [filteredData, setFilteredData] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
@@ -88,441 +116,20 @@ export default function CaseManagerSection2() {
     const fetchCases = async () => {
       try {
         const response = await fetch(
-          `http://localhost:8003/api/v1/cases?priority=${priority}&status=${status}`
+          `${process.env.REACT_APP_BASE_URL}/api/v1/cases?priority=${priority}&status=${status}`,
+          {
+            method: "GET",
+            credentials: "include",
+          }
         );
         const data = await response.json();
-        console.log(`response-->`,response);
-        console.log(`data-->`,data);
-        // const data = {
-        //   data: [
-        //     {
-        //       id: 1,
-        //       user_name: "hgfbds gfbds gfdsx",
-        //       assignee: "Priya Sharma",
-        //       risk_category: "P3",
-        //       start_date: null,
-        //       due_date: null,
-        //       unique_Id: "8928723462",
-        //       progress_percent: null,
-        //       estimated_time: null,
-        //       overall_classification: null,
-        //       action: null,
-        //       status: "Opened",
-        //       created_at: "2025-04-15T09:25:45.000Z",
-        //       updated_at: null,
-        //       description: null,
-        //       city: "Navi Mumbai",
-        //       countryCode: "+91",
-        //       dob: "2025-04-07T18:30:00.000Z",
-        //       employmentType: "Full-time",
-        //       fatherName: "hgbfds",
-        //       firstName: "hgfbds",
-        //       fullAddress:
-        //         "Saikrupa CHS Ltd., A-1/1-02\nSector 8B, CBD Belapur",
-        //       lastName: "gfdsx",
-        //       middleName: "gfbds",
-        //       motherName: "gfbdsx",
-        //       email: "gbfvdc@gmail.com",
-        //       pincode: "400614",
-        //       state: "Maharashtra",
-        //       endTime: "2025-04-15T12:30:00.000Z",
-        //       closedTime: null,
-        //     },
-        //     {
-        //       id: 2,
-        //       user_name: "gfbvdsa fgvdsx gfvdsx",
-        //       assignee: "Rajesh Gupta",
-        //       risk_category: "P3",
-        //       start_date: null,
-        //       due_date: null,
-        //       unique_Id: "8928723462",
-        //       progress_percent: null,
-        //       estimated_time: null,
-        //       overall_classification: null,
-        //       action: null,
-        //       status: "Opened",
-        //       created_at: "2025-04-15T09:27:24.000Z",
-        //       updated_at: null,
-        //       description: null,
-        //       city: "gfvdcsx",
-        //       countryCode: "+91",
-        //       dob: "2025-04-01T18:30:00.000Z",
-        //       employmentType: "Full-time",
-        //       fatherName: "bgfds",
-        //       firstName: "gfbvdsa",
-        //       fullAddress: "hngbfvdc",
-        //       lastName: "gfvdsx",
-        //       middleName: "fgvdsx",
-        //       motherName: "fvdcsx",
-        //       email: "gfvcx@gmail.com",
-        //       pincode: "400104",
-        //       state: "Maharashtra",
-        //       endTime: "2025-04-15T12:30:00.000Z",
-        //       closedTime: null,
-        //     },
-        //     {
-        //       id: 3,
-        //       user_name: "Makarand gfvdc Gijam",
-        //       assignee: "Smita Nair",
-        //       risk_category: "P3",
-        //       start_date: null,
-        //       due_date: null,
-        //       unique_Id: "8928723462",
-        //       progress_percent: null,
-        //       estimated_time: null,
-        //       overall_classification: null,
-        //       action: null,
-        //       status: "New",
-        //       created_at: "2025-04-15T09:31:08.000Z",
-        //       updated_at: null,
-        //       description: null,
-        //       city: "Navi Mumbai",
-        //       countryCode: "+91",
-        //       dob: "2025-03-31T18:30:00.000Z",
-        //       employmentType: "Full-time",
-        //       fatherName: "gfvdcss",
-        //       firstName: "Makarand",
-        //       fullAddress:
-        //         "Saikrupa CHS Ltd., A-1/1-02\nSector 8B, CBD Belapur",
-        //       lastName: "Gijam",
-        //       middleName: "gfvdc",
-        //       motherName: "fgvdsx",
-        //       email: "makarand.gijam@unitrestech.com",
-        //       pincode: "400614",
-        //       state: "Maharashtra",
-        //       endTime: "2025-04-15T12:30:00.000Z",
-        //       closedTime: null,
-        //     },
-        //     {
-        //       id: 4,
-        //       user_name: "Makarand asdf Gijam",
-        //       assignee: "Deepa Joshi",
-        //       risk_category: "P5",
-        //       start_date: null,
-        //       due_date: null,
-        //       unique_Id: "8928723615",
-        //       progress_percent: null,
-        //       estimated_time: null,
-        //       overall_classification: null,
-        //       action: "No-Action",
-        //       status: "Closed",
-        //       created_at: "2025-04-15T10:23:37.000Z",
-        //       updated_at: null,
-        //       description: null,
-        //       city: "Navi Mumbai",
-        //       countryCode: "+91",
-        //       dob: "2025-03-31T18:30:00.000Z",
-        //       employmentType: "Full-time",
-        //       fatherName: "xdcfvgbh",
-        //       firstName: "Makarand",
-        //       fullAddress:
-        //         "Saikrupa CHS Ltd., A-1/1-02\nSector 8B, CBD Belapur",
-        //       lastName: "Gijam",
-        //       middleName: "asdf",
-        //       motherName: "asd",
-        //       email: "makarand.gijam@unitrestech.com",
-        //       pincode: "400614",
-        //       state: "Maharashtra",
-        //       endTime: "2025-04-15T12:30:00.000Z",
-        //       closedTime: "2025-04-15T10:31:48.000Z",
-        //     },
-        //     {
-        //       id: 5,
-        //       user_name: "Makarand ghj Gijam",
-        //       assignee: "Anand Choudhary",
-        //       risk_category: "P5",
-        //       start_date: null,
-        //       due_date: null,
-        //       unique_Id: "8355842760",
-        //       progress_percent: null,
-        //       estimated_time: null,
-        //       overall_classification: null,
-        //       action: "Freezed",
-        //       status: "Closed",
-        //       created_at: "2025-04-15T10:32:43.000Z",
-        //       updated_at: null,
-        //       description: null,
-        //       city: "Navi Mumbai",
-        //       countryCode: "+91",
-        //       dob: "2025-03-31T18:30:00.000Z",
-        //       employmentType: "Full-time",
-        //       fatherName: "asd",
-        //       firstName: "Makarand",
-        //       fullAddress:
-        //         "Saikrupa CHS Ltd., A-1/1-02\nSector 8B, CBD Belapur",
-        //       lastName: "Gijam",
-        //       middleName: "ghj",
-        //       motherName: "dfghj",
-        //       email: "makarand.gijam@unitrestech.com",
-        //       pincode: "400614",
-        //       state: "Maharashtra",
-        //       endTime: "2025-04-15T12:30:00.000Z",
-        //       closedTime: "2025-04-15T10:33:30.000Z",
-        //     },
-        //     {
-        //       id: 6,
-        //       user_name: "Makarand drftgyhujk Gijam",
-        //       assignee: "Suresh Reddy",
-        //       risk_category: "P5",
-        //       start_date: null,
-        //       due_date: null,
-        //       unique_Id: "5263417089",
-        //       progress_percent: null,
-        //       estimated_time: null,
-        //       overall_classification: null,
-        //       action: null,
-        //       status: "Opened",
-        //       created_at: "2025-04-15T10:35:50.000Z",
-        //       updated_at: null,
-        //       description: null,
-        //       city: "Navi Mumbai",
-        //       countryCode: "+91",
-        //       dob: "2025-03-31T18:30:00.000Z",
-        //       employmentType: "Full-time",
-        //       fatherName: "asd",
-        //       firstName: "Makarand",
-        //       fullAddress:
-        //         "Saikrupa CHS Ltd., A-1/1-02\nSector 8B, CBD Belapur",
-        //       lastName: "Gijam",
-        //       middleName: "drftgyhujk",
-        //       motherName: "cvbnm",
-        //       email: "makarand.gijam@unitrestech.com",
-        //       pincode: "400614",
-        //       state: "Maharashtra",
-        //       endTime: "2025-04-15T12:30:00.000Z",
-        //       closedTime: null,
-        //     },
-        //     {
-        //       id: 7,
-        //       user_name: "Anthony dftghui ghjk",
-        //       assignee: "Anand Choudhary",
-        //       risk_category: "P4",
-        //       start_date: null,
-        //       due_date: null,
-        //       unique_Id: "9638527410",
-        //       progress_percent: null,
-        //       estimated_time: null,
-        //       overall_classification: null,
-        //       action: null,
-        //       status: "Opened",
-        //       created_at: "2025-04-15T10:50:22.000Z",
-        //       updated_at: null,
-        //       description: null,
-        //       city: "mumbai",
-        //       countryCode: "+91",
-        //       dob: "2025-03-30T18:30:00.000Z",
-        //       employmentType: "Full-time",
-        //       fatherName: "kjhgf",
-        //       firstName: "Anthony",
-        //       fullAddress: "mum",
-        //       lastName: "ghjk",
-        //       middleName: "dftghui",
-        //       motherName: "lkjhgfx",
-        //       email: "a@gmail.com",
-        //       pincode: "400104",
-        //       state: "Maharashtra",
-        //       endTime: "2025-04-15T12:30:00.000Z",
-        //       closedTime: null,
-        //     },
-        //     {
-        //       id: 8,
-        //       user_name: "a a a",
-        //       assignee: "Suresh Reddy",
-        //       risk_category: "P4",
-        //       start_date: null,
-        //       due_date: null,
-        //       unique_Id: "9987275088",
-        //       progress_percent: null,
-        //       estimated_time: null,
-        //       overall_classification: null,
-        //       action: null,
-        //       status: "New",
-        //       created_at: "2025-04-15T11:27:09.000Z",
-        //       updated_at: null,
-        //       description: null,
-        //       city: "Navi Mumbai",
-        //       countryCode: "+91",
-        //       dob: "2025-03-31T18:30:00.000Z",
-        //       employmentType: "Full-time",
-        //       fatherName: "a",
-        //       firstName: "a",
-        //       fullAddress:
-        //         "Saikrupa CHS Ltd., A-1/1-02\nSector 8B, CBD Belapur",
-        //       lastName: "a",
-        //       middleName: "a",
-        //       motherName: "a",
-        //       email: "a@gmail.com",
-        //       pincode: "400614",
-        //       state: "Maharashtra",
-        //       endTime: "2025-04-15T12:30:00.000Z",
-        //       closedTime: null,
-        //     },
-        //     {
-        //       id: 9,
-        //       user_name: "tony asd asd",
-        //       assignee: "Neha Agarwal",
-        //       risk_category: "P3",
-        //       start_date: null,
-        //       due_date: null,
-        //       unique_Id: "5555544444",
-        //       progress_percent: null,
-        //       estimated_time: null,
-        //       overall_classification: null,
-        //       action: null,
-        //       status: "New",
-        //       created_at: "2025-04-17T11:26:35.000Z",
-        //       updated_at: null,
-        //       description: null,
-        //       city: "asd",
-        //       countryCode: "+91",
-        //       dob: "2025-04-01T18:30:00.000Z",
-        //       employmentType: "Full-time",
-        //       fatherName: "AS",
-        //       firstName: "tony",
-        //       fullAddress: "asd",
-        //       lastName: "asd",
-        //       middleName: "asd",
-        //       motherName: "ASD",
-        //       email: "t@gamail.com",
-        //       pincode: "456123",
-        //       state: "Maharashtra",
-        //       endTime: "2025-04-17T12:30:00.000Z",
-        //       closedTime: null,
-        //     },
-        //     {
-        //       id: 10,
-        //       user_name: "mak asd gijam",
-        //       assignee: "Sneha Kulkarni",
-        //       risk_category: "P3",
-        //       start_date: null,
-        //       due_date: null,
-        //       unique_Id: "6666677777",
-        //       progress_percent: null,
-        //       estimated_time: null,
-        //       overall_classification: null,
-        //       action: null,
-        //       status: "New",
-        //       created_at: "2025-04-17T11:29:00.000Z",
-        //       updated_at: null,
-        //       description: null,
-        //       city: "asd",
-        //       countryCode: "+91",
-        //       dob: "2025-04-02T18:30:00.000Z",
-        //       employmentType: "Full-time",
-        //       fatherName: "asd",
-        //       firstName: "mak",
-        //       fullAddress: "asd",
-        //       lastName: "gijam",
-        //       middleName: "asd",
-        //       motherName: "dsa",
-        //       email: "makarand.gijam22@gmail.com",
-        //       pincode: "621345",
-        //       state: "Maharashtra",
-        //       endTime: "2025-04-17T12:30:00.000Z",
-        //       closedTime: null,
-        //     },
-        //     {
-        //       id: 11,
-        //       user_name: "mak sd asd",
-        //       assignee: "Kiran Rao",
-        //       risk_category: "P4",
-        //       start_date: null,
-        //       due_date: null,
-        //       unique_Id: "7021913227",
-        //       progress_percent: null,
-        //       estimated_time: null,
-        //       overall_classification: null,
-        //       action: null,
-        //       status: "New",
-        //       created_at: "2025-04-17T14:37:34.000Z",
-        //       updated_at: null,
-        //       description: null,
-        //       city: "asd",
-        //       countryCode: "+91",
-        //       dob: "2025-04-02T18:30:00.000Z",
-        //       employmentType: "Full-time",
-        //       fatherName: "asd",
-        //       firstName: "mak",
-        //       fullAddress: "asd",
-        //       lastName: "asd",
-        //       middleName: "sd",
-        //       motherName: "dsa",
-        //       email: "m@gmail.com",
-        //       pincode: "400123",
-        //       state: "Maharashtra",
-        //       endTime: "2025-04-18T12:30:00.000Z",
-        //       closedTime: null,
-        //     },
-        //     {
-        //       id: 12,
-        //       user_name: "Makarand asd Gijam",
-        //       assignee: "Suresh Reddy",
-        //       risk_category: "P5",
-        //       start_date: null,
-        //       due_date: null,
-        //       unique_Id: "8426531970",
-        //       progress_percent: null,
-        //       estimated_time: null,
-        //       overall_classification: null,
-        //       action: "Freezed",
-        //       status: "Closed",
-        //       created_at: "2025-04-22T10:24:38.000Z",
-        //       updated_at: null,
-        //       description: null,
-        //       city: "Navi Mumbai",
-        //       countryCode: "+91",
-        //       dob: "2025-04-01T18:30:00.000Z",
-        //       employmentType: "Full-time",
-        //       fatherName: "asdf",
-        //       firstName: "Makarand",
-        //       fullAddress:
-        //         "Saikrupa CHS Ltd., A-1/1-02\nSector 8B, CBD Belapur",
-        //       lastName: "Gijam",
-        //       middleName: "asd",
-        //       motherName: "asdf",
-        //       email: "makarand.gijam@unitrestech.com",
-        //       pincode: "400614",
-        //       state: "Maharashtra",
-        //       endTime: "2025-04-22T12:30:00.000Z",
-        //       closedTime: "2025-04-22T12:04:46.000Z",
-        //     },
-        //     {
-        //       id: 13,
-        //       user_name: "Anmol Dinesh Jain",
-        //       assignee: "Meena Iyer",
-        //       risk_category: "P4",
-        //       start_date: null,
-        //       due_date: null,
-        //       unique_Id: "9512634870",
-        //       progress_percent: null,
-        //       estimated_time: null,
-        //       overall_classification: null,
-        //       action: null,
-        //       status: "Opened",
-        //       created_at: "2025-04-22T11:32:40.000Z",
-        //       updated_at: null,
-        //       description: null,
-        //       city: "Mumbai",
-        //       countryCode: "+91",
-        //       dob: "2025-03-31T18:30:00.000Z",
-        //       employmentType: "Full-time",
-        //       fatherName: "DInesh",
-        //       firstName: "Anmol",
-        //       fullAddress: "Mumbai",
-        //       lastName: "Jain",
-        //       middleName: "Dinesh",
-        //       motherName: "Anita",
-        //       email: "Anmol@gmail.com",
-        //       pincode: "400104",
-        //       state: "Maharashtra",
-        //       endTime: "2025-04-22T12:30:00.000Z",
-        //       closedTime: null,
-        //     },
-        //   ],
-        // };
-        console.log(`data------->`);
-        setCasesData(data.data);
-        setFilteredData(data.data);
+        if (!response.ok) {
+          throw new Error("Error fetching case Data");
+        }
+
+        setCasesData(data);
+        setFilteredData(data);
+        console.log(data);
       } catch (error) {
         console.error("Error fetching data:", error);
       }
@@ -543,9 +150,9 @@ export default function CaseManagerSection2() {
       <Button
         variant="contained"
         style={{
-          backgroundColor: riskColors[rowData.risk_category],
+          backgroundColor: riskColors[rowData.riskCategory],
           color:
-            rowData.risk_category === "P3" || rowData.risk_category === "P5"
+            rowData.riskCategory === "P3" || rowData.riskCategory === "P5"
               ? "#666666"
               : "#fff",
           fontSize: "12px",
@@ -553,13 +160,13 @@ export default function CaseManagerSection2() {
           height: "28px",
         }}
       >
-        {rowData.risk_category}
+        {rowData.riskCategory}
       </Button>
     );
   };
 
   // const formatDateToLocal = (dateString) => {
-  //   console.log(`date String`,dateString);
+  //   // console.log(`date String`,dateString);
   //   if (dateString === null) return "-";
   //   const date = new Date(dateString);
   //   return date.toLocaleString();
@@ -574,10 +181,10 @@ export default function CaseManagerSection2() {
   };
 
   useEffect(() => {
-    const searchValue = debouncedSearchTerm.toLowerCase();
-    const filtered = casesData.filter((item) =>
+    const searchValue = debouncedSearchTerm?.toLowerCase();
+    const filtered = casesData?.filter((item) =>
       Object.values(item).some((value) =>
-        value?.toString().toLowerCase().includes(searchValue)
+        value?.toString()?.toLowerCase().includes(searchValue)
       )
     );
     setFilteredData(filtered);
@@ -602,9 +209,9 @@ export default function CaseManagerSection2() {
   };
 
   const bodyActionJSX = (rowData) => {
-    if (rowData.action === null) {
+    if (rowData.lastAction === null) {
       return "-";
-    } else if (rowData.action === "No-Action") {
+    } else if (rowData.lastAction === "Pass") {
       return (
         <div
           style={{
@@ -699,22 +306,28 @@ export default function CaseManagerSection2() {
     paddingBlock: "0px",
   };
 
-  const cellStyle = {
-    textAlign: "center",
-    padding: "0px",
-    paddingBlock: "6px",
-  };
+  // const cellStyle = {
+  //   textAlign: "center",
+  //   padding: "0px",
+  //   paddingBlock: "6px",
+  // };
 
-  const cellStylePaddingZero = {
-    padding: "0px",
-    paddingBlock: "0px",
-  };
+  // const cellStylePaddingZero = {
+  //   padding: "0px",
+  //   paddingBlock: "0px",
+  // };
 
   const headerStyle = {
-    marginInline:"20px  ",
+    marginInline: "20px  ",
     backgroundColor: "#ffffff",
     zIndex: 1,
   };
+
+  // if(!casesData || casesData.length==0 || !filteredData || filteredData.length==0)
+  // if(!Array.isArray(casesData))
+  // {
+  //   return <Typography>Loading...</Typography>;
+  // }
 
   return (
     <div style={{ paddingInline: "30px" }}>
@@ -727,7 +340,16 @@ export default function CaseManagerSection2() {
         }}
       >
         <SliderTabButton />
-        <p style={{ fontSize: "12px" }}>Case Summary / Case List</p>
+        <p>
+          {" "}
+          <span
+            onClick={() => navigate(`/casesummary`)}
+            style={{ cursor: "pointer", fontSize: "12px" }}
+          >
+            Case Summary
+          </span>{" "}
+          / <span style={{ fontSize: "12px" }}>Case List</span>
+        </p>
       </div>
       <p
         style={{
@@ -881,7 +503,7 @@ export default function CaseManagerSection2() {
           headerStyle={headerStyle}
         />
         <Column
-          field="risk_category"
+          field="riskCategory"
           header="Risk Category"
           body={renderRiskCategory}
           style={cellStylePaddingZero}
@@ -889,19 +511,19 @@ export default function CaseManagerSection2() {
           headerStyle={headerStyle}
         />
         <Column
-          field="unique_Id"
+          field="leadId"
           header="Lead  No."
           style={cellStylePaddingZero}
           headerStyle={headerStyle}
           sortable
         />
         <Column
-          field="created_at"
+          field="createdAt"
           header="Created Date"
           sortable
           style={cellStylePaddingZero}
           headerStyle={headerStyle}
-          body={(rowData) => formatDateToLocal(rowData.created_at)}
+          body={(rowData) => formatDateToLocal(rowData.createdAt)}
         />
         <Column
           field="balanceTime"
@@ -909,7 +531,10 @@ export default function CaseManagerSection2() {
           style={cellStylePaddingZero}
           headerStyle={headerStyle}
           body={(rowData) => (
-            <Countdown endTime={rowData.endTime} status={rowData.status} />
+            <Countdown
+              createdTime={rowData.createdTime}
+              status={rowData.status}
+            />
           )}
           sortable
         />
@@ -939,7 +564,7 @@ export default function CaseManagerSection2() {
           sortable
         />
         <Column
-          field="action"
+          field="lastAction"
           header="Action"
           style={cellStyle}
           headerStyle={headerStyle}

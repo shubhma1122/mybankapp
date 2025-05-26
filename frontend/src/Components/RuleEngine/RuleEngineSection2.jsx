@@ -26,17 +26,25 @@ import RuleEngineSection3 from "./RuleEngineSection3";
 import ScrollableRuleButtons from "./ScrollableRuleButtons";
 import TabsOptionsBTN from "./TabsOptionsBTN";
 import SearchBox from "./SearchBox";
+import TabsComponent from "../TabsComponent";
+import AddRuleDialogBox from "../RuleEngine/AddRuleDialogBox"
 
 export default function RuleEngineSection2({
   functionFetch,
+  setOpenDialog,
+  openDialog,
   data = [],
   setData,
+  setRuleSelectedForEditting,
+  ruleSelectedForEditting,
+  ListOfCategories,
+  fetchData
 }) {
-  // console.log("selected_toggle_Rule",data.selected_toggle_Rule)
+  // // console.log("selected_toggle_Rule",data.selected_toggle_Rule)
   const parentContainerForTabs = useRef(null);
   const [showMore, setShowMore] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [openDialog, setOpenDialog] = useState(false);
+
   const [isOpen, setIsOpen] = useState(false);
   let [toggle_Rule, selected_toggle_Rule] = useState("All rules");
   // const [newRule, setNewRule] = useState('');
@@ -49,18 +57,20 @@ export default function RuleEngineSection2({
   //   "Dark Web Rules",
   //   "Custom Rules",
   // ]);
-  console.log(data);
+  // console.log(data);
   const rules = useMemo(() => {
-    return Array.from(
-      new Set(
-        ["All rules"].concat(
-          data?.reduce((acc, elem, index) => acc.concat(elem.category), [])
+    return Array.isArray(data)
+      ? Array.from(
+          new Set(
+            ["All Rules"].concat(
+              data?.reduce((acc, elem, index) => acc.concat(elem?.category), [])
+            )
+          )
         )
-      )
-    );
+      : ["All Rules"];
   }, [data]);
 
-  const [selectedRule, setSelectedRule] = useState("All rules");
+  const [selectedRule, setSelectedRule] = useState("All Rules");
   const [maxDisplayCount, setMaxDisplayCount] = useState(6);
   const [ruleData, setRuleData] = useState({
     name: "",
@@ -109,8 +119,8 @@ export default function RuleEngineSection2({
       return;
     }
     let data = JSON.parse(localStorage.getItem("CheckRuleData"));
-    console.log("max_range", data[0].Custom_Overall);
-    let max_range = data[0].Custom_Overall;
+    // console.log("max_range", data[0]?.Custom_Overall);
+    let max_range = data[0]?.Custom_Overall;
     if (max_range) {
       let ans = 200 / default_range;
       ans = max_range / ans;
@@ -133,7 +143,7 @@ export default function RuleEngineSection2({
       api_key &&
       apiRequestType
     ) {
-      const response = await fetch("http://localhost:7000/add_rule", {
+      const response = await fetch(`${process.env.REACT_APP_BASE_URL}/add_rule`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -165,7 +175,7 @@ export default function RuleEngineSection2({
         functionFetch(1);
       }
     } else {
-      console.log("Please fill in all required fields");
+      // console.log("Please fill in all required fields");
       alert("Please fill in all required fields");
     }
   };
@@ -181,11 +191,11 @@ export default function RuleEngineSection2({
 
   const displayedRules = showMore
     ? filteredRules
-    : filteredRules.slice(0, maxDisplayCount);
+    : filteredRules?.slice(0, maxDisplayCount);
 
   const ruleChangeHandler = (rule) => {
     selected_toggle_Rule(rule);
-    console.log(`rule selcted`, rule);
+    // console.log(`rule selcted`, rule);
     setSelectedRule(rule);
   };
 
@@ -205,7 +215,7 @@ export default function RuleEngineSection2({
   useEffect(() => {
     // async function fetchWhitelistedHosts() {
     //   const response = await fetch(
-    //     "http://localhost:7000/get_whitelisted_hosts"
+    //     `${process.env.REACT_APP_BASE_URL}/get_whitelisted_hosts`
     //   );
     //   const data = await response.json();
     //   setWhitelistedHosts(data);
@@ -247,7 +257,7 @@ export default function RuleEngineSection2({
       <Box
         sx={{
           padding: 2,
-          paddingBottom:"0px",
+          paddingBottom: "0px",
           backgroundColor: "#ffffff",
           // borderRadius: "20px 20px 0 0",
         }}
@@ -260,87 +270,31 @@ export default function RuleEngineSection2({
           // backgroundColor="red"
         >
           {/* Left Side: Search and Rules */}
-          <Stack
+          {/* <Stack
             direction="row"
             spacing={1}
             alignItems="center"
             flexWrap="nowrap"
             marginBottom="0px"
             sx={{ flexGrow: 1 }}
-          >
-            <div
-              ref={parentContainerForTabs}
-              style={{ flexGrow: 1, marginRight: "15px" }}
-            >
-              {/* <div ref={parentContainerForTabs} style={{ flexGrow: 1, background:"blue", marginRight:"15px"}}> */}
-              {/* <Stack direction="row" spacing={0.5} flexWrap="wrap"> */}
-              {/* {displayedRules.map((rule, index) => (
-                <Button
-                  key={index}
-                  variant="outlined"
-                  sx={{
-                    margin: 0.5,
-                    marginBottom: "100px",
-                    border: "none", // Remove all borders initially
-                    borderBottom:
-                      selectedRule === rule ? "2px solid #11AF22" : "none", // Add only bottom border when selected
-                    color: selectedRule === rule ? "black" : "darkgrey", // Change text color when selected
-                    "&:hover": {
-                      // border: "1px solid grey", // Optionally keep hover consistent
-                      backgroundColor: "#E6E6E6",
-                    },
-                  }}
-                  onClick={() => {
-                    selected_toggle_Rule(rule);
-                    setSelectedRule(rule);
-                  }}
-                >
-                  {rule}
-                </Button>
-              ))} */}
-              {/* <ScrollableRuleButtons 
-              displayedRules={filteredRules}
-              selectedRule={selectedRule}
-              setSelectedRule={setSelectedRule}
-              selected_toggle_Rule={selected_toggle_Rule}
-              width={440}
-              ruleChangeHandler={ruleChangeHandler} /> */}
-
-              {/* <TabsOptionsBTN 
-              displayedRules={filteredRules}
-              selectedRule={selectedRule}
-              setSelectedRule={setSelectedRule}
-              selected_toggle_Rule={selected_toggle_Rule}
-              ruleChangeHandler={ruleChangeHandler} 
-              /> */}
-              <TabsOptionsBTN
+          > */}
+          <div ref={parentContainerForTabs} style={{ width:'calc(100% - 303px)' }}>
+            <TabsComponent
+              parentRef={parentContainerForTabs}
+              setSelectedTab={setSelectedRule}
+              tabs={rules}
+              selectedTab={selectedRule}
+            />
+            {/* <TabsOptionsBTN
                 items={rules}
                 ref={parentContainerForTabs}
                 selectedRule={selectedRule}
                 setSelectedRule={setSelectedRule}
                 selected_toggle_Rule={selected_toggle_Rule}
                 ruleChangeHandler={ruleChangeHandler}
-              />
-
-              {/* {filteredRules.length > maxDisplayCount && (
-                <Button
-                  onClick={() => setShowMore(!showMore)}
-                  variant="outlined"
-                  sx={{
-                    border: "2px solid black",
-                    color: "black",
-                    margin: 0.5,
-                    "&:hover": {
-                      border: "2px solid black",
-                    },
-                  }}
-                >
-                  {showMore ? "...Less" : "...More"}
-                </Button>
-              )} */}
-              {/* </Stack> */}
-            </div>
-          </Stack>
+              /> */}
+          </div>
+          {/* </Stack> */}
 
           {/* Right Side: Generate Report Button */}
           <Box
@@ -351,12 +305,13 @@ export default function RuleEngineSection2({
               gap: 2, // Add a gap between the child components inside the box
               marginRight: "0px", // Add a little space to the right of the parent box
               marginBottom: "5px",
+              width:"303px"
             }}
           >
             <SearchBox setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
             <Button
               variant="outlined"
-              disabled={true} // use boolean, not string
+              // disabled={true} // use boolean, not string
               onClick={() => setOpenDialog(true)}
               sx={{
                 border: "none",
@@ -709,7 +664,7 @@ export default function RuleEngineSection2({
             </Button>
           </DialogActions>
         </Dialog> */}
-        <Drawer
+        {/* <Drawer
           anchor="right"
           open={openDialog} // Whether the Drawer is open
           onClose={handleClose} // Close the Drawer
@@ -725,7 +680,7 @@ export default function RuleEngineSection2({
           }}
         >
           <Box>
-            {/* Rule Name */}
+           =
             <TextField
               inputRef={inputRef} // Attach the ref to the TextField
               margin="dense"
@@ -754,7 +709,7 @@ export default function RuleEngineSection2({
               }}
             />
 
-            {/* Category */}
+
             <InputLabel
               sx={{ marginBottom: "5px", mt: "10px", color: "#000000" }}
             >
@@ -786,7 +741,7 @@ export default function RuleEngineSection2({
                 ))}
             </Select>
 
-            {/* Default Range */}
+
             <InputLabel
               sx={{ marginBottom: "-5px", mt: "10px", color: "#000000" }}
             >
@@ -835,7 +790,6 @@ export default function RuleEngineSection2({
               </Box>
             </Box>
 
-            {/* Base URL */}
             <InputLabel
               sx={{ marginBottom: "5px", mt: "10px", color: "#000000" }}
             >
@@ -863,7 +817,6 @@ export default function RuleEngineSection2({
               ))}
             </Select>
 
-            {/* Endpoint */}
             <InputLabel
               sx={{ marginBottom: "-5px", mt: "10px", color: "#000000" }}
             >
@@ -886,7 +839,7 @@ export default function RuleEngineSection2({
               }
             />
 
-            {/* API Key */}
+           
             <InputLabel
               sx={{ marginBottom: "-5px", mt: "10px", color: "#000000" }}
             >
@@ -909,7 +862,7 @@ export default function RuleEngineSection2({
               }
             />
 
-            {/* Save Button */}
+            
             <Box
               sx={{ display: "flex", justifyContent: "space-between", mt: 2 }}
             >
@@ -928,7 +881,8 @@ export default function RuleEngineSection2({
               </Button>
             </Box>
           </Box>
-        </Drawer>
+        </Drawer> */}
+        
       </Box>
       <Snackbar
         open={openSnackbar}
@@ -950,7 +904,26 @@ export default function RuleEngineSection2({
         toggle_Rule={{ toggle_Rule }}
         functionFetch={functionFetch}
         searchTerm={searchTerm}
+        selectedTab={selectedRule}
+        setOpenDialog={setOpenDialog}
+  openDialog={openDialog}
+  setRuleSelectedForEditting={setRuleSelectedForEditting}
+  ruleSelectedForEditting={ruleSelectedForEditting}
+  fetchData={fetchData}
       />
+        {  openDialog && <AddRuleDialogBox setOpenDialog={setOpenDialog}
+        ListOfCategories={ListOfCategories}
+        setRuleSelectedForEditting={setRuleSelectedForEditting}
+        ruleSelectedForEditting={ruleSelectedForEditting}
+        fetchData={fetchData}
+        />}
     </Box>
   );
 }
+
+{/* <TabsComponent
+              parentRef={parentContainerForTabs}
+              setSelectedTab={setSelectedRule}
+              tabs={rules}
+              selectedTab={selectedRule}
+            /> */}

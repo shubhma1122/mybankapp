@@ -176,7 +176,7 @@ export class EventService {
             sessionId: createEventDto.sessionId,
             uniqueId: createEventDto.uniqueId,
             email: webMainWithoutInfo.email,
-            ip: '',
+            ip: webMainWithoutInfo.ip,
           };
           try {
             this.AggregatorService.aggregate(data);

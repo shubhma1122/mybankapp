@@ -42,13 +42,13 @@ export class AggregatorService {
         visitorId: onboardingUser.visitorId,
         sessionId: onboardingUser.sessionId,
         identities: aggregateData.identities,
-        socialmedia: aggregateData.socilMedia,
+        // socialmedia: aggregateData.socialMedia,
+        darknet: aggregateData.darknet,
         bargadData: aggregateData.bargadData,
         timestamp: new Date(),
       });
 
-      const mak = await this.ruleService.runRuleEngine(aggregateData);
-      console.log('mak', mak);
+      await this.ruleService.runRuleEngine(aggregateData);
     } catch (error) {
       console.error('Error in AggregatorService:', error);
     }

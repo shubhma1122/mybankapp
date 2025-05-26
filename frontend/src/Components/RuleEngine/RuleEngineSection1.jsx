@@ -7,37 +7,37 @@ import useWindow from "../../customHooks/useWindow";
 
 
 export default function RuleEngineSection1({ data }) {
-  console.log(`RuleEngineSection1`,data )
+  // console.log(`RuleEngineSection1`,data )
   const [isSpeedometerVisible, setIsSpeedometerVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const xy=useWindow();
-  console.log(`-------------------------------->>>>>>>>>>>>>>>>>>.`,xy);
+  // console.log(`-------------------------------->>>>>>>>>>>>>>>>>>.`,xy);
 
   // Calculate speedometer values using useMemo with data dependency
   const speedometerValues = useMemo(() => {
-    if (!data || !data.length) return { maxValue: 1, value: 0 };
+    if (!data || !data?.length) return { maxValue: 1, value: 0 };
 
     // Calculate maximum possible value (sum of all weightages)
-    const maxValue = data.length*100;
+    const maxValue = data.filter((elem)=>!elem.blocker)?.length*100;
     
     // Calculate current value (sum of active weightages)
-    const value = data.reduce((acc, elem) => {
-      return acc + (elem.isBlocker === true ? 100 : elem.weightage);
+    const value = data.filter((elem)=>!elem.blocker)?.reduce((acc, elem) => {
+      return acc + (elem?.isBlocker === true ? 100 : elem?.weightage);
     }, 0);
 
     return { maxValue, value };
   }, [data]);
-  console.log(`speedometerValues`,speedometerValues);
+  // console.log(`speedometerValues`,speedometerValues);
 
-  useEffect(() => {
-    // Simulate loading for visual effect
-    const timer = setTimeout(() => {
-      setIsSpeedometerVisible(true);
-      setIsLoading(false);
-    }, 2000);
+  // useEffect(() => {
+  //   // Simulate loading for visual effect
+  //   const timer = setTimeout(() => {
+  //     setIsSpeedometerVisible(true);
+  //     setIsLoading(false);
+  //   }, 2000);
 
-    return () => clearTimeout(timer);
-  }, []);
+  //   return () => clearTimeout(timer);
+  // }, []);
 
   return (
     <Box
@@ -74,39 +74,8 @@ export default function RuleEngineSection1({ data }) {
         </Typography>
       </Box>
       <Box sx={{}}>
-        {/* <Box
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "center",
-            alignItems: "center",
-            marginBlock:"10px"
-          }}
-        >
-          <p
-              style={{
-                textAlign: "center",
-                fontSize: "16px",
-                margin: 0,
-                color: "#757575",
-                fontWeight: "700",
-              }}
-          >
-            Risk Indicator
-          </p>
-          <p
-            style={{
-              textAlign: "center",
-              fontSize: "13px",
-              margin: 0,
-              color: "#757575",
-            }}
-          >
-            Total Risk Calculated from weightage
-          </p>
-        </Box> */}
-        <Box  sx={{ display: "flex", gap: "0px", alignItems: "end" }}>
-          {isLoading ? (
+        {/* <Box> */}
+          {/* {isLoading ? (
             <CircularProgress
               sx={{
                 color: "#00AA00",
@@ -116,61 +85,21 @@ export default function RuleEngineSection1({ data }) {
               thickness={4}
             />
           ) : (
-            isSpeedometerVisible && (
-              <>
-                {/* <p
-                  style={{
-                    textAlign: "center",
-                    fontSize: "16px",
-                    margin: 0,
-                    color: "#757575",
-                    fontWeight: "400",
-                    marginBottom: "25px",
-                  }}
-                >
-                  Low
-                </p> */}
-                {/* <ReactSpeedometer
-                  width={250}
-                  height={150}
-                  maxValue={speedometerValues.maxValue}
-                  value={speedometerValues.value}
-                  segments={5}
-                  segmentColors={["red","orange","yellow","green","darkGreen"]}
-                  needleColor="black"
-                  needleHeightRatio={0.6}
-                  ringWidth={60}
-                  currentValueText=""
-                  textColor="transparent"
-                  labelFontSize="0px"
-                  valueTextFontSize="0px"
-                /> */}
+            isSpeedometerVisible && ( */}
+              
                  <ConcentricSpeedometer
                   width={250}
                   height={150}
-                  maxValue={speedometerValues.maxValue}
-                  value={speedometerValues.value}
+                  maxValue={speedometerValues?.maxValue || 1}
+                  value={speedometerValues?.value || 0}
                   textColor="transparent"
                   labelFontSize="0px"
                   valueTextFontSize="0px"
-                
                 />
-                {/* <p
-                  style={{
-                    textAlign: "center",
-                    fontSize: "16px",
-                    margin: 0,
-                    color: "#757575",
-                    fontWeight: "400",
-                    marginBottom: "25px",
-                  }}
-                >
-                  High
-                </p> */}
-              </>
-            )
-          )}
-        </Box>
+        
+            {/* ) */}
+          {/* )} */}
+        {/* </Box> */}
       </Box>
     </Box>
   );

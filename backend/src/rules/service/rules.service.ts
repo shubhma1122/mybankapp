@@ -1,10 +1,12 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { RulesRepositoryInterface } from '../domain/interfaces/rules.repository.interface';
 import { UpdateRuleDto } from '../dto/updaterule.dto';
-import { RuleEntity } from '../domain/entities/rules.entity';
+import { AddRuleEntity, RuleEntity } from '../domain/entities/rules.entity';
 import { Engine, Rule } from 'json-rules-engine';
 import { AggregateDto } from 'src/aggregator/dto/aggregate.dto';
 import { flatten } from 'flat';
+import { CasesService } from 'src/cases/service/cases.service';
+import { addRuleDto } from '../dto/addrule.dto';
 
 interface RuleResult {
   rule: string;
@@ -17,75 +19,74 @@ export class RulesService {
   private blockerEngine: any;
   private rules: Rule[];
   private blockerRules: Rule[];
+  private ruleWeightageMap: Map<number, number> = new Map();
 
   constructor(
     @Inject('RulesRepositoryInterface')
     private readonly rulesRepository: RulesRepositoryInterface,
+    private readonly caseService: CasesService,
   ) {}
 
   async runRuleEngine(facts: AggregateDto) {
-    const ruleWeightageMap = new Map([
-      [1, 25],
-      [2, 50],
-      [3, 75],
-      // Add more rules as needed
-    ]);
-
     let rulesResult: RuleResult[] = [];
-
+    let blockerRuleHit = false;
     const flattenedFacts = flatten(facts);
-    // console.log('Flattened Facts:', flattenedFacts);
+    // console.log('flattenedFacts', flattenedFacts);
 
-    this.getBlockerRules();
-    this.getBlockerEngine();
+    await this.getBlockerRules();
+    if (this.blockerRules) {
+      this.getBlockerEngine();
+      var { events } = await this.blockerEngine.run(flattenedFacts);
+      const blockerEvents = events;
 
-    var { events } = await this.blockerEngine.run(flattenedFacts);
-    const blockerEvents = events;
-
-    for (const event of blockerEvents) {
-      if (event.params.score === 100) {
-        rulesResult = [
-          {
+      for (const event of blockerEvents) {
+        if (event.params.score === 100) {
+          rulesResult = [
+            {
+              rule: event.type,
+              score: event.params.score,
+            },
+          ];
+          blockerRuleHit = true;
+          break;
+        } else {
+          rulesResult.push({
             rule: event.type,
             score: event.params.score,
-          },
-        ];
-        return rulesResult;
-      } else {
+          });
+        }
+      }
+    }
+
+    if (!blockerRuleHit) {
+      // this.getRules();
+      await this.getAllRulesExceptBlocker();
+      this.getEngine();
+
+      var { events } = await this.engine.run(flattenedFacts);
+
+      for (const event of events) {
+        const weightage = this.ruleWeightageMap.get(Number(event.type));
+
+        // make ruleWeightageMap
         rulesResult.push({
           rule: event.type,
-          score: event.params.score,
+          score: (event.params.score * weightage!) / 100,
         });
       }
-
-      // if (event.params.score === 100) return rulesResult;
     }
-
-    this.getRules();
-    this.getEngine();
-
-    var { events } = await this.engine.run(flattenedFacts);
-
-    for (const event of events) {
-      const weightage = ruleWeightageMap.get(Number(event.type));
-
-      rulesResult.push({
-        rule: event.type,
-        score: (event.params.score * weightage!) / 100,
-      });
-    }
-
-    console.log('Final Result:', rulesResult);
 
     const totalScore = rulesResult.reduce((sum, curr) => sum + curr.score, 0);
     const overallPercentage = (totalScore / (rulesResult.length * 100)) * 100;
 
-    return {
+    let ruleEngineResult = {
       rulesResult,
       totalScore,
       overallPercentage,
       uniqueId: facts.onboardingUser.uniqueId,
+      aggregateData: facts,
     };
+    this.caseService.createCase(ruleEngineResult);
   }
 
   getEngine(): Engine {
@@ -119,272 +120,93 @@ export class RulesService {
   }
 
   // async getRules(): Promise<RuleEntity[]> {
-  getRules() {
+  async getRules() {
     try {
-      // return await this.rulesRepository.getRules();
-      this.rules = [
-        // Email Disposable
-        new Rule({
-          conditions: {
-            all: [
-              {
-                fact: 'identities.email.email_disposable',
-                operator: 'equal',
-                value: true,
-              },
-            ],
-          },
-          event: {
-            type: '1',
-            params: {
-              score: 100,
-            },
-          },
-        }),
-        new Rule({
-          conditions: {
-            all: [
-              {
-                fact: 'identities.email.email_disposable',
-                operator: 'equal',
-                value: false,
-              },
-            ],
-          },
-          event: {
-            type: '1',
-            params: { score: 0 },
-          },
-        }),
+      let rulesData = await this.rulesRepository.getRules();
 
-        // Email First Name
-        new Rule({
-          conditions: {
-            all: [
-              {
-                fact: 'identities.email.email_first_name',
-                operator: 'equal',
-                value: '',
-              },
-            ],
-          },
-          event: {
-            type: '2',
-            params: { score: 0 },
-          },
-        }),
-        new Rule({
-          conditions: {
-            all: [
-              {
-                fact: 'identities.email.email_first_name',
-                operator: 'notEqual',
-                value: '',
-              },
-            ],
-          },
-          event: {
-            type: '2',
-            params: { score: 100 },
-          },
-        }),
+      // let rulesJson=rulesData.map((ele)=>ele.rulesJson) as Rule[];
+      let rulesJson = rulesData.map(ele => ele.rulesJson).flat() as Rule[];
 
-        // Email Suspect
-        new Rule({
-          conditions: {
-            all: [
-              {
-                fact: 'identities.email.email_suspect',
-                operator: 'equal',
-                value: true,
-              },
-            ],
-          },
-          event: {
-            type: '3',
-            params: { score: 100 },
-          },
-        }),
-        new Rule({
-          conditions: {
-            all: [
-              {
-                fact: 'identities.email.email_suspect',
-                operator: 'equal',
-                value: false,
-              },
-            ],
-          },
-          event: {
-            type: '3',
-            params: { score: 0 },
-          },
-        }),
+      this.rules = rulesJson;
 
-        // Email SMTP Score
-        new Rule({
-          name: 'SMTP Score',
-          conditions: {
-            all: [
-              {
-                fact: 'identities.email.email_smtp_score',
-                operator: 'equal',
-                value: -1,
-              },
-            ],
-          },
-          event: {
-            type: '4',
-            params: { score: 200 },
-          },
-        }),
-        new Rule({
-          name: 'SMTP Score',
-          conditions: {
-            all: [
-              {
-                fact: 'identities.email.email_smtp_score',
-                operator: 'equal',
-                value: 0,
-              },
-            ],
-          },
-          event: {
-            type: '4',
-            params: { score: 150 },
-          },
-        }),
-        new Rule({
-          name: 'SMTP Score',
-          conditions: {
-            all: [
-              {
-                fact: 'identities.email.email_smtp_score',
-                operator: 'equal',
-                value: 1,
-              },
-            ],
-          },
-          event: {
-            type: '4',
-            params: { score: 100 },
-          },
-        }),
-        new Rule({
-          name: 'SMTP Score',
-          conditions: {
-            all: [
-              {
-                fact: 'identities.email.email_smtp_score',
-                operator: 'equal',
-                value: 2,
-              },
-            ],
-          },
-          event: {
-            type: '4',
-            params: { score: 50 },
-          },
-        }),
-        new Rule({
-          name: 'SMTP Score',
-          conditions: {
-            all: [
-              {
-                fact: 'identities.email.email_smtp_score',
-                operator: 'equal',
-                value: 3,
-              },
-            ],
-          },
-          event: {
-            type: '4',
-            params: { score: 0 },
-          },
-        }),
-      ];
-      return this.rules;
+      return rulesJson;
     } catch (error) {
       console.error('Failed to get Rules', error);
       throw error;
     }
   }
 
-  getBlockerRules() {
+  /**
+   * Load and parse all non‐blocker rules from the DB
+   */
+  async getAllRulesExceptBlocker(): Promise<Rule[]> {
     try {
-      this.blockerRules = [
-        // Phone Valid
-        new Rule({
-          name: 'Phone Valid',
-          conditions: {
-            all: [
-              {
-                fact: 'identities.phone.phone_valid',
-                operator: 'equal',
-                value: true,
-              },
-            ],
-          },
-          event: {
-            type: '5',
-            params: { score: 0 },
-          },
-        }),
-        new Rule({
-          name: 'Phone Valid',
-          conditions: {
-            all: [
-              {
-                fact: 'identities.phone.phone_valid',
-                operator: 'equal',
-                value: false,
-              },
-            ],
-          },
-          event: {
-            type: '5',
-            params: { score: 100 },
-          },
-        }),
+      // 1) Fetch every rule entity
+      const allEntities: RuleEntity[] = await this.rulesRepository.getRules();
 
-        // Phone Fraud Score
-        new Rule({
-          name: 'Phone Fraud Score - High Risk',
-          conditions: {
-            all: [
-              {
-                fact: 'identities.phone.phone_fraud_score',
-                operator: 'greaterThan',
-                value: 90,
-              },
-            ],
-          },
-          event: {
-            type: '6',
-            params: { score: 100 },
-          },
-        }),
-        new Rule({
-          name: 'Phone Fraud Score - Low Risk',
-          conditions: {
-            all: [
-              {
-                fact: 'identities.phone.phone_fraud_score',
-                operator: 'lessThanInclusive',
-                value: 90,
-              },
-            ],
-          },
-          event: {
-            type: '6',
-            params: { score: 0 },
-          },
-        }),
-      ];
+      // shailesh
+      this.ruleWeightageMap = new Map(
+        allEntities.map(entity => [entity.id, entity.weightage ?? 0]),
+      );
 
-      return this.blockerRules;
+      // 2) Filter out blockers
+      const normalEntities = allEntities.filter(entity => !entity.blocker);
+
+      // 3) Parse each JSON blob into Rule objects
+      const parsedRules: Rule[] = normalEntities.flatMap(entity => {
+        try {
+          const jsonString = entity.rulesJson;
+
+          // Parse the JSON
+          const rawDefs = jsonString as Array<{
+            conditions: any;
+            event: any;
+          }>;
+
+          return rawDefs.map(def => {
+            // ensure the event.type matches this entity’s id if missing
+            if (!def.event.type) {
+              def.event.type = entity.id.toString();
+            }
+            return new Rule({
+              conditions: def.conditions,
+              event: def.event,
+            });
+          });
+        } catch (err) {
+          console.error(`Error parsing rulesJson for rule ${entity.id}`, err);
+          return [];
+        }
+      });
+
+      // 4) Store and return
+      this.rules = parsedRules;
+      return parsedRules;
+    } catch (error) {
+      console.error('Failed to load non-blocker rules from DB', error);
+      throw error;
+    }
+  }
+
+  async getBlockerRules(): Promise<void> {
+    try {
+      let rulesData = await this.rulesRepository.getBlockerRules();
+      // let rulesJson=rulesData.map((ele)=>ele.rulesJson) as Rule[];
+      let rulesJson = rulesData.map(ele => ele.rulesJson).flat() as Rule[];
+      rulesJson = rulesJson || [];
+      this.blockerRules = rulesJson;
     } catch (error) {
       console.error('Failed to get BlockerRules', error);
+      throw error;
+    }
+  }
+
+  async getRuleById(ruleId: number): Promise<RuleEntity | null> {
+    try {
+      const ruleDetails = await this.rulesRepository.getRuleById(ruleId);
+      return ruleDetails;
+    } catch (error) {
+      console.error('Error in service while fetching rule details', error);
       throw error;
     }
   }
@@ -398,6 +220,36 @@ export class RulesService {
     } catch (error) {
       console.error('Error in service while updating rules', error);
       throw error;
+    }
+  }
+  async getAllRulesDetails(): Promise<RuleEntity[] | null> {
+    try {
+      let rules = await this.rulesRepository.getAllRulesDetails();
+      return rules;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  async addRule(addRuleDto: addRuleDto): Promise<void | null> {
+    try {
+      const entity: AddRuleEntity = {
+        name: addRuleDto.name,
+        description: addRuleDto.description,
+        category: addRuleDto.category,
+        rulesJson: addRuleDto.ruleJson,
+      };
+      await this.rulesRepository.addRule(entity);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  async deleteRule(id: string): Promise<void | null> {
+    try {
+      await this.rulesRepository.deleteRule(id);
+    } catch (error) {
+      return null;
     }
   }
 }

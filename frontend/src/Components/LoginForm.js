@@ -14,7 +14,7 @@ function LoginForm() {
     setError("");
     try {
       const response = await axios.post(
-        "http://localhost:8003/auth/login",
+        `${process.env.REACT_APP_BASE_URL}/auth/login`,
         {
           email: email,
           password: password,

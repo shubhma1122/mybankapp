@@ -1,16 +1,30 @@
-import { Controller, Get, Patch, Body, InternalServerErrorException } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Patch,
+  Body,
+  InternalServerErrorException,
+  Put,
+  Delete,
+  Param,
+  Post,
+} from '@nestjs/common';
 import { RulesService } from '../service/rules.service';
 import { UpdateRuleDto } from '../dto/updaterule.dto';
 import { RuleEntity } from '../domain/entities/rules.entity';
+import { addRuleDto } from '../dto/addrule.dto';
 
 @Controller('api/v1')
 export class RulesController {
   constructor(private readonly rulesService: RulesService) {}
   @Get('/rule_configuration')
-  async handleGetRules(): Promise<any[]> {
+  async handleGetRules(): Promise<RuleEntity[]> {
     try {
-      const rules = this.rulesService.getRules();
-      return rules;
+      const rules = await this.rulesService.getAllRulesDetails();
+      if (rules) {
+        return rules;
+      }
+      throw new InternalServerErrorException('Error fetching rules');
     } catch (error) {
       console.error('Failed to fetch rules:', error);
       throw new InternalServerErrorException('Unable to retrieve rules at this time.');
@@ -20,5 +34,29 @@ export class RulesController {
   @Patch('/updaterules/rule_configuration')
   async handleUpdateRules(@Body() updateDto: UpdateRuleDto[]): Promise<void> {
     return this.rulesService.updateRules(updateDto);
+  }
+
+  @Post('/rule_configuration/addrule')
+  async addRule(@Body() addRuleDto: addRuleDto): Promise<void | null> {
+    try {
+      console.log(addRuleDto);
+      let rule = this.rulesService.addRule(addRuleDto);
+      if (!rule) {
+        return null;
+      }
+      return;
+    } catch (error) {
+      console.error('Failed to add rule:', error);
+      throw new InternalServerErrorException('Unable to add rule at this time.');
+    }
+  }
+  @Delete('/rule_configuration/ruleid/:id')
+  async deleteRule(@Param('id') id: string): Promise<void | null> {
+    try {
+      return this.rulesService.deleteRule(id);
+    } catch (error) {
+      console.log('failed to delete rule');
+      throw new InternalServerErrorException('Unable to delete rule at this time.');
+    }
   }
 }

@@ -66,7 +66,7 @@ const getIndexValueFromWeight = (weight) => {
 // Styled slider with conditional label visibility and reduced height
 const SolidColorSlider = styled(Slider, {
   shouldForwardProp: (prop) => prop !== "direction",
-})(({ isBlocker,  value, direction }) => {
+})(({ blocker,  value, direction }) => {
   const currentColor = thumbColors[value] || "#fff";
   const borderColor = darkerColor(currentColor);
   const shadowColor = "#ffffff";
@@ -110,8 +110,8 @@ const SolidColorSlider = styled(Slider, {
       border: "none",
     },
     "& .MuiSlider-thumb": {
-      height: 10,
-      width: 10,
+      height: blocker ? 6 : 10,
+      width: blocker ? 6 : 10,
       backgroundColor: currentColor,
       border: `1.5px solid ${borderColor}`,
       boxShadow: `0 0 0 2px ${shadowColor}`,
@@ -138,8 +138,8 @@ const SolidColorSlider = styled(Slider, {
     },
     "& .MuiSlider-mark": {
       backgroundColor: "#C0C5CB",
-      height: 4,
-      width: 4,
+      height: blocker ? 0 : 4,
+      width: blocker ? 0 : 4,
       borderRadius: "50%",
       top: "50%",
       transform: "translateY(-50%)",
@@ -159,7 +159,7 @@ const SolidColorSlider = styled(Slider, {
       transform: "translateX(-50%)",
       opacity: 0,
       transition: "opacity 300ms",
-      '&[data-index="0"]': { color: isBlocker ? "grey" : labelColors[1] },
+      '&[data-index="0"]': { color: blocker ? "transparent" : labelColors[1] },
       '&[data-index="1"]': { color: labelColors[2] },
       '&[data-index="2"]': { color: labelColors[3] },
       '&[data-index="3"]': { color: labelColors[4] },
@@ -175,26 +175,26 @@ export default function CustomSolidColorSlider({
   width = 316,
   initialWt = 50,
   onChangeHandler,
-  ruleObj = { isBlocker: true },
+  ruleObj = { blocker: true },
 }) {
   const computedValue = useMemo(() => {
-    if (ruleObj.isBlocker === true) {
+    if (ruleObj.blocker === true) {
       return 1;
     }
     return getIndexValueFromWeight(initialWt);
-  }, [ruleObj.isBlocker, initialWt]);
+  }, [ruleObj.blocker, initialWt]);
 
   const [sliderValue, setSliderValue] = useState(computedValue);
   const [direction, setDirection] = useState("none");
   const prevRef = useRef(sliderValue);
 
   useEffect(() => {
-    if (ruleObj.isBlocker === true) {
+    if (ruleObj.blocker === true) {
       setSliderValue(1);
     } else {
       setSliderValue(getIndexValueFromWeight(initialWt));
     }
-  }, [ruleObj.isBlocker, initialWt]);
+  }, [ruleObj.blocker, initialWt]);
 
   const handleChange = (e, newIdx) => {
     const dir = newIdx > prevRef.current ? "forward" : "backward";
@@ -229,7 +229,7 @@ export default function CustomSolidColorSlider({
       }}
     >
       <SolidColorSlider
-        isBlocker={ruleObj.isBlocker}
+        blocker={ruleObj.blocker}
         value={sliderValue}
         onChange={handleChange}
         direction={direction}
@@ -239,7 +239,7 @@ export default function CustomSolidColorSlider({
         max={5}
         disableSwap
         valueLabelDisplay="off"
-        disabled={ruleObj.isBlocker}
+        disabled={ruleObj.blocker}
         sx={{
           // Additional styles to ensure no outline
           "& .MuiSlider-thumb": {
@@ -248,7 +248,7 @@ export default function CustomSolidColorSlider({
           "& .MuiSlider-thumb.Mui-disabled": {
             backgroundColor: "grey", // Set your desired grey color here
           },
-          transform: "translateY(-20%)",
+          transform: "translateY(-10%) translateX(-0%)",
         }}
       />
     </Box>

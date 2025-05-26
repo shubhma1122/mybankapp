@@ -16,11 +16,19 @@ import editIcon from "../../Assests/editIcon.svg";
 import Slider from "../Slider";
 import infoIcon from "../../Assests/infoIcon.svg";
 import InfoComp from "./InfoComp";
+import axios from "axios";
+
+import { toast } from "react-toastify";
 
 const SmallIconButton = styled(IconButton)({
   width: 22,
   height: 22,
   padding: 0,
+  scale: "0.8",
+  transition: "all 0.3s",
+  "&:hover": {
+    scale: "1.25",
+  },
   "& img": {
     width: "100%",
     height: "100%",
@@ -33,7 +41,12 @@ export default function RuleEngineSection3({
   functionFetch,
   searchTerm,
   data,
+  setOpenDialog,
+  openDialog,
   setData,
+  selectedTab="All Rules",
+  setRuleSelectedForEditting,
+  fetchData
 }) {
   // console.log(toggle_Rule)
   // const [data, setData] = useState([]);
@@ -41,33 +54,6 @@ export default function RuleEngineSection3({
   let [updatedData, setUpdatedData] = useState([]);
   const [editingRows, setEditingRows] = useState({});
   const [openSnackbar, setOpenSnackbar] = useState(false);
-
-  // const fetchData = () => {
-  //   const response = JSON.parse(localStorage.getItem("RuleData"));
-  //   let filteredData;
-  //
-  //   // Apply category-based filtering
-  //   if (toggle_Rule.toggle_Rule === "Custom Rules") {
-  //     filteredData = response.filter((rule) => rule.Identifier === "Custom");
-  //   } else {
-  //     filteredData =
-  //       toggle_Rule.toggle_Rule === "All rules"
-  //         ? response
-  //         : response.filter(
-  //             (rule) => rule.Category === toggle_Rule.toggle_Rule
-  //           );
-  //   }
-  //
-  //   // Now filter the data based on the searchTerm
-  //   if (searchTerm) {
-  //     filteredData = filteredData.filter((rule) => {
-  //       return rule.Name.toLowerCase().includes(searchTerm.toLowerCase());
-  //     });
-  //   }
-  //
-  //   setData(filteredData);
-  // };
-  // window.location.reload();
 
   useEffect(() => {
     // fetchData();
@@ -100,7 +86,7 @@ export default function RuleEngineSection3({
 
     try {
       const response = await fetch(
-        "http://localhost:8003/api/v1/updaterules/rule_configuration",
+        `${process.env.REACT_APP_BASE_URL}/api/v1/updaterules/rule_configuration`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -118,22 +104,18 @@ export default function RuleEngineSection3({
     }
   };
 
-  // const cellStyle = {
-  //   padding: "0.5rem",
-  //   // border: "1px solid #dee2e6", // Original might be something like this
-  //   border: "1px solid #dee2e6", // Keep top/bottom if needed from gridlines
-  //   borderLeft: "none",        // Remove left border
-  //   borderRight: "none",       // Remove right border
-  //   textAlign: "left",
-  // };
 
   const handleToggleChange = (rowData) => {
     // rowData with updated/toggled rowData value
-    const updatedRowData = { ...rowData, isBlocker: !rowData.isBlocker , weightage:0 };
+    const updatedRowData = {
+      ...rowData,
+      blocker: !rowData.blocker,
+      weightage: 0,
+    };
 
     // Data from LocalStorage
     let DataFromLC = JSON.parse(localStorage.getItem("RuleData")) || [];
-    console.log(`old Data from LC ---->`, DataFromLC);
+    // console.log(`old Data from LC ---->`, DataFromLC);
 
     // newData -> updating DataFromLC with updatedRowData
     let newData = DataFromLC.map((elem) => {
@@ -162,22 +144,36 @@ export default function RuleEngineSection3({
     setOpenSnackbar(true);
   };
 
-  const BlockerRuleBodyTemplate = (rowData) => {
-    // Assuming handleToggleChange is defined in the parent component's scope
-    // and passed down or accessible here.
-    // For example:
-    // const handleToggleChange = (data) => {
-    //   console.log("Toggled:", data);
-    //   // Add your logic to update the state based on the toggle
-    // };
+  const deleteRule = async (id) => {
+    try {
+      let deleteRuleData = await axios.delete(
+        `http://localhost:8003/api/v1/rule_configuration/ruleid/${id}`
+      );
+      console.log(deleteRuleData);
+      fetchData();
+      toast.success("Rule has been deleted successfully!", {
+                position: "top-right",
+                autoClose: 5000,
+                hideProgressBar: true,
+                closeOnClick: false,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                theme: "light",
+                style: { zIndex: 100000 },
+              });
+    } catch (error) {}
+  };
 
+  const BlockerRuleBodyTemplate = (rowData) => {
+ 
     return (
       <Switch
         size="small"
         // If rowData.blocker is true, switch is NOT disabled (i.e., enabled).
         // If rowData.blocker is false, switch IS disabled.
-        disabled={rowData.blocker == false}
-        checked={rowData.blocker == true ? rowData.isBlocker : false} // This condition remains as per your original code
+        // disabled={rowData.blocker == false}
+        checked={rowData.blocker} // This condition remains as per your original code
         onChange={() => handleToggleChange(rowData)}
         sx={{
           "& .MuiSwitch-switchBase.Mui-checked": { color: "#7F0717" },
@@ -199,41 +195,35 @@ export default function RuleEngineSection3({
   const EditDeleteBodyTemplate = (rowData) => {
     return (
       <div style={{ display: "flex", gap: 5 }}>
-        {rowData.isEditable && (
-          <SmallIconButton
-            aria-label="delete"
-            onClick={() => console.log("delete", rowData)}
-          >
-            <img src={deleteIcon} alt="Delete" />
-          </SmallIconButton>
-        )}
-        {rowData.isDeleteable && (
-          <SmallIconButton
-            aria-label="edit"
-            onClick={() => console.log("edit", rowData)}
-          >
-            <img src={editIcon} alt="Edit" />
-          </SmallIconButton>
-        )}
+        <SmallIconButton
+          aria-label="delete"
+          onClick={() => deleteRule(rowData.id)}
+        >
+          <img src={deleteIcon} alt="Delete" />
+        </SmallIconButton>
+
+        <SmallIconButton
+          aria-label="edit"
+          onClick={() => {
+            setOpenDialog(true);
+            setRuleSelectedForEditting(() => rowData);
+          }}
+        >
+          <img src={editIcon} alt="Edit" />
+        </SmallIconButton>
       </div>
     );
   };
 
   const onChangeHandler = (newData) => {
-    console.log(`State before Updation -->`, data);
+    // console.log(`State before Updation -->`, data);
     setData(newData);
-    console.log(`State after updation-->`, newData);
+    // console.log(`State after updation-->`, newData);
   };
 
   const actionBodyTemplate = (rowData) => (
-    // <WeightageComponent
-    //   // in the future initialActive will be weightage value
-    //   initialWt={rowData.Weightage}
-    //   // initialWt={0}
-    //   ruleObj={rowData}
-    //   onChangeHandler={onChangeHandler}
-    // />
     <Slider
+      key={`slider-${rowData.id}-${rowData.weightage}`}
       initialWt={rowData.weightage}
       ruleObj={rowData}
       onChangeHandler={onChangeHandler}
@@ -243,12 +233,12 @@ export default function RuleEngineSection3({
     paddingInline: "8px",
     margin: "0px",
     textAlign: "left",
-    height:"38px",
+    height: "38px",
   };
 
   const headerStyle = {
     textAlign: "left",
-    paddingBlock:"5px",
+    paddingBlock: "5px",
     paddingInline: "10px",
     backgroundColor: "#ffffff",
     zIndex: 1,
@@ -256,7 +246,13 @@ export default function RuleEngineSection3({
 
   const categoryBodyTemplate = (rowData) => {
     return (
-      <p style={{ fontWeight:"bold" ,  color: rowData.weightage === 0 ? "#ADA9A9" : "#666666" , fontSize:"14px" }}>
+      <p
+        style={{
+          fontWeight: "bold",
+          color: rowData.weightage === 0 ? "#ADA9A9" : "#666666",
+          fontSize: "14px",
+        }}
+      >
         {rowData.category}
       </p>
     );
@@ -264,8 +260,15 @@ export default function RuleEngineSection3({
 
   const IdentifierBodyTemplate = (rowData) => {
     return (
-      <p style={{ fontWeight:"bold" , color: rowData.weightage === 0 ? "#ADA9A9" : "#666666"  ,fontSize:"14px"}}>
-        {rowData.identifier}
+      <p
+        style={{
+          fontWeight: "bold",
+          color: rowData.weightage === 0 ? "#ADA9A9" : "#666666",
+          fontSize: "14px",
+        }}
+      >
+        {rowData.isCustom ? "Custom" : "Default"}
+        {/* {rowData.id} */}
       </p>
     );
   };
@@ -275,32 +278,31 @@ export default function RuleEngineSection3({
   };
 
   const filteredRulesData = useMemo(() => {
-    if (toggle_Rule.toggle_Rule === "All rules") {
+    if (selectedTab === "All Rules"?.toLowerCase()) {
       return data;
     }
     return data.filter(
-      (elem) =>
-        elem.category.toLowerCase() === toggle_Rule.toggle_Rule.toLowerCase()
+      (elem) => elem.category?.toLowerCase() === selectedTab?.toLowerCase()
     );
-  }, [toggle_Rule, data]);
+  }, [selectedTab, data]);
 
   const tableData = useMemo(() => {
     console.log(`searchTerm`, searchTerm);
-    console.log(`toggle_Rule.toggle_Rule`, toggle_Rule.toggle_Rule);
+    console.log(`selectedTab`, selectedTab);
     if (searchTerm == "") {
-      return toggle_Rule.toggle_Rule === "All rules" ? data : filteredRulesData;
+      return selectedTab === "All Rules" ? data : filteredRulesData;
     } else {
-      if (toggle_Rule.toggle_Rule === "All rules") {
+      if (selectedTab === "All Rules") {
         return data.filter((elem) =>
-          elem.name.toLowerCase().includes(searchTerm.toLowerCase())
+          elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
         );
       } else {
         return filteredRulesData.filter((elem) =>
-          elem.name.toLowerCase().includes(searchTerm.toLowerCase())
+          elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
         );
       }
     }
-  }, [toggle_Rule.toggle_Rule, data, filteredRulesData, searchTerm]);
+  }, [selectedTab, data, filteredRulesData, searchTerm]);
   console.log(`tableData`, tableData);
 
   return (
@@ -356,7 +358,7 @@ export default function RuleEngineSection3({
             borderCollapse: "separate",
             borderSpacing: "0px",
             border: "0px",
-            minHeight: "50vh",
+            height: "50vh",
           }}
           // Add these properties
           rowClassName={() => "compressed-row"}
@@ -387,6 +389,8 @@ export default function RuleEngineSection3({
             sortable
           />
           <Column
+            field="weightage"
+            sortable
             header={<WeightageTextUI />}
             body={actionBodyTemplate}
             style={cellStyle}
@@ -394,6 +398,8 @@ export default function RuleEngineSection3({
           />
           <Column
             header="Blocker Rule"
+            field="blocker"
+            sortable
             body={BlockerRuleBodyTemplate}
             style={cellStyle}
             headerStyle={headerStyle}

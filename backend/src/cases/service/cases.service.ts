@@ -1,17 +1,26 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { CaseDto } from '../dto/case.dto';
 import { CaseQueryDto } from '../dto/casequery.dto';
 import { CaseRepositoryInterface } from '../domain/interfaces/case.repository.interface';
-import { CaseEntity } from '../domain/entities/case.entity';
+import { RulesService } from 'src/rules/service/rules.service';
+import { CaseSummaryDto } from '../dto/casesummary.dto';
+import { AggDataDto, CaseDetailsDto } from '../dto/casedetails.dto';
+import { UpdateCaseStatusActionDto } from '../dto/updatestatusaction.dto';
+import { CaseEntity, CreateCaseEntity } from '../domain/entities/case.entity';
+import { clearScreenDown } from 'readline';
+import { AggregatorRepository } from 'src/aggregator/infra/aggregator.repository';
 
 @Injectable()
 export class CasesService {
   constructor(
     @Inject('CaseRepositoryInterface')
-    private readonly caseRepository: CaseRepositoryInterface, // Assuming you have a CaseRepositoryInterface
+    private readonly caseRepository: CaseRepositoryInterface,
+    private readonly aggregator: AggregatorRepository,
+    @Inject(forwardRef(() => RulesService))
+    private readonly ruleService: RulesService,
   ) {}
 
-  async getCases(query: CaseQueryDto): Promise<CaseEntity[]> {
+  async getCases(query: CaseQueryDto): Promise<CaseDto[]> {
     try {
       const { priority, status } = query;
 
@@ -25,18 +34,310 @@ export class CasesService {
         return await this.caseRepository.getPriorityStausCases(query);
       }
     } catch (error) {
-      console.error('Error fetching cases from Db', error);
       throw error;
     }
   }
 
-  async getCaseDetails(caseId: string): Promise<CaseEntity> {
+  async getCaseDetails(caseId: string): Promise<CaseDetailsDto> {
     try {
       const numericCaseId = Number(caseId);
-      return await this.caseRepository.getCaseDetails(numericCaseId);
+
+      let caseDetails = await this.caseRepository.getCaseDetails(numericCaseId);
+      if (caseDetails.status === 'New') {
+        let summaryData = {
+          currentStatus: caseDetails.status!,
+          updateStatus: 'Opened',
+          updateAction: null,
+          riskCategory: caseDetails.riskCategory!,
+        };
+        this.setActionAndStatus(caseDetails.id, summaryData);
+      }
+      caseDetails = await this.caseRepository.getCaseDetails(numericCaseId);
+      const caseRulesDetails = await this.caseRepository.getCaseRules(numericCaseId);
+      let aggregatedData = await this.aggregator.getAggregatedData(caseDetails.sessionId!);
+
+      const caseRules = await Promise.all(
+        caseRulesDetails.map(async cr => {
+          const ruleData = await this.ruleService.getRuleById(cr.ruleId);
+          return {
+            category: ruleData?.category ?? null,
+            isCustom: ruleData?.isCustom ?? null,
+            name: ruleData?.name ?? null,
+            score: cr.score,
+            isBlocker: ruleData?.blocker ?? false,
+            description: ruleData?.description,
+          };
+        }),
+      );
+
+      return {
+        caseData: caseDetails,
+        caseRules: caseRules,
+        aggregatedData: aggregatedData,
+      };
     } catch (error) {
-      console.error('Error fetching case details from DB', error);
       throw error;
     }
+  }
+
+  // async getCaseRules(caseId: string): Promise<any> {
+  //   try {
+  //     const numericCaseId = Number(caseId);
+  //     return await this.caseRepository.getCaseRules(numericCaseId);
+  //   } catch (error) {
+  //     console.error('Error fetching case details from DB', error);
+  //     throw error;
+  //   }
+  // }
+
+  async createCase(caseData: any): Promise<void> {
+    try {
+      const { rulesResult, uniqueId, totalScore, overallPercentage, aggregateData } = caseData;
+
+      let risk_category = '';
+      if (overallPercentage >= 90) {
+        risk_category = 'P1';
+      } else if (overallPercentage >= 70 && overallPercentage < 90) {
+        risk_category = 'P2';
+      } else if (overallPercentage >= 50 && overallPercentage < 70) {
+        risk_category = 'P3';
+      } else if (overallPercentage >= 40 && overallPercentage < 50) {
+        risk_category = 'P4';
+      } else {
+        risk_category = 'P5';
+      }
+      let caseId = await this.caseRepository.createCase(
+        uniqueId,
+        totalScore,
+        risk_category,
+        aggregateData.onboardingUser.sessionId,
+      );
+
+      let caseSummaryData = {
+        currentStatus: null,
+        updateStatus: risk_category === 'P1' || risk_category === 'P5' ? 'Closed' : 'New',
+        updateAction: risk_category === 'P5' ? 'Pass' : risk_category === 'P1' ? 'Frezzed' : null,
+        riskCategory: risk_category,
+      };
+
+      this.setActionAndStatus(caseId!, caseSummaryData);
+
+      const rulesWithCaseId = rulesResult.map(ruleObj => ({
+        caseId: caseId,
+        ruleId: Number(ruleObj.rule), // convert to integer if it's a string
+        score: ruleObj.score,
+      }));
+      await this.caseRepository.createCaseRules(rulesWithCaseId);
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async getCaseSummaryInfo(): Promise<CaseSummaryDto | null> {
+    try {
+      let caseSummInfo = this.caseRepository.getCaseSummaryInfo();
+      return caseSummInfo;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  async updateCase(id: number, body: UpdateCaseStatusActionDto): Promise<CaseEntity | undefined> {
+    try {
+      let data: CreateCaseEntity = {
+        status: body.updateStatus,
+        lastAction: body.updateAction,
+      };
+
+      let updatedCase = await this.caseRepository.updateCase(id, data);
+      if (!updatedCase) {
+        throw new Error('Case Not Updated');
+      }
+      return updatedCase;
+    } catch (error) {
+      throw new Error('Case Not Updated');
+    }
+  }
+
+  async setActionAndStatus(id: number, body: UpdateCaseStatusActionDto): Promise<void> {
+    try {
+      // const { currentStatus, updateStatus, updateAction, riskCategory } = body;
+
+      console.log(id, body);
+      const { riskCategory } = body;
+
+      let summaryInfo: CaseSummaryDto = await this.caseRepository.getCaseSummaryInfo();
+      let updateCase = await this.updateCase(id, body);
+
+      if (!updateCase) {
+        throw new Error('Case Not Updated');
+      }
+
+      let updatedSummaryInfo;
+
+      if (riskCategory === 'P1') {
+        updatedSummaryInfo = this.updateP1Case(summaryInfo, body);
+      } else if (riskCategory === 'P2') {
+        updatedSummaryInfo = this.updateP2Case(summaryInfo, body);
+      } else if (riskCategory === 'P3') {
+        updatedSummaryInfo = this.updateP3Case(summaryInfo, body);
+      } else if (riskCategory === 'P4') {
+        updatedSummaryInfo = this.updateP4Case(summaryInfo, body);
+      } else if (riskCategory === 'P5') {
+        updatedSummaryInfo = this.updateP5Case(summaryInfo, body);
+      }
+
+      console.log('id', summaryInfo.id);
+      console.log('updatedSummaryInfo', updatedSummaryInfo);
+
+      let updateSummaryTable = await this.caseRepository.updateCaseSummary(
+        summaryInfo.id,
+        updatedSummaryInfo,
+      );
+      console.log(updateSummaryTable);
+    } catch (error) {
+      throw new Error('Case Summary table not updated');
+    }
+  }
+
+  updateP1Case(summaryInfo: CaseSummaryDto, body: UpdateCaseStatusActionDto): CaseSummaryDto {
+    const { currentStatus, updateStatus } = body;
+    if (currentStatus === 'New') {
+      summaryInfo.darkRedNew = summaryInfo.darkRedNew - 1;
+      summaryInfo.totalNewCase = summaryInfo.totalNewCase - 1;
+    } else if (currentStatus === 'Opened') {
+      summaryInfo.darkRedOpened = summaryInfo.darkRedOpened - 1;
+      summaryInfo.totalOpenedCase = summaryInfo.totalOpenedCase - 1;
+    } else if (currentStatus === 'InProgress') {
+      summaryInfo.darkRedInProgress = summaryInfo.darkRedInProgress - 1;
+      summaryInfo.totalInProgressCase = summaryInfo.totalInProgressCase - 1;
+    }
+
+    if (updateStatus === 'Opened') {
+      summaryInfo.darkRedOpened = summaryInfo.darkRedOpened + 1;
+      summaryInfo.totalOpenedCase = summaryInfo.totalOpenedCase + 1;
+    } else if (updateStatus === 'In-Progress') {
+      summaryInfo.darkRedInProgress = summaryInfo.darkRedInProgress + 1;
+      summaryInfo.totalInProgressCase = summaryInfo.totalInProgressCase + 1;
+    } else if (updateStatus === 'Closed') {
+      summaryInfo.darkRedClosed = summaryInfo.darkRedClosed + 1;
+      summaryInfo.totalClosedCase = summaryInfo.totalClosedCase + 1;
+    } else if (updateStatus === 'New') {
+      summaryInfo.darkRedNew = summaryInfo.darkRedNew + 1;
+      summaryInfo.totalNewCase = summaryInfo.totalNewCase + 1;
+    }
+    return summaryInfo;
+  }
+  updateP2Case(summaryInfo: CaseSummaryDto, body: UpdateCaseStatusActionDto): CaseSummaryDto {
+    const { currentStatus, updateStatus } = body;
+    if (currentStatus === 'New') {
+      summaryInfo.redNew = summaryInfo.redNew - 1;
+      summaryInfo.totalNewCase = summaryInfo.totalNewCase - 1;
+    } else if (currentStatus === 'Opened') {
+      summaryInfo.redOpened = summaryInfo.redOpened - 1;
+      summaryInfo.totalOpenedCase = summaryInfo.totalOpenedCase - 1;
+    } else if (currentStatus === 'InProgress') {
+      summaryInfo.redInProgress = summaryInfo.redInProgress - 1;
+      summaryInfo.totalInProgressCase = summaryInfo.totalInProgressCase - 1;
+    }
+
+    if (updateStatus === 'Opened') {
+      summaryInfo.redOpened = summaryInfo.redOpened + 1;
+      summaryInfo.totalOpenedCase = summaryInfo.totalOpenedCase + 1;
+    } else if (updateStatus === 'In-Progress') {
+      summaryInfo.redInProgress = summaryInfo.redInProgress + 1;
+      summaryInfo.totalInProgressCase = summaryInfo.totalInProgressCase + 1;
+    } else if (updateStatus === 'Closed') {
+      summaryInfo.redClosed = summaryInfo.redClosed + 1;
+      summaryInfo.totalClosedCase = summaryInfo.totalClosedCase + 1;
+    } else if (updateStatus === 'New') {
+      summaryInfo.redNew = summaryInfo.redNew + 1;
+      summaryInfo.totalNewCase = summaryInfo.totalNewCase + 1;
+    }
+    return summaryInfo;
+  }
+  updateP3Case(summaryInfo: CaseSummaryDto, body: UpdateCaseStatusActionDto): CaseSummaryDto {
+    const { currentStatus, updateStatus } = body;
+    if (currentStatus === 'New') {
+      summaryInfo.amberNew = summaryInfo.amberNew - 1;
+      summaryInfo.totalNewCase = summaryInfo.totalNewCase - 1;
+    } else if (currentStatus === 'Opened') {
+      summaryInfo.amberOpened = summaryInfo.amberOpened - 1;
+      summaryInfo.totalOpenedCase = summaryInfo.totalOpenedCase - 1;
+    } else if (currentStatus === 'InProgress') {
+      summaryInfo.amberInProgress = summaryInfo.amberInProgress - 1;
+      summaryInfo.totalInProgressCase = summaryInfo.totalInProgressCase - 1;
+    }
+
+    if (updateStatus === 'Opened') {
+      summaryInfo.amberOpened = summaryInfo.amberOpened + 1;
+      summaryInfo.totalOpenedCase = summaryInfo.totalOpenedCase + 1;
+    } else if (updateStatus === 'In-Progress') {
+      summaryInfo.amberInProgress = summaryInfo.amberInProgress + 1;
+      summaryInfo.totalInProgressCase = summaryInfo.totalInProgressCase + 1;
+    } else if (updateStatus === 'Closed') {
+      summaryInfo.amberClosed = summaryInfo.amberClosed + 1;
+      summaryInfo.totalClosedCase = summaryInfo.totalClosedCase + 1;
+    } else if (updateStatus === 'New') {
+      summaryInfo.amberNew = summaryInfo.amberNew + 1;
+      summaryInfo.totalNewCase = summaryInfo.totalNewCase + 1;
+    }
+    return summaryInfo;
+  }
+  updateP4Case(summaryInfo: CaseSummaryDto, body: UpdateCaseStatusActionDto): CaseSummaryDto {
+    const { currentStatus, updateStatus } = body;
+    if (currentStatus === 'New') {
+      summaryInfo.greenNew = summaryInfo.greenNew - 1;
+      summaryInfo.totalNewCase = summaryInfo.totalNewCase - 1;
+    } else if (currentStatus === 'Opened') {
+      summaryInfo.greenOpened = summaryInfo.greenOpened - 1;
+      summaryInfo.totalOpenedCase = summaryInfo.totalOpenedCase - 1;
+    } else if (currentStatus === 'InProgress') {
+      summaryInfo.greenInProgress = summaryInfo.greenInProgress - 1;
+      summaryInfo.totalInProgressCase = summaryInfo.totalInProgressCase - 1;
+    }
+
+    if (updateStatus === 'Opened') {
+      summaryInfo.greenOpened = summaryInfo.greenOpened + 1;
+      summaryInfo.totalOpenedCase = summaryInfo.totalOpenedCase + 1;
+    } else if (updateStatus === 'In-Progress') {
+      summaryInfo.greenInProgress = summaryInfo.greenInProgress + 1;
+      summaryInfo.totalInProgressCase = summaryInfo.totalInProgressCase + 1;
+    } else if (updateStatus === 'Closed') {
+      summaryInfo.greenClosed = summaryInfo.greenClosed + 1;
+      summaryInfo.totalClosedCase = summaryInfo.totalClosedCase + 1;
+    } else if (updateStatus === 'New') {
+      summaryInfo.greenNew = summaryInfo.greenNew + 1;
+      summaryInfo.totalNewCase = summaryInfo.totalNewCase + 1;
+    }
+    return summaryInfo;
+  }
+  updateP5Case(summaryInfo: CaseSummaryDto, body: UpdateCaseStatusActionDto): CaseSummaryDto {
+    const { currentStatus, updateStatus } = body;
+    if (currentStatus === 'New') {
+      summaryInfo.darkGreenNew = summaryInfo.darkGreenNew - 1;
+      summaryInfo.totalNewCase = summaryInfo.totalNewCase - 1;
+    } else if (currentStatus === 'Opened') {
+      summaryInfo.darkGreenOpened = summaryInfo.darkGreenOpened - 1;
+      summaryInfo.totalOpenedCase = summaryInfo.totalOpenedCase - 1;
+    } else if (currentStatus === 'InProgress') {
+      summaryInfo.darkGreenInProgress = summaryInfo.darkGreenInProgress - 1;
+      summaryInfo.totalInProgressCase = summaryInfo.totalInProgressCase - 1;
+    }
+
+    if (updateStatus === 'Opened') {
+      summaryInfo.darkGreenOpened = summaryInfo.darkGreenOpened + 1;
+      summaryInfo.totalOpenedCase = summaryInfo.totalOpenedCase + 1;
+    } else if (updateStatus === 'In-Progress') {
+      summaryInfo.darkGreenInProgress = summaryInfo.darkGreenInProgress + 1;
+      summaryInfo.totalInProgressCase = summaryInfo.totalInProgressCase + 1;
+    } else if (updateStatus === 'Closed') {
+      summaryInfo.darkGreenClosed = summaryInfo.darkGreenClosed + 1;
+      summaryInfo.totalClosedCase = summaryInfo.totalClosedCase + 1;
+    } else if (updateStatus === 'New') {
+      summaryInfo.darkGreenNew = summaryInfo.darkGreenNew + 1;
+      summaryInfo.totalNewCase = summaryInfo.totalNewCase + 1;
+    }
+    return summaryInfo;
   }
 }

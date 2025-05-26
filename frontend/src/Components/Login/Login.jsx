@@ -9,7 +9,8 @@ import {
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { styled } from "@mui/system";
 import { useNavigate } from "react-router-dom";
-import blueMan from "../../Assests/blueMan.svg";
+// import blueMan from "../../Assests/blueMan.svg";
+import loginPage from "../../Assests/loginPage.svg";
 import pattern from "../../Assests/pattern.svg";
 import BargadLogo from "../../Assests/BargadLogo.png";
 import bargadLogoTransparent from "../../Assests/bargadLogoTransparent.svg";
@@ -50,14 +51,16 @@ const Login = () => {
   const [data, setData] = useState(initialData);
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [loginError,setLoginError]=useState(false);
 
   const handleClickShowPassword = () => {
     setShowPassword(!showPassword);
   };
 
   const performLogin = async (formData) => {
+    setLoginError(false);
     try {
-      const res = await fetch("http://localhost:8003/auth/login", {
+      const res = await fetch(`${process.env.REACT_APP_BASE_URL}/auth/login`, {
         body: JSON.stringify(formData),
         headers: {
           "Content-Type": "application/json",
@@ -70,14 +73,21 @@ const Login = () => {
       if (res.status === 201 && resData.message === "login done") {
         navigate("/ruleEngine");
       }
+
+      if(!res.ok)
+      {
+        throw new Error(resData.message);
+      }
+
+
     } catch (err) {
-      console.log(err, "err");
+      setLoginError(true);
+      // console.log(err, "err");
     }
   };
 
   const onSubmitHandler = (e) => {
     e.preventDefault();
-
     performLogin(data);
   };
 
@@ -95,14 +105,15 @@ const Login = () => {
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
-          bgcolor: "#D0E7ED",
+          // bgcolor: "#D0E7ED",
+          bgcolor: "#E5F1E8",
           position: "relative",
         }}
       >
-        <img
+        {/* <img
           src={pattern}
           style={{ position: "absolute", top: "-200px", left: "-200px" }}
-        />
+        /> */}
         <form
           onSubmit={onSubmitHandler}
           style={{
@@ -155,7 +166,7 @@ const Login = () => {
                 name="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
-                style={{ paddingRight: "40px" }}
+                style={{ paddingRight: "40px" , border : loginError ? "1px solid red" : "1px solid #dcdcdc" }}
                 onChange={onChangeHandler}
               />
               <IconButton
@@ -172,6 +183,9 @@ const Login = () => {
                 {showPassword ? <VisibilityOff /> : <Visibility />}
               </IconButton>
             </PasswordInputWrapper>
+            { loginError &&
+              <p style={{margin:0 , marginTop:"5px"  ,textAlign:'left' , color: "red"}}>Invalid Email or Password. Please try again. </p>
+            }
           </div>
 
           <Button
@@ -203,14 +217,16 @@ const Login = () => {
         style={{
           width: "25%",
           height: "100%",
-          background:
-            "linear-gradient(to bottom, #d4e9f0 0%, #a5d7e8 33%, #7ac1da 66%, #4aafce 100%)",
+          // background:
+            // "linear-gradient(to bottom, #d4e9f0 0%, #a5d7e8 33%, #7ac1da 66%, #4aafce 100%)",
+            background: "linear-gradient(to bottom, #01AE50, #004821)",
           backgroundSize: "100% 100%",
           boxShadow: "inset 15px 0 10px -6px rgba(0, 0, 0, 0.2)",
         }}
       >
         <img
-          src={blueMan}
+          // src={blueMan}
+          src={loginPage}
           style={{ position: "fixed", bottom: "1%", right: "5%" }}
         />
       </div>

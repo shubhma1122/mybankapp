@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
-import { Box, CircularProgress } from "@mui/material";
+import React, { useEffect, useState , useRef } from "react";
+import { Box, CircularProgress, Typography } from "@mui/material";
 import Bg from "../Assests/RuleEngineBg.png";
-import BlueBg from "../Assests/blueBackground.svg";
+// import BlueBg from "../Assests/blueBackground.svg";
+import RuleEngineGreen from "../Assests/RuleEngineGreen.svg";
 import RuleEngineSection1 from "../Components/RuleEngine/RuleEngineSection1";
 import RuleEngineSection2 from "../Components/RuleEngine/RuleEngineSection2";
 
@@ -21,6 +22,10 @@ export default function RuleEngine() {
   const [loading, setLoading] = useState(true);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [data, setData] = useState([]);
+  const [openDialog, setOpenDialog] = useState(false);
+  const [ruleSelectedForEditting,setRuleSelectedForEditting]=useState(null);
+
+  const ListOfCategories=useRef(null);
 
   const fetchData = async (val = 0) => {
     try {
@@ -32,23 +37,29 @@ export default function RuleEngine() {
         setLoading(true);
       }
 
-      // setTimeout(async () => {
-        // fetching rules from backend
-        let res = await fetch("http://localhost:8003/api/v1/rule_configuration");
-        let resData = await res.json();
-        console.log(`res--------->`,resData);
-        // and saving it in the localeStorage
-        localStorage.setItem("RuleData", JSON.stringify(resData));
-        // localStorage.setItem("ActualRuleData", JSON.stringify(resData));
-        setData(resData);
-        localStorage.setItem("CheckRuleData", JSON.stringify(resData));
+      let res = await fetch(
+        `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration`
+      );
+      let resData = await res.json();
+     
+      if (!res.ok) {
+        throw new Error(resData.message || "Failed to fetch Data");
+      }
 
-        if (isInitialLoad) {
-          setRefresh(!refresh);
-          setIsInitialLoad(false);
-        }
+      console.log(`res--------->`, resData);
+      // and saving it in the localeStorage
+      localStorage.setItem("RuleData", JSON.stringify(resData));
+      // localStorage.setItem("ActualRuleData", JSON.stringify(resData));
+      setData(resData);
+      ListOfCategories.current=Array.from(new Set(resData.reduce((acc,elem)=>acc.concat(elem.category),[])));
+      localStorage.setItem("CheckRuleData", JSON.stringify(resData));
 
-        setLoading(false);
+      if (isInitialLoad) {
+        setRefresh(!refresh);
+        setIsInitialLoad(false);
+      }
+
+      setLoading(false);
       // }, 0);
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -65,51 +76,80 @@ export default function RuleEngine() {
     };
   }, []);
 
+  // if (!data || data.length == 0) {
+  //   return <Typography>Loading...</Typography>;
+  // }
+
   return (
     <Box
-    sx={{
-      width: "100vw",
-      height: "92.8vh",
-      backgroundImage: `url(${BlueBg})`,
-      backgroundSize: "cover",
-      backgroundPosition: "center",
-      backgroundAttachment: "fixed",
-      display: "flex",
-      flexDirection: "column",
-      // paddingTop: "100px",
-      // marginTop: "-75px",
-      alignItems:"center",
-      justifyContent:"center"
-    }}
+      sx={{
+        width: "100vw",
+        height: "92.8vh",
+        // backgroundImage: `url(${BlueBg})`,
+        backgroundImage: `url(${RuleEngineGreen})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundAttachment: "fixed",
+        display: "flex",
+        flexDirection: "column",
+        // paddingTop: "100px",
+        // marginTop: "-75px",
+        alignItems: "center",
+        justifyContent: "center",
+        position: "relative",
+      }}
     >
+      {openDialog && (
+    <Box
+    onClick={()=>{
+      setOpenDialog((prev)=>!prev)
+      setRuleSelectedForEditting(null);
+    }}
+      sx={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        width: "100%",
+        height: "100%",
+        backgroundColor: "rgba(0,0,0,0.8)",
+        zIndex: 800, // Ensures it's above the background but below content
+      }}
+    />
+  )}
       {loading ? (
         <Box
-        sx={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          height: "100%",
-        }}
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            height: "100%",
+          }}
         >
           <CircularProgress />
         </Box>
       ) : (
         <Box
-        sx={{
-          backgroundColor:"white",
-          width:"87vw",
-          paddingInline:"1vw",
-          borderRadius:"20px",
-          paddingBlock:"2vh",
-          height:"81vh",
-          overflow:"hidden"
-        }}
+          sx={{
+            backgroundColor: "white",
+            width: "87vw",
+            paddingInline: "1vw",
+            borderRadius: "20px",
+            paddingBlock: "2vh",
+            height: "81vh",
+            overflow: "hidden",
+          }}
         >
           <RuleEngineSection1 data={data} />
           <RuleEngineSection2
+          ListOfCategories={ListOfCategories}
+            setOpenDialog={setOpenDialog}
+            openDialog={openDialog}
             data={data}
             setData={setData}
             functionFetch={fetchData}
+            setRuleSelectedForEditting={setRuleSelectedForEditting}
+            ruleSelectedForEditting={ruleSelectedForEditting}
+            fetchData={fetchData}
           />
         </Box>
       )}

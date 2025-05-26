@@ -8,7 +8,6 @@ import Slider from "../Components/Slider";
 import Login from "../Components/Login/Login";
 import ProtectedRoute from "../Components/ProtectedRoute";
 import { Navigate } from "react-router-dom";
-import TabSwitch from "../Components/RuleEngine/TabSwitch";
 
 export default function Allroutes() {
   return (
@@ -20,16 +19,19 @@ export default function Allroutes() {
       {/* Protected routes */}
       <Route element={<ProtectedRoute />}>
         <Route
-          path="/caseManager/caseDetails/:caseNo"
+          path="/casemanager/casedetails/:caseNo"
           element={<CaseDetails />}
         />
-        <Route path="/caseManager" element={<CaseManager />} />
-        <Route path="/ruleEngine" element={<RuleEngine />} />
-        <Route path="/caseSummary" element={<CaseSummary />} />
-
-        {/* <Route path="/caseSummary" element={<CaseSummary />} /> */}
+        <Route path="/casemanager" element={<CaseManager />} />
+        <Route path="/ruleengine" element={<RuleEngine />} />
+        <Route path="/casesummary" element={<CaseSummary />} />
       </Route>
-      {/* <Route
+    </Routes>
+  );
+}
+
+{
+  /* <Route
           path="/caseManager"
           element={
             <div style={{ height: "100%", overflow: "hidden" }}>
@@ -37,8 +39,8 @@ export default function Allroutes() {
               This is case CaseManager screen
             </div>
           }
-        /> */}
-      {/* <Route path="/testing" element={<Slider />} /> */}
-    </Routes>
-  );
+        /> */
+}
+{
+  /* <Route path="/caseSummary" element={<CaseSummary />} /> */
 }
