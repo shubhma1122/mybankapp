@@ -4,10 +4,11 @@ import { RulesService } from './service/rules.service';
 import { AuthModule } from 'src/auth/auth.module';
 import { RulesRepository } from './infra/rule.repository';
 import { DatabaseModule } from 'src/db/db.module';
-import { CasesModule } from 'src/cases/cases.module';
+import { CasesModule } from '../cases/cases.module';
+import { RuleCacheModule } from '../rulecache/rulecache.module';
 
 @Module({
-  imports: [AuthModule, DatabaseModule, forwardRef(() => CasesModule)],
+  imports: [AuthModule, DatabaseModule, RuleCacheModule, forwardRef(() => CasesModule)],
   controllers: [RulesController],
   providers: [
     RulesService,

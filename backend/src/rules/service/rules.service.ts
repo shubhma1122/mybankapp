@@ -7,6 +7,7 @@ import { AggregateDto } from 'src/aggregator/dto/aggregate.dto';
 import { flatten } from 'flat';
 import { CasesService } from 'src/cases/service/cases.service';
 import { addRuleDto } from '../dto/addrule.dto';
+import { RulesCacheService } from '../../rulecache/service/rulecache.service';
 
 interface RuleResult {
   rule: string;
@@ -25,6 +26,7 @@ export class RulesService {
     @Inject('RulesRepositoryInterface')
     private readonly rulesRepository: RulesRepositoryInterface,
     private readonly caseService: CasesService,
+    private readonly ruleCacheService: RulesCacheService,
   ) {}
 
   async runRuleEngine(facts: AggregateDto) {
@@ -224,8 +226,9 @@ export class RulesService {
   }
   async getAllRulesDetails(): Promise<RuleEntity[] | null> {
     try {
-      let rules = await this.rulesRepository.getAllRulesDetails();
-      return rules;
+      // let rules = await this.rulesRepository.getAllRulesDetails();
+      const allEntities: RuleEntity[] = await this.ruleCacheService.getAllRules();
+      return allEntities;
     } catch (error) {
       return null;
     }
