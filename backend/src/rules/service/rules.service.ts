@@ -9,6 +9,7 @@ import { flatten } from 'flat';
 import { CasesService } from 'src/cases/service/cases.service';
 import { addRuleDto } from '../dto/addrule.dto';
 import { RulesCacheService } from '../../rulecache/service/rulecache.service';
+import { Logger } from 'nestjs-pino';
 
 interface RuleResult {
   rule: string;
@@ -31,117 +32,140 @@ export class RulesService {
     private readonly rulesRepository: RulesRepositoryInterface,
     private readonly caseService: CasesService,
     private readonly ruleCacheService: RulesCacheService,
+    private readonly logger: Logger,
   ) {}
 
   async runRuleEngine(facts: AggregateDto) {
-    // set updatedTime
-    this.updatedTime = await this.rulesRepository.getUpdatedTime();
-    let rulesResult: RuleResult[] = [];
-    let blockerRuleHit = false;
-    const flattenedFacts = flatten(facts);
-    // console.log('flattenedFacts', flattenedFacts);
+    try {
+      this.updatedTime = await this.rulesRepository.getUpdatedTime();
+      let rulesResult: RuleResult[] = [];
+      let blockerRuleHit = false;
+      const flattenedFacts = flatten(facts);
+      // this.logger.log('flattenedFacts', flattenedFacts);
 
-    await this.getBlockerEngine();
+      try {
+        this.logger.log('Starting blocker engine execution');
+        await this.getBlockerEngine();
 
-    if (this.blockerEngine) {
-      var { events } = await this.blockerEngine.run(flattenedFacts);
-      const blockerEvents = events;
+        if (this.blockerEngine) {
+          var { events: blockerEvents } = await this.blockerEngine.run(flattenedFacts);
 
-      for (const event of blockerEvents) {
-        if (event.params.score === 100) {
-          rulesResult = [
-            {
+          for (const event of blockerEvents) {
+            const score = event.params.score;
+            if (score === 100) {
+              blockerRuleHit = true;
+              rulesResult = [{ rule: event.type, score }];
+              break;
+            } else {
+              rulesResult.push({ rule: event.type, score });
+            }
+          }
+        }
+      } catch (error) {
+        this.logger.error('Error running blocker engine:', error);
+        throw new Error('Blocker engine failed');
+      }
+
+      if (!blockerRuleHit) {
+        try {
+          this.logger.log('Starting non-blocker engine execution');
+          await this.getEngine();
+
+          var { events } = await this.engine.run(flattenedFacts);
+
+          for (const event of events) {
+            const weightage = this.ruleWeightageMap.get(Number(event.type));
+            const weightedScore = (event.params.score * weightage!) / 100;
+
+            rulesResult.push({
               rule: event.type,
-              score: event.params.score,
-            },
-          ];
-          blockerRuleHit = true;
-          break;
-        } else {
-          rulesResult.push({
-            rule: event.type,
-            score: event.params.score,
-          });
+              score: weightedScore,
+            });
+          }
+        } catch (error) {
+          this.logger.error('Error running non-blocker engine:', error);
+          throw new Error('Rule engine execution failed');
         }
       }
+
+      const totalScore = rulesResult.reduce((sum, curr) => sum + curr.score, 0);
+      const overallPercentage = (totalScore / (rulesResult.length * 100)) * 100;
+
+      let ruleEngineResult = {
+        rulesResult,
+        totalScore,
+        overallPercentage,
+        uniqueId: facts.onboardingUser.uniqueId,
+        aggregateData: facts,
+      };
+
+      await this.caseService.createCase(ruleEngineResult);
+    } catch (error) {
+      this.logger.error('Rule Engine failed:', error);
+      throw error;
     }
-
-    //handle error for blocker engine  build step
-
-    if (!blockerRuleHit) {
-      // this.getRules();
-      await this.getAllRulesExceptBlocker();
-      this.getEngine();
-
-      var { events } = await this.engine.run(flattenedFacts);
-
-      for (const event of events) {
-        const weightage = this.ruleWeightageMap.get(Number(event.type));
-
-        // make ruleWeightageMap
-        rulesResult.push({
-          rule: event.type,
-          score: (event.params.score * weightage!) / 100,
-        });
-      }
-    }
-
-    const totalScore = rulesResult.reduce((sum, curr) => sum + curr.score, 0);
-    const overallPercentage = (totalScore / (rulesResult.length * 100)) * 100;
-
-    let ruleEngineResult = {
-      rulesResult,
-      totalScore,
-      overallPercentage,
-      uniqueId: facts.onboardingUser.uniqueId,
-      aggregateData: facts,
-    };
-    this.caseService.createCase(ruleEngineResult);
   }
 
   isCacheUpdated(): boolean {
-    if (this.updatedTime > this.cacheUpdatedTime) {
-      return true;
-    }
-
-    return false;
+    return this.updatedTime > this.cacheUpdatedTime;
   }
 
-  getEngine(): Engine {
-    if (!this.engine) {
-      this.engine = this.buildEngine(this.rules);
+  async getEngine(): Promise<Engine> {
+    try {
+      if (!this.engine || this.isCacheUpdated()) {
+        this.logger.log('Building engine');
+        this.engine = await this.buildEngine();
+      }
+      return this.engine;
+    } catch (error) {
+      this.logger.error('Failed to get or build engine:', error);
+      throw error;
     }
-    return this.engine;
   }
 
   async getBlockerEngine(): Promise<Engine> {
-    console.log('this.blockerEngine--------------->', this.blockerEngine);
-    if (!this.blockerEngine || this.isCacheUpdated()) {
-      console.log('building BL engine');
-      this.blockerEngine = await this.buildBlockerEngine();
+    try {
+      if (!this.blockerEngine || this.isCacheUpdated()) {
+        this.logger.log('Building blocker engine');
+        this.blockerEngine = await this.buildBlockerEngine();
+      }
+      return this.blockerEngine;
+    } catch (error) {
+      this.logger.error('Failed to get or build blocker engine:', error);
+      throw error;
     }
-    console.log('this.blockerEngine ready===>', this.blockerEngine);
-    return this.blockerEngine;
   }
 
-  buildEngine(rules: Rule[]): Engine {
-    this.engine = new Engine();
-    for (const rule of rules) {
-      this.engine.addRule(rule);
+  async buildEngine(): Promise<Engine> {
+    try {
+      await this.getAllRulesExceptBlocker();
+      this.engine = new Engine();
+      for (const rule of this.rules) {
+        this.engine.addRule(rule);
+      }
+      this.logger.log('Engine built with rules');
+      return this.engine;
+    } catch (error) {
+      this.logger.error('Error building engine:', error);
+      throw error;
     }
-    return this.engine;
   }
 
   async buildBlockerEngine(): Promise<Engine> {
-    await this.getBlockerRules();
-    this.blockerEngine = new Engine();
-    for (const blockerRule of this.blockerRules) {
-      this.blockerEngine.addRule(blockerRule);
+    try {
+      await this.getBlockerRules();
+      this.blockerEngine = new Engine();
+      for (const blockerRule of this.blockerRules) {
+        this.blockerEngine.addRule(blockerRule);
+      }
+      this.logger.log('Blocker engine built with rules');
+      return this.blockerEngine;
+    } catch (error) {
+      this.logger.error('Error building blocker engine:', error);
+      throw error;
     }
-    return this.blockerEngine;
   }
 
-  // async getRules(): Promise<RuleEntity[]> {
   async getRules() {
     try {
       let rulesData = await this.ruleCacheService.getAllRules();
@@ -157,25 +181,17 @@ export class RulesService {
     }
   }
 
-  /**
-   * Load and parse all non‐blocker rules from the DB
-   */
   async getAllRulesExceptBlocker(): Promise<Rule[]> {
     try {
-      // 1) Fetch every rule entity
-      // const allEntities: RuleEntity[] = await this.rulesRepository.getRules();
       const cacheData: any = await this.ruleCacheService.getAllRules();
       const allEntities: RuleEntity[] = cacheData.rules || [];
 
-      // shailesh
       this.ruleWeightageMap = new Map(
         allEntities.map(entity => [entity.id, entity.weightage ?? 0]),
       );
 
-      // 2) Filter out blockers
       const normalEntities = allEntities.filter(entity => !entity.blocker);
 
-      // 3) Parse each JSON blob into Rule objects
       const parsedRules: Rule[] = normalEntities.flatMap(entity => {
         try {
           const jsonString = entity.rulesJson;
@@ -187,7 +203,6 @@ export class RulesService {
           }>;
 
           return rawDefs.map(def => {
-            // ensure the event.type matches this entity’s id if missing
             if (!def.event.type) {
               def.event.type = entity.id.toString();
             }
@@ -202,9 +217,8 @@ export class RulesService {
         }
       });
 
-      // 4) Store and return
       this.rules = parsedRules;
-      return parsedRules;
+      return this.rules;
     } catch (error) {
       console.error('Failed to load non-blocker rules from DB', error);
       throw error;
@@ -214,13 +228,13 @@ export class RulesService {
   async getBlockerRules(): Promise<Rule[]> {
     try {
       let rulesData = await this.ruleCacheService.getAllRules();
-      console.log('rulesData', rulesData);
-      // set cacheUpdatedTime
+
       this.cacheUpdatedTime = new Date(rulesData.updatedAt);
 
       const blockerRules = rulesData.rules.filter(rule => rule.blocker === true);
 
       const allBlockerRulesJson = blockerRules.map(rule => rule.rulesJson).flat();
+
       this.blockerRules = allBlockerRulesJson as Rule[];
       return this.blockerRules;
     } catch (error) {
@@ -256,6 +270,7 @@ export class RulesService {
       throw error;
     }
   }
+
   async getAllRulesDetails(): Promise<RuleEntity[] | null> {
     try {
       // let rules = await this.rulesRepository.getAllRulesDetails();
