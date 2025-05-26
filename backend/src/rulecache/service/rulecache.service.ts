@@ -3,13 +3,15 @@ import { Injectable, Inject, Logger } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { RulesRepositoryInterface } from '../../rules/domain/interfaces/rules.repository.interface';
 import { RuleEntity } from '../../rules/domain/entities/rules.entity';
-import { addRuleDto } from '../../rules/dto/addrule.dto';
-import { UpdateRuleDto } from '../../rules/dto/updaterule.dto';
 
 @Injectable()
 export class RulesCacheService {
   private readonly logger = new Logger(RulesCacheService.name);
-  private readonly CACHE_KEY = 'rules:all';
+  // private readonly CACHE_KEY = 'rules:all';
+  private getCacheKey(tenantId: string): string {
+    return `rules:${tenantId}:all`;
+  }
+
   // private readonly CACHE_TTL = 300; // 5 minutes
 
   constructor(
@@ -18,8 +20,13 @@ export class RulesCacheService {
     private readonly rulesRepository: RulesRepositoryInterface,
   ) {}
 
-  async getAllRules(): Promise<RuleEntity[]> {
-    const cached = await this.redisClient.get(this.CACHE_KEY);
+  async getAllRules(): Promise<{
+    rules: RuleEntity[];
+    updatedAt: string;
+  }> {
+    const cacheKey = this.getCacheKey('1');
+    const cached = await this.redisClient.get(cacheKey);
+    // const cached = await this.redisClient.get(this.CACHE_KEY);
     if (cached) {
       this.logger.log('Returning rules from cache');
       return JSON.parse(cached);
@@ -37,34 +44,12 @@ export class RulesCacheService {
       updatedAt: new Date().toISOString(), // ISO timestamp
     };
 
-    await this.redisClient.set(this.CACHE_KEY, JSON.stringify(cacheData));
-    return rules;
+    await this.redisClient.set(cacheKey, JSON.stringify(cacheData));
+    return cacheData;
   }
 
-  private async invalidateCache(): Promise<void> {
-    await this.redisClient.del(this.CACHE_KEY);
-    this.logger.log('Cache invalidated');
-  }
-
-  async addRule(dto: addRuleDto): Promise<void> {
-    await this.rulesRepository.addRule({
-      name: dto.name,
-      description: dto.description,
-      category: dto.category,
-      rulesJson: dto.ruleJson,
-    });
-    await this.invalidateCache();
-  }
-
-  async updateRules(dtos: UpdateRuleDto[]): Promise<void> {
-    for (const dto of dtos) {
-      await this.rulesRepository.updateRule(dto);
-    }
-    await this.invalidateCache();
-  }
-
-  async deleteRule(id: string): Promise<void> {
-    await this.rulesRepository.deleteRule(id);
-    await this.invalidateCache();
-  }
+  // private async invalidateCache(): Promise<void> {
+  //   await this.redisClient.del(this.CACHE_KEY);
+  //   this.logger.log('Cache invalidated');
+  // }
 }

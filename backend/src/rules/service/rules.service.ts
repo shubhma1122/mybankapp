@@ -222,8 +222,8 @@ export class RulesService {
 
   async getBlockerRules(): Promise<void> {
     try {
-      // let rulesData = await this.rulesRepository.getBlockerRules();
-      let rulesData = await this.ruleCacheService.getAllRules;
+      let rulesData = await this.rulesRepository.getBlockerRules();
+      // let rulesData = await this.ruleCacheService.getAllRules;
       console.log('rulesData', rulesData);
 
       // let rulesJson=rulesData.map((ele)=>ele.rulesJson) as Rule[];
@@ -259,9 +259,10 @@ export class RulesService {
   }
   async getAllRulesDetails(): Promise<RuleEntity[] | null> {
     try {
-      let rules = await this.rulesRepository.getAllRulesDetails();
-      // const allEntities: RuleEntity[] = await this.ruleCacheService.getAllRules();
-      return rules;
+      // let rules = await this.rulesRepository.getAllRulesDetails();
+      const allEntities: { rules: RuleEntity[]; updatedAt: string } =
+        await this.ruleCacheService.getAllRules();
+      return allEntities.rules;
     } catch (error) {
       return null;
     }
