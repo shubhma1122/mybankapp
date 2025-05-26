@@ -27,6 +27,8 @@ export class SocialLinksCollector implements DataCollectorInterface {
         email: [email],
         ip: [`${ip || '202.189.251.191'}`],
         exclude_social_search: true,
+        first_name: [],
+        last_name: [],
       };
 
       // First API call
