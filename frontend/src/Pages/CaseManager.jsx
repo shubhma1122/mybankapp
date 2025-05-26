@@ -3,16 +3,103 @@ import { Box } from "@mui/material";
 import Bg from "../Assests/RuleEngineBg.png";
 import CaseManagerSection1 from "../Components/CaseManager/CaseManagerSection1";
 import CaseManagerSection2 from "../Components/CaseManager/CaseManagerSection2";
-// import BlueBg from "../Assests/blueBackground.svg";
 import RuleEngineGreen from "../Assests/RuleEngineGreen.svg";
+import { useState, useEffect } from "react";
+import RedirectingComp from "../Components/CaseManager/RedirectingComp";
+import { useSearchParams } from "react-router-dom";
 
 export default function CaseManager() {
+  const [casesData, setCasesData] = useState(null);
+  const [filteredData, setFilteredData] = useState(null);
+  const [statusFilter, setStatusFilter] = useState("");
+  const [riskFilter, setRiskFilter] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams("");
+
+  const [autoRefresh,setAutoRefresh]=useState(false);
+  const [timer,setTimer]=useState(60);
+
+  const getQueryParams = () => {
+    const priority = searchParams.get("priority");
+    const status = searchParams.get("status");
+    setRiskFilter(priority || "");
+    setStatusFilter(status || "");
+    return {
+      priority: priority || "",
+      status: status || "",
+    };
+  };
+
+   
+     const fetchCases = async () => {
+      const { priority, status } = getQueryParams();
+      try {
+        const response = await fetch(
+          `${process.env.REACT_APP_BASE_URL}/api/v1/cases?priority=${priority}&status=${status}`,
+          {
+            method: "GET",
+            credentials: "include",
+          }
+        );
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error("Error fetching case Data");
+        }
+        setCasesData(data);
+        setFilteredData(data);
+        console.log(data);
+      } catch (error) {
+        setCasesData("redirect");
+        console.error("Error fetching data:", error);
+      }
+    };
+
+
+  useEffect(() => {
+    
+    fetchCases();
+  }, [statusFilter, riskFilter]);
+
+  useEffect(()=>
+  {
+    let timerRef;
+    if(autoRefresh)
+    {
+      timerRef=setInterval(()=>
+      {
+        if(timer>0)
+        {
+          setTimer((timer)=>--timer);
+        }
+        else
+        {
+          fetchCases();
+          setTimer(60);
+        }
+      },1000)
+    }
+    else
+    { 
+      if(timer!==60)
+      {
+        setTimer(60);
+      }
+    }
+
+    return ()=>
+    {
+       if(timerRef)
+      {
+        clearInterval(timerRef);
+      }
+    }
+  },[autoRefresh,timer])
+
+
   return (
     <Box
       sx={{
         width: "100%",
-        height:"92.8vh",
-        // backgroundImage: `url(${BlueBg})`,
+        height: "92.8vh",
         backgroundImage: `url(${RuleEngineGreen})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
@@ -20,41 +107,44 @@ export default function CaseManager() {
         overflow: "hidden",
         display: "flex",
         flexDirection: "column",
-        // paddingTop: "100px",
-        // marginTop: "-75px",
-        alignItems:"center",
-        // justifyContent:"center",
-        paddingTop:"40px"
+        alignItems: "center",
+        paddingTop: "40px",
       }}
     >
-      <Box
-        sx={{
-          backgroundColor:"white",
-          width:"87vw",
-          paddingInline:"1vw",
-          borderRadius:"20px",
-          paddingBlock:"2vh",
-          height:'81vh',
-          overflow:"hidden"
-        }}
-      >
-        {/* <Box
+      {casesData === null ? (
+        <div>Loading...</div>
+      ) : casesData === "redirect" ? (
+        <RedirectingComp />
+      ) : (
+        <Box
           sx={{
-            backgroundColor: "#F4F9F5",
-            width: "30%",
+            backgroundColor: "white",
+            width: "87vw",
+            paddingInline: "1vw",
+            borderRadius: "20px",
+            paddingBlock: "2vh",
+            height: "81vh",
+            overflow: "hidden",
           }}
         >
-          <CaseManagerSection1 />
-        </Box> */}
-        {/* <Box
-          sx={{
-            backgroundColor: "#red",
-            width: "100%",
-          }}
-        > */}
-          <CaseManagerSection2 />
-        {/* </Box> */}
-      </Box>
+          <CaseManagerSection2
+            riskFilter={riskFilter}
+            setRiskFilter={setRiskFilter}
+            setStatusFilter={setStatusFilter}
+            statusFilter={statusFilter}
+            casesData={casesData}
+            setCasesData={setCasesData}
+            filteredData={filteredData}
+            setFilteredData={setFilteredData}
+            searchParams={searchParams}
+            setSearchParams={setSearchParams}
+            timer={timer}
+            setTimer={setTimer}
+            autoRefresh={autoRefresh}
+            setAutoRefresh={setAutoRefresh}
+          />
+        </Box>
+      )}
     </Box>
   );
 }

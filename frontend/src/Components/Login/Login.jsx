@@ -70,7 +70,7 @@ const Login = () => {
       });
       const resData = await res.json();
 
-      const data={role:"user"};
+      const data={role:"Admin"};
 
 
       if(!res.ok)
