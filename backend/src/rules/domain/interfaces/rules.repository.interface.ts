@@ -4,6 +4,8 @@ import { AddRuleEntity, RuleEntity } from '../entities/rules.entity';
 
 export interface RulesRepositoryInterface {
   getRules(): Promise<RuleEntity[]>;
+  getUpdatedTime(): Promise<Date>;
+  setUpdatedTime(): Promise<void>;
   getBlockerRules(): Promise<RuleEntity[]>;
   getRuleById(RuleId: number): Promise<RuleEntity | null>;
   updateRule(updateDto: UpdateRuleDto): Promise<void>;
