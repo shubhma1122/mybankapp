@@ -598,11 +598,10 @@ export default function RuleEngineSection3({
             ml: 2,
             height: "32px",
             borderRadius: "10px",
-            backgroundColor: "#364372",
-            borderRadius: "8px",
-            "&:hover": {
-              bgcolor: "#3465C7",
-            },
+            backgroundColor: "#156E2D",
+              "&:hover": {
+                backgroundColor: "#009F25",
+              },
           }}
         >
           Submit Changes

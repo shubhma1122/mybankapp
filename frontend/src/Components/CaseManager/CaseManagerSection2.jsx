@@ -116,7 +116,7 @@ export default function CaseManagerSection2({
 
   const renderRiskCategory = (rowData) => {
     const riskColors = {
-      P1: "#76302E",
+      P1: "#C60000",
       P2: "#FE0000",
       P3: "#F7BA00",
       P4: "#91D14D",
@@ -294,7 +294,7 @@ export default function CaseManagerSection2({
           padding: "0px",
           display: "flex",
           alignItems: "center",
-          justifyContent: "center",
+          justifyContent: "flex-start",
           height: "35px", // Explicit cell height
         },
       },

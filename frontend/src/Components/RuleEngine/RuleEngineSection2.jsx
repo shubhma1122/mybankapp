@@ -326,11 +326,11 @@ export default function RuleEngineSection2({
                 lineHeight: "21px",
                 px: 2,
                 py: 1,
-                backgroundColor: "#364372",
                 borderRadius: "8px",
-                "&:hover": {
-                  bgcolor: "#3465C7",
-                },
+                backgroundColor: "#156E2D",
+              "&:hover": {
+                backgroundColor: "#009F25",
+              },
                 "&.Mui-disabled": {
                   // target the disabled state
                   color: "white", // preserve text color

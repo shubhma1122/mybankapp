@@ -67,6 +67,7 @@ import greenCorrectMark from "../../Assests/greenCorrectMark.svg";
 import blackExclamation from "../../Assests/blackExclamation.svg";
 import whiteExclamation from "../../Assests/whiteExclamation.svg";
 import TabsComponent from "../TabsComponent";
+
 const Countdown = ({ endTime, status }) => {
   const [timeRemaining, setTimeRemaining] = useState("");
 
@@ -106,11 +107,11 @@ const Countdown = ({ endTime, status }) => {
 };
 
 const stylesRiskCategorization = {
-  P1: { backgroundColor: "#8B0000", color: "white", label: "High Risky" },
-  P2: { backgroundColor: "#FF0000", color: "white", label: "Risky" },
-  P3: { backgroundColor: "#FFD700", color: "black", label: "Medium" },
-  P4: { backgroundColor: "#90EE90", color: "black", label: "Low Risk" },
-  P5: { backgroundColor: "#006400", color: "white", label: "No Risk" },
+  P1: { backgroundColor: "#C60000", color: "blaxk", label: "High Risky" },
+  P2: { backgroundColor: "#FE0000", color: "black", label: "Risky" },
+  P3: { backgroundColor: "#F7BA00", color: "black", label: "Medium" },
+  P4: { backgroundColor: "#91D14D", color: "black", label: "Low Risk" },
+  P5: { backgroundColor: "#01AE4D", color: "black", label: "No Risk" },
 };
 
 const getRiskCategoryStyle = (category) => {
@@ -147,6 +148,7 @@ const CustomFreezeToast = ({ closeToast }) => (
     </div>
   </div>
 );
+
 const CustomFreezeToastFailed = ({ closeToast }) => (
   <div
     style={{
@@ -422,48 +424,6 @@ const TabsToggleRules_JSONRules = React.memo(
 
 // --------------------------------> AG TABLE EXP
 
-
-// const RedirectingComp=()=>
-// {
-//   const [timer,setTimer]=useState(5);
-
-//   useEffect(()=>
-//   {
-//     let timer=setInterval(()=>
-//     {
-//       if(timer>0)
-//       {
-
-//         setTimer((timer)=>--timer);
-//       }
-//       else
-//       {
-//         clearInterval(timer)
-//       }
-//     },1000)
-
-
-//     return ()=>
-//     {
-//       clearInterval(timer);
-//     }
-//   },[])
-
-//    if(timer===0)
-//     {
-//       return <Navigate to="/casemanager" replace />
-//     }
-
-//   return (
-//     <div style={{display:"flex" , justifyContent:"center" , alignItems:"center"}}>
-//     <div style={{padding:"10px" , height:"200px" , width:"400px" , display:'flex' , flexDirection:'column' , justifyContent:'center' , alignItems:'center' , backgroundColor:"white" , borderRadius:"10px"}}>
-//       <p style={{margin:0 , marginBottom:"5px"}}>No Such Case Exists</p>
-//       <p  style={{margin:0}} >Redirecting you to Case List page in <span style={{color:'red' , fontSize:"20px" , fontWeight:"bold"}}>{timer}</span> </p>
-//     </div>
-//     </div>
-//   )
-// }
-
 export default function CaseManagerDetails() {
   const { caseNo } = useParams();
   const [tab, setTab] = useState("RULES");
@@ -519,9 +479,6 @@ export default function CaseManagerDetails() {
       );
       setFilteredRules(data.caseRules);
       setCategories(["All Rules", "Blocker", ...allCategories]);
-
-
-
     } catch (error) {
       setCaseData("redirect");
       console.error("Error fetching data:", error);
@@ -529,8 +486,6 @@ export default function CaseManagerDetails() {
   };
 
   // -------------------------------------->AG TABLE EXP
-
-  
 
   const fetchJSONRulesData = useCallback(async () => {
     try {
@@ -795,8 +750,7 @@ const jsonRulesColumnDefs = useMemo(() => [
   },
 ], []);
 
-
-const defaultColDef = useMemo(
+  const defaultColDef = useMemo(
   () => ({
     resizable: true,
     sortable: true,
@@ -812,7 +766,6 @@ const defaultColDef = useMemo(
   }),
   []
 );
-
 
   const gridOptions = useMemo(
     () => ({
@@ -848,16 +801,6 @@ const defaultColDef = useMemo(
       // CaseStatusOpen();
     }
   }, [caseNo]);
-
-  // useEffect(() => {
-  //   if (tab === "JSON RULES" && isDataTableLoading) {
-  //     const timer = setTimeout(() => {
-  //       setIsDataTableLoading(false);
-  //     }, 2000);
-
-  //     return () => clearTimeout(timer);
-  //   }
-  // }, [tab, jsonRules, isDataTableLoading]);
 
   const openDialog = (action, message) => {
     setConfirmAction(() => action);
@@ -1240,131 +1183,6 @@ const defaultColDef = useMemo(
     padding: "0px",
   };
 
-  // krishna
-  //  const renderDataTable = () => {
-  //   // Show loading for JSON RULES when switching tabs
-  //   // if (tab === "JSON RULES" && isDataTableLoading) {
-  //   //   return <DataTableLoader />;
-  //   // }
-
-  //   // Define common cell style
-  //   const cellStyle = {
-  //     height: "33px",
-  //     padding: "0px",
-  //   };
-
-  //   if (tab === "RULES") {
-
-  //     return (
-  //       <DataTable
-  //         value={tableData}
-  //         paginator={false}
-  //         showGridlines={false}
-  //         scrollable
-  //         scrollHeight={`48vh`}
-  //         editingRows={editingRows}
-  //         onRowEditChange={(e) => setEditingRows(e.data)}
-  //         style={{
-  //           width: "100%",
-  //           borderCollapse: "separate",
-  //           borderSpacing: "0px",
-  //           border: "0px",
-  //           minHeight: `48vh`,
-  //         }}
-  //         rowClassName={() => "compressed-row"}
-  //         className="compressed-table"
-  //       >
-  //         <Column
-  //           field="category"
-  //           header="Category"
-  //           style={cellStyle}
-  //           body={categoryBodyTemplate}
-  //           sortable
-  //         />
-  //         <Column
-  //           field="identifier"
-  //           header="Identifier"
-  //           style={cellStyle}
-  //           body={IdentifierBodyTemplate}
-  //           sortable
-  //         />
-  //         <Column
-  //           field="name"
-  //           header="Name"
-  //           style={cellStyle}
-  //           body={NameBodyTemplate}
-  //           sortable
-  //         />
-  //         <Column
-  //           field="score"
-  //           header="Score"
-  //           body={scoreBodyTemplate}
-  //           bodyStyle={{
-  //             ...cellStyle,
-  //             width: "80px",
-  //             color: "white",
-  //             marginRight: "1px",
-  //           }}
-  //         />
-  //       </DataTable>
-  //     );
-  //   } else {
-  //     // JSON RULES tab
-  //     return (
-  //       <DataTable
-  //         value={tableData}
-  //         paginator={false}
-  //         showGridlines={false}
-  //         scrollable
-  //         scrollHeight={`48vh`}
-  //         editingRows={editingRows}
-  //         onRowEditChange={(e) => setEditingRows(e.data)}
-  //         style={{
-  //           width: "100%",
-  //           borderCollapse: "separate",
-  //           borderSpacing: "0px",
-  //           border: "0px",
-  //           minHeight: `48vh`,
-  //         }}
-  //         rowClassName={() => "compressed-row"}
-  //         className="compressed-table"
-  //       >
-  //         <Column
-  //           field="category"
-  //           header="Category"
-  //           style={cellStyle}
-  //           body={categoryBodyTemplate}
-  //           sortable
-  //         />
-  //         <Column
-  //           field="subCategory"
-  //           header="Sub-Category"
-  //           style={cellStyle}
-  //           body={subCategoryBodyTemplate}
-  //           sortable
-  //         />
-  //         <Column
-  //           field="name"
-  //           header="Name"
-  //           style={cellStyle}
-  //           body={NameBodyTemplate}
-  //           sortable
-  //         />
-  //         <Column
-  //           field="score"
-  //           header="Score"
-  //           body={ValueBodyTemplate}
-  //           bodyStyle={{
-  //             ...cellStyle,
-  //             width: "150px",
-  //             marginRight: "1px",
-  //           }}
-  //         />
-  //       </DataTable>
-  //     );
-  //   }
-  // };
-
   // -------------------------->AG TABLE EXP
 
   const renderDataTable = () => {
@@ -1435,10 +1253,15 @@ const defaultColDef = useMemo(
 
             /* AG Grid custom styles */
 .ag-theme-alpine .ag-header-cell {
-  padding-left: 8px;
-  padding-right: 8px;
+  padding-left: 0px !important;
+  padding-right: 0px !important;
   font-weight: bold;
   font-size: 12px;
+}
+
+/* Only the first column header (Category) gets 8px left padding */
+.ag-theme-alpine .ag-header-cell[col-id="category"] {
+  padding-left: 8px !important;
 }
 
 .ag-theme-alpine .ag-cell {
@@ -1786,23 +1609,6 @@ const defaultColDef = useMemo(
           </Button>
         </div>
       </Dialog>
-      <button
-        onClick={() => {
-          toast(CustomHoldToastFailed, {
-            position: "top-right",
-            autoClose: 5000,
-            hideProgressBar: true,
-            closeOnClick: false,
-            pauseOnHover: true,
-            draggable: true,
-            progress: undefined,
-            theme: "light",
-            style: { background: "#CD5C5C", color: "black" },
-          });
-        }}
-      >
-        ewfwef
-      </button>
     </Box>
   );
 }
