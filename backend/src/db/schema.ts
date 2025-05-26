@@ -187,3 +187,18 @@ export const users = pgTable('user', {
 
   updatedAt: timestamp('updatedAt', { withTimezone: true }).notNull().defaultNow(),
 });
+
+// tenant table
+export const tenant = pgTable('tenant', {
+  id: serial('id').primaryKey(), // Auto-incrementing tenant ID
+
+  tenantName: varchar('tenantName', { length: 255 }).notNull().unique(), // Required tenant name
+
+  ruleUpdationTime: timestamp('ruleUpdationTime', { withTimezone: true }).defaultNow(), // Last rule update timestamp
+
+  isActive: boolean('isActive').notNull().default(true), // Optional: Enable/disable tenant
+
+  createdAt: timestamp('createdAt', { withTimezone: true }).notNull().defaultNow(),
+
+  updatedAt: timestamp('updatedAt', { withTimezone: true }).notNull().defaultNow(),
+});
