@@ -70,13 +70,24 @@ const Login = () => {
       });
       const resData = await res.json();
 
-      if (res.status === 201 && resData.message === "login done") {
-        navigate("/ruleEngine");
-      }
+      const data={role:"Admin"};
+
 
       if(!res.ok)
       {
         throw new Error(resData.message);
+      }
+
+      let roleSavedInLC=localStorage.getItem("role");
+      if(roleSavedInLC)
+      {
+        localStorage.removeItem("role");
+      }
+
+      localStorage.setItem("role",data.role)
+
+      if (res.status === 201 && resData.message === "login done") {
+        navigate("/ruleEngine");
       }
 
 
@@ -131,6 +142,7 @@ const Login = () => {
             transform: "translateY(-10%)",
           }}
         >
+          <p></p>
           <Typography
             variant="h4"
             component="h1"
@@ -194,9 +206,10 @@ const Login = () => {
               width: "100%",
               fontSize: "16px",
               padding: "12px",
-              backgroundColor: "#364372",
+              color:"white",
+              backgroundColor: "#156E2D",
               "&:hover": {
-                backgroundColor: "#182D7B",
+                backgroundColor: "#009F25",
               },
               textTransform: "none",
               boxShadow: "none",
