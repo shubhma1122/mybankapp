@@ -369,8 +369,8 @@ const TabsToggleRules_JSONRules = React.memo(
       <Box
         sx={{
           display: "flex",
-          width: "381px",
-          height: "41px",
+          width: "100%",
+          height: "40px",
           padding: "2px",
           alignItems: "center",
           borderRadius: "8px",
@@ -381,7 +381,7 @@ const TabsToggleRules_JSONRules = React.memo(
           onClick={() => handleTabChange("RULES")}
           sx={{
             display: "flex",
-            height: "37px",
+            height: "90%",
             padding: "4px",
             flexDirection: "column",
             justifyContent: "center",
@@ -393,6 +393,7 @@ const TabsToggleRules_JSONRules = React.memo(
             textTransform: "none",
             fontSize: "15px",
             fontWeight: "bold",
+            width:"50%"
           }}
         >
           RULES
@@ -401,8 +402,9 @@ const TabsToggleRules_JSONRules = React.memo(
           onClick={() => handleTabChange("JSON RULES")}
           sx={{
             display: "flex",
-            height: "37px",
+            height: "90%",
             padding: "4px",
+             width:"50%",
             flexDirection: "column",
             justifyContent: "center",
             alignItems: "center",
@@ -1290,9 +1292,9 @@ const jsonRulesColumnDefs = useMemo(() => [
       <div
         className="ag-theme-alpine"
         style={{
-          height: "48vh",
+          height: "calc( 82vh - 60px - 41px - 46px - 30px - 30px - 40px - 40px - 5px )",
           width: "100%",
-          minHeight: "400px",
+          // minHeight: "400px",
           "--ag-header-height": "40px",
           "--ag-row-height": "33px",
           "--ag-font-size": "12px",
@@ -1333,6 +1335,7 @@ const jsonRulesColumnDefs = useMemo(() => [
         borderRadius: "8px",
         overflow: "hidden",
         fontFamily: "Mulish",
+        boxShadow:2
       }}
     >
       <style>
@@ -1388,6 +1391,7 @@ const jsonRulesColumnDefs = useMemo(() => [
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
+
         }}
       >
         <SliderTabButton />
@@ -1409,10 +1413,11 @@ const jsonRulesColumnDefs = useMemo(() => [
           / Case Details
         </p>
       </Box>
+      {/* .---------------> */}
       <Box
         sx={{
           display: "flex",
-          // justifyContent: "",
+          justifyContent: "space-between",
           alignItems: "center",
           marginBlock: "15px",
         }}
@@ -1427,14 +1432,14 @@ const jsonRulesColumnDefs = useMemo(() => [
         >
           Case Details
         </p>
-        <div style={{ marginRight: "auto", marginLeft: "12px" }}>
+        {/* <div style={{ marginRight: "auto", marginLeft: "12px" }}>
           <TabsToggleRules_JSONRules
             setSelectedCategory={setSelectedCategory}
             setIsDataTableLoading={setIsDataTableLoading}
             setTab={setTab}
             tab={tab}
           />
-        </div>
+        </div> */}
 
         <div
           style={{
@@ -1485,14 +1490,14 @@ const jsonRulesColumnDefs = useMemo(() => [
         </div>
       </Box>
 
-      <main style={{ display: "flex", gap: "12px" }}>
+      <main style={{ display: "flex", gap: "12px" , height:"calc( 82vh - 60px - 41px - 46px - 30px )" }}>
         <aside
           style={{
             padding: "15px",
             width: "290px",
             border: "1px solid #DEDEDE",
             borderRadius: "10px",
-            height: "55vh",
+            height: "calc( 82vh - 60px - 41px - 46px - 30px )",
           }}
         >
           <div
@@ -1505,10 +1510,20 @@ const jsonRulesColumnDefs = useMemo(() => [
           >
             {renderAside()}
           </div>
+            <TextField
+            fullWidth
+            multiline
+            rows={6}
+            placeholder="Enter comments/reason"
+            required
+            value={comments}
+            onChange={(e) => setComments(e.target.value)}
+            sx={{ bgcolor: "#FBFBFB", fontSize: "100px" , marginBottom:"10px" }}
+          />
           <Button
             sx={{
               bgcolor: "#C60000",
-              color: "#FFFFFF",
+              color: "#000000",
               fontSize: "14px",
               display: "flex",
               justifyContent: "center",
@@ -1534,7 +1549,7 @@ const jsonRulesColumnDefs = useMemo(() => [
           <Button
             sx={{
               bgcolor: "#364372",
-              color: "#FFFFFF",
+                   color: "#000000",
               fontSize: "14px",
               display: "flex",
               justifyContent: "center",
@@ -1562,7 +1577,7 @@ const jsonRulesColumnDefs = useMemo(() => [
           <Button
             sx={{
               bgcolor: "#7D7B7B",
-              color: "#FFFFFF",
+                   color: "#000000",
               fontSize: "14px",
               display: "flex",
               justifyContent: "center",
@@ -1585,16 +1600,7 @@ const jsonRulesColumnDefs = useMemo(() => [
           >
             HOLD
           </Button>
-          <TextField
-            fullWidth
-            multiline
-            rows={6}
-            placeholder="Enter comments/reason"
-            required
-            value={comments}
-            onChange={(e) => setComments(e.target.value)}
-            sx={{ bgcolor: "#FBFBFB", fontSize: "100px" }}
-          />
+        
         </aside>
         <section
           style={{
@@ -1603,17 +1609,24 @@ const jsonRulesColumnDefs = useMemo(() => [
             width: "calc(100% - 290px - 12px)",
             border: "1px solid #DEDEDE",
             borderRadius: "10px",
-            height: "55vh",
+            height: "100%",
             display: "flex",
             flexDirection: "column",
           }}
         >
+          <TabsToggleRules_JSONRules
+            setSelectedCategory={setSelectedCategory}
+            setIsDataTableLoading={setIsDataTableLoading}
+            setTab={setTab}
+            tab={tab}
+          />
           <div
             style={{
               height: "40px",
               display: "flex",
               justifyContent: "space-between",
-              marginBottom: "10px",
+              alignItems:"center",
+              marginBottom: "5px",
             }}
           >
             <div
@@ -1636,7 +1649,7 @@ const jsonRulesColumnDefs = useMemo(() => [
               />
             </div>
           </div>
-          <div style={{ width: "100%", flexGrow: 1 }}>{renderDataTable()}</div>
+          <div style={{ width: "100%", flexGrow: 1 , height:"calc( 82vh - 60px - 41px - 46px - 30px - 30px - 40px - 40px - 5px )" }}>{renderDataTable()}</div>
         </section>
       </main>
 

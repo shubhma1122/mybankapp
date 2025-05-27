@@ -165,8 +165,8 @@ export default function RuleEngine() {
             paddingInline: "1vw",
             borderRadius: "20px",
             paddingBlock: "2vh",
-            height: "81vh",
-            overflow: "hidden",
+            height: "82vh",
+            // overflow: "hidden",
           }}
         >
           <RuleEngineSection1 data={data} />

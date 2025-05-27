@@ -387,8 +387,8 @@ export default function RuleEngineSection3({
         cellRenderer: WeightageCellRenderer,
         sortable: true,
         filter: false,
-        flex: 3,
-        minWidth: 300,
+        flex: 4,
+        minWidth: 400,
         cellStyle: {
           padding: "0px",
           display: "flex",
@@ -401,7 +401,7 @@ export default function RuleEngineSection3({
         headerName: "Blocker Rule",
         cellRenderer: BlockerRuleCellRenderer,
         sortable: true,
-        flex:1,
+        flex:1.5,
         width: 150,
         cellStyle: {
           padding: "0px",
@@ -413,7 +413,7 @@ export default function RuleEngineSection3({
       {
         headerName: "Actions",
         cellRenderer: ActionsCellRenderer,
-        flex:1,
+        flex:1.5,
         width: 150,
         sortable: false,
         filter: false,
@@ -483,7 +483,7 @@ export default function RuleEngineSection3({
   // -----------------------> AG TABLE
 
   return (
-    <Box>
+    <Box style={{height:"calc( 82vh - 17vh - 2vh - 15px )"}}>
       <style>
         {`
           
@@ -536,17 +536,19 @@ export default function RuleEngineSection3({
           `}
       </style>
 
-      <Box
+      {/* <Box
         sx={{
           padding: 0,
           backgroundColor: "#ffffff",
           paddingBottom: "10px",
+          height:""
         }}
-      >
+      > */}
         <div
           className="ag-theme-alpine"
           style={{
-            height: "50vh",
+            // height:  'calc( (100% - 17vh - 40px) * 0.70 )',
+            height:  'calc( ( 82vh - 17vh - 2vh - 15px ) * 0.8 )',
             width: "100%",
             "--ag-header-height": "40px",
             "--ag-row-height": "38px",
@@ -573,7 +575,7 @@ export default function RuleEngineSection3({
             suppressRowTransform={true}
           />
         </div>
-      </Box>
+      {/* </Box> */}
 
       <Box
         sx={{
@@ -582,7 +584,8 @@ export default function RuleEngineSection3({
           alignItems: "center",
           padding: 0,
           backgroundColor: "#ffffff",
-          height: "5.5vh",
+           height:  'calc( ( 82vh - 17vh - 2vh - 15px ) - ( ( 82vh - 17vh - 2vh - 15px ) * 0.9 )  )',
+           marginTop:"4px",
           padding: 0,
         }}
       >
@@ -598,6 +601,8 @@ export default function RuleEngineSection3({
             ml: 2,
             height: "32px",
             borderRadius: "10px",
+            height:'90%',
+            marginBlock:'5%',
             backgroundColor: "#156E2D",
               "&:hover": {
                 backgroundColor: "#009F25",
