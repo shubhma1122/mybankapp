@@ -319,7 +319,7 @@ function AddRuleDialogBox({
         console.log("ruleCategoryState", ruleCategoryState);
 
         let updateRule = await axios.patch(
-          "http://localhost:8003/api/v1/updaterules/rule_configuration",
+          `${process.env.REACT_APP_BASE_URL}/api/v1/updaterules/rule_configuration`,
           [ruleSelectedForEditting],
           {
             withCredentials: true,
@@ -352,7 +352,7 @@ function AddRuleDialogBox({
           ruleJson: ruleJson,
         };
         let addRule = await axios.post(
-          "http://localhost:8003/api/v1/rule_configuration/addrule",
+          `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration/addrule`,
           data,
           {
             withCredentials: true,

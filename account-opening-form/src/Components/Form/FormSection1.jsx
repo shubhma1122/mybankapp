@@ -273,24 +273,24 @@ export default function FormSection1() {
       //   body: JSON.stringify(data),
       // });
 
-      setTimeout(async () => {
-        try {
-          let res = await fetch(
-            "http://127.0.0.1:8003/api/v1/aggregate_by_id",
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(data),
-            }
-          );
+      // setTimeout(async () => {
+      //   try {
+      //     let res = await fetch(
+      //       "http://127.0.0.1:8003/api/v1/aggregate_by_id",
+      //       {
+      //         method: "POST",
+      //         headers: { "Content-Type": "application/json" },
+      //         body: JSON.stringify(data),
+      //       }
+      //     );
 
-          let result = await res.json();
-          console.log("API response:", result);
-        } catch (error) {
-          console.error("API error:", error);
-        }
-      }, 5000); // 5 seconds delay
-      instanceCreation("000000000", false);
+      //     let result = await res.json();
+      //     console.log("API response:", result);
+      //   } catch (error) {
+      //     console.error("API error:", error);
+      //   }
+      // }, 5000); // 5 seconds delay
+      // instanceCreation("000000000", false);
 
       // console.log("res===>", res);
 

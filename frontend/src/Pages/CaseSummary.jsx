@@ -52,20 +52,21 @@ export default function CaseSummary() {
     navigate(`/casemanager?priority=${priority}&status=${status}`);
   };
 
-  useEffect(() => {
-    const fetchData = async () => {
+   const fetchData = async () => {
       try {
        const response = await axios.get(
   `${process.env.REACT_APP_BASE_URL}/api/v1/casesummaryinfo`,
   { withCredentials: true }
 );
-        setCaseSummary(response);
-        console.log(caseSummary); // Assuming the first object in the array is needed
+
+        setCaseSummary(response.data);
+        console.log(response); // Assuming the first object in the array is needed
       } catch (error) {
         console.error("Error fetching case summary:", error);
       }
     };
 
+  useEffect(() => {
     fetchData();
   }, []);
 
@@ -76,7 +77,7 @@ export default function CaseSummary() {
   const statusData = [
     {
       label: "New Cases",
-      count: caseSummary.totalNewCase || 0,
+      count: caseSummary.totalNewCase ?? "NA",
       color: "#DBE5EE",
       textColour: "#3C4043",
       APICall: "New",
@@ -84,7 +85,7 @@ export default function CaseSummary() {
     },
     {
       label: "Open Cases",
-      count: caseSummary.totalOpenedCase || 0,
+      count: caseSummary.totalOpenedCase ?? "NA",
       color: "#DBE5EE",
       textColour: "#3C4043",
       APICall: "Opened",
@@ -92,7 +93,7 @@ export default function CaseSummary() {
     },
     {
       label: "In-Progress Cases",
-      count: caseSummary.totalInProgressCase || 0,
+      count: caseSummary.totalInProgressCase ?? "NA",
       color: "#DBE5EE",
       textColour: "#3C4043",
       APICall: "In-Progress",
@@ -100,7 +101,7 @@ export default function CaseSummary() {
     },
     {
       label: "Closed Cases",
-      count: caseSummary.totalClosedCase || 0,
+      count: caseSummary.totalClosedCase ?? "NA",
       color: "#DBE5EE",
       textColour: "#3C4043",
       APICall: "Closed",
@@ -108,6 +109,54 @@ export default function CaseSummary() {
     },
   ];
 
+
+  const gridData=[
+                  {
+                    priority: "P1",
+                    values: [
+                      caseSummary?.darkRedNew ?? "NA",
+                      caseSummary?.darkRedOpened ?? "NA",
+                      caseSummary?.darkRedInProgress ?? "NA",
+                      caseSummary?.darkRedClosed ??  "NA" ,
+                    ],
+                  },
+                  {
+                    priority: "P2",
+                    values: [
+                      caseSummary?.redNew  ??  "NA" ,
+                      caseSummary?.redOpened  ??  "NA" ,
+                      caseSummary?.redInProgress  ??  "NA" ,
+                      caseSummary?.redClosed  ??  "NA" ,
+                    ],
+                  },
+                  {
+                    priority: "P3",
+                    values: [
+                      caseSummary?.amberNew  ??  "NA" ,
+                      caseSummary?.amberOpened  ??  "NA" ,
+                      caseSummary?.amberInProgress  ??  "NA" ,
+                      caseSummary?.amberClosed  ??  "NA" ,
+                    ],
+                  },
+                  {
+                    priority: "P4",
+                    values: [
+                      caseSummary?.greenNew  ??  "NA" ,
+                      caseSummary?.greenOpened  ??  "NA" ,
+                      caseSummary?.greenInProgress  ??  "NA" ,
+                      caseSummary?.greenClosed  ??  "NA" ,
+                    ],
+                  },
+                  {
+                    priority: "P5",
+                    values: [
+                      caseSummary?.darkGreenNew  ??  "NA" ,
+                      caseSummary?.darkGreenOpened  ??  "NA" ,
+                      caseSummary?.darkGreenInProgress  ??  "NA" ,
+                      caseSummary?.darkGreenClosed  ??  "NA" ,
+                    ],
+                  },
+                ]
   return (
     <Box
       sx={{
@@ -378,53 +427,7 @@ export default function CaseSummary() {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {[
-                  {
-                    priority: "P1",
-                    values: [
-                      caseSummary.darkRedNew,
-                      caseSummary.darkRedOpened,
-                      caseSummary.darkRedInProgress,
-                      caseSummary.darkRedClosed,
-                    ],
-                  },
-                  {
-                    priority: "P2",
-                    values: [
-                      caseSummary.redNew,
-                      caseSummary.redOpened,
-                      caseSummary.redInProgress,
-                      caseSummary.redClosed,
-                    ],
-                  },
-                  {
-                    priority: "P3",
-                    values: [
-                      caseSummary.amberNew,
-                      caseSummary.amberOpened,
-                      caseSummary.amberInProgress,
-                      caseSummary.amberClosed,
-                    ],
-                  },
-                  {
-                    priority: "P4",
-                    values: [
-                      caseSummary.greenNew,
-                      caseSummary.greenOpened,
-                      caseSummary.greenInProgress,
-                      caseSummary.greenClosed,
-                    ],
-                  },
-                  {
-                    priority: "P5",
-                    values: [
-                      caseSummary.lightGreenNew,
-                      caseSummary.lightGreenOpened,
-                      caseSummary.lightGreenInProgress,
-                      caseSummary.lightGreenClosed,
-                    ],
-                  },
-                ].map((row, rowIndex) => (
+                {gridData.map((row, rowIndex) => (
                   <TableRow
                     key={rowIndex}
                     sx={{

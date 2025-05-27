@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 import IconButton from '@mui/material/IconButton';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
+import Tooltip from '@mui/material/Tooltip';
 
 // Default Info Icon (Material UI Info Icon Outline)
 const DefaultInfoIcon = (props) => (
@@ -22,7 +23,7 @@ const DefaultInfoIcon = (props) => (
 /**
  * RuleNameDisplayWithCustomPopup component
  * Displays a rule name and an info icon. Hovering over the info icon
- * shows a custom popup with the rule's description.
+ * shows a MUI tooltip with the rule's description.
  *
  * @param {object} props - The component's props.
  * @param {object} props.rowData - The data for the rule.
@@ -32,55 +33,11 @@ const DefaultInfoIcon = (props) => (
  * @param {string} [props.infoIconSrc] - Optional URL/path for a custom info icon image.
  */
 const RuleNameDisplayWithCustomPopup = ({ rowData, infoIconSrc }) => {
-  const [isPopupVisible, setIsPopupVisible] = useState(false);
-
   if (!rowData) {
     return null;
   }
 
   const { name, description, weightage } = rowData;
-
-  const handleMouseEnter = () => {
-    setIsPopupVisible(true);
-  };
-
-  const handleMouseLeave = () => {
-    setIsPopupVisible(false);
-  };
-
-  const popupContent = (
-    <Typography
-      component="div"
-      sx={{
-        color: 'black', // Text color for the description
-        fontSize: '12px', // Adjust font size for readability
-        // wordBreak: 'break-word', // Crucial for narrow containers
-        // The actual overflow and scrolling are handled by the parent Box of this Typography
-      }}
-    >
-      {description}
-    </Typography>
-  );
-
-  const popupStyles = {
-    position: 'absolute',
-    top: '0%', // Align with the top of the icon's relative container
-    left: '50%', // Position to the right of the icon
-    marginLeft: '8px', // Small gap between icon and popup
-    zIndex: 1301, // Ensure it's above other elements (MUI Tooltip is around 1500, Popper 1300)
-    
-    // --- Styling from your request ---
-    backgroundColor: 'white',
-    color: 'black', // Default text color for the box itself
-    boxShadow: '0px 3px 6px rgba(0,0,0,0.16)',
-    width: '200px', // Explicit width as requested
-    padding: '10px',
-    maxHeight:"180px",
-    // overflowY: 'scroll', // Always show vertical scrollbar
-    overflow: 'hidden', // Optionally hide horizontal scroll if needed
-    boxSizing: 'border-box', // Important: width includes padding
-    borderRadius:"10px"
-  };
 
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
@@ -88,45 +45,78 @@ const RuleNameDisplayWithCustomPopup = ({ rowData, infoIconSrc }) => {
         component="span"
         sx={{
           color: weightage === 0 ? '#ADA9A9' : '#666666',
-          fontSize: '14px',
-          fontWeight:"bold" , 
+          fontSize: '10px',
+          fontWeight: "bold",
         }}
       >
         {name}
       </Typography>
       
-      {/* Container for the icon and its positioned popup */}
-      <Box 
-        sx={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-      >
-        <IconButton
-          aria-label={`Info about ${name}`}
-          size="small"
-          sx={{
-            padding: '2px', // Minimal padding for the icon button
-            color: '#666666', // Icon color
+      {/* MUI Tooltip with High Z-Index */}
+      {rowData?.description && (
+        <Tooltip
+          title={description}
+          placement="right"
+          arrow
+          enterDelay={300} // Small delay before showing
+          leaveDelay={100}  // Small delay before hiding
+          PopperProps={{
+            container: document.body, // Force render at body level for highest z-index
+            sx: {
+              zIndex: 9999, // Very high z-index to appear above everything,
+            }
           }}
-          // No onClick needed for hover, but can be added for other purposes
+          componentsProps={{
+            tooltip: {
+              sx: {
+                zIndex: 9999, // Very high z-index to appear above everything
+                maxWidth: '200px',
+                fontSize: '10px',
+                backgroundColor: 'white',
+                color: 'black',
+                boxShadow: '0px 3px 6px rgba(0,0,0,0.16)',
+                borderRadius: '10px',
+                padding: '10px',
+                border: '1px solid #e0e0e0',
+                fontFamily: 'Mulish, sans-serif',
+                lineHeight: '1.4',
+                overflow: 'hidden',
+                maxHeight: '180px',
+              }
+            },
+            arrow: {
+              sx: {
+                color: 'white',
+                '&::before': {
+                  border: '1px solid #e0e0e0',
+                }
+              }
+            }
+          }}
         >
-          {infoIconSrc ? (
-            <img
-              src={infoIconSrc}
-              alt="info"
-              style={{ width: '16px', height: '16px', display: 'block' }}
-            />
-          ) : (
-            <DefaultInfoIcon style={{ width: '16px', height: '16px' }} />
-          )}
-        </IconButton>
-
-        {isPopupVisible && (
-          <Box sx={popupStyles}>
-            {popupContent}
-          </Box>
-        )}
-      </Box>
+          <IconButton
+            aria-label={`Info about ${name}`}
+            size="small"
+            sx={{
+              padding: '2px',
+              color: '#666666',
+              '&:hover': {
+                backgroundColor: 'rgba(0, 0, 0, 0.04)'
+              }
+            }}
+          >
+            {infoIconSrc ? (
+              <img
+                src={infoIconSrc}
+                alt="info"
+                style={{ width: '16px', height: '16px', display: 'block' }}
+              />
+            ) : (
+              <DefaultInfoIcon style={{ width: '16px', height: '16px' }} />
+            )}
+          </IconButton>
+        </Tooltip>
+      )}
     </Box>
   );
 };
@@ -134,7 +124,7 @@ const RuleNameDisplayWithCustomPopup = ({ rowData, infoIconSrc }) => {
 RuleNameDisplayWithCustomPopup.propTypes = {
   rowData: PropTypes.shape({
     name: PropTypes.string.isRequired,
-    description: PropTypes.string.isRequired,
+    description: PropTypes.string,
     weightage: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   }).isRequired,
   infoIconSrc: PropTypes.string,

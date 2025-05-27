@@ -1,7 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { DataTable } from "primereact/datatable";
-import { Column } from "primereact/column";
 import {
   InputAdornment,
   TextField,
@@ -11,16 +9,28 @@ import {
   Select,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
-import "primereact/resources/themes/saga-blue/theme.css";
-import "primereact/resources/primereact.min.css";
-import "primeicons/primeicons.css";
 import { styled } from "@mui/material/styles";
 import SliderTabButton from "../../Components/RuleEngine/TabSwitch";
 import { useSearchParams } from "react-router-dom";
-import { DashboardCustomize } from "@mui/icons-material";
-// import React, { useEffect, useState } from "react";
+import IOSSwitch from "../RuleEngine/IOSSwitchUI"
 
-// import React, { useEffect, useState } from "react";
+// AG Grid imports
+import { AgGridReact } from "ag-grid-react";
+import { AllCommunityModule, ModuleRegistry } from "ag-grid-community";
+import "ag-grid-community/styles/ag-grid.css";
+import "ag-grid-community/styles/ag-theme-alpine.css";
+
+ModuleRegistry.registerModules([AllCommunityModule]);
+
+// Import cell renderers
+import {
+  RiskCategoryCellRenderer,
+  ActionCellRenderer,
+  CountdownCellRenderer,
+  DateCellRenderer,
+  CaseNumberCellRenderer,
+  DefaultCellRenderer,
+} from "./CaseManagerAgTable";
 
 const Countdown = ({ createdTime, status }) => {
   const [timeRemaining, setTimeRemaining] = useState("");
@@ -28,11 +38,9 @@ const Countdown = ({ createdTime, status }) => {
   useEffect(() => {
     if (!createdTime || status === "Closed") return;
 
-    // Extract time from "19:19:39 GMT+0530" => "19:19:39"
-    const timeOnly = createdTime.split(" ")[0]; // handles if timezone is included
+    const timeOnly = createdTime.split(" ")[0];
     const [hours, minutes, seconds] = timeOnly.split(":").map(Number);
 
-    // Create a date using today's date and the given time
     const now = new Date();
     const baseTime = new Date(
       now.getFullYear(),
@@ -43,7 +51,6 @@ const Countdown = ({ createdTime, status }) => {
       seconds || 0
     );
 
-    // Add 3 hours to createdTime
     baseTime.setHours(baseTime.getHours() + 3);
 
     const calculateTimeDifference = () => {
@@ -65,7 +72,7 @@ const Countdown = ({ createdTime, status }) => {
     };
 
     updateCountdown();
-    const interval = setInterval(updateCountdown, 60000); // Update every minute
+    const interval = setInterval(updateCountdown, 60000);
 
     return () => clearInterval(interval);
   }, [createdTime, status]);
@@ -77,17 +84,26 @@ const Countdown = ({ createdTime, status }) => {
   );
 };
 
-// export default Countdown;
 
-export default function CaseManagerSection2() {
+export default function CaseManagerSection2({
+  casesData=[],
+  setCasesData,
+  filteredData=[],
+  setFilteredData,
+  riskFilter="",
+  setRiskFilter,
+  searchParams="",
+  setStatusFilter,
+  setSearchParams,
+  statusFilter="",
+  timer,
+  setTimer,
+  autoRefresh,
+  setAutoRefresh
+}) {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
-  const [riskFilter, setRiskFilter] = useState("");
-  const [casesData, setCasesData] = useState(null);
-  const [filteredData, setFilteredData] = useState(null);
-  const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -98,49 +114,9 @@ export default function CaseManagerSection2() {
     };
   }, [searchTerm]);
 
-  const getQueryParams = () => {
-    const priority = searchParams.get("priority");
-    const status = searchParams.get("status");
-    setRiskFilter(priority || "");
-    setStatusFilter(status || "");
-    return {
-      priority: priority || "",
-      status: status || "",
-    };
-  };
-
-  useEffect(() => {
-    const { priority, status } = getQueryParams();
-
-    // const fetchCases = async () => {
-    const fetchCases = async () => {
-      try {
-        const response = await fetch(
-          `${process.env.REACT_APP_BASE_URL}/api/v1/cases?priority=${priority}&status=${status}`,
-          {
-            method: "GET",
-            credentials: "include",
-          }
-        );
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error("Error fetching case Data");
-        }
-
-        setCasesData(data);
-        setFilteredData(data);
-        console.log(data);
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      }
-    };
-
-    fetchCases();
-  }, [statusFilter, riskFilter]);
-
   const renderRiskCategory = (rowData) => {
     const riskColors = {
-      P1: "#76302E",
+      P1: "#C60000",
       P2: "#FE0000",
       P3: "#F7BA00",
       P4: "#91D14D",
@@ -164,13 +140,6 @@ export default function CaseManagerSection2() {
       </Button>
     );
   };
-
-  // const formatDateToLocal = (dateString) => {
-  //   // console.log(`date String`,dateString);
-  //   if (dateString === null) return "-";
-  //   const date = new Date(dateString);
-  //   return date.toLocaleString();
-  // };
 
   const formatDateToLocal = (dateString) => {
     const date = new Date(dateString);
@@ -236,10 +205,41 @@ export default function CaseManagerSection2() {
               top: "1px",
             }}
           ></div>
-          <p style={{ color: "#156E2D", fontSize: "14px" }}>No-Action</p>
+          <p style={{ color: "#156E2D", fontSize: "14px" }}>Pass</p>
         </div>
       );
-    } else {
+    }
+    else if(rowData.lastAction==="Hold")
+    {
+       return (
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            gap: "6px",
+            alignItems: "center",
+            background: "#F7BA0040",
+            height: "24px",
+            width: "190px",
+            borderRadius: "20px",
+            marginInline: "auto",
+          }}
+        >
+          <div
+            style={{
+              height: "6px",
+              width: "6px",
+              borderRadius: "100%",
+              background: "#5F4700",
+              position: "relative",
+              top: "1px",
+            }}
+          ></div>
+          <p style={{ color: "#5F4700", fontSize: "14px" }}>ON HOLD</p>
+        </div>
+      );
+    }
+    else {
       return (
         <div
           style={{
@@ -295,42 +295,277 @@ export default function CaseManagerSection2() {
   const handleRowClick = (e) => {
     navigate(`/caseManager/caseDetails/${e.data.id}`);
   };
-  const cellStyle = {
-    textAlign: "center",
-    padding: "0px",
-    paddingBlock: "6px",
-  };
 
-  const cellStylePaddingZero = {
-    padding: "0px",
-    paddingBlock: "0px",
-  };
+  // AG Grid column definitions
+  const columnDefs = useMemo(
+    () => [
+      {
+        field: "id",
+        headerName: "Case Number",
+        cellRenderer: CaseNumberCellRenderer,
+        sortable: true,
+        flex: 1,
+        minWidth: 120,
+        cellStyle: {
+          textAlign: "center",
+          padding: "0px",
+          paddingLeft: "8px",
+          height: "35px", // Explicit cell height
+          lineHeight: "35px", // Match line height
+        },
+      },
+      {
+        field: "riskCategory",
+        headerName: "Risk Category",
+        cellRenderer: RiskCategoryCellRenderer,
+        sortable: true,
+        flex: 1,
+        minWidth: 150,
+        cellStyle: {
+          padding: "0px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-start",
+          height: "35px", // Explicit cell height
+        },
+      },
+      {
+        field: "leadId",
+        headerName: "Lead No.",
+        cellRenderer: DefaultCellRenderer,
+        sortable: true,
+        flex: 1,
+        minWidth: 100,
+        cellStyle: {
+          padding: "0px",
+          textAlign: "center",
+          height: "35px", // Explicit cell height
+          lineHeight: "35px", // Match line height
+        },
+      },
+      {
+        field: "createdAt",
+        headerName: "Created Date",
+        cellRenderer: DateCellRenderer,
+        sortable: true,
+        flex: 1,
+        minWidth: 130,
+        cellStyle: {
+          padding: "0px",
+          textAlign: "center",
+          height: "35px", // Explicit cell height
+          lineHeight: "35px", // Match line height
+        },
+      },
+      {
+        field: "balanceTime",
+        headerName: "Balance Time",
+        cellRenderer: CountdownCellRenderer,
+        sortable: true,
+        flex: 1,
+        minWidth: 120,
+        cellStyle: {
+          padding: "0px",
+          textAlign: "center",
+          height: "35px", // Explicit cell height
+          lineHeight: "35px", // Match line height
+        },
+      },
+      {
+        field: "assignee",
+        headerName: "Assignee",
+        cellRenderer: DefaultCellRenderer,
+        sortable: true,
+        flex: 1,
+        minWidth: 100,
+        cellStyle: {
+          padding: "0px",
+          textAlign: "center",
+          height: "35px", // Explicit cell height
+          lineHeight: "35px", // Match line height
+        },
+      },
+      {
+        field: "status",
+        headerName: "Status",
+        cellRenderer: DefaultCellRenderer,
+        sortable: true,
+        flex: 1,
+        minWidth: 100,
+        cellStyle: {
+          padding: "0px",
+          textAlign: "center",
+          height: "35px", // Explicit cell height
+          lineHeight: "35px", // Match line height
+        },
+      },
+      {
+        field: "lastAction",
+        headerName: "Action",
+        cellRenderer: ActionCellRenderer,
+        sortable: true,
+        flex: 1.5,
+        minWidth: 200,
+        cellStyle: {
+          textAlign: "center",
+          padding: "0px",
+          height: "35px", // Explicit cell height
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        },
+      },
+    ],
+    []
+  );
 
-  // const cellStyle = {
-  //   textAlign: "center",
-  //   padding: "0px",
-  //   paddingBlock: "6px",
-  // };
+  const defaultColDef = useMemo(
+    () => ({
+      resizable: true,
+      sortable: true,
+      filter: false,
+      floatingFilter: false,
+      suppressMenu: true,
+    }),
+    []
+  );
 
-  // const cellStylePaddingZero = {
-  //   padding: "0px",
-  //   paddingBlock: "0px",
-  // };
+  const gridOptions = useMemo(
+    () => ({
+      rowHeight: 35, // Changed from 50 to 35
+      headerHeight: 40,
+      animateRows: true,
+      enableRangeSelection: false,
+      suppressRowClickSelection: true,
+      suppressCellFocus: true,
+      suppressRowHoverHighlight: false,
+      rowSelection: "single",
+      pagination: true,
+      paginationPageSize: 10,
+      paginationPageSizeSelector: [10, 20, 50],
+      overlayNoRowsTemplate:
+        '<span style="padding: 10px;">No data to display</span>',
+      onRowClicked: handleRowClick,
+      getRowStyle: () => ({
+        cursor: "pointer",
+        transition: "background-color 0.2s ease-in-out",
+      }),
+    }),
+    []
+  );
 
-  const headerStyle = {
-    marginInline: "20px  ",
-    backgroundColor: "#ffffff",
-    zIndex: 1,
-  };
-
-  // if(!casesData || casesData.length==0 || !filteredData || filteredData.length==0)
-  // if(!Array.isArray(casesData))
-  // {
-  //   return <Typography>Loading...</Typography>;
-  // }
+  // Context to pass functions and data to cell renderers
+  const gridContext = useMemo(
+    () => ({
+      renderRiskCategory: renderRiskCategory,
+      bodyActionJSX: bodyActionJSX,
+      formatDateToLocal: formatDateToLocal,
+      Countdown: Countdown,
+    }),
+    []
+  );
 
   return (
     <div style={{ paddingInline: "30px" }}>
+      <style>
+        {`
+          .ag-theme-alpine .ag-root-wrapper {
+            border: 1px solid #DEDEDE;
+            border-radius: 10px;
+          }
+
+          .ag-theme-alpine {
+            --ag-border-color: #e0e0e0;
+            --ag-cell-horizontal-padding: 0px;
+            --ag-row-height: 35px;
+            font-family: 'Mulish', sans-serif;
+          }
+
+          .ag-theme-alpine .ag-row {
+            border-bottom: 1px solid #e0e0e0;
+            height: 35px !important; /* Force 35px height */
+            max-height: 35px;
+            min-height: 35px;
+            line-height: 35px;
+            margin: 0px; /* Remove any margin */
+            padding: 0px; /* Remove any padding */
+          }
+
+          .ag-theme-alpine .ag-row:hover {
+            background-color: #f0f0f0;
+          }
+
+          .ag-theme-alpine .ag-header-row {
+            border-bottom: 1px solid #ddd;
+            background-color: #ffffff;
+            height: 40px;
+            margin: 0px; /* Remove any margin */
+            padding: 0px; /* Remove any padding */
+          }
+
+          .ag-theme-alpine .ag-cell {
+            border-right: none;
+            padding: 0px;
+            margin: 0px;
+            display: flex;
+            align-items: center;
+            height: 35px !important; /* Force cell height */
+            max-height: 35px;
+            min-height: 35px;
+            box-sizing: border-box;
+          }
+
+          .ag-theme-alpine .ag-header-cell {
+            background-color: #ffffff;
+            font-weight: 500;
+            color: #333;
+            padding-left: 0px !important;
+            padding-right: 0px !important;
+            margin: 0px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+          }
+
+          /* Keep 8px left padding for first column header (Case Number) */
+          .ag-theme-alpine .ag-header-cell[col-id="id"] {
+            padding-left: 8px !important;
+          }
+
+          /* Center align the header of the last column (Actions) */
+          .ag-theme-alpine .ag-header-cell[col-id="lastAction"] .ag-header-cell-label {
+            justify-content: center;
+          }
+
+          .ag-theme-alpine .ag-paging-panel {
+            border-top: 1px solid #ddd;
+            padding: 10px;
+          }
+
+          /* Remove any extra spacing between rows */
+          .ag-theme-alpine .ag-center-cols-container {
+            margin: 0px;
+            padding: 0px;
+          }
+
+          .ag-theme-alpine .ag-center-cols-viewport {
+            margin: 0px;
+            padding: 0px;
+          }
+
+          /* Ensure no gap between header and first row */
+          .ag-theme-alpine .ag-header {
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 0px;
+          }
+
+          .ag-theme-alpine .ag-body-viewport {
+            margin-top: 0px;
+            padding-top: 0px;
+          }
+        `}
+      </style>
+
       <div
         style={{
           display: "flex",
@@ -341,7 +576,6 @@ export default function CaseManagerSection2() {
       >
         <SliderTabButton />
         <p>
-          {" "}
           <span
             onClick={() => navigate(`/casesummary`)}
             style={{ cursor: "pointer", fontSize: "12px" }}
@@ -351,6 +585,7 @@ export default function CaseManagerSection2() {
           / <span style={{ fontSize: "12px" }}>Case List</span>
         </p>
       </div>
+
       <p
         style={{
           fontSize: "36px",
@@ -361,6 +596,7 @@ export default function CaseManagerSection2() {
       >
         Case Manager
       </p>
+
       <div
         style={{
           display: "flex",
@@ -374,10 +610,12 @@ export default function CaseManagerSection2() {
             color: "green",
             cursor: "pointer",
             fontWeight: "bold",
-            fontSize: "16px",
           }}
-          onClick={() => navigate("/caseSummary")}
-        ></div>
+        >
+
+<IOSSwitch onClick={()=>setAutoRefresh((prev)=>!prev)}/> <span style={{fontSize:"12px" , fontWeight:"bold" , color:"black" , marginLeft:'6px'}}>Auto Refresh</span> {autoRefresh && <span style={{ marginLeft:'6px'}}>00 : {timer< 10 ? `0${timer}`:timer }</span>}
+
+        </div>
 
         <div
           style={{
@@ -396,11 +634,9 @@ export default function CaseManagerSection2() {
             sx={{
               minWidth: 150,
               color: "#364372",
-              // remove the outer border
               "& .MuiOutlinedInput-notchedOutline": {
                 border: "none",
               },
-              // remove focus ring
               "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
                 border: "none",
               },
@@ -413,7 +649,6 @@ export default function CaseManagerSection2() {
             <MenuItem value="Closed">Closed</MenuItem>
           </Select>
 
-          {/* RISK SELECT */}
           <Select
             value={riskFilter}
             onChange={handleRiskFilterChange}
@@ -437,7 +672,6 @@ export default function CaseManagerSection2() {
             ))}
           </Select>
 
-          {/* RESET BUTTON - use “text” variant to drop the border */}
           <Button
             variant="text"
             color="primary"
@@ -445,7 +679,6 @@ export default function CaseManagerSection2() {
             sx={{
               textTransform: "none",
               color: "#364372",
-              // no border on text button
               border: "1px solid #E9ECEF",
               "&:hover": {
                 backgroundColor: "rgba(0,128,0,0.1)",
@@ -455,7 +688,6 @@ export default function CaseManagerSection2() {
             Reset Filter
           </Button>
 
-          {/* SEARCH FIELD */}
           <TextField
             variant="outlined"
             size="small"
@@ -472,7 +704,6 @@ export default function CaseManagerSection2() {
             sx={{
               color: "#364372",
               width: "170px",
-              // remove the fieldset
               "& .MuiOutlinedInput-notchedOutline": {
                 border: "1px solid #E9ECEF",
               },
@@ -484,104 +715,29 @@ export default function CaseManagerSection2() {
           />
         </div>
       </div>
-      <StyledDataTable
-        value={filteredData}
-        responsiveLayout="scroll"
-        scrollable
-        scrollHeight="55vh"
-        style={{ minHeight: "55vh" }}
-        onRowClick={handleRowClick}
-        paginator
-        rows={10}
-        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+
+      <div
+        className="ag-theme-alpine"
+        style={{
+          height: "55vh",
+          minHeight: "55vh",
+          width: "100%",
+        }}
       >
-        <Column
-          field="id"
-          header="Case Number"
-          sortable
-          style={cellStyle}
-          headerStyle={headerStyle}
+        <AgGridReact
+          rowData={filteredData}
+          columnDefs={columnDefs}
+          defaultColDef={defaultColDef}
+          gridOptions={gridOptions}
+          context={gridContext}
+          onGridReady={(params) => {
+            params.api.sizeColumnsToFit();
+          }}
+          onFirstDataRendered={(params) => {
+            params.api.sizeColumnsToFit();
+          }}
         />
-        <Column
-          field="riskCategory"
-          header="Risk Category"
-          body={renderRiskCategory}
-          style={cellStylePaddingZero}
-          sortable
-          headerStyle={headerStyle}
-        />
-        <Column
-          field="leadId"
-          header="Lead  No."
-          style={cellStylePaddingZero}
-          headerStyle={headerStyle}
-          sortable
-        />
-        <Column
-          field="createdAt"
-          header="Created Date"
-          sortable
-          style={cellStylePaddingZero}
-          headerStyle={headerStyle}
-          body={(rowData) => formatDateToLocal(rowData.createdAt)}
-        />
-        <Column
-          field="balanceTime"
-          header="Balance Time"
-          style={cellStylePaddingZero}
-          headerStyle={headerStyle}
-          body={(rowData) => (
-            <Countdown
-              createdTime={rowData.createdTime}
-              status={rowData.status}
-            />
-          )}
-          sortable
-        />
-        {/* <Column
-          field="endTime"
-          header="End Time"
-          body={(rowData) => formatDateToLocal(rowData.endTime)}
-        />
-        <Column
-          field="closedTime"
-          header="Closed Time"
-          body={(rowData) => formatDateToLocal(rowData.closedTime)}
-          sortable
-        /> */}
-        <Column
-          headerStyle={headerStyle}
-          field="assignee"
-          style={cellStylePaddingZero}
-          header="Assignee"
-          sortable
-        />
-        <Column
-          headerStyle={headerStyle}
-          field="status"
-          style={cellStylePaddingZero}
-          header="Status"
-          sortable
-        />
-        <Column
-          field="lastAction"
-          header="Action"
-          style={cellStyle}
-          headerStyle={headerStyle}
-          body={bodyActionJSX}
-          sortable
-        />
-      </StyledDataTable>
+      </div>
     </div>
   );
 }
-
-const StyledDataTable = styled(DataTable)(({ theme }) => ({
-  "& .p-datatable-tbody > tr": {
-    cursor: "pointer",
-    transition: "background-color 0.2s ease-in-out",
-  },
-  "& .p-datatable-tbody > tr:hover": {
-    backgroundColor: "#f0f0f0",
-  },
-}));

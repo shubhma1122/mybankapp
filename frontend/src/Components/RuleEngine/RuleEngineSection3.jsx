@@ -18,7 +18,28 @@ import infoIcon from "../../Assests/infoIcon.svg";
 import InfoComp from "./InfoComp";
 import axios from "axios";
 
+import  useWindow  from "../../customHooks/useWindow";
+
 import { toast } from "react-toastify";
+
+// ----------------------------------------------------> AG TABLE
+import { AgGridReact } from "ag-grid-react";
+import { AllCommunityModule, ModuleRegistry } from "ag-grid-community";
+import "ag-grid-community/styles/ag-grid.css";
+import "ag-grid-community/styles/ag-theme-alpine.css";
+
+ModuleRegistry.registerModules([AllCommunityModule]);
+
+import {
+  CategoryCellRenderer,
+  IdentifierCellRenderer,
+  NameCellRenderer,
+  WeightageCellRenderer,
+  BlockerRuleCellRenderer,
+  ActionsCellRenderer,
+} from "./RuleEngineAgTable";
+
+// ----------------------------------------------------> AG TABLE
 
 const SmallIconButton = styled(IconButton)({
   width: 22,
@@ -44,9 +65,10 @@ export default function RuleEngineSection3({
   setOpenDialog,
   openDialog,
   setData,
-  selectedTab="All Rules",
+  selectedTab = "All Rules",
   setRuleSelectedForEditting,
-  fetchData
+  fetchData,
+  role,
 }) {
   // console.log(toggle_Rule)
   // const [data, setData] = useState([]);
@@ -54,6 +76,8 @@ export default function RuleEngineSection3({
   let [updatedData, setUpdatedData] = useState([]);
   const [editingRows, setEditingRows] = useState({});
   const [openSnackbar, setOpenSnackbar] = useState(false);
+  const xy=useWindow();
+  console.log(xy,`refreshing`);
 
   useEffect(() => {
     // fetchData();
@@ -104,7 +128,6 @@ export default function RuleEngineSection3({
     }
   };
 
-
   const handleToggleChange = (rowData) => {
     // rowData with updated/toggled rowData value
     const updatedRowData = {
@@ -125,7 +148,6 @@ export default function RuleEngineSection3({
       return elem;
     });
     console.log(`new Data in LC ---->`, newData);
-
     // Save the updated data to localStorage
     localStorage.setItem("RuleData", JSON.stringify(newData));
     setData(newData);
@@ -147,26 +169,25 @@ export default function RuleEngineSection3({
   const deleteRule = async (id) => {
     try {
       let deleteRuleData = await axios.delete(
-        `http://localhost:8003/api/v1/rule_configuration/ruleid/${id}`
+        `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration/ruleid/${id}`
       );
       console.log(deleteRuleData);
       fetchData();
       toast.success("Rule has been deleted successfully!", {
-                position: "top-right",
-                autoClose: 5000,
-                hideProgressBar: true,
-                closeOnClick: false,
-                pauseOnHover: true,
-                draggable: true,
-                progress: undefined,
-                theme: "light",
-                style: { zIndex: 100000 },
-              });
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: true,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+        style: { zIndex: 100000 },
+      });
     } catch (error) {}
   };
 
   const BlockerRuleBodyTemplate = (rowData) => {
- 
     return (
       <Switch
         size="small"
@@ -195,22 +216,28 @@ export default function RuleEngineSection3({
   const EditDeleteBodyTemplate = (rowData) => {
     return (
       <div style={{ display: "flex", gap: 5 }}>
-        <SmallIconButton
-          aria-label="delete"
-          onClick={() => deleteRule(rowData.id)}
-        >
-          <img src={deleteIcon} alt="Delete" />
-        </SmallIconButton>
+        {role === "Admin" ? (
+          <>
+            <SmallIconButton
+              aria-label="delete"
+              onClick={() => deleteRule(rowData.id)}
+            >
+              <img src={deleteIcon} alt="Delete" />
+            </SmallIconButton>
 
-        <SmallIconButton
-          aria-label="edit"
-          onClick={() => {
-            setOpenDialog(true);
-            setRuleSelectedForEditting(() => rowData);
-          }}
-        >
-          <img src={editIcon} alt="Edit" />
-        </SmallIconButton>
+            <SmallIconButton
+              aria-label="edit"
+              onClick={() => {
+                setOpenDialog(true);
+                setRuleSelectedForEditting(() => rowData);
+              }}
+            >
+              <img src={editIcon} alt="Edit" />
+            </SmallIconButton>
+          </>
+        ) : (
+          <p style={{ width: "100%", textAlign: "center" }}> - </p>
+        )}
       </div>
     );
   };
@@ -230,7 +257,7 @@ export default function RuleEngineSection3({
     />
   );
   const cellStyle = {
-    paddingInline: "8px",
+    paddingInline: "0px",
     margin: "0px",
     textAlign: "left",
     height: "38px",
@@ -239,7 +266,7 @@ export default function RuleEngineSection3({
   const headerStyle = {
     textAlign: "left",
     paddingBlock: "5px",
-    paddingInline: "10px",
+    paddingInline: "0px",
     backgroundColor: "#ffffff",
     zIndex: 1,
   };
@@ -305,8 +332,210 @@ export default function RuleEngineSection3({
   }, [selectedTab, data, filteredRulesData, searchTerm]);
   console.log(`tableData`, tableData);
 
+  // -----------------------> AG TABLE
+  const columnDefs = useMemo(
+    () => [
+      {
+        field: "category",
+        headerName: "Category",
+        cellRenderer: CategoryCellRenderer,
+        sortable: true,
+        filter: false,
+        flex: 1,
+        minWidth: 100,
+        cellStyle: {
+          padding: "0px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-start",
+          marginLeft:'8px'
+        },
+      },
+      {
+        field: "identifier",
+        headerName: "Identifier",
+        cellRenderer: IdentifierCellRenderer,
+        sortable: true,
+        filter: false,
+        flex: 1,
+        minWidth: 100,
+        cellStyle: {
+          padding: "0px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-start",
+        },
+      },
+      {
+        field: "name",
+        headerName: "Name",
+        cellRenderer: NameCellRenderer,
+        sortable: true,
+        filter: false,
+        flex: 1.5,
+        minWidth: 150,
+        cellStyle: {
+          padding: "0px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-start",
+        },
+      },
+      {
+        field: "weightage",
+        headerName: "Weightage",
+        cellRenderer: WeightageCellRenderer,
+        sortable: true,
+        filter: false,
+        flex: 3,
+        minWidth: 300,
+        cellStyle: {
+          padding: "0px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-start",
+        },
+      },
+      {
+        field: "blocker",
+        headerName: "Blocker Rule",
+        cellRenderer: BlockerRuleCellRenderer,
+        sortable: true,
+        flex:1,
+        width: 150,
+        cellStyle: {
+          padding: "0px",
+          display: "flex",
+           alignItems: "center",
+          justifyContent: "flex-start",
+        },
+      },
+      {
+        headerName: "Actions",
+        cellRenderer: ActionsCellRenderer,
+        flex:1,
+        width: 150,
+        sortable: false,
+        filter: false,
+        cellStyle: {
+          padding: "0px",
+          display: "flex",
+           alignItems: "center",
+          justifyContent: "flex-start",
+        },
+      },
+    ],
+    []
+  );
+
+  const defaultColDef = useMemo(
+    () => ({
+      resizable: true,
+      sortable: true,
+      filter: false,
+      floatingFilter: false,
+      suppressMenu: true,
+      cellStyle: {
+        fontSize: "12px",
+        fontFamily: "Mulish",
+      },
+    }),
+    []
+  );
+
+  const gridOptions = useMemo(
+    () => ({
+      rowHeight: 38, // Match your current row height
+      headerHeight: 40,
+      animateRows: true,
+      enableRangeSelection: false,
+      suppressRowClickSelection: true,
+      suppressCellFocus: true,
+      suppressRowHoverHighlight: false,
+      rowSelection: "single",
+      overlayNoRowsTemplate:
+        '<span style="padding: 0px; border: 2px solid #444;">No data to display</span>',
+      getRowStyle: () => ({ fontSize: "12px" }),
+    }),
+    []
+  );
+
+  // Context to pass functions to cell renderers
+  const gridContext = useMemo(
+    () => ({
+      onChangeHandler: onChangeHandler,
+      handleToggleChange: handleToggleChange,
+      deleteRule: deleteRule,
+      setOpenDialog: setOpenDialog,
+      setRuleSelectedForEditting: setRuleSelectedForEditting,
+      role: role,
+    }),
+    [
+      onChangeHandler,
+      handleToggleChange,
+      deleteRule,
+      setOpenDialog,
+      setRuleSelectedForEditting,
+      role,
+    ]
+  );
+
+  // -----------------------> AG TABLE
+
   return (
     <Box>
+      <style>
+        {`
+          
+          .ag-theme-alpine .ag-root-wrapper {
+           border:  1px solid #DEDEDE;
+           border-radius:10px;
+          }
+           .ag-theme-alpine .ag-row {
+           border-bottom: 10px solid ##DEDEDE;
+           }
+
+           /* Add this to match your image exactly */
+.ag-theme-alpine {
+  --ag-border-color: #e0e0e0;
+  font-family: 'Mulish', sans-serif;
+  --ag-cell-horizontal-padding: 0px;
+}
+
+.ag-theme-alpine .ag-row {
+  border-bottom: 1px solid #e0e0e0;
+  height: 38px; /* Match your current row height */
+}
+
+.ag-theme-alpine .ag-header-row {
+  border-bottom: 1px solid #ddd;
+  background-color: #ffffff;
+}
+
+.ag-theme-alpine .ag-cell {
+  border-right: none;
+  padding: 0 0px;
+  display: flex;
+  align-items: center;
+}
+
+.ag-theme-alpine .ag-header-cell {
+  background-color: #ffffff;
+  font-weight: 500;
+  color: #333;
+  padding-left: 0px !important;
+  padding-right: 0px !important;
+}
+
+/* Only move Category header text by 8px left padding */
+.ag-theme-alpine .ag-header-cell[col-id="category"] {
+  padding-left: 8px !important;
+}
+
+          
+          `}
+      </style>
+
       <Box
         sx={{
           padding: 0,
@@ -314,103 +543,36 @@ export default function RuleEngineSection3({
           paddingBottom: "10px",
         }}
       >
-        <style>
-          {`
-    .p-datatable .p-column-header-content {
-      display: flex;
-      justify-content: flex-start;
-    }
-    
-    /* Add these styles to reduce row spacing */
-    .compressed-table .p-datatable-tbody > tr > td {
-      padding-top: 0px;
-      padding-bottom: 0px;
-    }
-    
-    .compressed-row {
-      height: auto;
-      line-height: 1;
-    }
-
-     .p-datatable .p-datatable-tbody > tr {
-      height: 33px !important;
-    }
-
-    .css-1344c0x
-    {
-    box-shadow:"";
-    }
-
-  `}
-        </style>
-
-        <DataTable
-          value={tableData}
-          paginator={false}
-          showGridlines={false}
-          scrollable
-          scrollHeight="50vh"
-          editingRows={editingRows}
-          onRowEditChange={(e) => setEditingRows(e.data)}
-          editMode="cell"
+        <div
+          className="ag-theme-alpine"
           style={{
-            width: "100%",
-            borderCollapse: "separate",
-            borderSpacing: "0px",
-            border: "0px",
             height: "50vh",
+            width: "100%",
+            "--ag-header-height": "40px",
+            "--ag-row-height": "38px",
+            "--ag-font-size": "12px",
+            "--ag-header-foreground-color": "#333",
+            "--ag-header-background-color": "#ffffff",
+            "--ag-odd-row-background-color": "#fafafa",
+            "--ag-row-hover-color": "#e3f2fd",
+            "--ag-border-color": "#ddd",
           }}
-          // Add these properties
-          rowClassName={() => "compressed-row"}
-          className="compressed-table"
         >
-          <Column
-            field="category"
-            header="Category"
-            style={cellStyle}
-            headerStyle={headerStyle}
-            body={categoryBodyTemplate}
-            sortable
+          <AgGridReact
+            rowData={tableData}
+            columnDefs={columnDefs}
+            defaultColDef={defaultColDef}
+            gridOptions={gridOptions}
+            context={gridContext}
+            onGridReady={(params) => {
+              params.api.sizeColumnsToFit();
+            }}
+            onFirstDataRendered={(params) => {
+              params.api.sizeColumnsToFit();
+            }}
+            suppressRowTransform={true}
           />
-          <Column
-            field="identifier"
-            header="Identifier"
-            style={cellStyle}
-            headerStyle={headerStyle}
-            body={IdentifierBodyTemplate}
-            sortable
-          />
-          <Column
-            field="name"
-            header="Name"
-            style={cellStyle}
-            headerStyle={headerStyle}
-            body={NameBodyTemplate}
-            sortable
-          />
-          <Column
-            field="weightage"
-            sortable
-            header={<WeightageTextUI />}
-            body={actionBodyTemplate}
-            style={cellStyle}
-            headerStyle={headerStyle}
-          />
-          <Column
-            header="Blocker Rule"
-            field="blocker"
-            sortable
-            body={BlockerRuleBodyTemplate}
-            style={cellStyle}
-            headerStyle={headerStyle}
-          />
-          <Column
-            header="Actions"
-            body={EditDeleteBodyTemplate}
-            style={cellStyle}
-            headerStyle={headerStyle}
-          />
-        </DataTable>
+        </div>
       </Box>
 
       <Box
@@ -418,7 +580,7 @@ export default function RuleEngineSection3({
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
-          padding: 2,
+          padding: 0,
           backgroundColor: "#ffffff",
           height: "5.5vh",
           padding: 0,
@@ -436,11 +598,10 @@ export default function RuleEngineSection3({
             ml: 2,
             height: "32px",
             borderRadius: "10px",
-            backgroundColor: "#364372",
-            borderRadius: "8px",
-            "&:hover": {
-              bgcolor: "#3465C7",
-            },
+            backgroundColor: "#156E2D",
+              "&:hover": {
+                backgroundColor: "#009F25",
+              },
           }}
         >
           Submit Changes
