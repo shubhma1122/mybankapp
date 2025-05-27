@@ -1,5 +1,5 @@
 import { DrizzleService } from 'src/db/drizzle.service';
-import { allRules } from 'src/db/schema';
+import { allRules, tenant } from 'src/db/schema';
 import { AddRuleEntity, RuleEntity } from '../domain/entities/rules.entity';
 import { Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
@@ -25,6 +25,37 @@ export class RulesRepository implements RulesRepositoryInterface {
       return rules;
     } catch (error) {
       console.error('Error fetching rules from Db', error);
+      throw error;
+    }
+  }
+  // getUpdatedTime
+  async getUpdatedTime(): Promise<Date> {
+    try {
+      const tenantInfo = await this.drizzleService.db.select().from(tenant);
+      const result = tenantInfo[0]?.ruleUpdationTime;
+      if (!result) {
+        throw new Error('No ruleUpdationTime found in tenant table');
+      }
+
+      return result;
+    } catch (error) {
+      console.error('Error fetching rules from Db', error);
+      throw error;
+    }
+  }
+
+  // setupdatetime
+  async setUpdatedTime(): Promise<void> {
+    try {
+      const now = new Date();
+      console.log('setUpdatedTime', now);
+      await this.drizzleService.db
+        .update(tenant)
+        .set({ ruleUpdationTime: now })
+        .where(eq(tenant.id, 1)); // use number, not string
+      console.log('updaTE DONE IN DB');
+    } catch (error) {
+      console.error('Error updating ruleUpdationTime in DB:', error);
       throw error;
     }
   }
