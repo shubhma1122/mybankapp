@@ -8,7 +8,6 @@ import { CasesModule } from './cases/cases.module';
 import { DatabaseModule } from './db/db.module';
 import { EventModule } from './event/event.module';
 import { RulesModule } from './rules/rules.module';
-import { DummyForTestingModule } from './dummy-for-testing/dummy-for-testing.module';
 import * as fs from 'fs';
 import pino from 'pino';
 import multistream from 'pino-multi-stream';
@@ -88,7 +87,6 @@ const logger = pino({
     AggregatorModule,
     RulesModule,
     CasesModule,
-    DummyForTestingModule,
   ],
   controllers: [AppController],
   providers: [AppService],
