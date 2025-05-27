@@ -179,7 +179,7 @@ export class EventService {
             ip: webMainWithoutInfo.ip,
           };
           try {
-            this.AggregatorService.aggregate(data);
+            await this.AggregatorService.aggregate(data);
           } catch (error) {
             console.error('Error fetching event data:', error);
             throw error;
