@@ -577,117 +577,117 @@ export default function CaseManagerDetails() {
 
   // -------------------------------------->AG TABLE EXP
 
-  const fetchJSONRulesData = useCallback(async () => {
-    try {
-      const response = await fetch(
-        `${process.env.REACT_APP_BASE_URL}/dummy-for-testing/data`,
-        {
-          method: "GET",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
-      let data = await response.json();
+  // const fetchJSONRulesData = useCallback(async () => {
+  //   try {
+  //     const response = await fetch(
+  //       `${process.env.REACT_APP_BASE_URL}/dummy-for-testing/data`,
+  //       {
+  //         method: "GET",
+  //         credentials: "include",
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //         },
+  //       }
+  //     );
+  //     let data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.message);
-      }
+  //     if (!response.ok) {
+  //       throw new Error(data.message);
+  //     }
 
-      //  marking wheather subCategory exists or not
-      const processedData = data.map((elem) => {
-        const firstKey = Object.keys(elem.data)[0];
-        const hasSubCategory =
-          firstKey &&
-          typeof elem.data[firstKey] === "object" &&
-          elem.data[firstKey] !== null &&
-          !Array.isArray(elem.data[firstKey]);
+  //     //  marking wheather subCategory exists or not
+  //     const processedData = data.map((elem) => {
+  //       const firstKey = Object.keys(elem.data)[0];
+  //       const hasSubCategory =
+  //         firstKey &&
+  //         typeof elem.data[firstKey] === "object" &&
+  //         elem.data[firstKey] !== null &&
+  //         !Array.isArray(elem.data[firstKey]);
 
-        return { ...elem, subCategory: hasSubCategory };
-      });
+  //       return { ...elem, subCategory: hasSubCategory };
+  //     });
 
-      const categories = [...new Set(data.map((ele) => ele.category))];
-      setJSONRulesCategories(["All Rules", ...categories]);
+  //     const categories = [...new Set(data.map((ele) => ele.category))];
+  //     setJSONRulesCategories(["All Rules", ...categories]);
 
-      const checkIfAnObject = (val) =>
-        val && typeof val === "object" && val !== null && !Array.isArray(val);
+  //     const checkIfAnObject = (val) =>
+  //       val && typeof val === "object" && val !== null && !Array.isArray(val);
 
-      const checkIfAnArray = (val) =>
-        val && typeof val === "object" && val !== null && Array.isArray(val);
+  //     const checkIfAnArray = (val) =>
+  //       val && typeof val === "object" && val !== null && Array.isArray(val);
 
-      // Transform data more efficiently
-      const transformedData = processedData.flatMap((elem) => {
-        const rows = [];
-        const { category, subCategory, data: elemData } = elem;
+  //     // Transform data more efficiently
+  //     const transformedData = processedData.flatMap((elem) => {
+  //       const rows = [];
+  //       const { category, subCategory, data: elemData } = elem;
 
-        if (subCategory) {
-          Object.entries(elemData).forEach(([parentKey, parentValue]) => {
-            if (typeof parentValue === "object" && parentValue !== null) {
-              Object.entries(parentValue).forEach(([childKey, childValue]) => {
-                if (checkIfAnObject(childValue)) {
-                  Object.entries(childValue).forEach(
-                    ([grandChildKey, grandChildValue]) => {
-                      rows.push({
-                        category,
-                        subCategory: parentKey,
-                        name: `${childKey}_${grandChildKey}`,
-                        value: grandChildValue ?? "-",
-                      });
-                    }
-                  );
-                } else {
-                  rows.push({
-                    category,
-                    subCategory: parentKey,
-                    name: childKey,
-                    value: childValue ?? "-",
-                  });
-                }
-              });
-            }
-          });
-        } else {
-          Object.entries(elemData).forEach(([parentKey, parentValue]) => {
-            if (checkIfAnObject(parentValue)) {
-              Object.entries(parentValue).forEach(
-                ([grandChildKey, grandChildValue]) => {
-                  rows.push({
-                    category,
-                    subCategory: parentKey,
-                    name: `${parentKey}_${grandChildKey}`,
-                    value: grandChildValue ?? "-",
-                  });
+  //       if (subCategory) {
+  //         Object.entries(elemData).forEach(([parentKey, parentValue]) => {
+  //           if (typeof parentValue === "object" && parentValue !== null) {
+  //             Object.entries(parentValue).forEach(([childKey, childValue]) => {
+  //               if (checkIfAnObject(childValue)) {
+  //                 Object.entries(childValue).forEach(
+  //                   ([grandChildKey, grandChildValue]) => {
+  //                     rows.push({
+  //                       category,
+  //                       subCategory: parentKey,
+  //                       name: `${childKey}_${grandChildKey}`,
+  //                       value: grandChildValue ?? "-",
+  //                     });
+  //                   }
+  //                 );
+  //               } else {
+  //                 rows.push({
+  //                   category,
+  //                   subCategory: parentKey,
+  //                   name: childKey,
+  //                   value: childValue ?? "-",
+  //                 });
+  //               }
+  //             });
+  //           }
+  //         });
+  //       } else {
+  //         Object.entries(elemData).forEach(([parentKey, parentValue]) => {
+  //           if (checkIfAnObject(parentValue)) {
+  //             Object.entries(parentValue).forEach(
+  //               ([grandChildKey, grandChildValue]) => {
+  //                 rows.push({
+  //                   category,
+  //                   subCategory: parentKey,
+  //                   name: `${parentKey}_${grandChildKey}`,
+  //                   value: grandChildValue ?? "-",
+  //                 });
 
-                  rows.push({
-                    category,
-                    subCategory: "-",
-                    name: `${parentKey}_${grandChildKey}`,
-                    value: grandChildValue ?? "-",
-                  });
-                }
-              );
-            } else {
-              rows.push({
-                category,
-                subCategory: "-",
-                name: parentKey,
-                value: parentValue ?? "-",
-              });
-            }
-          });
-        }
+  //                 rows.push({
+  //                   category,
+  //                   subCategory: "-",
+  //                   name: `${parentKey}_${grandChildKey}`,
+  //                   value: grandChildValue ?? "-",
+  //                 });
+  //               }
+  //             );
+  //           } else {
+  //             rows.push({
+  //               category,
+  //               subCategory: "-",
+  //               name: parentKey,
+  //               value: parentValue ?? "-",
+  //             });
+  //           }
+  //         });
+  //       }
 
-        return rows;
-      });
-      console.log(`transformedData`, transformedData);
-      setJsonRules(transformedData);
-      setIsDataTableLoading(false);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      setIsDataTableLoading(false);
-    }
-  }, []);
+  //       return rows;
+  //     });
+  //     console.log(`transformedData`, transformedData);
+  //     setJsonRules(transformedData);
+  //     setIsDataTableLoading(false);
+  //   } catch (error) {
+  //     console.error("Error fetching data:", error);
+  //     setIsDataTableLoading(false);
+  //   }
+  // }, []);
 // data.aggregatedData.data
   // -------------------------------------->AG TABLE EXP
 
@@ -830,12 +830,12 @@ const jsonRulesColumnDefs = useMemo(() => [
     sortable: true,
     filter: true,
     flex: 2, // 40% (2 out of 5 total flex units)
-    minWidth: 250,
+    minWidth: 250,  
     cellStyle: {
       padding: "0px",
       display: "flex",
       alignItems: "flex-start", // For array content
-    justifyContent: "flex-start"
+    justifyContent: "flex-start",
     },
   },
 ], []);
@@ -863,7 +863,7 @@ const jsonRulesColumnDefs = useMemo(() => [
   getRowHeight: (params) => {
     if (params.data.value && Array.isArray(params.data.value)) {
       const itemCount = params.data.value.length;
-      return Math.max(33, itemCount * 16 + 10); // 25px per item 
+      return Math.max(33, itemCount * 22 + 25 ) >=200 ? 250 : Math.max(33, itemCount * 22 + 25 ); // 25px per item 
     }
     return 33; 
   },
