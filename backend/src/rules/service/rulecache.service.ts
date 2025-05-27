@@ -16,7 +16,7 @@ export class RulesCacheService {
     @Inject('RulesRepositoryInterface')
     private readonly rulesRepository: RulesRepositoryInterface,
     @Inject('RulesCacheRepositoryInterface')
-    private readonly rulesCacheRepositoryInterface: RulesCacheRepositoryInterface,
+    private readonly rulesCacheRepository: RulesCacheRepositoryInterface,
     // private readonly rulecas: Ryls,
   ) {}
 
@@ -25,13 +25,12 @@ export class RulesCacheService {
     updatedAt: string;
   }> {
     try {
-      const cached = await this.rulesCacheRepositoryInterface.getAllRules(tenantId);
+      const cached = await this.rulesCacheRepository.getAllRules(tenantId);
 
       if (cached) {
         this.logger.log('Returning rules from cache');
         return cached;
       }
-      console.log('cached', cached);
 
       this.logger.log('Cache miss. Fetching from DB');
       const rules = (await this.rulesRepository.getAllRulesDetails()) || [];
@@ -42,13 +41,35 @@ export class RulesCacheService {
       };
 
       // await this.redisClient.set(cacheKey, JSON.stringify(cacheData));
-      await this.rulesCacheRepositoryInterface.setAllRules(tenantId, cacheData);
-      const Updatedcached = await this.rulesCacheRepositoryInterface.getAllRules(tenantId);
+      await this.rulesCacheRepository.setAllRules(tenantId, cacheData);
+      const Updatedcached = await this.rulesCacheRepository.getAllRules(tenantId);
       return Updatedcached;
     } catch (error) {
       this.logger.error('getting error in cache');
       // return null;
       throw new error('error');
+    }
+  }
+
+  // 🔧 Set/Update the cache when rules are updated
+  async setAllRules(
+    tenantId: string,
+    rules: {
+      rules: RuleEntity[];
+      updatedAt: string;
+    },
+  ): Promise<void> {
+    try {
+      // const cacheData = {
+      //   rules,
+      //   updatedAt: new Date().toISOString(),
+      // };
+
+      await this.rulesCacheRepository.setAllRules(tenantId, rules);
+      this.logger.log('Rules cache updated.');
+    } catch (error) {
+      this.logger.error('Error updating rules cache manually:', error);
+      throw new Error('Failed to update cache manually');
     }
   }
 

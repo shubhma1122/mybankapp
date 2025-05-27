@@ -63,8 +63,6 @@ export class RulesService {
               rulesResult.push({ rule: event.type, score });
             }
           }
-
-          console.log('rulesResult', rulesResult);
         } else {
           throw new Error('Blocker engine is not initialized');
         }
@@ -180,7 +178,7 @@ export class RulesService {
 
   //     return rulesJson;
   //   } catch (error) {
-  //     console.error('Failed to get Rules', error);
+  //     this.logger.debug('Failed to get Rules', error);
   //     throw error;
   //   }
   // }
@@ -216,14 +214,14 @@ export class RulesService {
             });
           });
         } catch (err) {
-          console.error(`Error parsing rulesJson for rule ${entity.id}`, err);
+          this.logger.debug(`Error parsing rulesJson for rule ${entity.id}`, err);
           return [];
         }
       });
 
       this.rules = parsedRules as Rule[];
     } catch (error) {
-      console.error('Failed to load non-blocker rules from DB', error);
+      this.logger.debug('Failed to load non-blocker rules from DB', error);
       throw error;
     }
   }
@@ -240,7 +238,7 @@ export class RulesService {
 
       this.blockerRules = allBlockerRulesJson as Rule[];
     } catch (error) {
-      console.error('Failed to get BlockerRules', error);
+      this.logger.debug('Failed to get BlockerRules', error);
       throw error;
     }
   }
@@ -251,7 +249,7 @@ export class RulesService {
       const ruleDetails = await this.rulesRepository.getRuleById(ruleId);
       return ruleDetails;
     } catch (error) {
-      console.error('Error in service while fetching rule details', error);
+      this.logger.debug('Error in service while fetching rule details', error);
       throw error;
     }
   }
@@ -259,16 +257,33 @@ export class RulesService {
   async updateRules(updateDtos: UpdateRuleDto[]): Promise<void> {
     try {
       // Loop through each rule and update it
-      console.log('updateRules');
       for (const updateDto of updateDtos) {
         await this.rulesRepository.updateRule(updateDto);
       }
-      console.log('updateRules done');
-
+      const struct = updateDtos.map(ruledata => ({
+        id: ruledata.id,
+        name: ruledata.name ?? null,
+        description: ruledata.description ?? null,
+        category: ruledata.category ?? null,
+        weightage: ruledata.weightage ?? null,
+        isCustom: ruledata.isCustom ?? null,
+        blocker: ruledata.blocker ?? null,
+        rulesJson: ruledata.rulesJson ?? null,
+      }));
+      const cacheData = {
+        rules: struct,
+        updatedAt: new Date().toISOString(), // ISO timestamp
+      };
+      await this.ruleCacheService.setAllRules('1', cacheData);
       // setupdatetime
       await this.rulesRepository.setUpdatedTime();
+
+      // setCache
+
+      // this.ruleCacheService.setAllRules('1', updateDtos);
+      // await this.rulesCacheRepository.setAllRules(tenantId, cacheData);
     } catch (error) {
-      console.error('Error in service while updating rules', error);
+      this.logger.debug('Error in service while updating rules', error);
       throw error;
     }
   }

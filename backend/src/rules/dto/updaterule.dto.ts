@@ -1,5 +1,6 @@
 export interface UpdateRuleDto {
   id: number;
+
   description?: string;
   isEditable?: boolean;
   isBlocker?: boolean;
@@ -9,4 +10,8 @@ export interface UpdateRuleDto {
   function_name?: string;
   identifier?: string;
   weightage?: number;
+  name?: string;
+  isCustom?: boolean;
+  blocker?: boolean;
+  rulesJson?: any[];
 }
