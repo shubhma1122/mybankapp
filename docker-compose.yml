@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:latest
+    container_name: some-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: mysecretpassword
+      POSTGRES_DB: whatsloan
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - backend-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8003:8003"
+    networks:
+      - backend-network
+    environment:
+      DATABASE_URL: "postgres://postgres:mysecretpassword@some-postgres:5432/whatsloan"
+      PORT: "8003"
+    restart: unless-stopped
+
+  account-opening-form:
+    build:
+      context: ./account-opening-form
+      dockerfile: Dockerfile
+    container_name: account-opening-form
+    ports:
+      - "5000:5000"
+    networks:
+      - backend-network
+    environment:
+      BACKEND_API_URL: "http://backend:8003"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    ports:
+      - "3000:3000"
+    networks:
+      - backend-network
+    environment:
+      REACT_APP_API_URL: "http://backend:8003"  # ✅ Use internal container name for Docker
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+
+networks:
+  backend-network:
+    driver: bridge
