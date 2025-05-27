@@ -455,7 +455,7 @@ export default function CaseManagerDetails() {
     setActiveTab(newValue);
   };
 
-  const fetchData = async () => {
+  const fetchData =useCallback(async () => {
     try {
       const response = await fetch(
         `${process.env.REACT_APP_BASE_URL}/api/v1/case/${caseNo}`,
@@ -472,6 +472,7 @@ export default function CaseManagerDetails() {
       if (!response.ok) {
         throw new Error("Failed to Get Data");
       }
+      
       setCaseData(data.caseData);
       setCaseRules(data.caseRules);
       let allCategories = Array.from(
@@ -479,11 +480,100 @@ export default function CaseManagerDetails() {
       );
       setFilteredRules(data.caseRules);
       setCategories(["All Rules", "Blocker", ...allCategories]);
+
+        const processedData = data.aggregatedData.data.map((elem) => {
+        const firstKey = Object.keys(elem.data)[0];
+        const hasSubCategory =
+          firstKey &&
+          typeof elem.data[firstKey] === "object" &&
+          elem.data[firstKey] !== null &&
+          !Array.isArray(elem.data[firstKey]);
+
+        return { ...elem, subCategory: hasSubCategory };
+      });
+
+      const categories = [...new Set(data.aggregatedData.data.map((ele) => ele.category))];
+      setJSONRulesCategories(["All Rules", ...categories]);
+
+      const checkIfAnObject = (val) =>
+        val && typeof val === "object" && val !== null && !Array.isArray(val);
+
+      const checkIfAnArray = (val) =>
+        val && typeof val === "object" && val !== null && Array.isArray(val);
+
+      // Transform data more efficiently
+      const transformedData = processedData.flatMap((elem) => {
+        const rows = [];
+        const { category, subCategory, data: elemData } = elem;
+
+        if (subCategory) {
+          Object.entries(elemData).forEach(([parentKey, parentValue]) => {
+            if (typeof parentValue === "object" && parentValue !== null) {
+              Object.entries(parentValue).forEach(([childKey, childValue]) => {
+                if (checkIfAnObject(childValue)) {
+                  Object.entries(childValue).forEach(
+                    ([grandChildKey, grandChildValue]) => {
+                      rows.push({
+                        category,
+                        subCategory: parentKey,
+                        name: `${childKey}_${grandChildKey}`,
+                        value: grandChildValue ?? "-",
+                      });
+                    }
+                  );
+                } else {
+                  rows.push({
+                    category,
+                    subCategory: parentKey,
+                    name: childKey,
+                    value: childValue ?? "-",
+                  });
+                }
+              });
+            }
+          });
+        } else {
+          Object.entries(elemData).forEach(([parentKey, parentValue]) => {
+            if (checkIfAnObject(parentValue)) {
+              Object.entries(parentValue).forEach(
+                ([grandChildKey, grandChildValue]) => {
+                  rows.push({
+                    category,
+                    subCategory: parentKey,
+                    name: `${parentKey}_${grandChildKey}`,
+                    value: grandChildValue ?? "-",
+                  });
+
+                  rows.push({
+                    category,
+                    subCategory: "-",
+                    name: `${parentKey}_${grandChildKey}`,
+                    value: grandChildValue ?? "-",
+                  });
+                }
+              );
+            } else {
+              rows.push({
+                category,
+                subCategory: "-",
+                name: parentKey,
+                value: parentValue ?? "-",
+              });
+            }
+          });
+        }
+
+        return rows;
+      });
+      console.log(`transformedData`, transformedData);
+      setJsonRules(transformedData);
+      setIsDataTableLoading(false);
+
     } catch (error) {
       setCaseData("redirect");
       console.error("Error fetching data:", error);
     }
-  };
+  },[]);
 
   // -------------------------------------->AG TABLE EXP
 
@@ -598,7 +688,7 @@ export default function CaseManagerDetails() {
       setIsDataTableLoading(false);
     }
   }, []);
-
+// data.aggregatedData.data
   // -------------------------------------->AG TABLE EXP
 
   const CaseStatusOpen = async () => {
@@ -797,7 +887,7 @@ const jsonRulesColumnDefs = useMemo(() => [
     // console.log(`useEffect 656`);
     if (caseNo) {
       fetchData();
-      fetchJSONRulesData();
+      // fetchJSONRulesData();
       // CaseStatusOpen();
     }
   }, [caseNo]);

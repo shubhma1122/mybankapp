@@ -169,7 +169,7 @@ export default function RuleEngineSection3({
   const deleteRule = async (id) => {
     try {
       let deleteRuleData = await axios.delete(
-        `http://localhost:8003/api/v1/rule_configuration/ruleid/${id}`
+        `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration/ruleid/${id}`
       );
       console.log(deleteRuleData);
       fetchData();

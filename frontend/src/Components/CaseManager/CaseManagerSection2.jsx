@@ -205,10 +205,41 @@ export default function CaseManagerSection2({
               top: "1px",
             }}
           ></div>
-          <p style={{ color: "#156E2D", fontSize: "14px" }}>No-Action</p>
+          <p style={{ color: "#156E2D", fontSize: "14px" }}>Pass</p>
         </div>
       );
-    } else {
+    }
+    else if(rowData.lastAction==="Hold")
+    {
+       return (
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            gap: "6px",
+            alignItems: "center",
+            background: "#F7BA0040",
+            height: "24px",
+            width: "190px",
+            borderRadius: "20px",
+            marginInline: "auto",
+          }}
+        >
+          <div
+            style={{
+              height: "6px",
+              width: "6px",
+              borderRadius: "100%",
+              background: "#5F4700",
+              position: "relative",
+              top: "1px",
+            }}
+          ></div>
+          <p style={{ color: "#5F4700", fontSize: "14px" }}>ON HOLD</p>
+        </div>
+      );
+    }
+    else {
       return (
         <div
           style={{
