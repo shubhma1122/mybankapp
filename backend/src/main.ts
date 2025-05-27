@@ -25,7 +25,10 @@ async function bootstrap() {
     secret: process.env.COOKIE_SECRET || 'change_me',
   });
 
-  const allowedOrigins = ['http://localhost:3000', 'http://localhost:5000'];
+  const allowedOrigins = [
+    `${process.env.HOST}:${process.env.FORM_PORT}`,
+    `${process.env.HOST}:${process.env.ENGINE_PORT}`,
+  ];
 
   app.enableCors({
     origin: configService.get('CORS_ORIGIN', allowedOrigins),
