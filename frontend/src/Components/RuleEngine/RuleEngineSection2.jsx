@@ -255,7 +255,7 @@ export default function RuleEngineSection2({
   }, [openDialog]);
 
   return (
-    <Box style={{height:"calc( 82vh - 17vh - 2vh - 15px )" }}>
+    <Box style={{height:"calc( 63vh - 15px )" }}>
       {/* <Box
         sx={{
           padding: 0,
