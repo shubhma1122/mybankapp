@@ -266,11 +266,9 @@ const Login = () => {
           src={bargadLogoTransparent}
         />
       </Box>
-      {/* <Box> */}
       {(window.innerHeight > 600 || window.innerWidth > 800) && (
         <div
           style={{
-            border: "1px solid #000",
             width: "25%",
             height: "100%",
             background: "linear-gradient(to bottom, #01AE50, #004821)",
