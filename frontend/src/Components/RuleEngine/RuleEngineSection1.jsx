@@ -60,18 +60,19 @@ export default function RuleEngineSection1({ data }) {
       >
         <SliderTabButton />
         <Typography
-          sx={{
-            color: '#333',
-            fontSize: '32px',
-            fontStyle: 'normal',
-            fontWeight: 700,
-            lineHeight: 'normal',
-            textAlign: "left",
-            marginTop:"20px"
-          }}
-        >
-          Rules Manager
-        </Typography>
+  sx={{
+    color: '#333',
+    fontSize: '2.96vh', // 32px converted to vh (32/1080 × 100)
+    fontStyle: 'normal',
+    fontWeight: 700,
+    lineHeight: 'normal',
+    textAlign: "left",
+    marginTop: "1.85vh" // 20px converted to vh (20/1080 × 100)
+  }}
+>
+  Rules Manager
+</Typography>
+
       </Box>
       <Box sx={{}}>
         {/* <Box> */}

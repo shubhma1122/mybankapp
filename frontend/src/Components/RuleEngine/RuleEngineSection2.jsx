@@ -255,20 +255,22 @@ export default function RuleEngineSection2({
   }, [openDialog]);
 
   return (
-    <Box>
-      <Box
+    <Box style={{height:"calc( 63vh - 15px )" }}>
+      {/* <Box
         sx={{
-          padding: 2,
+          padding: 0,
           paddingBottom: "0px",
           backgroundColor: "#ffffff",
+          height:'100%'
           // borderRadius: "20px 20px 0 0",
         }}
-      >
+      > */}
         {/* Main Stack for Tabs and Button */}
         <Stack
           direction="row"
           alignItems="center"
           flexWrap="nowrap"
+          marginTop="10px"
           // backgroundColor="red"
         >
           {/* Left Side: Search and Rules */}
@@ -306,7 +308,6 @@ export default function RuleEngineSection2({
               alignItems: "center", // Center align items inside vertically
               gap: 2, // Add a gap between the child components inside the box
               marginRight: "0px", // Add a little space to the right of the parent box
-              marginBottom: "5px",
               width:"303px",
               justifyContent:'right'
             }}
@@ -887,7 +888,7 @@ export default function RuleEngineSection2({
           </Box>
         </Drawer> */}
         
-      </Box>
+      {/* </Box> */}
       <Snackbar
         open={openSnackbar}
         autoHideDuration={3000}
@@ -921,7 +922,7 @@ export default function RuleEngineSection2({
         setRuleSelectedForEditting={setRuleSelectedForEditting}
         ruleSelectedForEditting={ruleSelectedForEditting}
         fetchData={fetchData}
-        />}
+        />} 
     </Box>
   );
 }

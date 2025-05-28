@@ -7,77 +7,34 @@ const ConcentricSpeedometer = (props) => {
   const angle = (props?.value / props?.maxValue) * 180 - 90;
   let { width, height } = props;
 
-  // const commonProps = {
-  //   minValue: 0,
-  //   maxValue,
-  //   width,
-  //   height,
-  //   needleColor: "transparent",
-  //   currentValueText: "",
-  //   textColor: "transparent",
-  //   animate: false,
-  //   fluidWidth: false,
-  // };
-
   return (
-    <div style={{ position: "relative", zIndex: 2 , width:"fit-content" , height:"fit-content"}}>
-      {/* Grey back ring */}
-      {/* <ReactSpeedometer
-        {...commonProps}
-        value={0}
-        segments={1}
-        segmentColors={["#e0e0e0"]}
-        ringWidth={60}
-        style={{ position: "absolute", top: 0, left: 0 }}
-      /> */}
-
-      {/* Colored inner ring */}
-      {/* <ReactSpeedometer
-        {...props}
-        // value={value}
-        // segments={segments}
-        // segmentColors={segmentColors}
-        // ringWidth={40}
-        needleColor="transparent"
-        style={{ position: "absolute", top: 0, left: 0 , zIndex: 10 }}
-      /> */}
-      <img src={CompleteSpeedometer} style={{height:"17vh" }} />
-      {/* Custom SVG needle with transition */}
+    <div style={{ position: "relative", zIndex: 2, width: "fit-content", height: "fit-content" }}>
+      <img src={CompleteSpeedometer} style={{ height: "17vh" }} />
+      
+      {/* Custom SVG needle with responsive sizing */}
       <div
         style={{
           position: "absolute",
           bottom: "6%",
           left: "50%",
-          transform:"translateX(-50%)",
+          transform: "translateX(-50%) translateY(3%)",
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
           pointerEvents: "none",
         }}
       >
-        {/* <svg
-          width="20"
-          height="100"
-          viewBox="0 0 20 100"
-          style={{
-            transform: `rotate(${angle}deg)`,
-            transformOrigin: "50% 90%",
-            transition: "transform 800ms ease-out",
-          }}
-        >
-          <circle cx="10" cy="90" r="8" fill="#424242" />
-          <path d="M10,10 L14,90 L6,90 Z" fill="#455a64" />
-        </svg> */}
         <svg
-          width="20"
-          height="90"
           viewBox="0 0 17 71"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           style={{
+            width: "3.78vh",
+            height: "17vh",
             transform: `rotate(${angle}deg)`,
             transformOrigin: "50% 90%",
             transition: "transform 800ms ease-out",
+            scale:"0.6"
           }}
         >
           <path
@@ -103,7 +60,7 @@ const ConcentricSpeedometer = (props) => {
               gradientUnits="userSpaceOnUse"
             >
               <stop />
-              <stop offset="1" stop-color="#336666" />
+              <stop offset="1" stopColor="#336666" />
             </linearGradient>
             <linearGradient
               id="paint1_linear_1804_601"
@@ -113,7 +70,7 @@ const ConcentricSpeedometer = (props) => {
               y2="62.9089"
               gradientUnits="userSpaceOnUse"
             >
-              <stop stop-color="#336666" />
+              <stop stopColor="#336666" />
               <stop offset="1" />
             </linearGradient>
           </defs>

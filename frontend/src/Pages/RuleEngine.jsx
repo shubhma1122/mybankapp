@@ -165,7 +165,7 @@ export default function RuleEngine() {
             paddingInline: "1vw",
             borderRadius: "20px",
             paddingBlock: "2vh",
-            height: "81vh",
+            height: "82vh",
             overflow: "hidden",
           }}
         >
