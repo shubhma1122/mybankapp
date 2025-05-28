@@ -188,7 +188,8 @@ export class CasesService {
   async setActionAndStatus(id: number, body: UpdateCaseStatusActionDto): Promise<void> {
     try {
       // const { currentStatus, updateStatus, updateAction, riskCategory } = body;
-      console.log('body', body);
+
+      
       const { riskCategory } = body;
 
       let caseDetails = await this.caseRepository.getCaseDetails(id);
@@ -218,14 +219,13 @@ export class CasesService {
         updatedSummaryInfo = this.updateP5Case(summaryInfo, body);
       }
 
-      console.log('id', summaryInfo.id);
-      console.log('updatedSummaryInfo', updatedSummaryInfo);
+=
 
       let updateSummaryTable = await this.caseRepository.updateCaseSummary(
         summaryInfo.id,
         updatedSummaryInfo,
       );
-      console.log(updateSummaryTable);
+     
     } catch (error) {
       throw new Error('Case Summary table not updated');
     }
