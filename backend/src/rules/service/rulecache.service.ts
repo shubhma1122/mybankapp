@@ -27,7 +27,7 @@ export class RulesCacheService {
     try {
       const cached = await this.rulesCacheRepository.getAllRules(tenantId);
 
-      if (d) {
+      if (cached) {
         this.logger.log('Returning rules from cache');
         return cached;
       }
