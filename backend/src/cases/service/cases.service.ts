@@ -219,13 +219,11 @@ export class CasesService {
         updatedSummaryInfo = this.updateP5Case(summaryInfo, body);
       }
 
-=
 
       let updateSummaryTable = await this.caseRepository.updateCaseSummary(
         summaryInfo.id,
         updatedSummaryInfo,
       );
-     
     } catch (error) {
       throw new Error('Case Summary table not updated');
     }
