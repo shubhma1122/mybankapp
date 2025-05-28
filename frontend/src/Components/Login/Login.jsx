@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Button,
   Typography,
@@ -51,7 +51,8 @@ const Login = () => {
   const [data, setData] = useState(initialData);
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
-  const [loginError,setLoginError]=useState(false);
+  const [loginError, setLoginError] = useState(false);
+  const [scale, setScale] = useState(0.5);
 
   const handleClickShowPassword = () => {
     setShowPassword(!showPassword);
@@ -70,27 +71,22 @@ const Login = () => {
       });
       const resData = await res.json();
 
-      const data={role:"Admin"};
+      const data = { role: "Admin" };
 
-
-      if(!res.ok)
-      {
+      if (!res.ok) {
         throw new Error(resData.message);
       }
 
-      let roleSavedInLC=localStorage.getItem("role");
-      if(roleSavedInLC)
-      {
+      let roleSavedInLC = localStorage.getItem("role");
+      if (roleSavedInLC) {
         localStorage.removeItem("role");
       }
 
-      localStorage.setItem("role",data.role)
+      localStorage.setItem("role", data.role);
 
       if (res.status === 201 && resData.message === "login done") {
         navigate("/ruleEngine");
       }
-
-
     } catch (err) {
       setLoginError(true);
       // console.log(err, "err");
@@ -107,12 +103,35 @@ const Login = () => {
     setData((data) => ({ ...data, [name]: value }));
   };
 
+  useEffect(() => {
+    const updateScale = () => {
+      const screenWidth = window.innerWidth;
+      const baseWidth = 1800;
+
+      // Calculate scale factor
+      const newScale = screenWidth / baseWidth;
+
+      // Optional: clamp scale between min and max
+      const clampedScale = Math.max(0.1, Math.min(newScale, 0.9));
+
+      setScale(clampedScale);
+    };
+
+    updateScale(); // Initial run
+    window.addEventListener("resize", updateScale);
+
+    return () => window.removeEventListener("resize", updateScale);
+  }, []);
+
   return (
-    <main style={{ display: "flex", height: "100%", overflow: "hidden" }}>
+    <main style={{ display: "flex", height: "92.8%", overflow: "hidden" }}>
       <Box
         sx={{
           height: "100%",
-          width: "75%",
+          width:
+            window.innerHeight > 600 || window.innerWidth > 800
+              ? "75%"
+              : "100%",
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
@@ -129,12 +148,13 @@ const Login = () => {
           onSubmit={onSubmitHandler}
           style={{
             width: "440px",
-            height: "420px",
+            marginTop: "50px",
+            // height: "50vh",
             display: "flex",
             flexDirection: "column",
             alignItems: "flex-start",
             justifyContent: "center",
-            paddingBlock: "10%",
+            paddingBlock: "2%",
             paddingInline: "4%",
             boxShadow: "0px 0px 10px rgba(0, 0, 0, 0.1)",
             borderRadius: "20px",
@@ -178,7 +198,10 @@ const Login = () => {
                 name="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
-                style={{ paddingRight: "40px" , border : loginError ? "1px solid red" : "1px solid #dcdcdc" }}
+                style={{
+                  paddingRight: "40px",
+                  border: loginError ? "1px solid red" : "1px solid #dcdcdc",
+                }}
                 onChange={onChangeHandler}
               />
               <IconButton
@@ -195,9 +218,18 @@ const Login = () => {
                 {showPassword ? <VisibilityOff /> : <Visibility />}
               </IconButton>
             </PasswordInputWrapper>
-            { loginError &&
-              <p style={{margin:0 , marginTop:"5px"  ,textAlign:'left' , color: "red"}}>Invalid Email or Password. Please try again. </p>
-            }
+            {loginError && (
+              <p
+                style={{
+                  margin: 0,
+                  marginTop: "5px",
+                  textAlign: "left",
+                  color: "red",
+                }}
+              >
+                Invalid Email or Password. Please try again.{" "}
+              </p>
+            )}
           </div>
 
           <Button
@@ -206,7 +238,7 @@ const Login = () => {
               width: "100%",
               fontSize: "16px",
               padding: "12px",
-              color:"white",
+              color: "white",
               backgroundColor: "#156E2D",
               "&:hover": {
                 backgroundColor: "#009F25",
@@ -220,29 +252,48 @@ const Login = () => {
             Login now
           </Button>
         </form>
-        
-          
-          <img style={{position:"absolute", bottom:"5%" , left:"50%" , transform:"translateX(-50%)" , fontSize:"15px"  , fontWeight:"bold", color:"black"}} src={bargadLogoTransparent}/>
-          
-         
-      </Box>
-      <div
-        style={{
-          width: "25%",
-          height: "100%",
-          // background:
-            // "linear-gradient(to bottom, #d4e9f0 0%, #a5d7e8 33%, #7ac1da 66%, #4aafce 100%)",
-            background: "linear-gradient(to bottom, #01AE50, #004821)",
-          backgroundSize: "100% 100%",
-          boxShadow: "inset 15px 0 10px -6px rgba(0, 0, 0, 0.2)",
-        }}
-      >
+
         <img
-          // src={blueMan}
-          src={loginPage}
-          style={{ position: "fixed", bottom: "1%", right: "5%" }}
+          style={{
+            position: "absolute",
+            bottom: "5%",
+            left: "50%",
+            transform: "translateX(-50%)",
+            fontSize: "15px",
+            fontWeight: "bold",
+            color: "black",
+          }}
+          src={bargadLogoTransparent}
         />
-      </div>
+      </Box>
+      {/* <Box> */}
+      {(window.innerHeight > 600 || window.innerWidth > 800) && (
+        <div
+          style={{
+            border: "1px solid #000",
+            width: "25%",
+            height: "100%",
+            background: "linear-gradient(to bottom, #01AE50, #004821)",
+            backgroundSize: "100% 100%",
+            boxShadow: "inset 15px 0 10px -6px rgba(0, 0, 0, 0.2)",
+          }}
+        >
+          <img
+            src={loginPage}
+            alt="Login Page"
+            style={{
+              position: "fixed",
+              top: "50%",
+              right: "5%",
+              transform: `translateY(-50%) scale(${scale})`,
+              transformOrigin: "center right",
+              transition: "transform 0.3s ease-in-out",
+            }}
+          />
+        </div>
+      )}
+
+      {/* </Box> */}
     </main>
   );
 };
