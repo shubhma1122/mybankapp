@@ -483,7 +483,7 @@ export default function RuleEngineSection3({
   // -----------------------> AG TABLE
 
   return (
-    <Box style={{height:"calc( 82vh - 17vh - 2vh - 15px )"}}>
+    <Box style={{height:"calc( 63vh - 15px )"}}>
       <style>
         {`
           
@@ -548,7 +548,7 @@ export default function RuleEngineSection3({
           className="ag-theme-alpine"
           style={{
             // height:  'calc( (100% - 17vh - 40px) * 0.70 )',
-            height:  'calc( ( 82vh - 17vh - 2vh - 15px ) * 0.8 )',
+            height:  'calc( ( 63vh - 15px ) * 0.8 )',
             width: "100%",
             "--ag-header-height": "40px",
             "--ag-row-height": "38px",
@@ -584,7 +584,7 @@ export default function RuleEngineSection3({
           alignItems: "center",
           padding: 0,
           backgroundColor: "#ffffff",
-           height:  'calc( ( 82vh - 17vh - 2vh - 15px ) - ( ( 82vh - 17vh - 2vh - 15px ) * 0.9 )  )',
+           height:  'calc( ( 63vh - 15px ) - ( ( 63vh - 15px ) * 0.9 )  )',
            marginTop:"4px",
           padding: 0,
         }}

@@ -818,7 +818,7 @@ const jsonRulesColumnDefs = useMemo(() => [
     sortable: true,
     filter: true,
     flex: 2, // 20% (1 out of 5 total flex units)
-    minWidth: 250,
+    minWidth: 400,
     cellStyle: {
       height: "33px",
       padding: "0px",
@@ -1294,7 +1294,7 @@ const jsonRulesColumnDefs = useMemo(() => [
       <div
         className="ag-theme-alpine"
         style={{
-          height: "calc( 82vh - 60px - 41px - 46px - 30px - 30px - 40px - 40px - 5px )",
+          height: "calc( 82vh - 292px )",
           width: "100%",
           // minHeight: "400px",
           "--ag-header-height": "40px",
@@ -1492,14 +1492,14 @@ const jsonRulesColumnDefs = useMemo(() => [
         </div>
       </Box>
 
-      <main style={{ display: "flex", gap: "12px" , height:"calc( 82vh - 60px - 41px - 46px - 30px )" }}>
+      <main style={{ display: "flex", gap: "12px" , height:"calc( 82vh - 177px )" }}>
         <aside
           style={{
             padding: "15px",
             width: xy.x < 800 ? "250px" : "290px",
             border: "1px solid #DEDEDE",
             borderRadius: "10px",
-            height: "calc( 82vh - 60px - 41px - 46px - 30px )",
+            height: "calc( 82vh - 177px )",
             overflow:"auto"
           }}
         >
@@ -1663,7 +1663,7 @@ const jsonRulesColumnDefs = useMemo(() => [
             </div>
 }
           </div>
-          <div style={{ width: "100%", flexGrow: 1 , height:"calc( 82vh - 60px - 41px - 46px - 30px - 30px - 40px - 40px - 5px )" }}>{renderDataTable()}</div>
+          <div style={{ width: "100%", flexGrow: 1 , height:"calc( 82vh - 292px )" }}>{renderDataTable()}</div>
         </section>
       </main>
 

@@ -132,11 +132,17 @@ export default function CaseManagerSection2({
               ? "#666666"
               : "#fff",
           fontSize: "12px",
-          padding: "5px 50px",
+          width:'80%',
+          display:"flex",
+          justifyContent:"center",
+          alignItems:"center",
           height: "28px",
         }}
       >
+        <p>
+
         {rowData.riskCategory}
+        </p>
       </Button>
     );
   };
@@ -190,7 +196,7 @@ export default function CaseManagerSection2({
             alignItems: "center",
             background: "#6BD45B33",
             height: "24px",
-            width: "190px",
+            width: "100px",
             borderRadius: "20px",
             marginInline: "auto",
           }}
@@ -220,7 +226,7 @@ export default function CaseManagerSection2({
             alignItems: "center",
             background: "#F7BA0040",
             height: "24px",
-            width: "190px",
+            width: "100px",
             borderRadius: "20px",
             marginInline: "auto",
           }}
@@ -249,7 +255,7 @@ export default function CaseManagerSection2({
             alignItems: "center",
             background: "#F9ECEC",
             height: "24px",
-            width: "190px",
+            width: "100px",
             borderRadius: "20px",
             marginInline: "auto",
           }}
@@ -305,7 +311,7 @@ export default function CaseManagerSection2({
         cellRenderer: CaseNumberCellRenderer,
         sortable: true,
         flex: 1,
-        minWidth: 120,
+        minWidth: 100,
         cellStyle: {
           textAlign: "center",
           padding: "0px",
@@ -320,7 +326,7 @@ export default function CaseManagerSection2({
         cellRenderer: RiskCategoryCellRenderer,
         sortable: true,
         flex: 1,
-        minWidth: 150,
+        minWidth: 100,
         cellStyle: {
           padding: "0px",
           display: "flex",
@@ -349,7 +355,7 @@ export default function CaseManagerSection2({
         cellRenderer: DateCellRenderer,
         sortable: true,
         flex: 1,
-        minWidth: 130,
+        minWidth: 100,
         cellStyle: {
           padding: "0px",
           textAlign: "center",
@@ -363,7 +369,7 @@ export default function CaseManagerSection2({
         cellRenderer: CountdownCellRenderer,
         sortable: true,
         flex: 1,
-        minWidth: 120,
+        minWidth: 100,
         cellStyle: {
           padding: "0px",
           textAlign: "center",
@@ -404,8 +410,8 @@ export default function CaseManagerSection2({
         headerName: "Action",
         cellRenderer: ActionCellRenderer,
         sortable: true,
-        flex: 1.5,
-        minWidth: 200,
+        flex: 1,
+        minWidth: 100,
         cellStyle: {
           textAlign: "center",
           padding: "0px",
@@ -588,7 +594,7 @@ export default function CaseManagerSection2({
 
       <p
         style={{
-          fontSize: "36px",
+          fontSize: '2.96vh',
           fontWeight: "bold",
           textAlign: "left",
           marginBlock: "0px",
@@ -622,7 +628,7 @@ export default function CaseManagerSection2({
             display: "flex",
             gap: "10px",
             alignItems: "center",
-            height: "38px ",
+            height: "38px",
           }}
         >
           <Select
@@ -719,8 +725,8 @@ export default function CaseManagerSection2({
       <div
         className="ag-theme-alpine"
         style={{
-          height: "55vh",
-          minHeight: "55vh",
+          // height: "55vh",
+          height: "calc( 72vh - 140px )",
           width: "100%",
         }}
       >

@@ -7,6 +7,7 @@ import RuleEngineGreen from "../Assests/RuleEngineGreen.svg";
 import { useState, useEffect } from "react";
 import RedirectingComp from "../Components/CaseManager/RedirectingComp";
 import { useSearchParams } from "react-router-dom";
+import useWindow from "../customHooks/useWindow";
 
 export default function CaseManager() {
   const [casesData, setCasesData] = useState(null);
@@ -14,6 +15,7 @@ export default function CaseManager() {
   const [statusFilter, setStatusFilter] = useState("");
   const [riskFilter, setRiskFilter] = useState("");
   const [searchParams, setSearchParams] = useSearchParams("");
+  const xy=useWindow();
 
   const [autoRefresh,setAutoRefresh]=useState(false);
   const [timer,setTimer]=useState(60);
@@ -119,11 +121,11 @@ export default function CaseManager() {
         <Box
           sx={{
             backgroundColor: "white",
-            width: "87vw",
+            width: xy.x > 1200 ? "87vw" : "92vw",
             paddingInline: "1vw",
             borderRadius: "20px",
             paddingBlock: "2vh",
-            height: "81vh",
+            height: "82vh",
             overflow: "hidden",
           }}
         >
