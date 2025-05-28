@@ -16,6 +16,7 @@ import { AgGridReact } from "ag-grid-react";
 import { AllCommunityModule, ModuleRegistry } from "ag-grid-community";
 import "ag-grid-community/styles/ag-grid.css";
 import "ag-grid-community/styles/ag-theme-alpine.css";
+import useWindow from "../../customHooks/useWindow.js";
 
 // Register AG Grid modules
 ModuleRegistry.registerModules([AllCommunityModule]);
@@ -369,8 +370,8 @@ const TabsToggleRules_JSONRules = React.memo(
       <Box
         sx={{
           display: "flex",
-          width: "381px",
-          height: "41px",
+          width: "100%",
+          height: "40px",
           padding: "2px",
           alignItems: "center",
           borderRadius: "8px",
@@ -381,7 +382,7 @@ const TabsToggleRules_JSONRules = React.memo(
           onClick={() => handleTabChange("RULES")}
           sx={{
             display: "flex",
-            height: "37px",
+            height: "90%",
             padding: "4px",
             flexDirection: "column",
             justifyContent: "center",
@@ -393,6 +394,7 @@ const TabsToggleRules_JSONRules = React.memo(
             textTransform: "none",
             fontSize: "15px",
             fontWeight: "bold",
+            width:"50%"
           }}
         >
           RULES
@@ -401,8 +403,9 @@ const TabsToggleRules_JSONRules = React.memo(
           onClick={() => handleTabChange("JSON RULES")}
           sx={{
             display: "flex",
-            height: "37px",
+            height: "90%",
             padding: "4px",
+             width:"50%",
             flexDirection: "column",
             justifyContent: "center",
             alignItems: "center",
@@ -448,6 +451,7 @@ export default function CaseManagerDetails() {
   const tabsParentComponent = useRef(null);
   const [jsonRules, setJsonRules] = useState(null);
   const [isDataTableLoading, setIsDataTableLoading] = useState(false);
+  const xy=useWindow();
 
   const navigate = useNavigate();
 
@@ -577,117 +581,117 @@ export default function CaseManagerDetails() {
 
   // -------------------------------------->AG TABLE EXP
 
-  const fetchJSONRulesData = useCallback(async () => {
-    try {
-      const response = await fetch(
-        `${process.env.REACT_APP_BASE_URL}/dummy-for-testing/data`,
-        {
-          method: "GET",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
-      let data = await response.json();
+  // const fetchJSONRulesData = useCallback(async () => {
+  //   try {
+  //     const response = await fetch(
+  //       `${process.env.REACT_APP_BASE_URL}/dummy-for-testing/data`,
+  //       {
+  //         method: "GET",
+  //         credentials: "include",
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //         },
+  //       }
+  //     );
+  //     let data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.message);
-      }
+  //     if (!response.ok) {
+  //       throw new Error(data.message);
+  //     }
 
-      //  marking wheather subCategory exists or not
-      const processedData = data.map((elem) => {
-        const firstKey = Object.keys(elem.data)[0];
-        const hasSubCategory =
-          firstKey &&
-          typeof elem.data[firstKey] === "object" &&
-          elem.data[firstKey] !== null &&
-          !Array.isArray(elem.data[firstKey]);
+  //     //  marking wheather subCategory exists or not
+  //     const processedData = data.map((elem) => {
+  //       const firstKey = Object.keys(elem.data)[0];
+  //       const hasSubCategory =
+  //         firstKey &&
+  //         typeof elem.data[firstKey] === "object" &&
+  //         elem.data[firstKey] !== null &&
+  //         !Array.isArray(elem.data[firstKey]);
 
-        return { ...elem, subCategory: hasSubCategory };
-      });
+  //       return { ...elem, subCategory: hasSubCategory };
+  //     });
 
-      const categories = [...new Set(data.map((ele) => ele.category))];
-      setJSONRulesCategories(["All Rules", ...categories]);
+  //     const categories = [...new Set(data.map((ele) => ele.category))];
+  //     setJSONRulesCategories(["All Rules", ...categories]);
 
-      const checkIfAnObject = (val) =>
-        val && typeof val === "object" && val !== null && !Array.isArray(val);
+  //     const checkIfAnObject = (val) =>
+  //       val && typeof val === "object" && val !== null && !Array.isArray(val);
 
-      const checkIfAnArray = (val) =>
-        val && typeof val === "object" && val !== null && Array.isArray(val);
+  //     const checkIfAnArray = (val) =>
+  //       val && typeof val === "object" && val !== null && Array.isArray(val);
 
-      // Transform data more efficiently
-      const transformedData = processedData.flatMap((elem) => {
-        const rows = [];
-        const { category, subCategory, data: elemData } = elem;
+  //     // Transform data more efficiently
+  //     const transformedData = processedData.flatMap((elem) => {
+  //       const rows = [];
+  //       const { category, subCategory, data: elemData } = elem;
 
-        if (subCategory) {
-          Object.entries(elemData).forEach(([parentKey, parentValue]) => {
-            if (typeof parentValue === "object" && parentValue !== null) {
-              Object.entries(parentValue).forEach(([childKey, childValue]) => {
-                if (checkIfAnObject(childValue)) {
-                  Object.entries(childValue).forEach(
-                    ([grandChildKey, grandChildValue]) => {
-                      rows.push({
-                        category,
-                        subCategory: parentKey,
-                        name: `${childKey}_${grandChildKey}`,
-                        value: grandChildValue ?? "-",
-                      });
-                    }
-                  );
-                } else {
-                  rows.push({
-                    category,
-                    subCategory: parentKey,
-                    name: childKey,
-                    value: childValue ?? "-",
-                  });
-                }
-              });
-            }
-          });
-        } else {
-          Object.entries(elemData).forEach(([parentKey, parentValue]) => {
-            if (checkIfAnObject(parentValue)) {
-              Object.entries(parentValue).forEach(
-                ([grandChildKey, grandChildValue]) => {
-                  rows.push({
-                    category,
-                    subCategory: parentKey,
-                    name: `${parentKey}_${grandChildKey}`,
-                    value: grandChildValue ?? "-",
-                  });
+  //       if (subCategory) {
+  //         Object.entries(elemData).forEach(([parentKey, parentValue]) => {
+  //           if (typeof parentValue === "object" && parentValue !== null) {
+  //             Object.entries(parentValue).forEach(([childKey, childValue]) => {
+  //               if (checkIfAnObject(childValue)) {
+  //                 Object.entries(childValue).forEach(
+  //                   ([grandChildKey, grandChildValue]) => {
+  //                     rows.push({
+  //                       category,
+  //                       subCategory: parentKey,
+  //                       name: `${childKey}_${grandChildKey}`,
+  //                       value: grandChildValue ?? "-",
+  //                     });
+  //                   }
+  //                 );
+  //               } else {
+  //                 rows.push({
+  //                   category,
+  //                   subCategory: parentKey,
+  //                   name: childKey,
+  //                   value: childValue ?? "-",
+  //                 });
+  //               }
+  //             });
+  //           }
+  //         });
+  //       } else {
+  //         Object.entries(elemData).forEach(([parentKey, parentValue]) => {
+  //           if (checkIfAnObject(parentValue)) {
+  //             Object.entries(parentValue).forEach(
+  //               ([grandChildKey, grandChildValue]) => {
+  //                 rows.push({
+  //                   category,
+  //                   subCategory: parentKey,
+  //                   name: `${parentKey}_${grandChildKey}`,
+  //                   value: grandChildValue ?? "-",
+  //                 });
 
-                  rows.push({
-                    category,
-                    subCategory: "-",
-                    name: `${parentKey}_${grandChildKey}`,
-                    value: grandChildValue ?? "-",
-                  });
-                }
-              );
-            } else {
-              rows.push({
-                category,
-                subCategory: "-",
-                name: parentKey,
-                value: parentValue ?? "-",
-              });
-            }
-          });
-        }
+  //                 rows.push({
+  //                   category,
+  //                   subCategory: "-",
+  //                   name: `${parentKey}_${grandChildKey}`,
+  //                   value: grandChildValue ?? "-",
+  //                 });
+  //               }
+  //             );
+  //           } else {
+  //             rows.push({
+  //               category,
+  //               subCategory: "-",
+  //               name: parentKey,
+  //               value: parentValue ?? "-",
+  //             });
+  //           }
+  //         });
+  //       }
 
-        return rows;
-      });
-      console.log(`transformedData`, transformedData);
-      setJsonRules(transformedData);
-      setIsDataTableLoading(false);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      setIsDataTableLoading(false);
-    }
-  }, []);
+  //       return rows;
+  //     });
+  //     console.log(`transformedData`, transformedData);
+  //     setJsonRules(transformedData);
+  //     setIsDataTableLoading(false);
+  //   } catch (error) {
+  //     console.error("Error fetching data:", error);
+  //     setIsDataTableLoading(false);
+  //   }
+  // }, []);
 // data.aggregatedData.data
   // -------------------------------------->AG TABLE EXP
 
@@ -830,12 +834,12 @@ const jsonRulesColumnDefs = useMemo(() => [
     sortable: true,
     filter: true,
     flex: 2, // 40% (2 out of 5 total flex units)
-    minWidth: 250,
+    minWidth: 250,  
     cellStyle: {
       padding: "0px",
       display: "flex",
       alignItems: "flex-start", // For array content
-    justifyContent: "flex-start"
+    justifyContent: "flex-start",
     },
   },
 ], []);
@@ -863,7 +867,7 @@ const jsonRulesColumnDefs = useMemo(() => [
   getRowHeight: (params) => {
     if (params.data.value && Array.isArray(params.data.value)) {
       const itemCount = params.data.value.length;
-      return Math.max(33, itemCount * 16 + 10); // 25px per item 
+      return Math.max(33, itemCount * 22 + 25 ) >=200 ? 250 : Math.max(33, itemCount * 22 + 25 ); // 25px per item 
     }
     return 33; 
   },
@@ -1290,9 +1294,9 @@ const jsonRulesColumnDefs = useMemo(() => [
       <div
         className="ag-theme-alpine"
         style={{
-          height: "48vh",
+          height: "calc( 82vh - 60px - 41px - 46px - 30px - 30px - 40px - 40px - 5px )",
           width: "100%",
-          minHeight: "400px",
+          // minHeight: "400px",
           "--ag-header-height": "40px",
           "--ag-row-height": "33px",
           "--ag-font-size": "12px",
@@ -1326,13 +1330,14 @@ const jsonRulesColumnDefs = useMemo(() => [
     <Box
       sx={{
         padding: "30px",
-        width: "84vw",
+        width: xy.x > 1200 ? "84vw" : "94vw",
         height: "82vh",
         margin: "0 auto",
         bgcolor: "#FAFAFA",
         borderRadius: "8px",
         overflow: "hidden",
         fontFamily: "Mulish",
+        boxShadow:2
       }}
     >
       <style>
@@ -1388,6 +1393,7 @@ const jsonRulesColumnDefs = useMemo(() => [
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
+
         }}
       >
         <SliderTabButton />
@@ -1409,10 +1415,11 @@ const jsonRulesColumnDefs = useMemo(() => [
           / Case Details
         </p>
       </Box>
+      {/* .---------------> */}
       <Box
         sx={{
           display: "flex",
-          // justifyContent: "",
+          justifyContent: "space-between",
           alignItems: "center",
           marginBlock: "15px",
         }}
@@ -1427,14 +1434,14 @@ const jsonRulesColumnDefs = useMemo(() => [
         >
           Case Details
         </p>
-        <div style={{ marginRight: "auto", marginLeft: "12px" }}>
+        {/* <div style={{ marginRight: "auto", marginLeft: "12px" }}>
           <TabsToggleRules_JSONRules
             setSelectedCategory={setSelectedCategory}
             setIsDataTableLoading={setIsDataTableLoading}
             setTab={setTab}
             tab={tab}
           />
-        </div>
+        </div> */}
 
         <div
           style={{
@@ -1485,14 +1492,15 @@ const jsonRulesColumnDefs = useMemo(() => [
         </div>
       </Box>
 
-      <main style={{ display: "flex", gap: "12px" }}>
+      <main style={{ display: "flex", gap: "12px" , height:"calc( 82vh - 60px - 41px - 46px - 30px )" }}>
         <aside
           style={{
             padding: "15px",
-            width: "290px",
+            width: xy.x < 800 ? "250px" : "290px",
             border: "1px solid #DEDEDE",
             borderRadius: "10px",
-            height: "55vh",
+            height: "calc( 82vh - 60px - 41px - 46px - 30px )",
+            overflow:"auto"
           }}
         >
           <div
@@ -1505,10 +1513,20 @@ const jsonRulesColumnDefs = useMemo(() => [
           >
             {renderAside()}
           </div>
+            <TextField
+            fullWidth
+            multiline
+            rows={6}
+            placeholder="Enter comments/reason"
+            required
+            value={comments}
+            onChange={(e) => setComments(e.target.value)}
+            sx={{ bgcolor: "#FBFBFB", fontSize: "100px" , marginBottom:"10px" }}
+          />
           <Button
             sx={{
               bgcolor: "#C60000",
-              color: "#FFFFFF",
+              color: "#000000",
               fontSize: "14px",
               display: "flex",
               justifyContent: "center",
@@ -1534,7 +1552,7 @@ const jsonRulesColumnDefs = useMemo(() => [
           <Button
             sx={{
               bgcolor: "#364372",
-              color: "#FFFFFF",
+                   color: "#000000",
               fontSize: "14px",
               display: "flex",
               justifyContent: "center",
@@ -1562,7 +1580,7 @@ const jsonRulesColumnDefs = useMemo(() => [
           <Button
             sx={{
               bgcolor: "#7D7B7B",
-              color: "#FFFFFF",
+                   color: "#000000",
               fontSize: "14px",
               display: "flex",
               justifyContent: "center",
@@ -1585,35 +1603,35 @@ const jsonRulesColumnDefs = useMemo(() => [
           >
             HOLD
           </Button>
-          <TextField
-            fullWidth
-            multiline
-            rows={6}
-            placeholder="Enter comments/reason"
-            required
-            value={comments}
-            onChange={(e) => setComments(e.target.value)}
-            sx={{ bgcolor: "#FBFBFB", fontSize: "100px" }}
-          />
+        
         </aside>
         <section
           style={{
             padding: "15px",
             // flexGrow: 1,
-            width: "calc(100% - 290px - 12px)",
+            width: `calc(100% - ${xy.x < 800 ? "250px" : "290px"} - 12px)`,
             border: "1px solid #DEDEDE",
             borderRadius: "10px",
-            height: "55vh",
+            height: "100%",
             display: "flex",
             flexDirection: "column",
           }}
         >
+          <TabsToggleRules_JSONRules
+            setSelectedCategory={setSelectedCategory}
+            setIsDataTableLoading={setIsDataTableLoading}
+            setTab={setTab}
+            tab={tab}
+          />
           <div
             style={{
-              height: "40px",
+              height: xy.x < 800 ? "90px" :"40px",
               display: "flex",
+              flexDirection: xy.x < 800 ? "column" : "row",
+              gap:xy.x < 800 ? "5px" : "0px",
               justifyContent: "space-between",
-              marginBottom: "10px",
+              alignItems:"center",
+              marginBottom: "5px",
             }}
           >
             <div
@@ -1628,15 +1646,24 @@ const jsonRulesColumnDefs = useMemo(() => [
                 selectedTab={selectedCategory}
               />
             </div>
-            <div id="left-box-contains-search-Box-add-rule">
+            {/* <div id="left-box-contains-search-Box-add-rule" style={{width:xy.x < 800 ? "100%":"auto"}}>
               <SearchBox
                 setSearchTerm={setSearchTerm}
                 searchTerm={searchTerm}
-                width="300px"
+                width={xy.x > 950 ? "300px" : xy.x < 750 ? "100%" : "150px"}
+              />
+            </div> */}
+            { xy.x > 1000 && 
+             <div id="left-box-contains-search-Box-add-rule">
+              <SearchBox
+                setSearchTerm={setSearchTerm}
+                searchTerm={searchTerm}
+                width={"300px"}
               />
             </div>
+}
           </div>
-          <div style={{ width: "100%", flexGrow: 1 }}>{renderDataTable()}</div>
+          <div style={{ width: "100%", flexGrow: 1 , height:"calc( 82vh - 60px - 41px - 46px - 30px - 30px - 40px - 40px - 5px )" }}>{renderDataTable()}</div>
         </section>
       </main>
 

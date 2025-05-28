@@ -226,6 +226,7 @@ export default function CustomSolidColorSlider({
         "& *:focus-visible": {
           outline: "none !important",
         },
+        paddingLeft:'10px'
       }}
     >
       <SolidColorSlider

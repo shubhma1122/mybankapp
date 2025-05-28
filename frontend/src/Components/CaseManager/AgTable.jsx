@@ -14,14 +14,13 @@ export const IdentifierCellRenderer = (params) => {
   );
 };
 
- export const SubCategoryCellRenderer = (params) => {
+export const SubCategoryCellRenderer = (params) => {
   return <p style={{ margin: "0px" }}>{params.value}</p>;
 };
 
 export const NameCellRenderer = (params) => {
   return <InfoComp rowData={params.data} infoIconSrc={infoIcon} />;
 };
-
 
 export const ScoreCellRenderer = (params) => {
   const decideColor = (val) => {
@@ -56,61 +55,56 @@ export const ScoreCellRenderer = (params) => {
   );
 };
 
-
-// AgTable.jsx
+// Updated ValueCellRenderer for content-fit height
 export const ValueCellRenderer = (params) => {
-  if (Array.isArray(params.value)) {
-    // Limit display to prevent excessive height
-    const maxItems = 10;
-    const displayItems = params.value.slice(0, maxItems);
-    const hasMore = params.value.length > maxItems;
+  if (Array.isArray(params.value) && params.value.length > 0) {
+    const displayItems = params.value;
     
     return (
       <div style={{
         padding: "4px",
-        fontSize: "10px",
+        fontSize: "9px",
         lineHeight: "1.2",
-        maxHeight: "60px",
-        overflow: "hidden",
-        width: "100%"
+        width: "100%",
+        wordBreak: "break-word",
+        minHeight: "35px", // Ensure minimum height
+        maxHeight: "250px", // Respect maximum height
+        overflowY: "auto" // Scroll if content exceeds max height
       }}>
         {displayItems.map((item, index) => (
           <div key={index} style={{
-            marginBottom: "2px",
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            maxWidth: "100%",
-            textAlign:"left"
+            marginBottom: "3px",
+            whiteSpace: "normal",
+            textAlign: "left",
+            border: "1px solid #eee",
+            padding: "2px 4px",
+            borderRadius: "2px",
+            backgroundColor: "#f9f9f9",
+            wordWrap: "break-word"
           }}>
-            • {item}
+            • {JSON.stringify(item)}
           </div>
         ))}
-        {hasMore && (
-          <div style={{
-            color: "#666",
-            fontStyle: "italic",
-            fontSize: "10px"
-          }}>
-            +{params.value.length - maxItems} more...
-          </div>
-        )}
       </div>
     );
   }
   
-  const displayValue = params.value === "" ? "-" : JSON.stringify(params.value);
+  // Handle non-arrays
+  const displayValue = params.value === "" || params.value == null ? "-" : 
+    (typeof params.value === "object" ? JSON.stringify(params.value) : String(params.value));
+  
   return (
     <div style={{
-      height: "100%",
+      minHeight: "35px", // Minimum height for consistency
       display: "flex",
-      justifyContent: "center",
+      justifyContent: "flex-start",
       alignItems: "center",
-      padding: "4px"
+      padding: "4px",
+      wordBreak: "break-word"
     }}>
-      <span style={{ fontSize: "10px" }}>{displayValue}</span>
+      <span style={{ fontSize: "10px", textAlign: "left" }}>
+        {displayValue}
+      </span>
     </div>
   );
 };
-
-

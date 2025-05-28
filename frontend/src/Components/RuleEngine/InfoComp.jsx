@@ -45,7 +45,7 @@ const RuleNameDisplayWithCustomPopup = ({ rowData, infoIconSrc }) => {
         component="span"
         sx={{
           color: weightage === 0 ? '#ADA9A9' : '#666666',
-          fontSize: '10px',
+          fontSize: '16px',
           fontWeight: "bold",
         }}
       >

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import throttle from "lodash/throttle";
 import rightArrow from "../Assests/rightArrow.svg"
 import leftArrow from "../Assests/leftArrow.svg"
+import useWindow from "../customHooks/useWindow";
 const TabsComponent = ({
   parentRef,
   setSelectedTab,
@@ -15,9 +16,11 @@ const TabsComponent = ({
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(false);
   const [needsArrowState, setNeedsArrowState] = useState(false);
+  const xy=useWindow();
+  //  xy.x -> window.innerWidth
+  //  xy.x -> window.innerHeight
   //   const [activeTab, setActiveTab] = useState(tabs[0] || '');
-
-  // Refs
+     // Refs
   const tabsContainerRef = useRef(null);
   const resizeObserverRef = useRef(null);
 
@@ -144,35 +147,42 @@ const TabsComponent = ({
   }, [maxVisibleTabs, tabs.length]);
 
   // Handle click on right arrow
-  const handleRightArrowClick = () => {
-    if (!tabsContainerRef.current) return;
+// Handle click on right arrow
+const handleRightArrowClick = () => {
+  if (!tabsContainerRef.current) return;
 
-    const { scrollLeft, scrollWidth, clientWidth } = tabsContainerRef.current;
-    const remainingScroll = scrollWidth - clientWidth - scrollLeft;
+  const { scrollLeft, scrollWidth, clientWidth } = tabsContainerRef.current;
+  const remainingScroll = scrollWidth - clientWidth - scrollLeft;
 
-    if (remainingScroll > tabWidth* (maxVisibleTabs-1)) {
-      // Scroll by full width of visible area
-      tabsContainerRef.current.scrollLeft += tabWidth* (maxVisibleTabs-1);
-    } else {
-      // Scroll by just what's left
-      tabsContainerRef.current.scrollLeft += remainingScroll;
-    }
-  };
+  // Fix for edge case: when only 1 tab is visible, ensure we scroll by at least 1 tab width
+  const scrollAmount = maxVisibleTabs <= 1 ? tabWidth : tabWidth * (maxVisibleTabs - 1);
 
-  // Handle click on left arrow
-  const handleLeftArrowClick = () => {
-    if (!tabsContainerRef.current) return;
+  if (remainingScroll > scrollAmount) {
+    // Scroll by calculated amount
+    tabsContainerRef.current.scrollLeft += scrollAmount;
+  } else {
+    // Scroll by just what's left
+    tabsContainerRef.current.scrollLeft += remainingScroll;
+  }
+};
 
-    const { scrollLeft, clientWidth } = tabsContainerRef.current;
+// Handle click on left arrow
+const handleLeftArrowClick = () => {
+  if (!tabsContainerRef.current) return;
 
-    if (scrollLeft > clientWidth) {
-      // Scroll by full width of visible area
-      tabsContainerRef.current.scrollLeft -= tabWidth* (maxVisibleTabs-1);
-    } else {
-      // Scroll back to start
-      tabsContainerRef.current.scrollLeft = 0;
-    }
-  };
+  const { scrollLeft, clientWidth } = tabsContainerRef.current;
+
+  // Fix for edge case: when only 1 tab is visible, ensure we scroll by at least 1 tab width
+  const scrollAmount = maxVisibleTabs <= 1 ? tabWidth : tabWidth * (maxVisibleTabs - 1);
+
+  if (scrollLeft > scrollAmount) {
+    // Scroll by calculated amount
+    tabsContainerRef.current.scrollLeft -= scrollAmount;
+  } else {
+    // Scroll back to start
+    tabsContainerRef.current.scrollLeft = 0;
+  }
+};
 
   // Handle tab click
   const handleTabClick = (tab) => {
@@ -203,6 +213,7 @@ const TabsComponent = ({
             width: "35px",
             display: "flex",
             justifyContent: "center",
+            cursor:"pointer",
             alignItems: "center",
             visibility: showLeftArrow ? "visible" : "hidden",
             opacity: showLeftArrow ? 1 : 0,
