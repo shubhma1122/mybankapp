@@ -3,4 +3,5 @@ export interface UpdateCaseStatusActionDto {
   updateStatus: string | null;
   updateAction: string | null;
   riskCategory: string;
+  caseNote: string | null;
 }

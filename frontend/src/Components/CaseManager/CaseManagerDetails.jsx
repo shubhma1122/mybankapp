@@ -9,7 +9,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import DataTableLoader from "../CaseDetailsLoader";
 
-import RedirectingComp from "../CaseManager/RedirectingComp.jsx"
+import RedirectingComp from "../CaseManager/RedirectingComp.jsx";
 
 // --------------------------->
 import { AgGridReact } from "ag-grid-react";
@@ -432,7 +432,7 @@ export default function CaseManagerDetails() {
   const [filteredRules, setFilteredRules] = useState([]);
   const [activeTab, setActiveTab] = useState(0);
   const [selectedType, setSelectedType] = useState("");
-  const [comments, setComments] = useState("");
+  const [caseNote, setCaseNote] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState("");
   const [confirmAction, setConfirmAction] = useState(null);
@@ -448,6 +448,7 @@ export default function CaseManagerDetails() {
   const tabsParentComponent = useRef(null);
   const [jsonRules, setJsonRules] = useState(null);
   const [isDataTableLoading, setIsDataTableLoading] = useState(false);
+  // const [caseNote, setCaseNote] = useState("");
 
   const navigate = useNavigate();
 
@@ -455,7 +456,7 @@ export default function CaseManagerDetails() {
     setActiveTab(newValue);
   };
 
-  const fetchData =useCallback(async () => {
+  const fetchData = useCallback(async () => {
     try {
       const response = await fetch(
         `${process.env.REACT_APP_BASE_URL}/api/v1/case/${caseNo}`,
@@ -472,8 +473,9 @@ export default function CaseManagerDetails() {
       if (!response.ok) {
         throw new Error("Failed to Get Data");
       }
-      
+
       setCaseData(data.caseData);
+      setCaseNote(data.caseData.caseNote);
       setCaseRules(data.caseRules);
       let allCategories = Array.from(
         new Set(data.caseRules.map((ele) => ele.category.trim().split(" ")[0]))
@@ -481,7 +483,7 @@ export default function CaseManagerDetails() {
       setFilteredRules(data.caseRules);
       setCategories(["All Rules", "Blocker", ...allCategories]);
 
-        const processedData = data.aggregatedData.data.map((elem) => {
+      const processedData = data.aggregatedData.data.map((elem) => {
         const firstKey = Object.keys(elem.data)[0];
         const hasSubCategory =
           firstKey &&
@@ -492,7 +494,9 @@ export default function CaseManagerDetails() {
         return { ...elem, subCategory: hasSubCategory };
       });
 
-      const categories = [...new Set(data.aggregatedData.data.map((ele) => ele.category))];
+      const categories = [
+        ...new Set(data.aggregatedData.data.map((ele) => ele.category)),
+      ];
       setJSONRulesCategories(["All Rules", ...categories]);
 
       const checkIfAnObject = (val) =>
@@ -568,12 +572,11 @@ export default function CaseManagerDetails() {
       console.log(`transformedData`, transformedData);
       setJsonRules(transformedData);
       setIsDataTableLoading(false);
-
     } catch (error) {
       setCaseData("redirect");
       console.error("Error fetching data:", error);
     }
-  },[]);
+  }, []);
 
   // -------------------------------------->AG TABLE EXP
 
@@ -688,7 +691,7 @@ export default function CaseManagerDetails() {
       setIsDataTableLoading(false);
     }
   }, []);
-// data.aggregatedData.data
+  // data.aggregatedData.data
   // -------------------------------------->AG TABLE EXP
 
   const CaseStatusOpen = async () => {
@@ -719,8 +722,8 @@ export default function CaseManagerDetails() {
           padding: "0px",
           display: "flex",
           alignItems: "center",
-         justifyContent: "flex-start",
-         marginLeft:"7px"
+          justifyContent: "flex-start",
+          marginLeft: "7px",
         },
       },
       {
@@ -736,7 +739,7 @@ export default function CaseManagerDetails() {
           padding: "0px",
           display: "flex",
           alignItems: "center",
-      justifyContent: "flex-start"
+          justifyContent: "flex-start",
         },
       },
       {
@@ -752,7 +755,7 @@ export default function CaseManagerDetails() {
           padding: "0px",
           display: "flex",
           alignItems: "center",
-         justifyContent: "flex-start"
+          justifyContent: "flex-start",
         },
       },
       {
@@ -773,102 +776,105 @@ export default function CaseManagerDetails() {
   );
 
   // Column definitions for JSON RULES tab
-const jsonRulesColumnDefs = useMemo(() => [
-  {
-    field: "category",
-    headerName: "Category",
-    cellRenderer: CategoryCellRenderer,
-    sortable: true,
-    filter: true,
-    flex: 1, // 20% (1 out of 5 total flex units)
-    minWidth: 100, // Pixel value, not percentage
-    cellStyle: {
-      height: "33px",
-      padding: "0px",
-      display: "flex",
-      alignItems: "center",
-  justifyContent: "flex-start",
-  marginLeft:"7px"
-    },
-  },
-  {
-    field: "subCategory", 
-    headerName: "Sub-Category",
-    cellRenderer: SubCategoryCellRenderer,
-    sortable: true,
-    filter: true,
-    flex: 1, // 20% (1 out of 5 total flex units)
-    minWidth: 100,
-    cellStyle: {
-      height: "33px",
-      padding: "0px",
-      display: "flex",
-      alignItems: "center", 
-      justifyContent: "flex-start"
-    },
-  },
-  {
-    field: "name",
-    headerName: "Name",
-    cellRenderer: NameCellRenderer,
-    sortable: true,
-    filter: true,
-    flex: 2, // 20% (1 out of 5 total flex units)
-    minWidth: 250,
-    cellStyle: {
-      height: "33px",
-      padding: "0px",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "flex-start"
-    },
-  },
-  {
-    field: "value",
-    headerName: "Value", 
-    cellRenderer: ValueCellRenderer,
-    sortable: true,
-    filter: true,
-    flex: 2, // 40% (2 out of 5 total flex units)
-    minWidth: 250,
-    cellStyle: {
-      padding: "0px",
-      display: "flex",
-      alignItems: "flex-start", // For array content
-    justifyContent: "flex-start"
-    },
-  },
-], []);
+  const jsonRulesColumnDefs = useMemo(
+    () => [
+      {
+        field: "category",
+        headerName: "Category",
+        cellRenderer: CategoryCellRenderer,
+        sortable: true,
+        filter: true,
+        flex: 1, // 20% (1 out of 5 total flex units)
+        minWidth: 100, // Pixel value, not percentage
+        cellStyle: {
+          height: "33px",
+          padding: "0px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-start",
+          marginLeft: "7px",
+        },
+      },
+      {
+        field: "subCategory",
+        headerName: "Sub-Category",
+        cellRenderer: SubCategoryCellRenderer,
+        sortable: true,
+        filter: true,
+        flex: 1, // 20% (1 out of 5 total flex units)
+        minWidth: 100,
+        cellStyle: {
+          height: "33px",
+          padding: "0px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-start",
+        },
+      },
+      {
+        field: "name",
+        headerName: "Name",
+        cellRenderer: NameCellRenderer,
+        sortable: true,
+        filter: true,
+        flex: 2, // 20% (1 out of 5 total flex units)
+        minWidth: 250,
+        cellStyle: {
+          height: "33px",
+          padding: "0px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-start",
+        },
+      },
+      {
+        field: "value",
+        headerName: "Value",
+        cellRenderer: ValueCellRenderer,
+        sortable: true,
+        filter: true,
+        flex: 2, // 40% (2 out of 5 total flex units)
+        minWidth: 250,
+        cellStyle: {
+          padding: "0px",
+          display: "flex",
+          alignItems: "flex-start", // For array content
+          justifyContent: "flex-start",
+        },
+      },
+    ],
+    []
+  );
 
   const defaultColDef = useMemo(
-  () => ({
-    resizable: true,
-    sortable: true,
-    filter: false, // Changed from true to false - removes filter icons
-    floatingFilter: false,
-    suppressMenu: true, // Already there - removes menu icons
-    suppressHeaderMenuButton: true, // Add this - extra assurance
-    suppressHeaderFilterButton: true, // Add this - removes filter button
-    cellStyle: {
-      fontSize: "10px",
-      fontFamily: "Mulish",
-    },
-  }),
-  []
-);
+    () => ({
+      resizable: true,
+      sortable: true,
+      filter: false, // Changed from true to false - removes filter icons
+      floatingFilter: false,
+      suppressMenu: true, // Already there - removes menu icons
+      suppressHeaderMenuButton: true, // Add this - extra assurance
+      suppressHeaderFilterButton: true, // Add this - removes filter button
+      cellStyle: {
+        fontSize: "10px",
+        fontFamily: "Mulish",
+      },
+    }),
+    []
+  );
 
   const gridOptions = useMemo(
     () => ({
       rowHeight: null,
-  getRowHeight: (params) => {
-    if (params.data.value && Array.isArray(params.data.value)) {
-      const itemCount = params.data.value.length;
-      return Math.max(33, itemCount * 16 + 10); // 25px per item 
-    }
-    return 33; 
-  },
-  headerHeight: 40,
-  animateRows: true,
+      getRowHeight: (params) => {
+        if (params.data.value && Array.isArray(params.data.value)) {
+          const itemCount = params.data.value.length;
+          return Math.max(33, itemCount * 16 + 10); // 25px per item
+        }
+        return 33;
+      },
+      headerHeight: 40,
+      animateRows: true,
       enableRangeSelection: false,
       suppressRowClickSelection: true,
       suppressCellFocus: true,
@@ -913,7 +919,7 @@ const jsonRulesColumnDefs = useMemo(() => [
   // EXECUTED ON HOLD CLICK------------------------------------------------------->
   const CaseOnHold = async () => {
     try {
-     const response = await fetch(
+      const response = await fetch(
         `${process.env.REACT_APP_BASE_URL}/api/v1/case/${caseNo}/setactionandstatus`,
         {
           method: "PATCH",
@@ -925,8 +931,9 @@ const jsonRulesColumnDefs = useMemo(() => [
             updateStatus: "In-Progress",
             updateAction: "Hold",
             riskCategory: caseData.riskCategory,
+            caseNote: caseNote,
           }),
-          credentials:'include'
+          credentials: "include",
         }
       );
 
@@ -936,9 +943,11 @@ const jsonRulesColumnDefs = useMemo(() => [
       }
       const data = await response.json();
 
-      setCaseData((data)=>
-      ({...data,status:"In-Progress" ,lastAction:"Hold" }))
-      
+      setCaseData((data) => ({
+        ...data,
+        status: "In-Progress",
+        lastAction: "Hold",
+      }));
 
       toast(CustomHoldToast, {
         position: "top-right",
@@ -983,8 +992,9 @@ const jsonRulesColumnDefs = useMemo(() => [
             updateStatus: "Closed",
             updateAction: "Freeze",
             riskCategory: caseData.riskCategory,
+            caseNote: caseNote,
           }),
-          credentials:'include'
+          credentials: "include",
         }
       );
 
@@ -992,8 +1002,11 @@ const jsonRulesColumnDefs = useMemo(() => [
         throw new Error("Failed to freeze the case");
       }
       const data = await response.json();
-      setCaseData((data)=>
-      ({...data,status:"Closed" ,lastAction:"Freeze" }))
+      setCaseData((data) => ({
+        ...data,
+        status: "Closed",
+        lastAction: "Freeze",
+      }));
       toast(CustomFreezeToast, {
         position: "top-right",
         autoClose: 5000,
@@ -1023,68 +1036,66 @@ const jsonRulesColumnDefs = useMemo(() => [
   };
 
   const tableData = useMemo(() => {
-  if (tab === "RULES") {
-    if (searchTerm === "") {
-      if (selectedCategory === "All Rules") {
-        return caseRules;
-      } else if (selectedCategory === "Blocker") {
-        return caseRules.filter((elem) => elem.isBlocker);
-      } else {
-        return caseRules.filter(
-          (elem) => elem.category.trim().split(" ")[0] === selectedCategory
-        );
-      }
-    } else {
-      if (selectedCategory === "All Rules") {
-        return caseRules.filter((elem) =>
-          elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
-        );
-      } else if (selectedCategory === "Blocker") {
-        return caseRules
-          .filter((elem) => elem.isBlocker)
-          .filter((elem) =>
-            elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
-          );
-      } else {
-        return caseRules
-          .filter(
+    if (tab === "RULES") {
+      if (searchTerm === "") {
+        if (selectedCategory === "All Rules") {
+          return caseRules;
+        } else if (selectedCategory === "Blocker") {
+          return caseRules.filter((elem) => elem.isBlocker);
+        } else {
+          return caseRules.filter(
             (elem) => elem.category.trim().split(" ")[0] === selectedCategory
-          )
-          .filter((elem) =>
+          );
+        }
+      } else {
+        if (selectedCategory === "All Rules") {
+          return caseRules.filter((elem) =>
             elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
           );
-      }
-    }
-  } else {
-    // JSON RULES filtering implementation
-    if (!jsonRules) return [];
-    
-    if (searchTerm === "") {
-      if (selectedCategory === "All Rules") {
-        return jsonRules;
-      } else {
-        // Filter by specific category for JSON rules
-        return jsonRules.filter(
-          (elem) => elem.category === selectedCategory
-        );
+        } else if (selectedCategory === "Blocker") {
+          return caseRules
+            .filter((elem) => elem.isBlocker)
+            .filter((elem) =>
+              elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+            );
+        } else {
+          return caseRules
+            .filter(
+              (elem) => elem.category.trim().split(" ")[0] === selectedCategory
+            )
+            .filter((elem) =>
+              elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+            );
+        }
       }
     } else {
-      if (selectedCategory === "All Rules") {
-        // Search across all JSON rules
-        return jsonRules.filter((elem) =>
-          elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
-        );
+      // JSON RULES filtering implementation
+      if (!jsonRules) return [];
+
+      if (searchTerm === "") {
+        if (selectedCategory === "All Rules") {
+          return jsonRules;
+        } else {
+          // Filter by specific category for JSON rules
+          return jsonRules.filter((elem) => elem.category === selectedCategory);
+        }
       } else {
-        // Filter by category first, then apply search
-        return jsonRules
-          .filter((elem) => elem.category === selectedCategory)
-          .filter((elem) =>
+        if (selectedCategory === "All Rules") {
+          // Search across all JSON rules
+          return jsonRules.filter((elem) =>
             elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
           );
+        } else {
+          // Filter by category first, then apply search
+          return jsonRules
+            .filter((elem) => elem.category === selectedCategory)
+            .filter((elem) =>
+              elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+            );
+        }
       }
     }
-  }
-}, [searchTerm, selectedCategory, caseRules, jsonRules, tab]);
+  }, [searchTerm, selectedCategory, caseRules, jsonRules, tab]);
 
   // EXECUTED ON PASS CLICK ----------------------------------------------------------->
   const handlePassClick = async () => {
@@ -1101,16 +1112,20 @@ const jsonRulesColumnDefs = useMemo(() => [
             updateStatus: "Closed",
             updateAction: "Pass",
             riskCategory: caseData.riskCategory,
+            caseNote: caseNote,
           }),
-          credentials:"include"
+          credentials: "include",
         }
       );
       if (!response.ok) {
         throw new Error("Failed to update case status");
       }
       const data = await response.json();
-      setCaseData((data)=>
-      ({...data,status:"Closed" ,lastAction:"Pass" }))
+      setCaseData((data) => ({
+        ...data,
+        status: "Closed",
+        lastAction: "Pass",
+      }));
       toast(CustomPassToast, {
         position: "top-right",
         autoClose: 5000,
@@ -1138,14 +1153,11 @@ const jsonRulesColumnDefs = useMemo(() => [
     }
   };
 
-  if (caseData===null) 
-    {
-      return <div>Loading...</div>;
-    }
-    else if(caseData==="redirect")
-      {
-      return <RedirectingComp/>;
-    }
+  if (caseData === null) {
+    return <div>Loading...</div>;
+  } else if (caseData === "redirect") {
+    return <RedirectingComp />;
+  }
 
   const riskStyle = getRiskCategoryStyle(caseData.risk_category);
 
@@ -1553,9 +1565,7 @@ const jsonRulesColumnDefs = useMemo(() => [
                 value: "Note that this action cannot be undone.",
               })
             }
-            disabled={
-              caseData.status === "Closed"
-            }
+            disabled={caseData.status === "Closed"}
           >
             PASS
           </Button>
@@ -1581,7 +1591,9 @@ const jsonRulesColumnDefs = useMemo(() => [
                 value: "You can come back to this case and freeze / pass it.",
               })
             }
-            disabled={caseData.status === "Closed" || caseData.status == "In-Progress"}
+            disabled={
+              caseData.status === "Closed" || caseData.status == "In-Progress"
+            }
           >
             HOLD
           </Button>
@@ -1591,8 +1603,9 @@ const jsonRulesColumnDefs = useMemo(() => [
             rows={6}
             placeholder="Enter comments/reason"
             required
-            value={comments}
-            onChange={(e) => setComments(e.target.value)}
+            value={caseNote}
+            onChange={(e) => setCaseNote(e.target.value)}
+            disabled={caseData.status === "Closed"} // 👈 conditionally disable
             sx={{ bgcolor: "#FBFBFB", fontSize: "100px" }}
           />
         </aside>

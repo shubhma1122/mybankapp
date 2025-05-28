@@ -50,6 +50,7 @@ export class CasesService {
           updateStatus: 'Opened',
           updateAction: null,
           riskCategory: caseDetails.riskCategory!,
+          caseNote: '',
         };
         this.setActionAndStatus(caseDetails.id, summaryData);
       }
@@ -141,6 +142,7 @@ export class CasesService {
         updateStatus: risk_category === 'P1' || risk_category === 'P5' ? 'Closed' : 'New',
         updateAction: risk_category === 'P5' ? 'Pass' : risk_category === 'P1' ? 'Frezzed' : null,
         riskCategory: risk_category,
+        caseNote: '',
       };
 
       this.setActionAndStatus(caseId!, caseSummaryData);
@@ -170,6 +172,7 @@ export class CasesService {
       let data: CreateCaseEntity = {
         status: body.updateStatus,
         lastAction: body.updateAction,
+        caseNote: body.caseNote,
       };
 
       let updatedCase = await this.caseRepository.updateCase(id, data);
@@ -185,6 +188,7 @@ export class CasesService {
   async setActionAndStatus(id: number, body: UpdateCaseStatusActionDto): Promise<void> {
     try {
       // const { currentStatus, updateStatus, updateAction, riskCategory } = body;
+      console.log('body', body);
       const { riskCategory } = body;
 
       let caseDetails = await this.caseRepository.getCaseDetails(id);
