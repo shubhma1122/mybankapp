@@ -394,7 +394,7 @@ const TabsToggleRules_JSONRules = React.memo(
             textTransform: "none",
             fontSize: "15px",
             fontWeight: "bold",
-            width:"50%"
+            width: "50%",
           }}
         >
           RULES
@@ -405,7 +405,7 @@ const TabsToggleRules_JSONRules = React.memo(
             display: "flex",
             height: "90%",
             padding: "4px",
-             width:"50%",
+            width: "50%",
             flexDirection: "column",
             justifyContent: "center",
             alignItems: "center",
@@ -451,7 +451,7 @@ export default function CaseManagerDetails() {
   const tabsParentComponent = useRef(null);
   const [jsonRules, setJsonRules] = useState(null);
   const [isDataTableLoading, setIsDataTableLoading] = useState(false);
-  const xy=useWindow();
+  const xy = useWindow();
 
   const navigate = useNavigate();
 
@@ -664,72 +664,75 @@ export default function CaseManagerDetails() {
   );
 
   // Column definitions for JSON RULES tab
-const jsonRulesColumnDefs = useMemo(() => [
-  {
-    field: "category",
-    headerName: "Category",
-    cellRenderer: CategoryCellRenderer,
-    sortable: true,
-    filter: true,
-    flex: 1, // 20% (1 out of 5 total flex units)
-    minWidth: 100, // Pixel value, not percentage
-    cellStyle: {
-      height: "33px",
-      padding: "0px",
-      display: "flex",
-      alignItems: "center",
-  justifyContent: "flex-start",
-  marginLeft:"7px"
-    },
-  },
-  {
-    field: "subCategory", 
-    headerName: "Sub-Category",
-    cellRenderer: SubCategoryCellRenderer,
-    sortable: true,
-    filter: true,
-    flex: 1, // 20% (1 out of 5 total flex units)
-    minWidth: 100,
-    cellStyle: {
-      height: "33px",
-      padding: "0px",
-      display: "flex",
-      alignItems: "center", 
-      justifyContent: "flex-start"
-    },
-  },
-  {
-    field: "name",
-    headerName: "Name",
-    cellRenderer: NameCellRenderer,
-    sortable: true,
-    filter: true,
-    flex: 2, // 20% (1 out of 5 total flex units)
-    minWidth: 250,
-    cellStyle: {
-      height: "33px",
-      padding: "0px",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "flex-start"
-    },
-  },
-  {
-    field: "value",
-    headerName: "Value", 
-    cellRenderer: ValueCellRenderer,
-    sortable: true,
-    filter: true,
-    flex: 2, // 40% (2 out of 5 total flex units)
-    minWidth: 250,  
-    cellStyle: {
-      padding: "0px",
-      display: "flex",
-      alignItems: "flex-start", // For array content
-    justifyContent: "flex-start",
-    },
-  },
-], []);
+  const jsonRulesColumnDefs = useMemo(
+    () => [
+      {
+        field: "category",
+        headerName: "Category",
+        cellRenderer: CategoryCellRenderer,
+        sortable: true,
+        filter: true,
+        flex: 1, // 20% (1 out of 5 total flex units)
+        minWidth: 100, // Pixel value, not percentage
+        cellStyle: {
+          height: "33px",
+          padding: "0px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-start",
+          marginLeft: "7px",
+        },
+      },
+      {
+        field: "subCategory",
+        headerName: "Sub-Category",
+        cellRenderer: SubCategoryCellRenderer,
+        sortable: true,
+        filter: true,
+        flex: 1, // 20% (1 out of 5 total flex units)
+        minWidth: 100,
+        cellStyle: {
+          height: "33px",
+          padding: "0px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-start",
+        },
+      },
+      {
+        field: "name",
+        headerName: "Name",
+        cellRenderer: NameCellRenderer,
+        sortable: true,
+        filter: true,
+        flex: 2, // 20% (1 out of 5 total flex units)
+        minWidth: 250,
+        cellStyle: {
+          height: "33px",
+          padding: "0px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-start",
+        },
+      },
+      {
+        field: "value",
+        headerName: "Value",
+        cellRenderer: ValueCellRenderer,
+        sortable: true,
+        filter: true,
+        flex: 2, // 40% (2 out of 5 total flex units)
+        minWidth: 250,
+        cellStyle: {
+          padding: "0px",
+          display: "flex",
+          alignItems: "flex-start", // For array content
+          justifyContent: "flex-start",
+        },
+      },
+    ],
+    []
+  );
 
   const defaultColDef = useMemo(
     () => ({
@@ -751,15 +754,17 @@ const jsonRulesColumnDefs = useMemo(() => [
   const gridOptions = useMemo(
     () => ({
       rowHeight: null,
-  getRowHeight: (params) => {
-    if (params.data.value && Array.isArray(params.data.value)) {
-      const itemCount = params.data.value.length;
-      return Math.max(33, itemCount * 22 + 25 ) >=200 ? 250 : Math.max(33, itemCount * 22 + 25 ); // 25px per item 
-    }
-    return 33; 
-  },
-  headerHeight: 40,
-  animateRows: true,
+      getRowHeight: (params) => {
+        if (params.data.value && Array.isArray(params.data.value)) {
+          const itemCount = params.data.value.length;
+          return Math.max(33, itemCount * 22 + 25) >= 200
+            ? 250
+            : Math.max(33, itemCount * 22 + 25); // 25px per item
+        }
+        return 33;
+      },
+      headerHeight: 40,
+      animateRows: true,
       enableRangeSelection: false,
       suppressRowClickSelection: true,
       suppressCellFocus: true,
@@ -1187,7 +1192,8 @@ const jsonRulesColumnDefs = useMemo(() => [
       <div
         className="ag-theme-alpine"
         style={{
-          height: "calc( 82vh - 60px - 41px - 46px - 30px - 30px - 40px - 40px - 5px )",
+          height:
+            "calc( 82vh - 60px - 41px - 46px - 30px - 30px - 40px - 40px - 5px )",
           width: "100%",
           // minHeight: "400px",
           "--ag-header-height": "40px",
@@ -1230,7 +1236,7 @@ const jsonRulesColumnDefs = useMemo(() => [
         borderRadius: "8px",
         overflow: "hidden",
         fontFamily: "Mulish",
-        boxShadow:2
+        boxShadow: 2,
       }}
     >
       <style>
@@ -1286,7 +1292,6 @@ const jsonRulesColumnDefs = useMemo(() => [
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-
         }}
       >
         <SliderTabButton />
@@ -1385,7 +1390,13 @@ const jsonRulesColumnDefs = useMemo(() => [
         </div>
       </Box>
 
-      <main style={{ display: "flex", gap: "12px" , height:"calc( 82vh - 60px - 41px - 46px - 30px )" }}>
+      <main
+        style={{
+          display: "flex",
+          gap: "12px",
+          height: "calc( 82vh - 60px - 41px - 46px - 30px )",
+        }}
+      >
         <aside
           style={{
             padding: "15px",
@@ -1393,7 +1404,7 @@ const jsonRulesColumnDefs = useMemo(() => [
             border: "1px solid #DEDEDE",
             borderRadius: "10px",
             height: "calc( 82vh - 60px - 41px - 46px - 30px )",
-            overflow:"auto"
+            overflow: "auto",
           }}
         >
           <div
@@ -1406,18 +1417,21 @@ const jsonRulesColumnDefs = useMemo(() => [
           >
             {renderAside()}
           </div>
-            <TextField
+
+          <TextField
             fullWidth
             multiline
             rows={6}
             placeholder="Enter comments/reason"
             required
-            value={comments}
-            onChange={(e) => setComments(e.target.value)}
-            sx={{ bgcolor: "#FBFBFB", fontSize: "100px" , marginBottom:"10px" }}
+            value={caseNote}
+            onChange={(e) => setCaseNote(e.target.value)}
+            disabled={caseData.status === "Closed"} // 👈 conditionally disable
+            sx={{ bgcolor: "#FBFBFB", fontSize: "100px" }}
           />
           <Button
             sx={{
+              marginTop: "10px",
               bgcolor: "#C60000",
               color: "#000000",
               fontSize: "14px",
@@ -1445,7 +1459,7 @@ const jsonRulesColumnDefs = useMemo(() => [
           <Button
             sx={{
               bgcolor: "#364372",
-                   color: "#000000",
+              color: "#000000",
               fontSize: "14px",
               display: "flex",
               justifyContent: "center",
@@ -1471,7 +1485,7 @@ const jsonRulesColumnDefs = useMemo(() => [
           <Button
             sx={{
               bgcolor: "#7D7B7B",
-                   color: "#000000",
+              color: "#000000",
               fontSize: "14px",
               display: "flex",
               justifyContent: "center",
@@ -1496,17 +1510,6 @@ const jsonRulesColumnDefs = useMemo(() => [
           >
             HOLD
           </Button>
-          <TextField
-            fullWidth
-            multiline
-            rows={6}
-            placeholder="Enter comments/reason"
-            required
-            value={caseNote}
-            onChange={(e) => setCaseNote(e.target.value)}
-            disabled={caseData.status === "Closed"} // 👈 conditionally disable
-            sx={{ bgcolor: "#FBFBFB", fontSize: "100px" }}
-          />
         </aside>
         <section
           style={{
@@ -1528,12 +1531,12 @@ const jsonRulesColumnDefs = useMemo(() => [
           />
           <div
             style={{
-              height: xy.x < 800 ? "90px" :"40px",
+              height: xy.x < 800 ? "90px" : "40px",
               display: "flex",
               flexDirection: xy.x < 800 ? "column" : "row",
-              gap:xy.x < 800 ? "5px" : "0px",
+              gap: xy.x < 800 ? "5px" : "0px",
               justifyContent: "space-between",
-              alignItems:"center",
+              alignItems: "center",
               marginBottom: "5px",
             }}
           >
@@ -1556,17 +1559,26 @@ const jsonRulesColumnDefs = useMemo(() => [
                 width={xy.x > 950 ? "300px" : xy.x < 750 ? "100%" : "150px"}
               />
             </div> */}
-            { xy.x > 1000 && 
-             <div id="left-box-contains-search-Box-add-rule">
-              <SearchBox
-                setSearchTerm={setSearchTerm}
-                searchTerm={searchTerm}
-                width={"300px"}
-              />
-            </div>
-}
+            {xy.x > 1000 && (
+              <div id="left-box-contains-search-Box-add-rule">
+                <SearchBox
+                  setSearchTerm={setSearchTerm}
+                  searchTerm={searchTerm}
+                  width={"300px"}
+                />
+              </div>
+            )}
           </div>
-          <div style={{ width: "100%", flexGrow: 1 , height:"calc( 82vh - 60px - 41px - 46px - 30px - 30px - 40px - 40px - 5px )" }}>{renderDataTable()}</div>
+          <div
+            style={{
+              width: "100%",
+              flexGrow: 1,
+              height:
+                "calc( 82vh - 60px - 41px - 46px - 30px - 30px - 40px - 40px - 5px )",
+            }}
+          >
+            {renderDataTable()}
+          </div>
         </section>
       </main>
 
