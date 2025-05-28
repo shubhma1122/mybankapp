@@ -13,16 +13,17 @@ import { RulesCacheService } from './rulecache.service';
 
 interface RuleResult {
   rule: string;
-  score: number;
+  score: number | null;
 }
 
 @Injectable()
 export class RulesService {
-  private engine: any;
-  private blockerEngine: any;
+  private engine: Engine;
+  private blockerEngine: Engine;
   private rules: Rule[];
   private blockerRules: Rule[];
-  private ruleWeightageMap: Map<number, number> = new Map();
+  private rulesMap: Map<number, number> = new Map();
+  private blockerRulesMap: Map<number, number> = new Map();
   private cacheUpdatedTime: Date = new Date();
   private updatedTime: Date = new Date();
 
@@ -40,9 +41,10 @@ export class RulesService {
       this.updatedTime = await this.rulesRepository.getUpdatedTime();
       let rulesResult: RuleResult[] = [];
       let blockerRuleHit = false;
-      const flattenedFacts = flatten(facts);
+      const flattenedFacts = flatten<typeof facts, Record<string, any>>(facts);
       // this.logger.debug('flattenedFacts', flattenedFacts);
 
+      const triggeredRuleMap = new Map<string, number | undefined>();
       try {
         this.logger.debug('Starting blocker engine execution');
         await this.getBlockerEngine();
@@ -50,17 +52,24 @@ export class RulesService {
         if (this.blockerEngine) {
           this.logger.debug('Blocker engine initialized');
           var { events: blockerEvents } = await this.blockerEngine.run(flattenedFacts);
-          this.logger.debug(blockerEvents, 'Blocker events:');
 
           for (const event of blockerEvents) {
-            const score = event.params.score;
-            if (score === 100) {
+            const score = event.params?.score;
+            if (score == 100) {
               blockerRuleHit = true;
-              this.logger.debug(' blockerRuleHit updated', blockerRuleHit);
-              rulesResult = [{ rule: event.type, score }];
+            }
+            triggeredRuleMap.set(event.type, score);
+          }
+
+          for (const [blockerRuleId, weightage] of this.blockerRulesMap) {
+            const score = triggeredRuleMap.get(`${blockerRuleId}`);
+            if (blockerRuleHit && score === 100) {
+              rulesResult = [{ rule: `${blockerRuleId}`, score }];
               break;
+            } else if (blockerRuleHit && score !== 100) {
+              rulesResult.push({ rule: `${blockerRuleId}`, score: null });
             } else {
-              rulesResult.push({ rule: event.type, score });
+              rulesResult.push({ rule: `${blockerRuleId}`, score: 0 });
             }
           }
         } else {
@@ -70,6 +79,7 @@ export class RulesService {
         this.logger.error(error, 'Error running blocker engine:');
         throw new Error('Blocker engine failed');
       }
+
       if (!blockerRuleHit) {
         try {
           this.logger.debug('Starting non-blocker engine execution');
@@ -78,11 +88,17 @@ export class RulesService {
           var { events } = await this.engine.run(flattenedFacts);
 
           for (const event of events) {
-            const weightage = this.ruleWeightageMap.get(Number(event.type));
-            const weightedScore = (event.params.score * weightage!) / 100;
+            const score = event.params?.score;
+
+            triggeredRuleMap.set(event.type, score);
+          }
+
+          for (const [ruleId, weightage] of this.rulesMap) {
+            const score = triggeredRuleMap.get(`${ruleId}`);
+            const weightedScore = score != undefined ? (score * weightage!) / 100 : null;
 
             rulesResult.push({
-              rule: event.type,
+              rule: `${ruleId}`,
               score: weightedScore,
             });
           }
@@ -92,8 +108,19 @@ export class RulesService {
         }
       }
 
-      const totalScore = rulesResult.reduce((sum, curr) => sum + curr.score, 0);
-      const overallPercentage = (totalScore / (rulesResult.length * 100)) * 100;
+      let totalScore: number, overallPercentage: number;
+
+      if (!blockerRuleHit) {
+        totalScore = rulesResult.reduce((sum, curr) => {
+          const score = typeof curr.score === 'number' ? curr.score : 0;
+          return sum + score;
+        }, 0);
+
+        // overallPercentage = (totalScore / (rulesResult.length * 100)) * 100;
+        overallPercentage = (totalScore / (triggeredRuleMap.size * 100)) * 100;
+      } else {
+        (totalScore = 100), (overallPercentage = 100);
+      }
 
       let ruleEngineResult = {
         rulesResult,
@@ -104,6 +131,8 @@ export class RulesService {
       };
 
       this.logger.debug(ruleEngineResult.rulesResult, 'Rule Engine Result:');
+      this.logger.debug(ruleEngineResult.totalScore, 'totalScore:');
+      this.logger.debug(ruleEngineResult.overallPercentage, 'overallPercentage:');
 
       await this.caseService.createCase(ruleEngineResult);
     } catch (error) {
@@ -168,60 +197,21 @@ export class RulesService {
     }
   }
 
-  // async getRules() {
-  //   try {
-  //     let rulesData = await this.ruleCacheService.getAllRules();
-
-  //     let rulesJson = rulesData.rules.map(ele => ele.rulesJson).flat() as Rule[];
-
-  //     this.rules = rulesJson;
-
-  //     return rulesJson;
-  //   } catch (error) {
-  //     this.logger.debug('Failed to get Rules', error);
-  //     throw error;
-  //   }
-  // }
-
   async getAllRulesExceptBlocker(): Promise<void> {
     try {
-      const cacheData: any = await this.ruleCacheService.getAllRules('1');
+      const cacheData = await this.ruleCacheService.getAllRules('1');
+
       const allEntities: RuleEntity[] = cacheData.rules || [];
 
-      this.ruleWeightageMap = new Map(
-        allEntities.map(entity => [entity.id, entity.weightage ?? 0]),
-      );
+      const rules = allEntities.filter(entity => !entity.blocker);
 
-      const normalEntities = allEntities.filter(entity => !entity.blocker);
+      this.rulesMap = new Map(rules.map(entity => [entity.id, entity.weightage ?? 0]));
 
-      const parsedRules: Rule[] = normalEntities.flatMap(entity => {
-        try {
-          const jsonString = entity.rulesJson;
+      const allRulesJson = rules.map(rule => rule.rulesJson).flat();
 
-          // Parse the JSON
-          const rawDefs = jsonString as Array<{
-            conditions: any;
-            event: any;
-          }>;
-
-          return rawDefs.map(def => {
-            if (!def.event.type) {
-              def.event.type = entity.id.toString();
-            }
-            return new Rule({
-              conditions: def.conditions,
-              event: def.event,
-            });
-          });
-        } catch (err) {
-          this.logger.debug(`Error parsing rulesJson for rule ${entity.id}`, err);
-          return [];
-        }
-      });
-
-      this.rules = parsedRules as Rule[];
+      this.rules = allRulesJson as Rule[];
     } catch (error) {
-      this.logger.debug('Failed to load non-blocker rules from DB', error);
+      this.logger.error('Failed to load non-blocker rules from DB', error);
       throw error;
     }
   }
@@ -234,11 +224,15 @@ export class RulesService {
 
       const blockerRules = rulesData.rules.filter(rule => rule.blocker === true);
 
+      this.blockerRulesMap = new Map(
+        blockerRules.map(entity => [entity.id, entity.weightage ?? 0]),
+      );
+
       const allBlockerRulesJson = blockerRules.map(rule => rule.rulesJson).flat();
 
       this.blockerRules = allBlockerRulesJson as Rule[];
     } catch (error) {
-      this.logger.debug('Failed to get BlockerRules', error);
+      this.logger.error(error, 'Failed to get BlockerRules');
       throw error;
     }
   }
@@ -249,7 +243,7 @@ export class RulesService {
       const ruleDetails = await this.rulesRepository.getRuleById(ruleId);
       return ruleDetails;
     } catch (error) {
-      this.logger.debug('Error in service while fetching rule details', error);
+      this.logger.error(error, 'Failed to get rule by id');
       throw error;
     }
   }
@@ -283,7 +277,7 @@ export class RulesService {
       // this.ruleCacheService.setAllRules('1', updateDtos);
       // await this.rulesCacheRepository.setAllRules(tenantId, cacheData);
     } catch (error) {
-      this.logger.debug('Error in service while updating rules', error);
+      this.logger.error('Error in service while updating rules', error);
       throw error;
     }
   }
@@ -325,3 +319,18 @@ export class RulesService {
     }
   }
 }
+
+// async getRules() {
+//   try {
+//     let rulesData = await this.ruleCacheService.getAllRules();
+
+//     let rulesJson = rulesData.rules.map(ele => ele.rulesJson).flat() as Rule[];
+
+//     this.rules = rulesJson;
+
+//     return rulesJson;
+//   } catch (error) {
+//     .error('Failed to get Rules', error);
+//     throw error;
+//   }
+// }

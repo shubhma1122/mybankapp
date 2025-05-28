@@ -52,7 +52,7 @@ export class AggregatorService {
       await this.ruleService.runRuleEngine(aggregateData);
     } catch (error) {
       console.log('error', error);
-      throw new error();
+      throw error;
     }
   }
 
