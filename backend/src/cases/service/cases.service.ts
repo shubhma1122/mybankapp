@@ -50,6 +50,7 @@ export class CasesService {
           updateStatus: 'Opened',
           updateAction: null,
           riskCategory: caseDetails.riskCategory!,
+          caseNote: '',
         };
         this.setActionAndStatus(caseDetails.id, summaryData);
       }
@@ -139,8 +140,9 @@ export class CasesService {
       let caseSummaryData = {
         currentStatus: null,
         updateStatus: risk_category === 'P1' || risk_category === 'P5' ? 'Closed' : 'New',
-        updateAction: risk_category === 'P5' ? 'Pass' : risk_category === 'P1' ? 'Frezzed' : null,
+        updateAction: risk_category === 'P5' ? 'Pass' : risk_category === 'P1' ? 'Freezed' : null,
         riskCategory: risk_category,
+        caseNote: '',
       };
 
       this.setActionAndStatus(caseId!, caseSummaryData);
@@ -170,6 +172,7 @@ export class CasesService {
       let data: CreateCaseEntity = {
         status: body.updateStatus,
         lastAction: body.updateAction,
+        caseNote: body.caseNote,
       };
 
       let updatedCase = await this.caseRepository.updateCase(id, data);
@@ -185,6 +188,7 @@ export class CasesService {
   async setActionAndStatus(id: number, body: UpdateCaseStatusActionDto): Promise<void> {
     try {
       // const { currentStatus, updateStatus, updateAction, riskCategory } = body;
+
       const { riskCategory } = body;
 
       let caseDetails = await this.caseRepository.getCaseDetails(id);
@@ -214,14 +218,10 @@ export class CasesService {
         updatedSummaryInfo = this.updateP5Case(summaryInfo, body);
       }
 
-      console.log('id', summaryInfo.id);
-      console.log('updatedSummaryInfo', updatedSummaryInfo);
-
       let updateSummaryTable = await this.caseRepository.updateCaseSummary(
         summaryInfo.id,
         updatedSummaryInfo,
       );
-      console.log(updateSummaryTable);
     } catch (error) {
       throw new Error('Case Summary table not updated');
     }
@@ -235,7 +235,7 @@ export class CasesService {
     } else if (currentStatus === 'Opened') {
       summaryInfo.darkRedOpened = summaryInfo.darkRedOpened - 1;
       summaryInfo.totalOpenedCase = summaryInfo.totalOpenedCase - 1;
-    } else if (currentStatus === 'InProgress') {
+    } else if (currentStatus === 'In-Progress') {
       summaryInfo.darkRedInProgress = summaryInfo.darkRedInProgress - 1;
       summaryInfo.totalInProgressCase = summaryInfo.totalInProgressCase - 1;
     }
@@ -263,7 +263,7 @@ export class CasesService {
     } else if (currentStatus === 'Opened') {
       summaryInfo.redOpened = summaryInfo.redOpened - 1;
       summaryInfo.totalOpenedCase = summaryInfo.totalOpenedCase - 1;
-    } else if (currentStatus === 'InProgress') {
+    } else if (currentStatus === 'In-Progress') {
       summaryInfo.redInProgress = summaryInfo.redInProgress - 1;
       summaryInfo.totalInProgressCase = summaryInfo.totalInProgressCase - 1;
     }
@@ -291,7 +291,7 @@ export class CasesService {
     } else if (currentStatus === 'Opened') {
       summaryInfo.amberOpened = summaryInfo.amberOpened - 1;
       summaryInfo.totalOpenedCase = summaryInfo.totalOpenedCase - 1;
-    } else if (currentStatus === 'InProgress') {
+    } else if (currentStatus === 'In-Progress') {
       summaryInfo.amberInProgress = summaryInfo.amberInProgress - 1;
       summaryInfo.totalInProgressCase = summaryInfo.totalInProgressCase - 1;
     }
@@ -319,7 +319,7 @@ export class CasesService {
     } else if (currentStatus === 'Opened') {
       summaryInfo.greenOpened = summaryInfo.greenOpened - 1;
       summaryInfo.totalOpenedCase = summaryInfo.totalOpenedCase - 1;
-    } else if (currentStatus === 'InProgress') {
+    } else if (currentStatus === 'In-Progress') {
       summaryInfo.greenInProgress = summaryInfo.greenInProgress - 1;
       summaryInfo.totalInProgressCase = summaryInfo.totalInProgressCase - 1;
     }
@@ -347,7 +347,7 @@ export class CasesService {
     } else if (currentStatus === 'Opened') {
       summaryInfo.darkGreenOpened = summaryInfo.darkGreenOpened - 1;
       summaryInfo.totalOpenedCase = summaryInfo.totalOpenedCase - 1;
-    } else if (currentStatus === 'InProgress') {
+    } else if (currentStatus === 'In-Progress') {
       summaryInfo.darkGreenInProgress = summaryInfo.darkGreenInProgress - 1;
       summaryInfo.totalInProgressCase = summaryInfo.totalInProgressCase - 1;
     }

@@ -112,7 +112,7 @@ export class CaseRepository implements CaseRepositoryInterface {
         assignee: null,
         riskCategory: risk_category,
         leadId: uniqueId,
-        lastAction: risk_category === 'P1' ? 'Frezzed' : risk_category === 'P5' ? 'Pass' : null,
+        lastAction: risk_category === 'P1' ? 'Freezed' : risk_category === 'P5' ? 'Pass' : null,
         status: risk_category === 'P1' || 'P5' ? 'Closed' : 'New',
         overAllScore: overall_score,
         createdAt: new Date().toISOString(),

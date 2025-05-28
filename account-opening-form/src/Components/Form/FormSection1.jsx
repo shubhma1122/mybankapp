@@ -906,7 +906,6 @@ export default function FormSection1() {
           >
             Submit
           </Button>
-          <Button onClick={handleSubmit2}>TEST</Button>
         </form>
       </Box>
       <Box
