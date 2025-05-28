@@ -401,8 +401,8 @@ export default function RuleEngineSection3({
         headerName: "Blocker Rule",
         cellRenderer: BlockerRuleCellRenderer,
         sortable: true,
-        flex:1.5,
-        width: 150,
+        flex:1,
+        minWidth: 100,
         cellStyle: {
           padding: "0px",
           display: "flex",
@@ -413,8 +413,8 @@ export default function RuleEngineSection3({
       {
         headerName: "Actions",
         cellRenderer: ActionsCellRenderer,
-        flex:1.5,
-        width: 150,
+        flex:1,
+        minWidth: 100,
         sortable: false,
         filter: false,
         cellStyle: {

@@ -166,7 +166,7 @@ export default function RuleEngine() {
             borderRadius: "20px",
             paddingBlock: "2vh",
             height: "82vh",
-            // overflow: "hidden",
+            overflow: "hidden",
           }}
         >
           <RuleEngineSection1 data={data} />

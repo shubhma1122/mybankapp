@@ -16,6 +16,7 @@ import { AgGridReact } from "ag-grid-react";
 import { AllCommunityModule, ModuleRegistry } from "ag-grid-community";
 import "ag-grid-community/styles/ag-grid.css";
 import "ag-grid-community/styles/ag-theme-alpine.css";
+import useWindow from "../../customHooks/useWindow.js";
 
 // Register AG Grid modules
 ModuleRegistry.registerModules([AllCommunityModule]);
@@ -450,6 +451,7 @@ export default function CaseManagerDetails() {
   const tabsParentComponent = useRef(null);
   const [jsonRules, setJsonRules] = useState(null);
   const [isDataTableLoading, setIsDataTableLoading] = useState(false);
+  const xy=useWindow();
 
   const navigate = useNavigate();
 
@@ -1328,7 +1330,7 @@ const jsonRulesColumnDefs = useMemo(() => [
     <Box
       sx={{
         padding: "30px",
-        width: "84vw",
+        width: xy.x > 1200 ? "84vw" : "94vw",
         height: "82vh",
         margin: "0 auto",
         bgcolor: "#FAFAFA",
@@ -1494,10 +1496,11 @@ const jsonRulesColumnDefs = useMemo(() => [
         <aside
           style={{
             padding: "15px",
-            width: "290px",
+            width: xy.x < 800 ? "250px" : "290px",
             border: "1px solid #DEDEDE",
             borderRadius: "10px",
             height: "calc( 82vh - 60px - 41px - 46px - 30px )",
+            overflow:"auto"
           }}
         >
           <div
@@ -1606,7 +1609,7 @@ const jsonRulesColumnDefs = useMemo(() => [
           style={{
             padding: "15px",
             // flexGrow: 1,
-            width: "calc(100% - 290px - 12px)",
+            width: `calc(100% - ${xy.x < 800 ? "250px" : "290px"} - 12px)`,
             border: "1px solid #DEDEDE",
             borderRadius: "10px",
             height: "100%",
@@ -1622,8 +1625,10 @@ const jsonRulesColumnDefs = useMemo(() => [
           />
           <div
             style={{
-              height: "40px",
+              height: xy.x < 800 ? "90px" :"40px",
               display: "flex",
+              flexDirection: xy.x < 800 ? "column" : "row",
+              gap:xy.x < 800 ? "5px" : "0px",
               justifyContent: "space-between",
               alignItems:"center",
               marginBottom: "5px",
@@ -1641,13 +1646,22 @@ const jsonRulesColumnDefs = useMemo(() => [
                 selectedTab={selectedCategory}
               />
             </div>
-            <div id="left-box-contains-search-Box-add-rule">
+            {/* <div id="left-box-contains-search-Box-add-rule" style={{width:xy.x < 800 ? "100%":"auto"}}>
               <SearchBox
                 setSearchTerm={setSearchTerm}
                 searchTerm={searchTerm}
-                width="300px"
+                width={xy.x > 950 ? "300px" : xy.x < 750 ? "100%" : "150px"}
+              />
+            </div> */}
+            { xy.x > 1000 && 
+             <div id="left-box-contains-search-Box-add-rule">
+              <SearchBox
+                setSearchTerm={setSearchTerm}
+                searchTerm={searchTerm}
+                width={"300px"}
               />
             </div>
+}
           </div>
           <div style={{ width: "100%", flexGrow: 1 , height:"calc( 82vh - 60px - 41px - 46px - 30px - 30px - 40px - 40px - 5px )" }}>{renderDataTable()}</div>
         </section>
