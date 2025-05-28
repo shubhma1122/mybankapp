@@ -664,76 +664,75 @@ export default function CaseManagerDetails() {
   );
 
   // Column definitions for JSON RULES tab
-  const jsonRulesColumnDefs = useMemo(
-    () => [
-      {
-        field: "category",
-        headerName: "Category",
-        cellRenderer: CategoryCellRenderer,
-        sortable: true,
-        filter: true,
-        flex: 1, // 20% (1 out of 5 total flex units)
-        minWidth: 100, // Pixel value, not percentage
-        cellStyle: {
-          height: "33px",
-          padding: "0px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "flex-start",
-          marginLeft: "7px",
-        },
-      },
-      {
-        field: "subCategory",
-        headerName: "Sub-Category",
-        cellRenderer: SubCategoryCellRenderer,
-        sortable: true,
-        filter: true,
-        flex: 1, // 20% (1 out of 5 total flex units)
-        minWidth: 100,
-        cellStyle: {
-          height: "33px",
-          padding: "0px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "flex-start",
-        },
-      },
-      {
-        field: "name",
-        headerName: "Name",
-        cellRenderer: NameCellRenderer,
-        sortable: true,
-        filter: true,
-        flex: 2, // 20% (1 out of 5 total flex units)
-        minWidth: 250,
-        cellStyle: {
-          height: "33px",
-          padding: "0px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "flex-start",
-        },
-      },
-      {
-        field: "value",
-        headerName: "Value",
-        cellRenderer: ValueCellRenderer,
-        sortable: true,
-        filter: true,
-        flex: 2, // 40% (2 out of 5 total flex units)
-        minWidth: 250,
-        cellStyle: {
-          padding: "0px",
-          display: "flex",
-          alignItems: "flex-start", // For array content
-          justifyContent: "flex-start",
-        },
-      },
-    ],
-    []
-  );
 
+const jsonRulesColumnDefs = useMemo(() => [
+  {
+    field: "category",
+    headerName: "Category",
+    cellRenderer: CategoryCellRenderer,
+    sortable: true,
+    filter: true,
+    flex: 1, // 20% (1 out of 5 total flex units)
+    minWidth: 100, // Pixel value, not percentage
+    cellStyle: {
+      height: "33px",
+      padding: "0px",
+      display: "flex",
+      alignItems: "center",
+  justifyContent: "flex-start",
+  marginLeft:"7px"
+    },
+  },
+  {
+    field: "subCategory", 
+    headerName: "Sub-Category",
+    cellRenderer: SubCategoryCellRenderer,
+    sortable: true,
+    filter: true,
+    flex: 1, // 20% (1 out of 5 total flex units)
+    minWidth: 100,
+    cellStyle: {
+      height: "33px",
+      padding: "0px",
+      display: "flex",
+      alignItems: "center", 
+      justifyContent: "flex-start"
+    },
+  },
+  {
+    field: "name",
+    headerName: "Name",
+    cellRenderer: NameCellRenderer,
+    sortable: true,
+    filter: true,
+    flex: 2, // 20% (1 out of 5 total flex units)
+    minWidth: 400,
+    cellStyle: {
+      height: "33px",
+      padding: "0px",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "flex-start"
+    },
+  },
+  {
+    field: "value",
+    headerName: "Value", 
+    cellRenderer: ValueCellRenderer,
+    sortable: true,
+    filter: true,
+    flex: 2, // 40% (2 out of 5 total flex units)
+    minWidth: 250,  
+    cellStyle: {
+      padding: "0px",
+      display: "flex",
+      alignItems: "flex-start", // For array content
+    justifyContent: "flex-start",
+    },
+  },
+], []);
+
+ 
   const defaultColDef = useMemo(
     () => ({
       resizable: true,
@@ -1192,8 +1191,7 @@ export default function CaseManagerDetails() {
       <div
         className="ag-theme-alpine"
         style={{
-          height:
-            "calc( 82vh - 60px - 41px - 46px - 30px - 30px - 40px - 40px - 5px )",
+          height: "calc( 82vh - 292px )",
           width: "100%",
           // minHeight: "400px",
           "--ag-header-height": "40px",
@@ -1390,21 +1388,17 @@ export default function CaseManagerDetails() {
         </div>
       </Box>
 
-      <main
-        style={{
-          display: "flex",
-          gap: "12px",
-          height: "calc( 82vh - 60px - 41px - 46px - 30px )",
-        }}
-      >
+
+      <main style={{ display: "flex", gap: "12px" , height:"calc( 82vh - 177px )" }}>
+
         <aside
           style={{
             padding: "15px",
             width: xy.x < 800 ? "250px" : "290px",
             border: "1px solid #DEDEDE",
             borderRadius: "10px",
-            height: "calc( 82vh - 60px - 41px - 46px - 30px )",
-            overflow: "auto",
+            height: "calc( 82vh - 177px )",
+            overflow:"auto"
           }}
         >
           <div
@@ -1579,6 +1573,7 @@ export default function CaseManagerDetails() {
           >
             {renderDataTable()}
           </div>
+          <div style={{ width: "100%", flexGrow: 1 , height:"calc( 82vh - 292px )" }}>{renderDataTable()}</div>
         </section>
       </main>
 

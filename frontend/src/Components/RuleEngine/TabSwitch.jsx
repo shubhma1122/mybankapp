@@ -17,7 +17,7 @@ const TabNavigation = () => {
     <Box
       sx={{
         display: "flex",
-        width: xy.x > 800 ? "20vw" : "35vw", // 381px converted to vw
+        width: xy.x > 1050 ? "20vw" : "35vw", // 381px converted to vw
         height: "3.8vh", // 41px converted to vh
         padding: "0.19vh", // 2px converted to vh
         alignItems: "center",
