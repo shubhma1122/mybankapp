@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo , useCallback } from "react";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import {
@@ -56,6 +56,8 @@ const SmallIconButton = styled(IconButton)({
     objectFit: "contain",
   },
 });
+
+
 
 export default function RuleEngineSection3({
   toggle_Rule,
@@ -152,6 +154,29 @@ export default function RuleEngineSection3({
     localStorage.setItem("RuleData", JSON.stringify(newData));
     setData(newData);
   };
+
+//   const handleToggleChange = useCallback((rowData) => {
+//   const updatedRowData = {
+//     ...rowData,
+//     blocker: !rowData.blocker,
+//     weightage: 0,
+//   };
+
+//   setData(prevData => {
+//     const newData = [...prevData];
+//     const index = newData.findIndex(item => item.id === rowData.id);
+//     if (index !== -1) {
+//       newData[index] = updatedRowData;
+//     }
+    
+//     setTimeout(() => {
+//       localStorage.setItem("RuleData", JSON.stringify(newData));
+//     }, 0);
+    
+//     return newData;
+//   });
+// }, []);
+
 
   const handleSubmit = () => {
     // Call the update API with the updated data
@@ -447,7 +472,12 @@ export default function RuleEngineSection3({
     () => ({
       rowHeight: 38, // Match your current row height
       headerHeight: 40,
-      animateRows: true,
+
+      rowBuffer:15,
+      animateRows: false,
+      suppressScrollOnNewData:true,
+      suppressRowTransform:true,
+
       enableRangeSelection: false,
       suppressRowClickSelection: true,
       suppressCellFocus: true,
@@ -483,7 +513,7 @@ export default function RuleEngineSection3({
   // -----------------------> AG TABLE
 
   return (
-    <Box style={{height:"calc( 63vh - 15px )"}}>
+    <Box style={{height:"calc( 63vh - 60px )" , marginTop:"10px"}}>
       <style>
         {`
           
@@ -548,7 +578,7 @@ export default function RuleEngineSection3({
           className="ag-theme-alpine"
           style={{
             // height:  'calc( (100% - 17vh - 40px) * 0.70 )',
-            height:  'calc( ( 63vh - 15px ) * 0.8 )',
+            height:  'calc( ( 63vh - 70px ) * 0.9 )',
             width: "100%",
             "--ag-header-height": "40px",
             "--ag-row-height": "38px",
@@ -583,8 +613,8 @@ export default function RuleEngineSection3({
           justifyContent: "center",
           alignItems: "center",
           padding: 0,
-          backgroundColor: "#ffffff",
-           height:  'calc( ( 63vh - 15px ) - ( ( 63vh - 15px ) * 0.9 )  )',
+          // backgroundColor: "#ffffff",
+           height:  'calc( ( 63vh - 70px ) * 0.1  )',
            marginTop:"4px",
           padding: 0,
         }}
@@ -594,15 +624,13 @@ export default function RuleEngineSection3({
           sx={{
             border: "none",
             color: "#ffffff",
-            fontSize: "15px",
+            fontSize: "1.5vh",
             fontWeight: 600,
             lineHeight: "21px",
             bgcolor: "#156E2D",
             ml: 2,
-            height: "32px",
-            borderRadius: "10px",
-            height:'90%',
-            marginBlock:'5%',
+            height: "80%",
+            marginBlock:'10%',
             backgroundColor: "#156E2D",
               "&:hover": {
                 backgroundColor: "#009F25",
