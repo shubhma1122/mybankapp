@@ -111,7 +111,7 @@ const ruleEditorData = [
   //     subcategories: [],
   //     datapoints: [],
   //   },
- {
+  {
     id: 5,
     category: "bargadData",
     subcategories: [],
@@ -259,8 +259,6 @@ function AddRuleDialogBox({
     })()
   );
 
-  const [ruleJsonState, setRuleJsonState] = useState("");
-
   // DONE
   const handleCategoryChange = (category) => {
     // index of category
@@ -300,7 +298,7 @@ function AddRuleDialogBox({
   };
 
   useEffect(() => {
-    setRuleJson(JSON.stringify(ruleSelectedForEditting?.rulesJson || []));
+    setRuleJson(ruleSelectedForEditting?.rulesJson || []);
     setNameState(ruleSelectedForEditting?.name || "");
     // setRuleCategoryState(ruleSelectedForEditting?.category || "");
     setRuleDescriptionState(ruleSelectedForEditting?.description || "");
@@ -343,7 +341,6 @@ function AddRuleDialogBox({
           theme: "light",
           style: { zIndex: 100000 },
         });
-        
       } else {
         let data = {
           name: nameState,
@@ -439,7 +436,7 @@ function AddRuleDialogBox({
             value={ruleCategoryState}
             onChange={(e) => {
               console.log(e.target.value);
-              setRuleCategoryState(e.target.value)
+              setRuleCategoryState(e.target.value);
             }}
           >
             {/* {mode==="ADD" ? [ruleSelectedForEditting===null ? ...categoryState : ruleCategoryState  ].categoryState?.map((category, index) => (
@@ -458,13 +455,11 @@ function AddRuleDialogBox({
                     {category}
                   </option>
                 ))} */}
-                  {
-                    ["identities","darkNet","bargadData"].map((val,index)=>(
-                      <option key={index} value={val}>
-                    {val}
-                  </option>
-                    ))
-                  }
+            {["identities", "darkNet", "bargadData"].map((val, index) => (
+              <option key={index} value={val}>
+                {val}
+              </option>
+            ))}
           </select>
         </div>
       </div>
