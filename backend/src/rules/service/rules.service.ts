@@ -203,7 +203,10 @@ export class RulesService {
 
       const allEntities: RuleEntity[] = cacheData.rules || [];
 
-      const rules = allEntities.filter(entity => !entity.blocker);
+      // const rules = allEntities.filter(entity => !entity.blocker);
+      const rules = allEntities.filter(entity => !entity.blocker && entity.weightage !== 0);
+
+      console.log(rules);
 
       this.rulesMap = new Map(rules.map(entity => [entity.id, entity.weightage ?? 0]));
 
