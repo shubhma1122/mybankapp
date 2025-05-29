@@ -302,6 +302,16 @@ export class RulesService {
         rulesJson: addRuleDto.ruleJson,
       };
       await this.rulesRepository.addRule(entity);
+
+      // getallrules from db
+      const rules = (await this.rulesRepository.getAllRulesDetails()) || [];
+
+      const cacheData = {
+        rules: rules,
+        updatedAt: new Date().toISOString(), // ISO timestamp
+      };
+      await this.ruleCacheService.setAllRules('1', cacheData);
+
       // setupdatetime
       await this.rulesRepository.setUpdatedTime();
     } catch (error) {
@@ -312,6 +322,14 @@ export class RulesService {
   async deleteRule(id: string): Promise<void | null> {
     try {
       await this.rulesRepository.deleteRule(id);
+      const rules = (await this.rulesRepository.getAllRulesDetails()) || [];
+
+      const cacheData = {
+        rules: rules,
+        updatedAt: new Date().toISOString(), // ISO timestamp
+      };
+      await this.ruleCacheService.setAllRules('1', cacheData);
+
       // setupdatetime
       await this.rulesRepository.setUpdatedTime();
     } catch (error) {
