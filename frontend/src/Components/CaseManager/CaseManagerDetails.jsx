@@ -1326,6 +1326,7 @@ const jsonRulesColumnDefs = useMemo(() => [
             margin: "0px",
             fontWeight: "bold",
             width: "290px",
+            textAlign:'left'
           }}
         >
           Case Details
@@ -1562,16 +1563,6 @@ const jsonRulesColumnDefs = useMemo(() => [
                 />
               </div>
             )}
-          </div>
-          <div
-            style={{
-              width: "100%",
-              flexGrow: 1,
-              height:
-                "calc( 82vh - 60px - 41px - 46px - 30px - 30px - 40px - 40px - 5px )",
-            }}
-          >
-            {renderDataTable()}
           </div>
           <div style={{ width: "100%", flexGrow: 1 , height:"calc( 82vh - 292px )" }}>{renderDataTable()}</div>
         </section>
