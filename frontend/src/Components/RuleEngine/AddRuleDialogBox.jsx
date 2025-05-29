@@ -198,7 +198,7 @@ function AddRuleDialogBox({
   // State for all controlled components
   // Section 1
   const [nameState, setNameState] = useState("");
-  const [ruleCategoryState, setRuleCategoryState] = useState("");
+  const [ruleCategoryState, setRuleCategoryState] = useState("identities");
   const [ruleDescriptionState, setRuleDescriptionState] = useState("");
   const [ruleJson, setRuleJson] = useState("");
 
@@ -302,7 +302,7 @@ function AddRuleDialogBox({
   useEffect(() => {
     setRuleJson(JSON.stringify(ruleSelectedForEditting?.rulesJson || []));
     setNameState(ruleSelectedForEditting?.name || "");
-    setRuleCategoryState(ruleSelectedForEditting?.category || "");
+    // setRuleCategoryState(ruleSelectedForEditting?.category || "");
     setRuleDescriptionState(ruleSelectedForEditting?.description || "");
   }, [ruleSelectedForEditting]);
 
@@ -437,14 +437,17 @@ function AddRuleDialogBox({
               border: "1px solid #ccc",
             }}
             value={ruleCategoryState}
-            onChange={(e) => setRuleCategoryState(e.target.value)}
+            onChange={(e) => {
+              console.log(e.target.value);
+              setRuleCategoryState(e.target.value)
+            }}
           >
             {/* {mode==="ADD" ? [ruleSelectedForEditting===null ? ...categoryState : ruleCategoryState  ].categoryState?.map((category, index) => (
               <option key={index} value={category}>{category}</option>
             )) : []?.map((category, index) => (
               <option key={index} value={category}>{category}</option>
             ))  } */}
-            {ruleSelectedForEditting === null
+            {/* {ruleSelectedForEditting === null
               ? categoryState.map((category, index) => (
                   <option key={index} value={category}>
                     {category}
@@ -454,7 +457,14 @@ function AddRuleDialogBox({
                   <option key={index} value={category}>
                     {category}
                   </option>
-                ))}
+                ))} */}
+                  {
+                    ["identities","darkNet","bargadData"].map((val,index)=>(
+                      <option key={index} value={val}>
+                    {val}
+                  </option>
+                    ))
+                  }
           </select>
         </div>
       </div>
