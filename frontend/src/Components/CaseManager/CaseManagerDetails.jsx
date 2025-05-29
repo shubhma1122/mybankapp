@@ -665,74 +665,76 @@ export default function CaseManagerDetails() {
 
   // Column definitions for JSON RULES tab
 
-const jsonRulesColumnDefs = useMemo(() => [
-  {
-    field: "category",
-    headerName: "Category",
-    cellRenderer: CategoryCellRenderer,
-    sortable: true,
-    filter: true,
-    flex: 1, // 20% (1 out of 5 total flex units)
-    minWidth: 100, // Pixel value, not percentage
-    cellStyle: {
-      height: "33px",
-      padding: "0px",
-      display: "flex",
-      alignItems: "center",
-  justifyContent: "flex-start",
-  marginLeft:"7px"
-    },
-  },
-  {
-    field: "subCategory", 
-    headerName: "Sub-Category",
-    cellRenderer: SubCategoryCellRenderer,
-    sortable: true,
-    filter: true,
-    flex: 1, // 20% (1 out of 5 total flex units)
-    minWidth: 100,
-    cellStyle: {
-      height: "33px",
-      padding: "0px",
-      display: "flex",
-      alignItems: "center", 
-      justifyContent: "flex-start"
-    },
-  },
-  {
-    field: "name",
-    headerName: "Name",
-    cellRenderer: NameCellRenderer,
-    sortable: true,
-    filter: true,
-    flex: 2, // 20% (1 out of 5 total flex units)
-    minWidth: 400,
-    cellStyle: {
-      height: "33px",
-      padding: "0px",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "flex-start"
-    },
-  },
-  {
-    field: "value",
-    headerName: "Value", 
-    cellRenderer: ValueCellRenderer,
-    sortable: true,
-    filter: true,
-    flex: 2, // 40% (2 out of 5 total flex units)
-    minWidth: 250,  
-    cellStyle: {
-      padding: "0px",
-      display: "flex",
-      alignItems: "flex-start", // For array content
-    justifyContent: "flex-start",
-    },
-  },
-], []);
+  const jsonRulesColumnDefs = useMemo(
+    () => [
+      {
+        field: "category",
+        headerName: "Category",
+        cellRenderer: CategoryCellRenderer,
+        sortable: true,
+        filter: true,
+        flex: 1, // 20% (1 out of 5 total flex units)
+        minWidth: 100, // Pixel value, not percentage
+        cellStyle: {
+          height: "33px",
+          padding: "0px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-start",
+          marginLeft: "7px",
+        },
+      },
+      {
+        field: "subCategory",
+        headerName: "Sub-Category",
+        cellRenderer: SubCategoryCellRenderer,
+        sortable: true,
+        filter: true,
+        flex: 1, // 20% (1 out of 5 total flex units)
+        minWidth: 100,
+        cellStyle: {
+          height: "33px",
+          padding: "0px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-start",
+        },
+      },
+      {
+        field: "name",
+        headerName: "Name",
+        cellRenderer: NameCellRenderer,
+        sortable: true,
+        filter: true,
+        flex: 2, // 20% (1 out of 5 total flex units)
+        minWidth: 400,
+        cellStyle: {
+          height: "33px",
+          padding: "0px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-start",
+        },
+      },
+      {
+        field: "value",
+        headerName: "Value",
+        cellRenderer: ValueCellRenderer,
+        sortable: true,
+        filter: true,
+        flex: 2, // 40% (2 out of 5 total flex units)
+        minWidth: 250,
+        cellStyle: {
+          padding: "0px",
+          display: "flex",
+          alignItems: "flex-start", // For array content
+          justifyContent: "flex-start",
+        },
+      },
+    ],
+    []
+  );
 
- 
   const defaultColDef = useMemo(
     () => ({
       resizable: true,
@@ -1389,9 +1391,9 @@ const jsonRulesColumnDefs = useMemo(() => [
         </div>
       </Box>
 
-
-      <main style={{ display: "flex", gap: "12px" , height:"calc( 82vh - 177px )" }}>
-
+      <main
+        style={{ display: "flex", gap: "12px", height: "calc( 82vh - 177px )" }}
+      >
         <aside
           style={{
             padding: "15px",
@@ -1399,7 +1401,7 @@ const jsonRulesColumnDefs = useMemo(() => [
             border: "1px solid #DEDEDE",
             borderRadius: "10px",
             height: "calc( 82vh - 177px )",
-            overflow:"auto"
+            overflow: "auto",
           }}
         >
           <div
@@ -1564,7 +1566,9 @@ const jsonRulesColumnDefs = useMemo(() => [
               </div>
             )}
           </div>
+
           <div style={{ width: "100%", flexGrow: 1 , height:"calc( 82vh - 292px )" }}>{renderDataTable()}</div>
+
         </section>
       </main>
 

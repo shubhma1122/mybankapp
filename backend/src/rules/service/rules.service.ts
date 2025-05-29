@@ -295,14 +295,31 @@ export class RulesService {
 
   async addRule(addRuleDto: addRuleDto): Promise<void | null> {
     try {
+      // Step 1: Parse the ruleJson (may be single or double stringified)
+      let json: any = JSON.parse(addRuleDto.ruleJson);
+      if (typeof json === 'string') {
+        json = JSON.parse(json);
+      }
+
+      // Step 2: Validate and extract event.type
+      if (!Array.isArray(json) || !json[0]?.event?.type) {
+        throw new Error('Invalid ruleJson structure');
+      }
+
+      // Step 3: Convert rule ID to string and update all event.type values
+      let id = String(json[0].event.type);
+
+      // Step 4: Create the entity with updated ruleJson
       const entity: AddRuleEntity = {
+        id: Number(id), // Only use this if your DB expects you to supply the ID
         name: addRuleDto.name,
         description: addRuleDto.description,
         category: addRuleDto.category,
-        rulesJson: addRuleDto.ruleJson,
+        rulesJson: json,
       };
-      await this.rulesRepository.addRule(entity);
 
+      // Step 5: Save to repository
+      await this.rulesRepository.addRule(entity);
       // getallrules from db
       const rules = (await this.rulesRepository.getAllRulesDetails()) || [];
 
@@ -311,10 +328,9 @@ export class RulesService {
         updatedAt: new Date().toISOString(), // ISO timestamp
       };
       await this.ruleCacheService.setAllRules('1', cacheData);
-
-      // setupdatetime
       await this.rulesRepository.setUpdatedTime();
     } catch (error) {
+      console.log(error);
       return null;
     }
   }

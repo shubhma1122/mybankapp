@@ -102,7 +102,7 @@ export class RulesRepository implements RulesRepositoryInterface {
     try {
       await this.drizzleService.db.insert(allRules).values(addRule);
     } catch (error) {
-      return null;
+      throw new error('Add rule failed', error);
     }
   }
 
