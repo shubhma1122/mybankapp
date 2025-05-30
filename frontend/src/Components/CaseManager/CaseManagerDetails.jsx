@@ -783,7 +783,7 @@ export default function CaseManagerDetails() {
   useEffect(async () => {
     // console.log(`useEffect 656`);
     if (caseNo) {
-      await fetchData();
+      fetchData();
       // fetchJSONRulesData();
       // CaseStatusOpen();
     }
