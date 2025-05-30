@@ -780,7 +780,7 @@ export default function CaseManagerDetails() {
 
   // ------------------------------------------------------> AG TABLE EXP
 
-  useEffect(async () => {
+  useEffect(() => {
     // console.log(`useEffect 656`);
     if (caseNo) {
       fetchData();
