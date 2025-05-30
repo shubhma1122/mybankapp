@@ -1328,7 +1328,7 @@ export default function CaseManagerDetails() {
             margin: "0px",
             fontWeight: "bold",
             width: "290px",
-            textAlign:'left'
+            textAlign: "left",
           }}
         >
           Case Details
@@ -1567,8 +1567,15 @@ export default function CaseManagerDetails() {
             )}
           </div>
 
-          <div style={{ width: "100%", flexGrow: 1 , height:"calc( 82vh - 292px )" }}>{renderDataTable()}</div>
-
+          <div
+            style={{
+              width: "100%",
+              flexGrow: 1,
+              height: "calc( 82vh - 292px )",
+            }}
+          >
+            {renderDataTable()}
+          </div>
         </section>
       </main>
 

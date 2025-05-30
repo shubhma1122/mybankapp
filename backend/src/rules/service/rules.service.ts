@@ -257,22 +257,31 @@ export class RulesService {
       for (const updateDto of updateDtos) {
         await this.rulesRepository.updateRule(updateDto);
       }
-      const struct = updateDtos.map(ruledata => ({
-        id: ruledata.id,
-        name: ruledata.name ?? null,
-        description: ruledata.description ?? null,
-        category: ruledata.category ?? null,
-        weightage: ruledata.weightage ?? null,
-        isCustom: ruledata.isCustom ?? null,
-        blocker: ruledata.blocker ?? null,
-        rulesJson: ruledata.rulesJson ?? null,
-      }));
+      // const struct = updateDtos.map(ruledata => ({
+      //   id: ruledata.id,
+      //   name: ruledata.name ?? null,
+      //   description: ruledata.description ?? null,
+      //   category: ruledata.category ?? null,
+      //   weightage: ruledata.weightage ?? null,
+      //   isCustom: ruledata.isCustom ?? null,
+      //   blocker: ruledata.blocker ?? null,
+      //   rulesJson: ruledata.rulesJson ?? null,
+      // }));
+      // const cacheData = {
+      //   rules: struct,
+      //   updatedAt: new Date().toISOString(), // ISO timestamp
+      // };
+      // await this.ruleCacheService.setAllRules('1', cacheData);
+      // // setupdatetime
+      // await this.rulesRepository.setUpdatedTime();
+      // getallrules from db
+      const rules = (await this.rulesRepository.getAllRulesDetails()) || [];
+
       const cacheData = {
-        rules: struct,
+        rules: rules,
         updatedAt: new Date().toISOString(), // ISO timestamp
       };
       await this.ruleCacheService.setAllRules('1', cacheData);
-      // setupdatetime
       await this.rulesRepository.setUpdatedTime();
 
       // setCache
