@@ -18,7 +18,7 @@ import infoIcon from "../../Assests/infoIcon.svg";
 import InfoComp from "./InfoComp";
 import axios from "axios";
 
-import  useWindow  from "../../customHooks/useWindow";
+import useWindow from "../../customHooks/useWindow";
 
 import { toast } from "react-toastify";
 
@@ -76,8 +76,8 @@ export default function RuleEngineSection3({
   let [updatedData, setUpdatedData] = useState([]);
   const [editingRows, setEditingRows] = useState({});
   const [openSnackbar, setOpenSnackbar] = useState(false);
-  const xy=useWindow();
-  console.log(xy,`refreshing`);
+  const xy = useWindow();
+  console.log(xy, `refreshing`);
 
   useEffect(() => {
     // fetchData();
@@ -113,10 +113,14 @@ export default function RuleEngineSection3({
         `${process.env.REACT_APP_BASE_URL}/api/v1/updaterules/rule_configuration`,
         {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include", // includes cookies for auth
           body: JSON.stringify(updates),
         }
       );
+
       if (!response.ok) {
         throw new Error("Failed to update data");
       }
@@ -348,7 +352,7 @@ export default function RuleEngineSection3({
           display: "flex",
           alignItems: "center",
           justifyContent: "flex-start",
-          marginLeft:'8px'
+          marginLeft: "8px",
         },
       },
       {
@@ -401,26 +405,26 @@ export default function RuleEngineSection3({
         headerName: "Blocker Rule",
         cellRenderer: BlockerRuleCellRenderer,
         sortable: true,
-        flex:1,
+        flex: 1,
         minWidth: 100,
         cellStyle: {
           padding: "0px",
           display: "flex",
-           alignItems: "center",
+          alignItems: "center",
           justifyContent: "flex-start",
         },
       },
       {
         headerName: "Actions",
         cellRenderer: ActionsCellRenderer,
-        flex:1,
+        flex: 1,
         minWidth: 100,
         sortable: false,
         filter: false,
         cellStyle: {
           padding: "0px",
           display: "flex",
-           alignItems: "center",
+          alignItems: "center",
           justifyContent: "flex-start",
         },
       },
@@ -483,7 +487,7 @@ export default function RuleEngineSection3({
   // -----------------------> AG TABLE
 
   return (
-    <Box style={{height:"calc( 63vh - 15px )"}}>
+    <Box style={{ height: "calc( 63vh - 15px )" }}>
       <style>
         {`
           
@@ -544,37 +548,37 @@ export default function RuleEngineSection3({
           height:""
         }}
       > */}
-        <div
-          className="ag-theme-alpine"
-          style={{
-            // height:  'calc( (100% - 17vh - 40px) * 0.70 )',
-            height:  'calc( ( 63vh - 15px ) * 0.8 )',
-            width: "100%",
-            "--ag-header-height": "40px",
-            "--ag-row-height": "38px",
-            "--ag-font-size": "12px",
-            "--ag-header-foreground-color": "#333",
-            "--ag-header-background-color": "#ffffff",
-            "--ag-odd-row-background-color": "#fafafa",
-            "--ag-row-hover-color": "#e3f2fd",
-            "--ag-border-color": "#ddd",
+      <div
+        className="ag-theme-alpine"
+        style={{
+          // height:  'calc( (100% - 17vh - 40px) * 0.70 )',
+          height: "calc( ( 63vh - 15px ) * 0.8 )",
+          width: "100%",
+          "--ag-header-height": "40px",
+          "--ag-row-height": "38px",
+          "--ag-font-size": "12px",
+          "--ag-header-foreground-color": "#333",
+          "--ag-header-background-color": "#ffffff",
+          "--ag-odd-row-background-color": "#fafafa",
+          "--ag-row-hover-color": "#e3f2fd",
+          "--ag-border-color": "#ddd",
+        }}
+      >
+        <AgGridReact
+          rowData={tableData}
+          columnDefs={columnDefs}
+          defaultColDef={defaultColDef}
+          gridOptions={gridOptions}
+          context={gridContext}
+          onGridReady={(params) => {
+            params.api.sizeColumnsToFit();
           }}
-        >
-          <AgGridReact
-            rowData={tableData}
-            columnDefs={columnDefs}
-            defaultColDef={defaultColDef}
-            gridOptions={gridOptions}
-            context={gridContext}
-            onGridReady={(params) => {
-              params.api.sizeColumnsToFit();
-            }}
-            onFirstDataRendered={(params) => {
-              params.api.sizeColumnsToFit();
-            }}
-            suppressRowTransform={true}
-          />
-        </div>
+          onFirstDataRendered={(params) => {
+            params.api.sizeColumnsToFit();
+          }}
+          suppressRowTransform={true}
+        />
+      </div>
       {/* </Box> */}
 
       <Box
@@ -584,8 +588,8 @@ export default function RuleEngineSection3({
           alignItems: "center",
           padding: 0,
           backgroundColor: "#ffffff",
-           height:  'calc( ( 63vh - 15px ) - ( ( 63vh - 15px ) * 0.9 )  )',
-           marginTop:"4px",
+          height: "calc( ( 63vh - 15px ) - ( ( 63vh - 15px ) * 0.9 )  )",
+          marginTop: "4px",
           padding: 0,
         }}
       >
@@ -601,12 +605,12 @@ export default function RuleEngineSection3({
             ml: 2,
             height: "32px",
             borderRadius: "10px",
-            height:'90%',
-            marginBlock:'5%',
+            height: "90%",
+            marginBlock: "5%",
             backgroundColor: "#156E2D",
-              "&:hover": {
-                backgroundColor: "#009F25",
-              },
+            "&:hover": {
+              backgroundColor: "#009F25",
+            },
           }}
         >
           Submit Changes

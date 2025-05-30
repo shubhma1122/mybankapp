@@ -8,13 +8,16 @@ import {
   Delete,
   Param,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { RulesService } from '../service/rules.service';
 import { UpdateRuleDto } from '../dto/updaterule.dto';
 import { RuleEntity } from '../domain/entities/rules.entity';
 import { addRuleDto } from '../dto/addrule.dto';
+import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 
 @Controller('api/v1')
+@UseGuards(JwtAuthGuard)
 export class RulesController {
   constructor(private readonly rulesService: RulesService) {}
   @Get('/rule_configuration')
