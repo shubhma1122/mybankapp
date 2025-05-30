@@ -16,11 +16,9 @@ export interface IdentitiesEmailDto {
   user_activity?: boolean;
   phone_numbers?: string;
   first_seen_human?: string;
-  domain_age?: {
-    human: string;
-    timestamp: number;
-    iso: string;
-  };
+  domain_age_human?: string;
+  domain_age_timestamp?: number;
+  domain_age_iso?: string;
   risky_tld?: boolean;
   spf_record?: boolean;
   dmarc_record?: boolean;
