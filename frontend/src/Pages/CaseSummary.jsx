@@ -65,8 +65,8 @@ export default function CaseSummary() {
     }
   };
 
-  useEffect(async () => {
-    await fetchData();
+  useEffect(() => {
+    fetchData();
   }, []);
 
   if (!caseSummary) {

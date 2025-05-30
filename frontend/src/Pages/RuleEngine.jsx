@@ -80,7 +80,7 @@ export default function RuleEngine() {
     return () => {
       document.body.style.overflow = "auto";
     };
-  }, [setData]);
+  }, []);
 
   // if (!data || data.length == 0) {
   //   return <Typography>Loading...</Typography>;
