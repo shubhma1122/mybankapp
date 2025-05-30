@@ -65,8 +65,8 @@ export default function CaseSummary() {
     }
   };
 
-  useEffect(() => {
-    fetchData();
+  useEffect(async () => {
+    await fetchData();
   }, []);
 
   if (!caseSummary) {
@@ -251,8 +251,8 @@ export default function CaseSummary() {
                 <img
                   src={status.icon}
                   style={{
-                    height:'4vh',
-                    width:"4vh"
+                    height: "4vh",
+                    width: "4vh",
                   }}
                 />
                 <p
@@ -279,7 +279,12 @@ export default function CaseSummary() {
           ))}
         </Box>
 
- <div style={{ height: "calc(82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh)" }}>
+        <div
+          style={{
+            height:
+              "calc(82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh)",
+          }}
+        >
           {/*  height of this  */}
           <Typography
             variant="h6"
@@ -287,253 +292,266 @@ export default function CaseSummary() {
           >
             All cases according to priority
           </Typography>
-{/* -------------------------------------------- */}
+          {/* -------------------------------------------- */}
 
-
- <TableContainer
-  sx={{
-    height: "calc(82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh)",
-    maxHeight: "calc(82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh)",
-    overflow: "hidden" // Prevent any overflow
-  }}
-  component={Paper}
->
-  <Table 
-    sx={{ 
-      height: "100%",
-      minWidth: "100%",
-      tableLayout: "fixed" // Fixed layout for exact sizing
-    }}
-    stickyHeader
-  >
-    <TableHead>
-      <TableRow
-        sx={{
-          height: "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6)",
-          maxHeight: "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6)",
-          "& .MuiTableCell-root": {
-            padding: "0.46vh", // 5px converted to vh
-            backgroundColor: "#f5f5f5",
-            overflow: "hidden",
-            height: "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6)",
-            maxHeight: "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6)"
-          }
-        }}
-      >
-        <TableCell
-          sx={{
-            fontWeight: "bold",
-            textAlign: "center",
-            width: "10vw",
-          }}
-        >
-          <Button
-            variant="contained"
-            color="primary"
-            sx={{ 
-              bgcolor: "#156E2D", 
-              width: "100%",
-              height: "100%",
-              fontSize: "1.5vh", // 12px converted to vh
-              maxHeight: "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6 - 0.92vh)", // Subtract padding
-              overflow: "hidden"
-            }}
-            onClick={() => handleCellClick(null, null)}
-          >
-            See All Cases
-          </Button>
-        </TableCell>
-        
-        <TableCell
-          align="center"
-          sx={{
-            fontSize: "1.48vh", // 16px converted to vh
-            fontWeight: "700",
-            cursor: "pointer",
-            width: "15vw",
-          }}
-        >
-          <Button
-            variant="contained"
-            color="primary"
-            sx={{ 
-              bgcolor: "#156E2D", 
-              width: "100%",
-              height: "100%",
-              fontSize: "1.5vh", // 12px converted to vh
-              maxHeight: "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6 - 0.92vh)",
-              overflow: "hidden"
-            }}
-            onClick={() => handleCellClick(null, "New")}
-          >
-            New
-          </Button>
-        </TableCell>
-        
-        <TableCell
-          align="center"
-          sx={{
-            fontSize: "1.48vh", // 16px converted to vh
-            fontWeight: "700",
-            cursor: "pointer",
-            width: "15vw",
-          }}
-        >
-          <Button
-            variant="contained"
-            color="primary"
-            sx={{ 
-              bgcolor: "#156E2D", 
-              width: "100%",
-              height: "100%",
-              fontSize: "1.5vh", // 12px converted to vh
-              maxHeight: "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6 - 0.92vh)",
-              overflow: "hidden"
-            }}
-            onClick={() => handleCellClick(null, "Opened")}
-          >
-            OPENED
-          </Button>
-        </TableCell>
-        
-        <TableCell
-          align="center"
-          sx={{
-            fontSize: "1.48vh", // 16px converted to vh
-            fontWeight: "700",
-            cursor: "pointer",
-            width: "15vw",
-          }}
-        >
-          <Button
-            variant="contained"
-            color="primary"
-            sx={{ 
-              bgcolor: "#156E2D", 
-              width: "100%",
-              height: "100%",
-              fontSize: "1.5vh", // 12px converted to vh
-              maxHeight: "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6 - 0.92vh)",
-              overflow: "hidden"
-            }}
-            onClick={() => handleCellClick(null, "In-Progress")}
-          >
-            IN PROGRESS
-          </Button>
-        </TableCell>
-        
-        <TableCell
-          align="center"
-          sx={{
-            fontSize: "1.48vh", // 16px converted to vh
-            fontWeight: "700",
-            cursor: "pointer",
-            width: "15vw",
-          }}
-        >
-          <Button
-            variant="contained"
-            color="primary"
-            sx={{ 
-              bgcolor: "#156E2D", 
-              width: "100%",
-              height: "100%",
-              fontSize: "1.5vh", // 12px converted to vh
-              maxHeight: "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6 - 0.92vh)",
-              overflow: "hidden"
-            }}
-            onClick={() => handleCellClick(null, "Closed")}
-          >
-            CLOSED
-          </Button>
-        </TableCell>
-      </TableRow>
-    </TableHead>
-    
-    <TableBody>
-      {gridData.map((row, rowIndex) => (
-        <TableRow
-          key={rowIndex}
-          sx={{
-            height: "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6)",
-            maxHeight: "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6)",
-            "& .MuiTableCell-root": {
-              padding: "0.46vh", // 5px converted to vh
-              overflow: "hidden",
-              height: "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6)",
-              maxHeight: "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6)"
-            }
-          }}
-        >
-          <TableCell
+          <TableContainer
             sx={{
-              textAlign: "center",
-              cursor: "pointer",
-              width: "10vw",
-              backgroundColor: "#FFFFFF",
+              height:
+                "calc(82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh)",
+              maxHeight:
+                "calc(82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh)",
+              overflow: "hidden", // Prevent any overflow
             }}
+            component={Paper}
           >
-            <Button
-              onClick={() => handleCellClick(row.priority, null)}
+            <Table
               sx={{
-                fontWeight: "bold",
-                width: "100%",
                 height: "100%",
-                textTransform: "none",
-                background: colorP[row.priority],
-                color: "#fff",
-                fontSize: "1.5vh", // 14px converted to vh
-                maxHeight: "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6 - 0.92vh)",
-                overflow: "hidden"
+                minWidth: "100%",
+                tableLayout: "fixed", // Fixed layout for exact sizing
               }}
+              stickyHeader
             >
-              {row.priority}
-            </Button>
-          </TableCell>
-          
-          {row.values.map((value, colIndex) => {
-            const status = ["New", "Opened", "In-Progress", "Closed"];
-            return (
-              <TableCell
-                key={colIndex}
-                align="center"
-                sx={{
-                  cursor: "pointer",
-                  width: "15vw",
-                }}
-                onClick={() =>
-                  handleCellClick(row.priority, status[colIndex])
-                }
-              >
-                <Button
+              <TableHead>
+                <TableRow
                   sx={{
-                    "&:hover": {
-                      backgroundColor: "#DEDEDE",
+                    height:
+                      "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6)",
+                    maxHeight:
+                      "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6)",
+                    "& .MuiTableCell-root": {
+                      padding: "0.46vh", // 5px converted to vh
+                      backgroundColor: "#f5f5f5",
+                      overflow: "hidden",
+                      height:
+                        "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6)",
+                      maxHeight:
+                        "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6)",
                     },
-                    fontWeight: "bold",
-                    border: "1px solid #DEDEDE",
-                    width: "100%",
-                    height: "100%",
-                    fontSize: "1.5vh", // 14px converted to vh
-                    maxHeight: "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6 - 0.92vh)",
-                    overflow: "hidden"
                   }}
                 >
-                  {value || 0}
-                </Button>
-              </TableCell>
-            );
-          })}
-        </TableRow>
-      ))}
-    </TableBody>
-  </Table>
-</TableContainer>
+                  <TableCell
+                    sx={{
+                      fontWeight: "bold",
+                      textAlign: "center",
+                      width: "10vw",
+                    }}
+                  >
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      sx={{
+                        bgcolor: "#156E2D",
+                        width: "100%",
+                        height: "100%",
+                        fontSize: "1.5vh", // 12px converted to vh
+                        maxHeight:
+                          "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6 - 0.92vh)", // Subtract padding
+                        overflow: "hidden",
+                      }}
+                      onClick={() => handleCellClick(null, null)}
+                    >
+                      See All Cases
+                    </Button>
+                  </TableCell>
 
+                  <TableCell
+                    align="center"
+                    sx={{
+                      fontSize: "1.48vh", // 16px converted to vh
+                      fontWeight: "700",
+                      cursor: "pointer",
+                      width: "15vw",
+                    }}
+                  >
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      sx={{
+                        bgcolor: "#156E2D",
+                        width: "100%",
+                        height: "100%",
+                        fontSize: "1.5vh", // 12px converted to vh
+                        maxHeight:
+                          "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6 - 0.92vh)",
+                        overflow: "hidden",
+                      }}
+                      onClick={() => handleCellClick(null, "New")}
+                    >
+                      New
+                    </Button>
+                  </TableCell>
 
+                  <TableCell
+                    align="center"
+                    sx={{
+                      fontSize: "1.48vh", // 16px converted to vh
+                      fontWeight: "700",
+                      cursor: "pointer",
+                      width: "15vw",
+                    }}
+                  >
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      sx={{
+                        bgcolor: "#156E2D",
+                        width: "100%",
+                        height: "100%",
+                        fontSize: "1.5vh", // 12px converted to vh
+                        maxHeight:
+                          "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6 - 0.92vh)",
+                        overflow: "hidden",
+                      }}
+                      onClick={() => handleCellClick(null, "Opened")}
+                    >
+                      OPENED
+                    </Button>
+                  </TableCell>
+
+                  <TableCell
+                    align="center"
+                    sx={{
+                      fontSize: "1.48vh", // 16px converted to vh
+                      fontWeight: "700",
+                      cursor: "pointer",
+                      width: "15vw",
+                    }}
+                  >
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      sx={{
+                        bgcolor: "#156E2D",
+                        width: "100%",
+                        height: "100%",
+                        fontSize: "1.5vh", // 12px converted to vh
+                        maxHeight:
+                          "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6 - 0.92vh)",
+                        overflow: "hidden",
+                      }}
+                      onClick={() => handleCellClick(null, "In-Progress")}
+                    >
+                      IN PROGRESS
+                    </Button>
+                  </TableCell>
+
+                  <TableCell
+                    align="center"
+                    sx={{
+                      fontSize: "1.48vh", // 16px converted to vh
+                      fontWeight: "700",
+                      cursor: "pointer",
+                      width: "15vw",
+                    }}
+                  >
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      sx={{
+                        bgcolor: "#156E2D",
+                        width: "100%",
+                        height: "100%",
+                        fontSize: "1.5vh", // 12px converted to vh
+                        maxHeight:
+                          "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6 - 0.92vh)",
+                        overflow: "hidden",
+                      }}
+                      onClick={() => handleCellClick(null, "Closed")}
+                    >
+                      CLOSED
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              </TableHead>
+
+              <TableBody>
+                {gridData.map((row, rowIndex) => (
+                  <TableRow
+                    key={rowIndex}
+                    sx={{
+                      height:
+                        "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6)",
+                      maxHeight:
+                        "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6)",
+                      "& .MuiTableCell-root": {
+                        padding: "0.46vh", // 5px converted to vh
+                        overflow: "hidden",
+                        height:
+                          "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6)",
+                        maxHeight:
+                          "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6)",
+                      },
+                    }}
+                  >
+                    <TableCell
+                      sx={{
+                        textAlign: "center",
+                        cursor: "pointer",
+                        width: "10vw",
+                        backgroundColor: "#FFFFFF",
+                      }}
+                    >
+                      <Button
+                        onClick={() => handleCellClick(row.priority, null)}
+                        sx={{
+                          fontWeight: "bold",
+                          width: "100%",
+                          height: "100%",
+                          textTransform: "none",
+                          background: colorP[row.priority],
+                          color: "#fff",
+                          fontSize: "1.5vh", // 14px converted to vh
+                          maxHeight:
+                            "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6 - 0.92vh)",
+                          overflow: "hidden",
+                        }}
+                      >
+                        {row.priority}
+                      </Button>
+                    </TableCell>
+
+                    {row.values.map((value, colIndex) => {
+                      const status = ["New", "Opened", "In-Progress", "Closed"];
+                      return (
+                        <TableCell
+                          key={colIndex}
+                          align="center"
+                          sx={{
+                            cursor: "pointer",
+                            width: "15vw",
+                          }}
+                          onClick={() =>
+                            handleCellClick(row.priority, status[colIndex])
+                          }
+                        >
+                          <Button
+                            sx={{
+                              "&:hover": {
+                                backgroundColor: "#DEDEDE",
+                              },
+                              fontWeight: "bold",
+                              border: "1px solid #DEDEDE",
+                              width: "100%",
+                              height: "100%",
+                              fontSize: "1.5vh", // 14px converted to vh
+                              maxHeight:
+                                "calc((82vh - 5.5vh - 3.8vh - 3.5vh - 10px - 2.1vh - 10px - 1vh - 13.5vh - 8vh - 3vh) / 6 - 0.92vh)",
+                              overflow: "hidden",
+                            }}
+                          >
+                            {value || 0}
+                          </Button>
+                        </TableCell>
+                      );
+                    })}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
         </div>
 
-     
         {/* <div
           style={{
             height: "50px",
@@ -679,6 +697,3 @@ export default function CaseSummary() {
     </Box>
   );
 }
-
-
-

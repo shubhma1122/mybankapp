@@ -27,8 +27,7 @@ import ScrollableRuleButtons from "./ScrollableRuleButtons";
 import TabsOptionsBTN from "./TabsOptionsBTN";
 import SearchBox from "./SearchBox";
 import TabsComponent from "../TabsComponent";
-import AddRuleDialogBox from "../RuleEngine/AddRuleDialogBox"
-
+import AddRuleDialogBox from "../RuleEngine/AddRuleDialogBox";
 
 export default function RuleEngineSection2({
   functionFetch,
@@ -40,7 +39,7 @@ export default function RuleEngineSection2({
   ruleSelectedForEditting,
   ListOfCategories,
   fetchData,
-  role
+  role,
 }) {
   // // console.log("selected_toggle_Rule",data.selected_toggle_Rule)
   const parentContainerForTabs = useRef(null);
@@ -145,13 +144,16 @@ export default function RuleEngineSection2({
       api_key &&
       apiRequestType
     ) {
-      const response = await fetch(`${process.env.REACT_APP_BASE_URL}/add_rule`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(ruleDataWithDefaults),
-      });
+      const response = await fetch(
+        `${process.env.REACT_APP_BASE_URL}/add_rule`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(ruleDataWithDefaults),
+        }
+      );
 
       if (response.ok) {
         let maxSpeedometerValue = JSON.parse(localStorage.getItem("MaxValue"));
@@ -255,7 +257,7 @@ export default function RuleEngineSection2({
   }, [openDialog]);
 
   return (
-    <Box style={{height:"calc( 63vh - 15px )" }}>
+    <Box style={{ height: "calc( 63vh - 15px )" }}>
       {/* <Box
         sx={{
           padding: 0,
@@ -265,16 +267,16 @@ export default function RuleEngineSection2({
           // borderRadius: "20px 20px 0 0",
         }}
       > */}
-        {/* Main Stack for Tabs and Button */}
-        <Stack
-          direction="row"
-          alignItems="center"
-          flexWrap="nowrap"
-          marginTop="10px"
-          // backgroundColor="red"
-        >
-          {/* Left Side: Search and Rules */}
-          {/* <Stack
+      {/* Main Stack for Tabs and Button */}
+      <Stack
+        direction="row"
+        alignItems="center"
+        flexWrap="nowrap"
+        marginTop="10px"
+        // backgroundColor="red"
+      >
+        {/* Left Side: Search and Rules */}
+        {/* <Stack
             direction="row"
             spacing={1}
             alignItems="center"
@@ -282,14 +284,17 @@ export default function RuleEngineSection2({
             marginBottom="0px"
             sx={{ flexGrow: 1 }}
           > */}
-          <div ref={parentContainerForTabs} style={{ width:'calc(100% - 303px)' }}>
-            <TabsComponent
-              parentRef={parentContainerForTabs}
-              setSelectedTab={setSelectedRule}
-              tabs={rules}
-              selectedTab={selectedRule}
-            />
-            {/* <TabsOptionsBTN
+        <div
+          ref={parentContainerForTabs}
+          style={{ width: "calc(100% - 303px)" }}
+        >
+          <TabsComponent
+            parentRef={parentContainerForTabs}
+            setSelectedTab={setSelectedRule}
+            tabs={rules}
+            selectedTab={selectedRule}
+          />
+          {/* <TabsOptionsBTN
                 items={rules}
                 ref={parentContainerForTabs}
                 selectedRule={selectedRule}
@@ -297,23 +302,23 @@ export default function RuleEngineSection2({
                 selected_toggle_Rule={selected_toggle_Rule}
                 ruleChangeHandler={ruleChangeHandler}
               /> */}
-          </div>
-          {/* </Stack> */}
+        </div>
+        {/* </Stack> */}
 
-          {/* Right Side: Generate Report Button */}
-          <Box
-            sx={{
-              display: "flex",
-              // justifyContent: "flex-end", // Align the box to the right of the parent
-              alignItems: "center", // Center align items inside vertically
-              gap: 2, // Add a gap between the child components inside the box
-              marginRight: "0px", // Add a little space to the right of the parent box
-              width:"303px",
-              justifyContent:'right'
-            }}
-          >
-            <SearchBox setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
-            {role==="Admin" &&
+        {/* Right Side: Generate Report Button */}
+        <Box
+          sx={{
+            display: "flex",
+            // justifyContent: "flex-end", // Align the box to the right of the parent
+            alignItems: "center", // Center align items inside vertically
+            gap: 2, // Add a gap between the child components inside the box
+            marginRight: "0px", // Add a little space to the right of the parent box
+            width: "303px",
+            justifyContent: "right",
+          }}
+        >
+          <SearchBox setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
+          {role === "Admin" && (
             <Button
               variant="outlined"
               // disabled={true} // use boolean, not string
@@ -329,9 +334,9 @@ export default function RuleEngineSection2({
                 py: 1,
                 borderRadius: "8px",
                 backgroundColor: "#156E2D",
-              "&:hover": {
-                backgroundColor: "#009F25",
-              },
+                "&:hover": {
+                  backgroundColor: "#009F25",
+                },
                 "&.Mui-disabled": {
                   // target the disabled state
                   color: "white", // preserve text color
@@ -341,10 +346,11 @@ export default function RuleEngineSection2({
               }}
             >
               Add Rule
-            </Button>}
-          </Box>
+            </Button>
+          )}
+        </Box>
 
-          {/* <Button
+        {/* <Button
             sx={{
               width: "15%",
               border: "none",
@@ -362,8 +368,8 @@ export default function RuleEngineSection2({
           >
             Generate Report
           </Button> */}
-        </Stack>
-        {/* <Dialog open={openDialog} onClose={handleCloseDialog}>
+      </Stack>
+      {/* <Dialog open={openDialog} onClose={handleCloseDialog}>
           <DialogTitle>Add New Rule</DialogTitle>
           <DialogContent>
             <InputLabel
@@ -669,7 +675,7 @@ export default function RuleEngineSection2({
             </Button>
           </DialogActions>
         </Dialog> */}
-        {/* <Drawer
+      {/* <Drawer
           anchor="right"
           open={openDialog} // Whether the Drawer is open
           onClose={handleClose} // Close the Drawer
@@ -887,7 +893,7 @@ export default function RuleEngineSection2({
             </Box>
           </Box>
         </Drawer> */}
-        
+
       {/* </Box> */}
       <Snackbar
         open={openSnackbar}
@@ -904,7 +910,7 @@ export default function RuleEngineSection2({
         </Alert>
       </Snackbar>
       <RuleEngineSection3
-      role={role}
+        role={role}
         data={data}
         setData={setData}
         toggle_Rule={{ toggle_Rule }}
@@ -912,24 +918,29 @@ export default function RuleEngineSection2({
         searchTerm={searchTerm}
         selectedTab={selectedRule}
         setOpenDialog={setOpenDialog}
-  openDialog={openDialog}
-  setRuleSelectedForEditting={setRuleSelectedForEditting}
-  ruleSelectedForEditting={ruleSelectedForEditting}
-  fetchData={fetchData}
-      />
-        {  openDialog && <AddRuleDialogBox setOpenDialog={setOpenDialog}
-        ListOfCategories={ListOfCategories}
+        openDialog={openDialog}
         setRuleSelectedForEditting={setRuleSelectedForEditting}
         ruleSelectedForEditting={ruleSelectedForEditting}
         fetchData={fetchData}
-        />} 
+      />
+      {openDialog && (
+        <AddRuleDialogBox
+          setOpenDialog={setOpenDialog}
+          ListOfCategories={ListOfCategories}
+          setRuleSelectedForEditting={setRuleSelectedForEditting}
+          ruleSelectedForEditting={ruleSelectedForEditting}
+          fetchData={fetchData}
+        />
+      )}
     </Box>
   );
 }
 
-{/* <TabsComponent
+{
+  /* <TabsComponent
               parentRef={parentContainerForTabs}
               setSelectedTab={setSelectedRule}
               tabs={rules}
               selectedTab={selectedRule}
-            /> */}
+            /> */
+}

@@ -1,11 +1,11 @@
-import React, { useEffect, useState , useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import Bg from "../Assests/RuleEngineBg.png";
 // import BlueBg from "../Assests/blueBackground.svg";
 import RuleEngineGreen from "../Assests/RuleEngineGreen.svg";
 import RuleEngineSection1 from "../Components/RuleEngine/RuleEngineSection1";
 import RuleEngineSection2 from "../Components/RuleEngine/RuleEngineSection2";
-import {useNavigate} from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 const getValueForButton = (buttonNumber) => {
   const valueMap = {
@@ -24,11 +24,11 @@ export default function RuleEngine() {
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [data, setData] = useState([]);
   const [openDialog, setOpenDialog] = useState(false);
-  const [ruleSelectedForEditting,setRuleSelectedForEditting]=useState(null);
-  const [role,setRole]=useState(null);
-  const navigate=useNavigate();
+  const [ruleSelectedForEditting, setRuleSelectedForEditting] = useState(null);
+  const [role, setRole] = useState(null);
+  const navigate = useNavigate();
 
-  const ListOfCategories=useRef(null);
+  const ListOfCategories = useRef(null);
 
   const fetchData = async (val = 0) => {
     try {
@@ -44,7 +44,7 @@ export default function RuleEngine() {
         `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration`
       );
       let resData = await res.json();
-     
+
       if (!res.ok) {
         throw new Error(resData.message || "Failed to fetch Data");
       }
@@ -54,7 +54,9 @@ export default function RuleEngine() {
       localStorage.setItem("RuleData", JSON.stringify(resData));
       // localStorage.setItem("ActualRuleData", JSON.stringify(resData));
       setData(resData);
-      ListOfCategories.current=Array.from(new Set(resData.reduce((acc,elem)=>acc.concat(elem.category),[])));
+      ListOfCategories.current = Array.from(
+        new Set(resData.reduce((acc, elem) => acc.concat(elem.category), []))
+      );
       localStorage.setItem("CheckRuleData", JSON.stringify(resData));
 
       if (isInitialLoad) {
@@ -77,7 +79,7 @@ export default function RuleEngine() {
     return () => {
       document.body.style.overflow = "auto";
     };
-  }, []);
+  }, [setData]);
 
   // if (!data || data.length == 0) {
   //   return <Typography>Loading...</Typography>;
@@ -96,19 +98,18 @@ export default function RuleEngine() {
     }
   };
 
-
-  useEffect(()=>
-  {
-    const getRole=localStorage.getItem("role");
+  useEffect(() => {
+    const getRole = localStorage.getItem("role");
     // if getRole is does not exist it will return null
-    if(!getRole)
-    {
-      console.log(`role does not exist in localStorage , that why i have directed the page back to login and removed the refresh token`)
+    if (!getRole) {
+      console.log(
+        `role does not exist in localStorage , that why i have directed the page back to login and removed the refresh token`
+      );
       logoutHandler();
     }
 
     setRole(getRole);
-  },[])
+  }, []);
 
   return (
     <Box
@@ -130,22 +131,22 @@ export default function RuleEngine() {
       }}
     >
       {openDialog && (
-    <Box
-    onClick={()=>{
-      setOpenDialog((prev)=>!prev)
-      setRuleSelectedForEditting(null);
-    }}
-      sx={{
-        position: "absolute",
-        top: 0,
-        left: 0,
-        width: "100%",
-        height: "100%",
-        backgroundColor: "rgba(0,0,0,0.8)",
-        zIndex: 800, // Ensures it's above the background but below content
-      }}
-    />
-  )}
+        <Box
+          onClick={() => {
+            setOpenDialog((prev) => !prev);
+            setRuleSelectedForEditting(null);
+          }}
+          sx={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: "100%",
+            height: "100%",
+            backgroundColor: "rgba(0,0,0,0.8)",
+            zIndex: 800, // Ensures it's above the background but below content
+          }}
+        />
+      )}
       {loading ? (
         <Box
           sx={{
