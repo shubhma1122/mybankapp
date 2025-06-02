@@ -14,9 +14,9 @@ export class AggregatorRepository implements AggregatorRepositoryInterface {
   ) {}
   async insertAggregatedData(aggregatedData: AggregateInsertEntity): Promise<void> {
     try {
-      this.logger.log('Inserting Aggregation Data in DB');
+      this.logger.debug('Inserting Aggregation Data in DB');
       await this.drizzleService.db.insert(webDataAggregation).values(aggregatedData);
-      this.logger.log('Successfully uploaded aggreagtion data');
+      this.logger.debug('Successfully uploaded aggreagtion data');
     } catch (error) {
       this.logger.error('Error inserting Aggregated Data in Db', error);
       throw new Error('Error while inserting aggregation data in db', error);
@@ -28,7 +28,7 @@ export class AggregatorRepository implements AggregatorRepositoryInterface {
     uniqueId: string,
   ): Promise<AggregateEntity> {
     try {
-      this.logger.log('Getting Aggregated Data from DB');
+      this.logger.debug('Getting Aggregated Data from DB');
       const result = await this.drizzleService.db
         .select()
         .from(webDataAggregation)
@@ -41,8 +41,7 @@ export class AggregatorRepository implements AggregatorRepositoryInterface {
         );
 
       const aggregatedData: AggregateEntity = result[0];
-
-      this.logger.log('Successfully retrived aggregated data from db');
+      this.logger.debug('Successfully retrieved aggregated data from db');
 
       return aggregatedData || null;
     } catch (error) {
