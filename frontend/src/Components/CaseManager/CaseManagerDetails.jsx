@@ -132,6 +132,7 @@ const CustomFreezeToast = ({ closeToast }) => (
       borderRadius: "4px",
       height: "100%",
       width: "100%",
+      fontSize:"16px"
     }}
   >
     <div
@@ -162,6 +163,7 @@ const CustomFreezeToastFailed = ({ closeToast }) => (
       borderRadius: "4px",
       height: "100%",
       width: "100%",
+            fontSize:"16px"
     }}
   >
     <div
@@ -209,6 +211,7 @@ const CustomPassToast = ({ closeToast }) => (
       borderRadius: "4px",
       height: "100%",
       width: "100%",
+            fontSize:"16px"
     }}
   >
     <div
@@ -239,6 +242,7 @@ const CustomPassToastFailed = ({ closeToast }) => (
       borderRadius: "4px",
       height: "100%",
       width: "100%",
+            fontSize:"16px"
     }}
   >
     <div
@@ -286,6 +290,7 @@ const CustomHoldToast = ({ closeToast }) => (
       borderRadius: "4px",
       height: "100%",
       width: "100%",
+            fontSize:"16px"
     }}
   >
     <div
@@ -316,6 +321,7 @@ const CustomHoldToastFailed = ({ closeToast }) => (
       borderRadius: "4px",
       height: "100%",
       width: "100%",
+            fontSize:"16px"
     }}
   >
     <div
@@ -379,51 +385,89 @@ const TabsToggleRules_JSONRules = React.memo(
         }}
       >
         <Button
-          onClick={() => handleTabChange("RULES")}
+          onClick={() =>
+            {
+              handleTabChange("RULES")
+              setSelectedCategory("All Rules");
+            }
+            } 
           sx={{
             display: "flex",
             height: "90%",
             padding: "4px",
-            flexDirection: "column",
+            flexDirection: "row",
             justifyContent: "center",
             alignItems: "center",
-            color: "black",
+            color: tab=="RULES" ? "black" : "grey",
             backgroundColor: tab === "RULES" ? "white" : "transparent",
             borderRadius: "6px",
             flex: 1,
             textTransform: "none",
-            fontSize: "15px",
-            fontWeight: "bold",
+            fontSize: "16px",
+            fontWeight: "bolder",
             width: "50%",
+            gap:"10px"
           }}
         >
-          RULES
+          <span>Rules</span>
+          <svg 
+            style={{ color: tab=="RULES" ? "black" : "grey"}} 
+            width="25" 
+            height="24" 
+            viewBox="0 0 25 24" 
+            fill="none" 
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path 
+              d="M21.7501 11.9999C21.7501 12.1988 21.671 12.3896 21.5304 12.5303C21.3897 12.6709 21.199 12.7499 21.0001 12.7499H12.7501C12.5511 12.7499 12.3604 12.6709 12.2197 12.5303C12.0791 12.3896 12.0001 12.1988 12.0001 11.9999C12.0001 11.801 12.0791 11.6103 12.2197 11.4696C12.3604 11.3289 12.5511 11.2499 12.7501 11.2499H21.0001C21.199 11.2499 21.3897 11.3289 21.5304 11.4696C21.671 11.6103 21.7501 11.801 21.7501 11.9999ZM12.7501 6.74993H21.0001C21.199 6.74993 21.3897 6.67091 21.5304 6.53026C21.671 6.38961 21.7501 6.19884 21.7501 5.99993C21.7501 5.80102 21.671 5.61025 21.5304 5.4696C21.3897 5.32895 21.199 5.24993 21.0001 5.24993H12.7501C12.5511 5.24993 12.3604 5.32895 12.2197 5.4696C12.0791 5.61025 12.0001 5.80102 12.0001 5.99993C12.0001 6.19884 12.0791 6.38961 12.2197 6.53026C12.3604 6.67091 12.5511 6.74993 12.7501 6.74993ZM21.0001 17.2499H12.7501C12.5511 17.2499 12.3604 17.3289 12.2197 17.4696C12.0791 17.6103 12.0001 17.801 12.0001 17.9999C12.0001 18.1988 12.0791 18.3896 12.2197 18.5303C12.3604 18.6709 12.5511 18.7499 12.7501 18.7499H21.0001C21.199 18.7499 21.3897 18.6709 21.5304 18.5303C21.671 18.3896 21.7501 18.1988 21.7501 17.9999C21.7501 17.801 21.671 17.6103 21.5304 17.4696C21.3897 17.3289 21.199 17.2499 21.0001 17.2499ZM8.46943 3.9693L6.00005 6.43962L5.03068 5.4693C4.88995 5.32857 4.69907 5.24951 4.50005 5.24951C4.30103 5.24951 4.11016 5.32857 3.96943 5.4693C3.8287 5.61003 3.74963 5.80091 3.74963 5.99993C3.74963 6.19895 3.8287 6.38982 3.96943 6.53055L5.46943 8.03055C5.53908 8.10029 5.6218 8.15561 5.71285 8.19335C5.80389 8.23109 5.90149 8.25052 6.00005 8.25052C6.09861 8.25052 6.19621 8.23109 6.28726 8.19335C6.3783 8.15561 6.46102 8.10029 6.53068 8.03055L9.53068 5.03055C9.67141 4.88982 9.75047 4.69895 9.75047 4.49993C9.75047 4.30091 9.67141 4.11003 9.53068 3.9693C9.38995 3.82857 9.19907 3.74951 9.00005 3.74951C8.80103 3.74951 8.61016 3.82857 8.46943 3.9693ZM8.46943 9.9693L6.00005 12.4396L5.03068 11.4693C4.88995 11.3286 4.69907 11.2495 4.50005 11.2495C4.30103 11.2495 4.11016 11.3286 3.96943 11.4693C3.8287 11.61 3.74963 11.8009 3.74963 11.9999C3.74963 12.0985 3.76904 12.1961 3.80676 12.2871C3.84447 12.3781 3.89974 12.4609 3.96943 12.5306L5.46943 14.0306C5.53908 14.1003 5.6218 14.1556 5.71285 14.1933C5.80389 14.2311 5.90149 14.2505 6.00005 14.2505C6.09861 14.2505 6.19621 14.2311 6.28726 14.1933C6.3783 14.1556 6.46102 14.1003 6.53068 14.0306L9.53068 11.0306C9.67141 10.8898 9.75047 10.699 9.75047 10.4999C9.75047 10.3009 9.67141 10.11 9.53068 9.9693C9.38995 9.82857 9.19907 9.74951 9.00005 9.74951C8.80103 9.74951 8.61016 9.82857 8.46943 9.9693ZM8.46943 15.9693L6.00005 18.4396L5.03068 17.4693C4.96099 17.3996 4.87827 17.3443 4.78722 17.3066C4.69618 17.2689 4.5986 17.2495 4.50005 17.2495C4.4015 17.2495 4.30392 17.2689 4.21288 17.3066C4.12183 17.3443 4.03911 17.3996 3.96943 17.4693C3.89974 17.539 3.84447 17.6217 3.80676 17.7128C3.76904 17.8038 3.74963 17.9014 3.74963 17.9999C3.74963 18.0985 3.76904 18.1961 3.80676 18.2871C3.84447 18.3781 3.89974 18.4609 3.96943 18.5306L5.46943 20.0306C5.53908 20.1003 5.6218 20.1556 5.71285 20.1933C5.80389 20.2311 5.90149 20.2505 6.00005 20.2505C6.09861 20.2505 6.19621 20.2311 6.28726 20.1933C6.3783 20.1556 6.46102 20.1003 6.53068 20.0306L9.53068 17.0306C9.67141 16.8898 9.75047 16.699 9.75047 16.4999C9.75047 16.3009 9.67141 16.11 9.53068 15.9693C9.38995 15.8286 9.19907 15.7495 9.00005 15.7495C8.80103 15.7495 8.61016 15.8286 8.46943 15.9693Z" 
+              fill="currentColor"  // Changed from fill="black"
+            />
+          </svg>
         </Button>
+
         <Button
-          onClick={() => handleTabChange("JSON RULES")}
+          onClick={() => {
+            handleTabChange("JSON RULES")
+            setSelectedCategory("All Data");
+          }}
           sx={{
             display: "flex",
             height: "90%",
             padding: "4px",
             width: "50%",
-            flexDirection: "column",
+            flexDirection: "row",
             justifyContent: "center",
             alignItems: "center",
-            color: "black",
+            color: tab=="JSON RULES" ? "black" : "grey",
             backgroundColor: tab === "JSON RULES" ? "white" : "transparent",
             borderRadius: "6px",
             flex: 1,
             textTransform: "none",
-            fontSize: "15px",
-            fontWeight: "bold",
+            fontSize: "16px",
+            fontWeight: "bolder",
+            gap:"10px"
           }}
         >
-          Data
+          <svg 
+            width="24"
+            style={{ color: tab === "JSON RULES" ? "black" : "grey" }}
+            height="24" 
+            viewBox="0 0 24 24" 
+            fill="none" 
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path 
+              d="M15 10.5H19.5C19.8978 10.5 20.2794 10.342 20.5607 10.0607C20.842 9.77936 21 9.39782 21 9V4.5C21 4.10218 20.842 3.72064 20.5607 3.43934C20.2794 3.15804 19.8978 3 19.5 3H15C14.6022 3 14.2206 3.15804 13.9393 3.43934C13.658 3.72064 13.5 4.10218 13.5 4.5V6H12C11.4033 6 10.831 6.23705 10.409 6.65901C9.98705 7.08097 9.75 7.65326 9.75 8.25V11.25H6.75V10.5C6.75 10.1022 6.59196 9.72064 6.31066 9.43934C6.02936 9.15804 5.64782 9 5.25 9H2.25C1.85218 9 1.47064 9.15804 1.18934 9.43934C0.908035 9.72064 0.75 10.1022 0.75 10.5V13.5C0.75 13.8978 0.908035 14.2794 1.18934 14.5607C1.47064 14.842 1.85218 15 2.25 15H5.25C5.64782 15 6.02936 14.842 6.31066 14.5607C6.59196 14.2794 6.75 13.8978 6.75 13.5V12.75H9.75V15.75C9.75 16.3467 9.98705 16.919 10.409 17.341C10.831 17.7629 11.4033 18 12 18H13.5V19.5C13.5 19.8978 13.658 20.2794 13.9393 20.5607C14.2206 20.842 14.6022 21 15 21H19.5C19.8978 21 20.2794 20.842 20.5607 20.5607C20.842 20.2794 21 19.8978 21 19.5V15C21 14.6022 20.842 14.2206 20.5607 13.9393C20.2794 13.658 19.8978 13.5 19.5 13.5H15C14.6022 13.5 14.2206 13.658 13.9393 13.9393C13.658 14.2206 13.5 14.6022 13.5 15V16.5H12C11.8011 16.5 11.6103 16.421 11.4697 16.2803C11.329 16.1397 11.25 15.9489 11.25 15.75V8.25C11.25 8.05109 11.329 7.86032 11.4697 7.71967C11.6103 7.57902 11.8011 7.5 12 7.5H13.5V9C13.5 9.39782 13.658 9.77936 13.9393 10.0607C14.2206 10.342 14.6022 10.5 15 10.5ZM5.25 13.5H2.25V10.5H5.25V13.5ZM15 15H19.5V19.5H15V15ZM15 4.5H19.5V9H15V4.5Z" 
+              fill="currentColor"  // Changed from fill="#9B9B9B"
+            />
+          </svg>
+          <span>Data</span>
         </Button>
       </Box>
     );
   }
 );
+
 
 // --------------------------------> AG TABLE EXP
 
@@ -500,7 +544,7 @@ export default function CaseManagerDetails() {
       const categories = [
         ...new Set(data.aggregatedData.data.map((ele) => ele.category)),
       ];
-      setJSONRulesCategories(["All Rules", ...categories]);
+      setJSONRulesCategories(["All Data", ...categories]);
 
       const checkIfAnObject = (val) =>
         val && typeof val === "object" && val !== null && !Array.isArray(val);
@@ -599,12 +643,14 @@ export default function CaseManagerDetails() {
     () => [
       {
         field: "category",
+        resizable: false ,
         headerName: "Category",
         cellRenderer: CategoryCellRenderer,
         sortable: true,
         filter: true,
         flex: 1,
         minWidth: 150,
+        fontSize:"14px",
         cellStyle: {
           height: "33px",
           padding: "0px",
@@ -612,51 +658,60 @@ export default function CaseManagerDetails() {
           alignItems: "center",
           justifyContent: "flex-start",
           marginLeft: "7px",
+           fontSize:"14px"
         },
       },
       {
         field: "identifier",
+           resizable: false ,
         headerName: "Identifier",
         cellRenderer: IdentifierCellRenderer,
         sortable: true,
         filter: true,
         flex: 1,
         minWidth: 120,
+        fontSize:"14px",
         cellStyle: {
           height: "33px",
           padding: "0px",
           display: "flex",
           alignItems: "center",
           justifyContent: "flex-start",
+           fontSize:"14px"
         },
       },
       {
         field: "name",
         headerName: "Name",
+           resizable: false ,
         cellRenderer: NameCellRenderer,
         sortable: true,
         filter: true,
         flex: 2,
         minWidth: 200,
+        fontSize:"14px",
         cellStyle: {
           height: "33px",
           padding: "0px",
           display: "flex",
           alignItems: "center",
           justifyContent: "flex-start",
+           fontSize:"14px"
         },
       },
       {
-        field: "score",
+        field: "score",   resizable: false ,
         headerName: "Score",
         cellRenderer: ScoreCellRenderer,
         sortable: true,
         filter: "agNumberColumnFilter",
         width: 80,
+        fontSize:"14px",
         suppressSizeToFit: true,
         cellStyle: {
           height: "33px",
           padding: "0px",
+           fontSize:"14px"
         },
       },
     ],
@@ -670,11 +725,13 @@ export default function CaseManagerDetails() {
       {
         field: "category",
         headerName: "Category",
+           resizable: false ,
         cellRenderer: CategoryCellRenderer,
         sortable: true,
         filter: true,
         flex: 1, // 20% (1 out of 5 total flex units)
         minWidth: 100, // Pixel value, not percentage
+        fontSize:"14px",
         cellStyle: {
           height: "33px",
           padding: "0px",
@@ -682,45 +739,54 @@ export default function CaseManagerDetails() {
           alignItems: "center",
           justifyContent: "flex-start",
           marginLeft: "7px",
+          fontSize:"14px"
         },
       },
       {
         field: "subCategory",
+           resizable: false ,
         headerName: "Sub-Category",
         cellRenderer: SubCategoryCellRenderer,
         sortable: true,
         filter: true,
         flex: 1, // 20% (1 out of 5 total flex units)
         minWidth: 100,
+        fontSize:"14px",
         cellStyle: {
           height: "33px",
           padding: "0px",
           display: "flex",
           alignItems: "center",
           justifyContent: "flex-start",
+           fontSize:"14px"
         },
       },
       {
         field: "name",
         headerName: "Name",
+           resizable: false ,
         cellRenderer: NameCellRenderer,
         sortable: true,
         filter: true,
         flex: 2, // 20% (1 out of 5 total flex units)
         minWidth: 400,
+        fontSize:"14px",
         cellStyle: {
           height: "33px",
           padding: "0px",
           display: "flex",
           alignItems: "center",
           justifyContent: "flex-start",
+           fontSize:"14px"
         },
       },
       {
         field: "value",
         headerName: "Value",
+           resizable: false ,
         cellRenderer: ValueCellRenderer,
         sortable: true,
+        fontSize:"14px",
         filter: true,
         flex: 2, // 40% (2 out of 5 total flex units)
         minWidth: 250,
@@ -729,6 +795,7 @@ export default function CaseManagerDetails() {
           display: "flex",
           alignItems: "flex-start", // For array content
           justifyContent: "flex-start",
+           fontSize:"14px"
         },
       },
     ],
@@ -745,38 +812,48 @@ export default function CaseManagerDetails() {
       suppressHeaderMenuButton: true, // Add this - extra assurance
       suppressHeaderFilterButton: true, // Add this - removes filter button
       cellStyle: {
-        fontSize: "10px",
         fontFamily: "Mulish",
+        fontSize:"14px",
       },
     }),
     []
   );
 
-  const gridOptions = useMemo(
-    () => ({
-      rowHeight: null,
-      getRowHeight: (params) => {
-        if (params.data.value && Array.isArray(params.data.value)) {
-          const itemCount = params.data.value.length;
-          return Math.max(33, itemCount * 22 + 25) >= 200
-            ? 250
-            : Math.max(33, itemCount * 22 + 25); // 25px per item
-        }
-        return 33;
-      },
-      headerHeight: 40,
-      animateRows: true,
-      enableRangeSelection: false,
-      suppressRowClickSelection: true,
-      suppressCellFocus: true,
-      suppressRowHoverHighlight: false,
-      rowSelection: "single",
-      overlayNoRowsTemplate:
-        '<span style="padding: 10px; border: 2px solid #444;">No data to display</span>',
-      getRowStyle: () => ({ fontSize: "12px" }),
-    }),
-    []
-  );
+const gridOptions = useMemo(
+  () => ({
+    rowHeight: null,
+    getRowHeight: (params) => {
+      if (params.data.value && Array.isArray(params.data.value)) {
+        const itemCount = params.data.value.length;
+        return Math.max(33, itemCount * 22 + 25) >= 200
+          ? 250
+          : Math.max(33, itemCount * 22 + 25);
+      }
+      return 33;
+    },
+    theme: 'ag-theme-alpine',
+    themeParams: {
+      // headerRowBorder: false,
+      // headerColumnBorder: false,
+      // wrapperBorder: true,
+    },
+    defaultColDef: {
+      resizable: false, // Disable resizing for all columns
+    },
+    headerHeight: 40,
+    animateRows: true,
+    enableRangeSelection: false,
+    suppressRowClickSelection: true,
+    suppressCellFocus: true,
+    suppressRowHoverHighlight: false,
+    rowSelection: "single",
+    overlayNoRowsTemplate:
+      '<span style="padding: 10px; border: 2px solid #444;">No data to display</span>',
+    getRowStyle: () => ({ fontSize: "12px" }),
+  }),
+  []
+);
+
 
   // ------------------------------------------------------> AG TABLE EXP
 
@@ -929,7 +1006,7 @@ export default function CaseManagerDetails() {
   const tableData = useMemo(() => {
     if (tab === "RULES") {
       if (searchTerm === "") {
-        if (selectedCategory === "All Rules") {
+        if (selectedCategory === "All Rules" || selectedCategory === "All Data") {
           return caseRules;
         } else if (selectedCategory === "Blocker") {
           return caseRules.filter((elem) => elem.isBlocker);
@@ -939,7 +1016,7 @@ export default function CaseManagerDetails() {
           );
         }
       } else {
-        if (selectedCategory === "All Rules") {
+        if (selectedCategory === "All Rules" || selectedCategory === "All Data" ) {
           return caseRules.filter((elem) =>
             elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
           );
@@ -964,14 +1041,14 @@ export default function CaseManagerDetails() {
       if (!jsonRules) return [];
 
       if (searchTerm === "") {
-        if (selectedCategory === "All Rules") {
+        if (selectedCategory === "All Rules" || selectedCategory === "All Data") {
           return jsonRules;
         } else {
           // Filter by specific category for JSON rules
           return jsonRules.filter((elem) => elem.category === selectedCategory);
         }
       } else {
-        if (selectedCategory === "All Rules") {
+        if (selectedCategory === "All Rules" || selectedCategory === "All Data") {
           // Search across all JSON rules
           return jsonRules.filter((elem) =>
             elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
@@ -1054,7 +1131,7 @@ export default function CaseManagerDetails() {
 
   const asideCaseDetails = [
     { label: "Case No.", ans: caseData?.id || 1 },
-    { label: "Balanced Time", ans: "Expired" },
+    { label: "Balanced Time", ans: caseData?.riskCategory==="P1" || caseData?.riskCategory==="P5" ? "-" : "03"},
     {
       label: "Assignee",
       ans: caseData.assignee ?? `John Doe`,
@@ -1092,26 +1169,6 @@ export default function CaseManagerDetails() {
     });
   };
 
-  const categoryBodyTemplate = (rowData) => {
-    return <p style={{ margin: "0px" }}>{rowData.category}</p>;
-  };
-
-  const IdentifierBodyTemplate = (rowData) => {
-    return (
-      <p style={{ margin: "0px" }}>{rowData.isCustom ? "Custom" : "Default"}</p>
-    );
-  };
-
-  const subCategoryBodyTemplate = (rowData) => {
-    return <p style={{ margin: "0px" }}>{rowData.subCategory}</p>;
-  };
-
-  // krishna
-  const NameBodyTemplate = (rowData) => {
-    // return <p style={{margin:"0px"}}>{rowData.name}</p>;
-    return <InfoComp rowData={rowData} infoIconSrc={infoIcon} />;
-  };
-
   // krishna
   const decideColor = (val) => {
     if (val >= 90) {
@@ -1127,57 +1184,8 @@ export default function CaseManagerDetails() {
     }
   };
 
-  // krishna
-  const scoreBodyTemplate = (rowData) => {
-    return (
-      <div
-        style={{
-          margin: "0px",
-          background: decideColor(rowData.score),
-          height: "100%",
-          width: "100%",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <p style={{ margin: "0px" }}>{rowData.score}</p>
-      </div>
-    );
-  };
-
-  const ValueBodyTemplate = (rowData) => {
-    let displayValue;
-    if (rowData.value === "") {
-      displayValue = "-";
-    } else {
-      displayValue = JSON.stringify(rowData.value);
-    }
-    return (
-      <div
-        style={{
-          margin: "0px",
-          background: "transparent",
-          height: "100%",
-          width: "100%",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <p style={{ margin: "0px" }}>{displayValue}</p>
-      </div>
-    );
-  };
-
-  // krishna
-  const cellStyle = {
-    height: "33px",
-    padding: "0px",
-  };
 
   // -------------------------->AG TABLE EXP
-
   const renderDataTable = () => {
     // Show loading for JSON RULES when switching tabs
     if (tab === "JSON RULES" && isDataTableLoading) {
@@ -1196,11 +1204,12 @@ export default function CaseManagerDetails() {
           height: "calc( 82vh - 292px )",
           width: "100%",
           // minHeight: "400px",
+          borderRadius:'47px 50px 0 0',
           "--ag-header-height": "40px",
           "--ag-row-height": "33px",
           "--ag-font-size": "12px",
           "--ag-header-foreground-color": "#333",
-          "--ag-header-background-color": "#f8f9fa",
+          "--ag-header-background-color": "#FFFFFF",
           "--ag-odd-row-background-color": "#fafafa",
           "--ag-row-hover-color": "#e3f2fd",
           "--ag-border-color": "#ddd",
@@ -1232,61 +1241,86 @@ export default function CaseManagerDetails() {
         width: xy.x > 1200 ? "84vw" : "94vw",
         height: "82vh",
         margin: "0 auto",
-        bgcolor: "#FAFAFA",
+        bgcolor: "#FFFFFF",
         borderRadius: "8px",
         overflow: "hidden",
         fontFamily: "Mulish",
         boxShadow: 2,
       }}
     >
-      <style>
-        {`
-            #tabsParentComponent::-webkit-scrollbar {
-              display: none;
-            }
+  <style>
+  {`
+    #tabsParentComponent::-webkit-scrollbar {
+      display: none;
+    }
 
-            /* AG Grid custom styles */
-.ag-theme-alpine .ag-header-cell {
-  padding-left: 0px !important;
-  padding-right: 0px !important;
-  font-weight: bold;
-  font-size: 12px;
-}
+    /* AG Grid container with rounded corners */
+    .ag-theme-alpine {
+      border-radius: 10px;
+      overflow: hidden;
+      // border: 1px solid #ddd;
+    }
 
-/* Only the first column header (Category) gets 8px left padding */
-.ag-theme-alpine .ag-header-cell[col-id="category"] {
-  padding-left: 8px !important;
-}
+    /* Remove all borders from header cells except bottom */
+    .ag-theme-alpine .ag-header-cell {
+      padding-left: 0px !important;
+      padding-right: 0px !important;
+      font-weight: bold;
+      font-size: 14px;
+      background:#FFFFFF;
+      // border-left: none !important;
+      // border-right: none !important;
+      // border-top: none !important;
+      // border-bottom: 1px solid #ddd !important;
+    }
 
-.ag-theme-alpine .ag-cell {
-  padding-left: 4px;
-  padding-right: 4px;
-  font-size: 12px;
-}
+    /* Remove borders from header containers */
+    // .ag-theme-alpine .ag-header-row,
+    // .ag-theme-alpine .ag-header {
+    //   border-left: none !important;
+    //   border-right: none !important;
+    //   border-top: none !important;
+    // }
 
-.ag-theme-alpine .ag-row {
-  border-bottom: 1px solid #ddd;
-}
+    /* Ensure grid wrapper has rounded corners */
+    .ag-theme-alpine .ag-root-wrapper {
+      border-radius: 10px;
+      overflow: hidden;
+      border-top: none !important;
+    }
 
-.ag-theme-alpine .ag-header-cell-menu-button {
-  display: none;
-}
+    .ag-theme-alpine .ag-root {
+      border: none;
+      border-radius: 10px;
+    }
 
-.ag-theme-alpine .ag-column-drop {
-  display: none;
-}
+    /* Category column specific padding */
+    .ag-theme-alpine .ag-header-cell[col-id="category"] {
+      padding-left: 15px !important;
+    }
 
-/* Compressed row styling similar to your original */
-.ag-theme-alpine .ag-row {
-  min-height: 33px !important;
-}
+    /* Body styling */
+    .ag-theme-alpine .ag-cell {
+      padding-left: 4px;
+      padding-right: 4px;
+      font-size: 14px;
+      line-height: 33px;
+    }
 
-.ag-theme-alpine .ag-cell {
-  line-height: 33px;
-}
+    .ag-theme-alpine .ag-row {
+      border-bottom: 1px solid #ddd;
+      min-height: 33px !important;
+    }
 
-          `}
-      </style>
+    /* Hide menu elements */
+    .ag-theme-alpine .ag-header-cell-menu-button,
+    .ag-theme-alpine .ag-column-drop {
+      display: none;
+    }
+  `}
+</style>
+
+
       <Box
         sx={{
           display: "flex",
@@ -1295,9 +1329,9 @@ export default function CaseManagerDetails() {
         }}
       >
         <SliderTabButton />
-        <p style={{ fontSize: "12px", color: "#757575" }}>
+        <p style={{ fontSize: "1.26vh", color: "#757575" }}>
           <span
-            style={{ cursor: "pointer" }}
+            style={{ cursor: "pointer" , fontSize:"1.26vh" }}
             onClick={() => navigate(`/casesummary`)}
           >
             {" "}
@@ -1305,7 +1339,7 @@ export default function CaseManagerDetails() {
           </span>{" "}
           /{" "}
           <span
-            style={{ cursor: "pointer" }}
+            style={{ cursor: "pointer" , fontSize:"1.26vh" }}
             onClick={() => navigate(`/casemanager`)}
           >
             Case List
@@ -1324,23 +1358,15 @@ export default function CaseManagerDetails() {
       >
         <p
           style={{
-            fontSize: "36px",
+            fontSize: "3.77vh",
             margin: "0px",
             fontWeight: "bold",
-            width: "290px",
+            flexGrow:'1',
             textAlign: "left",
           }}
         >
           Case Details
         </p>
-        {/* <div style={{ marginRight: "auto", marginLeft: "12px" }}>
-          <TabsToggleRules_JSONRules
-            setSelectedCategory={setSelectedCategory}
-            setIsDataTableLoading={setIsDataTableLoading}
-            setTab={setTab}
-            tab={tab}
-          />
-        </div> */}
 
         <div
           style={{
@@ -1354,7 +1380,7 @@ export default function CaseManagerDetails() {
             <p
               style={{
                 marginBlock: "0px",
-                fontSize: "12px",
+                fontSize: "1.26vh",
                 textAlign: "left",
                 fontWeight: "bold",
               }}
@@ -1415,22 +1441,12 @@ export default function CaseManagerDetails() {
             {renderAside()}
           </div>
 
-          <TextField
-            fullWidth
-            multiline
-            rows={6}
-            placeholder="Enter comments/reason"
-            required
-            value={caseNote}
-            onChange={(e) => setCaseNote(e.target.value)}
-            disabled={caseData.status === "Closed"} // 👈 conditionally disable
-            sx={{ bgcolor: "#FBFBFB", fontSize: "100px" }}
-          />
+    
           <Button
             sx={{
               marginTop: "10px",
-              bgcolor: "#C60000",
-              color: "#000000",
+              bgcolor: caseData.status === "Closed" ? "#F3919E" :"#C60000",
+              color: "#FFFFFF",
               fontSize: "14px",
               display: "flex",
               justifyContent: "center",
@@ -1439,12 +1455,12 @@ export default function CaseManagerDetails() {
               fontWeight: "bold",
               marginBottom: "5px",
               "&.Mui-disabled": {
-                color: "#CCCCCC",
+                color: "#FFFFFF",
               },
             }}
             onClick={() =>
               openDialog(handleFreezeClick, {
-                label: "Confirm Freeze!",
+                label: "Confirm Freeze ? ",
                 labelCSS: { color: "#C60000", fontSize: "20px" },
                 value: "Note that this action cannot be undone.",
               })
@@ -1455,8 +1471,8 @@ export default function CaseManagerDetails() {
           </Button>
           <Button
             sx={{
-              bgcolor: "#364372",
-              color: "#000000",
+              bgcolor:caseData.status === "Closed" ? "#E1F7E8" :"#156E2D",
+            color: "#FFFFFF",
               fontSize: "14px",
               display: "flex",
               justifyContent: "center",
@@ -1465,12 +1481,12 @@ export default function CaseManagerDetails() {
               fontWeight: "bold",
               marginBottom: "5px",
               "&.Mui-disabled": {
-                color: "#CCCCCC",
+                color: "#FFFFFF",
               },
             }}
             onClick={() =>
               openDialog(handlePassClick, {
-                label: "Confirm Pass !",
+                label: "Confirm Pass ?",
                 labelCSS: { color: "#01AE4D", fontSize: "20px" },
                 value: "Note that this action cannot be undone.",
               })
@@ -1481,8 +1497,8 @@ export default function CaseManagerDetails() {
           </Button>
           <Button
             sx={{
-              bgcolor: "#7D7B7B",
-              color: "#000000",
+              bgcolor: caseData.status === "Closed"  ? "#D8D8D8" :"#7D7B7B",
+              color: "#FFFFFF",
               fontSize: "14px",
               display: "flex",
               justifyContent: "center",
@@ -1491,22 +1507,31 @@ export default function CaseManagerDetails() {
               fontWeight: "bold",
               marginBottom: "15px",
               "&.Mui-disabled": {
-                color: "#CCCCCC",
+                color: "#FFFFFF",
               },
             }}
             onClick={() =>
               openDialog(CaseOnHold, {
-                label: "Confirm Hold!",
+                label: "Confirm Hold ? ",
                 labelCSS: { color: "#7D7B7B", fontSize: "20px" },
                 value: "You can come back to this case and freeze / pass it.",
               })
             }
-            disabled={
-              caseData.status === "Closed" || caseData.status == "In-Progress"
-            }
+            disabled={caseData.status === "Closed" || caseData.status == "In-Progress"}
           >
             HOLD
           </Button>
+            <TextField
+            fullWidth
+            multiline
+            rows={6}
+            placeholder="Enter comments/reason"
+            required
+            value={caseNote}
+            onChange={(e) => setCaseNote(e.target.value)}
+            disabled={caseData.status === "Closed"} 
+            sx={{ bgcolor: "#FBFBFB", fontSize: "100px" }}
+          />
         </aside>
         <section
           style={{
@@ -1578,6 +1603,63 @@ export default function CaseManagerDetails() {
           </div>
         </section>
       </main>
+{/* 
+<button onClick={()=>{
+   toast(CustomFreezeToast, {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: true,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light", // Change from "colored" to "light"
+        style: { background: "#F6D9D9", color: "#C60000" },
+      });
+}}>click freeze:success</button>
+<button onClick={()=>{
+   toast(CustomFreezeToastFailed, {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: true,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light", // Change from "colored" to "light"
+
+        style: { background: "#CD5C5C", color: "#C60000", fontWeight: "bold" },
+      });
+}}>click freeze:fail</button> */}
+
+
+{/* <button onClick={()=>{
+  
+      toast(CustomHoldToast, {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: true,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+        style: { background: "#CFDFD3", color: "black" },
+      });
+}}>click hold:success</button>
+<button onClick={()=>{
+  toast(CustomHoldToastFailed, {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: true,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+        style: { background: "#CD5C5C", color: "black" },
+      });
+}}>click hold:fail</button> */}
 
       <Dialog
         open={dialogOpen}
@@ -1588,7 +1670,7 @@ export default function CaseManagerDetails() {
             height: "190px",
             bgcolor: "#FFF",
             borderRadius: "16x",
-            paddingInline: "40px",
+            paddingInline: "36px",
             paddingTop: "30px",
           },
         }}
@@ -1598,6 +1680,7 @@ export default function CaseManagerDetails() {
             ...dialogMessage.labelCSS,
             margin: "0px",
             marginBottom: "10px",
+            fontSize:"20px"
           }}
         >
           {dialogMessage.label}

@@ -3,19 +3,19 @@ import InfoComp from "../RuleEngine/InfoComp";
 import infoIcon from "../../Assests/infoIcon.svg"
 
 export const CategoryCellRenderer = (params) => {
-  return <p style={{ margin: "0px" }}>{params.value}</p>;
+  return <p style={{ margin: "0px" , paddingLeft:"8px" , fontSize:"14px" }}>{params.value}</p>;
 };
 
 export const IdentifierCellRenderer = (params) => {
   return (
-    <p style={{ margin: "0px" }}>
+    <p style={{ margin: "0px" , fontSize:"14px" }}>
       {params.data.isCustom ? "Custom" : "Default"}
     </p>
   );
 };
 
 export const SubCategoryCellRenderer = (params) => {
-  return <p style={{ margin: "0px" }}>{params.value}</p>;
+  return <p style={{ margin: "0px" , fontSize:"14px" }}>{params.value}</p>;
 };
 
 export const NameCellRenderer = (params) => {
@@ -50,7 +50,7 @@ export const ScoreCellRenderer = (params) => {
         color: "white"
       }}
     >
-      <p style={{ margin: "0px" }}>{params.value}</p>
+      <p style={{ margin: "0px"  , fontSize:"14px"}}>{params.value}</p>
     </div>
   );
 };
@@ -63,7 +63,7 @@ export const ValueCellRenderer = (params) => {
     return (
       <div style={{
         padding: "4px",
-        fontSize: "9px",
+        fontSize: "14px",
         lineHeight: "1.2",
         width: "100%",
         wordBreak: "break-word",
@@ -100,9 +100,10 @@ export const ValueCellRenderer = (params) => {
       justifyContent: "flex-start",
       alignItems: "center",
       padding: "4px",
-      wordBreak: "break-word"
+      
+      
     }}>
-      <span style={{ fontSize: "10px", textAlign: "left" }}>
+      <span style={{ fontSize: "14px", textAlign: "left" , whiteSpace:"wrap" , wordBreak: "break-all"}}>
         {displayValue}
       </span>
     </div>

@@ -39,7 +39,7 @@ const TabNavigation = () => {
           borderRadius: "0.56vh", // 6px converted to vh
           flex: 1,
           textTransform: "none",
-          fontSize: "1.39vh", // 15px converted to vh
+          fontSize: "1.57vh", // 15px converted to vh
           fontWeight: "bold",
           "&:hover": {
             backgroundColor: isCaseManagerActive
@@ -64,7 +64,7 @@ const TabNavigation = () => {
           borderRadius: "0.56vh", // 6px converted to vh
           flex: 1,
           textTransform: "none",
-          fontSize: "1.39vh", // 15px converted to vh
+           fontSize: "1.57vh", // 15px converted to vh
           fontWeight: "bold",
           "&:hover": {
             backgroundColor: isRuleEngineActive
