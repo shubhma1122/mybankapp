@@ -67,7 +67,7 @@ export class RulesService {
 
           for (const [blockerRuleId, weightage] of this.blockerRulesMap) {
             const score = triggeredRuleMap.get(`${blockerRuleId}`);
-            if (blockerRuleHit) {
+            if (blockerRuleHit && score == 100) {
               rulesResult = [{ rule: `${blockerRuleId}`, score: score! }];
               break;
             } else {
