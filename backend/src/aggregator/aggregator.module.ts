@@ -6,7 +6,7 @@ import { DatabaseModule } from '../db/db.module';
 import { EventModule } from '../event/event.module';
 import { SocialLinksCollector } from './datacollector/sociallinksollector';
 import { EventDataCollector } from './datacollector/eventdatacollector';
-import { DataCollectorInterface } from './datacollector/datacollector.interface';
+import { DataCollectorInterface } from './domain/datacollector.interface';
 import { RulesModule } from 'src/rules/rules.module';
 
 //Change injection to useFactory
