@@ -17,12 +17,13 @@ const TabNavigation = () => {
     <Box
       sx={{
         display: "flex",
-        width: xy.x > 1050 ? "20vw" : "35vw", // 381px converted to vw
+        width: xy.x > 1290 ? "20vw" : "35vw", // 381px converted to vw
         height: "3.8vh", // 41px converted to vh
         padding: "0.19vh", // 2px converted to vh
         alignItems: "center",
         borderRadius: "0.74vh", // 8px converted to vh
         background: "rgba(118, 118, 128, 0.12)",
+        fontFamily:'Mulish'
       }}
     >
       <Button

@@ -838,7 +838,7 @@ const gridOptions = useMemo(
       // wrapperBorder: true,
     },
     defaultColDef: {
-      resizable: false, // Disable resizing for all columns
+      resizable: false, 
     },
     headerHeight: 40,
     animateRows: true,
@@ -1267,7 +1267,7 @@ const gridOptions = useMemo(
       padding-right: 0px !important;
       font-weight: bold;
       font-size: 14px;
-      background:#FFFFFF;
+      // background:#FFFFFF;
       // border-left: none !important;
       // border-right: none !important;
       // border-top: none !important;
@@ -1603,7 +1603,7 @@ const gridOptions = useMemo(
           </div>
         </section>
       </main>
-{/* 
+ 
 <button onClick={()=>{
    toast(CustomFreezeToast, {
         position: "top-right",
@@ -1630,7 +1630,7 @@ const gridOptions = useMemo(
 
         style: { background: "#CD5C5C", color: "#C60000", fontWeight: "bold" },
       });
-}}>click freeze:fail</button> */}
+}}>click freeze:fail</button> 
 
 
 {/* <button onClick={()=>{
