@@ -1,191 +1,192 @@
-import React, { useEffect, useState, useRef } from "react";
-import { Box, CircularProgress, Typography } from "@mui/material";
-import Bg from "../Assests/RuleEngineBg.png";
-// import BlueBg from "../Assests/blueBackground.svg";
-import RuleEngineGreen from "../Assests/RuleEngineGreen.svg";
-import RuleEngineSection1 from "../Components/RuleEngine/RuleEngineSection1";
-import RuleEngineSection2 from "../Components/RuleEngine/RuleEngineSection2";
-import { useNavigate } from "react-router-dom";
+  import React, { useEffect, useState , useRef } from "react";
+  import { Box, CircularProgress, Typography } from "@mui/material";
+  import Bg from "../Assests/RuleEngineBg.png";
+  // import BlueBg from "../Assests/blueBackground.svg";
+  import RuleEngineGreen from "../Assests/RuleEngineGreen.svg";
+  import RuleEngineSection1 from "../Components/RuleEngine/RuleEngineSection1";
+  import RuleEngineSection2 from "../Components/RuleEngine/RuleEngineSection2";
+  import {useNavigate} from "react-router-dom";
+  import bargadLogoTransparent from "../Assests/bargadLogoTransparent.svg";
 
-const getValueForButton = (buttonNumber) => {
-  const valueMap = {
-    1: 0,
-    2: 25,
-    3: 50,
-    4: 75,
-    5: 100,
-  };
-  return valueMap[buttonNumber] || 0;
-};
-
-export default function RuleEngine() {
-  const [refresh, setRefresh] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
-  const [data, setData] = useState([]);
-  const [openDialog, setOpenDialog] = useState(false);
-  const [ruleSelectedForEditting, setRuleSelectedForEditting] = useState(null);
-  const [role, setRole] = useState(null);
-  const navigate = useNavigate();
-
-  const ListOfCategories = useRef(null);
-
-  const fetchData = async (val = 0) => {
-    try {
-      // console.log(val);
-      if (val === 1) {
-        setLoading(true);
-      }
-      if (isInitialLoad) {
-        setLoading(true);
-      }
-
-      let res = await fetch(
-        `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration`,
-        { credentials: "include" }
-      );
-      let resData = await res.json();
-
-      if (!res.ok) {
-        throw new Error(resData.message || "Failed to fetch Data");
-      }
-
-      console.log(`res--------->`, resData);
-      // and saving it in the localeStorage
-      localStorage.setItem("RuleData", JSON.stringify(resData));
-      // localStorage.setItem("ActualRuleData", JSON.stringify(resData));
-      setData(resData);
-      ListOfCategories.current = Array.from(
-        new Set(resData.reduce((acc, elem) => acc.concat(elem.category), []))
-      );
-      localStorage.setItem("CheckRuleData", JSON.stringify(resData));
-
-      if (isInitialLoad) {
-        setRefresh(!refresh);
-        setIsInitialLoad(false);
-      }
-
-      setLoading(false);
-      // }, 0);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    document.body.style.overflow = "hidden";
-
-    fetchData();
-    return () => {
-      document.body.style.overflow = "auto";
+  const getValueForButton = (buttonNumber) => {
+    const valueMap = {
+      1: 0,
+      2: 25,
+      3: 50,
+      4: 75,
+      5: 100,
     };
-  }, []);
-
-  // if (!data || data.length == 0) {
-  //   return <Typography>Loading...</Typography>;
-  // }
-
-  const logoutHandler = async () => {
-    const res = await fetch(`${process.env.REACT_APP_BASE_URL}/auth/logout`, {
-      method: "POST",
-      credentials: "include",
-    });
-    const resData = await res.json();
-    console.log("resData", resData);
-
-    if (res.status === 200 && resData.message === "Logged out") {
-      navigate("/");
-    }
+    return valueMap[buttonNumber] || 0;
   };
 
-  useEffect(() => {
-    const getRole = localStorage.getItem("role");
-    // if getRole is does not exist it will return null
-    if (!getRole) {
-      console.log(
-        `role does not exist in localStorage , that why i have directed the page back to login and removed the refresh token`
-      );
-      logoutHandler();
-    }
+  export default function RuleEngine() {
+    const [refresh, setRefresh] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [isInitialLoad, setIsInitialLoad] = useState(true);
+    const [data, setData] = useState([]);
+    const [openDialog, setOpenDialog] = useState(false);
+    const [ruleSelectedForEditting,setRuleSelectedForEditting]=useState(null);
+    const [role,setRole]=useState(null);
+    const navigate=useNavigate();
 
-    setRole(getRole);
-  }, []);
+    const ListOfCategories=useRef(null);
 
-  return (
-    <Box
-      sx={{
-        width: "100vw",
-        height: "92.8vh",
-        // backgroundImage: `url(${BlueBg})`,
-        backgroundImage: `url(${RuleEngineGreen})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundAttachment: "fixed",
-        display: "flex",
-        flexDirection: "column",
-        // paddingTop: "100px",
-        // marginTop: "-75px",
-        alignItems: "center",
-        justifyContent: "center",
-        position: "relative",
+    const fetchData = async (val = 0) => {
+      try {
+        // console.log(val);
+        if (val === 1) {
+          setLoading(true);
+        }
+        if (isInitialLoad) {
+          setLoading(true);
+        }
+
+        let res = await fetch(
+          `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration`
+        );
+        let resData = await res.json();
+        // let resData = [...b1,...b2 ,...b3,...b4];
+      
+        if (!res.ok) {
+          throw new Error(resData.message || "Failed to fetch Data");
+        }
+
+        console.log(`res--------->`, resData);
+        // and saving it in the localeStorage
+        localStorage.setItem("RuleData", JSON.stringify(resData));
+        // localStorage.setItem("ActualRuleData", JSON.stringify(resData));
+        setData(resData);
+        ListOfCategories.current=Array.from(new Set(resData.reduce((acc,elem)=>acc.concat(elem.category),[])));
+        localStorage.setItem("CheckRuleData", JSON.stringify(resData));
+
+        if (isInitialLoad) {
+          setRefresh(!refresh);
+          setIsInitialLoad(false);
+        }
+
+        setLoading(false);
+        // }, 0);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+        setLoading(false);
+      }
+    };
+
+    useEffect(() => {
+      document.body.style.overflow = "hidden";
+
+      fetchData();
+      return () => {
+        document.body.style.overflow = "auto";
+      };
+    }, []);
+
+    // if (!data || data.length == 0) {
+    //   return <Typography>Loading...</Typography>;
+    // }
+
+    const logoutHandler = async () => {
+      const res = await fetch(`${process.env.REACT_APP_BASE_URL}/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
+      const resData = await res.json();
+      console.log("resData", resData);
+
+      if (res.status === 200 && resData.message === "Logged out") {
+        navigate("/");
+      }
+    };
+
+    useEffect(()=>
+    {
+      const getRole=localStorage.getItem("role");
+      // if getRole is does not exist it will return null
+      if(!getRole)
+      {
+        console.log(`role does not exist in localStorage , that why i have directed the page back to login and removed the refresh token`)
+        logoutHandler();
+      }
+
+      setRole(getRole);
+    },[])
+
+    return (
+      <Box
+        sx={{
+          width: "100vw",
+          height: "92.8vh",
+          // backgroundImage: `url(${BlueBg})`,
+          backgroundImage: `url(${RuleEngineGreen})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundAttachment: "fixed",
+          display: "flex",
+          flexDirection: "column",
+          // paddingTop: "100px",
+          // marginTop: "-75px",
+          alignItems: "center",
+          justifyContent: "center",
+          position: "relative",
+        }}
+      >
+        {openDialog && (
+      <Box
+      onClick={()=>{
+        setOpenDialog((prev)=>!prev)
+        setRuleSelectedForEditting(null);
       }}
-    >
-      {openDialog && (
-        <Box
-          onClick={() => {
-            setOpenDialog((prev) => !prev);
-            setRuleSelectedForEditting(null);
-          }}
-          sx={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "100%",
-            backgroundColor: "rgba(0,0,0,0.8)",
-            zIndex: 800, // Ensures it's above the background but below content
-          }}
-        />
-      )}
-      {loading ? (
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            height: "100%",
-          }}
-        >
-          <CircularProgress />
-        </Box>
-      ) : (
-        <Box
-          sx={{
-            backgroundColor: "white",
-            width: "87vw",
-            paddingInline: "1vw",
-            borderRadius: "20px",
-            paddingBlock: "2vh",
-            height: "82vh",
-            overflow: "hidden",
-          }}
-        >
-          <RuleEngineSection1 data={data} />
-          <RuleEngineSection2
-            role={role}
-            ListOfCategories={ListOfCategories}
-            setOpenDialog={setOpenDialog}
-            openDialog={openDialog}
-            data={data}
-            setData={setData}
-            functionFetch={fetchData}
-            setRuleSelectedForEditting={setRuleSelectedForEditting}
-            ruleSelectedForEditting={ruleSelectedForEditting}
-            fetchData={fetchData}
-          />
-        </Box>
-      )}
-    </Box>
-  );
-}
+        sx={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: "100%",
+          height: "100%",
+          backgroundColor: "rgba(0,0,0,0.8)",
+          zIndex: 800, // Ensures it's above the background but below content
+        }}
+      />
+    )}
+        {loading ? (
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              height: "100%",
+            }}
+          >
+            <CircularProgress />
+          </Box>
+        ) : (
+          <Box
+            sx={{
+              backgroundColor: "white",
+              width: "87vw",
+              paddingInline: "1vw",
+              borderRadius: "20px",
+              paddingBlock: "2vh",
+              height: "82vh",
+              // overflow: "hidden",
+              position:"relative"
+            }}
+          >
+            <RuleEngineSection1 data={data} />
+            <RuleEngineSection2
+              role={role}
+              ListOfCategories={ListOfCategories}
+              setOpenDialog={setOpenDialog}
+              openDialog={openDialog}
+              data={data}
+              setData={setData}
+              functionFetch={fetchData}
+              setRuleSelectedForEditting={setRuleSelectedForEditting}
+              ruleSelectedForEditting={ruleSelectedForEditting}
+              fetchData={fetchData}
+            />
+            <img src={bargadLogoTransparent} style={{position:"absolute" , bottom:"-3%" , right:'0%' , height:'1.57vh'}} />
+          </Box>
+        )}
+      </Box>
+    );
+  }

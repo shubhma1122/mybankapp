@@ -54,22 +54,24 @@ export class RulesService {
           var { events: blockerEvents } = await this.blockerEngine.run(flattenedFacts);
 
           for (const event of blockerEvents) {
+            const key = event.type;
             const score = event.params?.score;
+            if (!triggeredRuleMap.has(key)) {
+              triggeredRuleMap.set(key, score);
+            }
             if (score == 100) {
               blockerRuleHit = true;
+              break;
             }
-            triggeredRuleMap.set(event.type, score);
           }
 
           for (const [blockerRuleId, weightage] of this.blockerRulesMap) {
             const score = triggeredRuleMap.get(`${blockerRuleId}`);
-            if (blockerRuleHit && score === 100) {
-              rulesResult = [{ rule: `${blockerRuleId}`, score }];
+            if (blockerRuleHit && score == 100) {
+              rulesResult = [{ rule: `${blockerRuleId}`, score: score! }];
               break;
-            } else if (blockerRuleHit && score !== 100) {
-              rulesResult.push({ rule: `${blockerRuleId}`, score: null });
             } else {
-              rulesResult.push({ rule: `${blockerRuleId}`, score: 0 });
+              rulesResult.push({ rule: `${blockerRuleId}`, score: score ? score : null });
             }
           }
         } else {
@@ -88,9 +90,12 @@ export class RulesService {
           var { events } = await this.engine.run(flattenedFacts);
 
           for (const event of events) {
+            const key = event.type;
             const score = event.params?.score;
 
-            triggeredRuleMap.set(event.type, score);
+            if (!triggeredRuleMap.has(key)) {
+              triggeredRuleMap.set(key, score);
+            }
           }
 
           for (const [ruleId, weightage] of this.rulesMap) {
@@ -205,8 +210,6 @@ export class RulesService {
 
       // const rules = allEntities.filter(entity => !entity.blocker);
       const rules = allEntities.filter(entity => !entity.blocker && entity.weightage !== 0);
-
-      console.log(rules);
 
       this.rulesMap = new Map(rules.map(entity => [entity.id, entity.weightage ?? 0]));
 
