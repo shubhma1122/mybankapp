@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef , memo } from "react";
 import Box from "@mui/material/Box";
 import Slider from "@mui/material/Slider";
 import { styled } from "@mui/material/styles";
@@ -171,7 +171,8 @@ const SolidColorSlider = styled(Slider, {
   };
 });
 
-export default function CustomSolidColorSlider({
+export default memo(function CustomSolidColorSlider(
+  {
   width = 316,
   initialWt = 50,
   onChangeHandler,
@@ -254,4 +255,12 @@ export default function CustomSolidColorSlider({
       />
     </Box>
   );
-}
+},
+(prevProps, nextProps) => {
+  return (
+    prevProps.initialWt === nextProps.initialWt &&
+    prevProps.ruleObj.blocker === nextProps.ruleObj.blocker &&
+    prevProps.ruleObj.id === nextProps.ruleObj.id &&
+    prevProps.width === nextProps.width
+  );
+})
