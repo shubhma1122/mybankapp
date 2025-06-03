@@ -28,7 +28,10 @@ const ruleEditorData = [
           "user_activity",
           "phone_numbers",
           "first_seen_human",
-          "domain_age",
+          // "domain_age"
+          "domain_age_human",
+          "domain_age_timestamp",
+          "domain_age_iso",
           "risky_tld",
           "spf_record",
           "dmarc_record",
@@ -111,7 +114,7 @@ const ruleEditorData = [
   //     subcategories: [],
   //     datapoints: [],
   //   },
- {
+  {
     id: 5,
     category: "bargadData",
     subcategories: [],
@@ -198,7 +201,7 @@ function AddRuleDialogBox({
   // State for all controlled components
   // Section 1
   const [nameState, setNameState] = useState("");
-  const [ruleCategoryState, setRuleCategoryState] = useState("");
+  const [ruleCategoryState, setRuleCategoryState] = useState("identities");
   const [ruleDescriptionState, setRuleDescriptionState] = useState("");
   const [ruleJson, setRuleJson] = useState("");
 
@@ -259,8 +262,6 @@ function AddRuleDialogBox({
     })()
   );
 
-  const [ruleJsonState, setRuleJsonState] = useState("");
-
   // DONE
   const handleCategoryChange = (category) => {
     // index of category
@@ -300,9 +301,9 @@ function AddRuleDialogBox({
   };
 
   useEffect(() => {
-    setRuleJson(JSON.stringify(ruleSelectedForEditting?.rulesJson || []));
+    setRuleJson(JSON.stringify(ruleSelectedForEditting?.rulesJson) || []);
     setNameState(ruleSelectedForEditting?.name || "");
-    setRuleCategoryState(ruleSelectedForEditting?.category || "");
+    // setRuleCategoryState(ruleSelectedForEditting?.category || "");
     setRuleDescriptionState(ruleSelectedForEditting?.description || "");
   }, [ruleSelectedForEditting]);
 
@@ -313,7 +314,7 @@ function AddRuleDialogBox({
         ruleSelectedForEditting.name = nameState;
         ruleSelectedForEditting.category = ruleCategoryState;
         ruleSelectedForEditting.description = ruleDescriptionState;
-        ruleSelectedForEditting.rulesJson = ruleJson;
+        ruleSelectedForEditting.rulesJson = JSON.parse(ruleJson);
 
         console.log("after", ruleSelectedForEditting);
         console.log("ruleCategoryState", ruleCategoryState);
@@ -330,7 +331,7 @@ function AddRuleDialogBox({
           }
         );
         console.log("xxxxxxxxxxxxxx", updateRule);
-        fetchData();
+
         setOpenDialog((prev) => !prev);
         toast.success(" Rule has been updated successfully!", {
           position: "top-right",
@@ -343,13 +344,13 @@ function AddRuleDialogBox({
           theme: "light",
           style: { zIndex: 100000 },
         });
-        
+        // await fetchData();
       } else {
         let data = {
           name: nameState,
           category: ruleCategoryState,
           description: ruleDescriptionState,
-          ruleJson: ruleJson,
+          ruleJson: JSON.stringify(ruleJson),
         };
         let addRule = await axios.post(
           `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration/addrule`,
@@ -363,7 +364,6 @@ function AddRuleDialogBox({
           }
         );
 
-        fetchData();
         setOpenDialog((prev) => !prev);
         toast.success("Rule has been added successfully!", {
           position: "top-right",
@@ -378,6 +378,9 @@ function AddRuleDialogBox({
         });
         console.log(addRule);
       }
+      setTimeout(() => {
+        fetchData();
+      }, 1000);
     } catch (error) {
       console.log(error);
     }
@@ -437,14 +440,17 @@ function AddRuleDialogBox({
               border: "1px solid #ccc",
             }}
             value={ruleCategoryState}
-            onChange={(e) => setRuleCategoryState(e.target.value)}
+            onChange={(e) => {
+              console.log(e.target.value);
+              setRuleCategoryState(e.target.value);
+            }}
           >
             {/* {mode==="ADD" ? [ruleSelectedForEditting===null ? ...categoryState : ruleCategoryState  ].categoryState?.map((category, index) => (
               <option key={index} value={category}>{category}</option>
             )) : []?.map((category, index) => (
               <option key={index} value={category}>{category}</option>
             ))  } */}
-            {ruleSelectedForEditting === null
+            {/* {ruleSelectedForEditting === null
               ? categoryState.map((category, index) => (
                   <option key={index} value={category}>
                     {category}
@@ -454,7 +460,12 @@ function AddRuleDialogBox({
                   <option key={index} value={category}>
                     {category}
                   </option>
-                ))}
+                ))} */}
+            {["identities", "darkNet", "bargadData"].map((val, index) => (
+              <option key={index} value={val}>
+                {val}
+              </option>
+            ))}
           </select>
         </div>
       </div>

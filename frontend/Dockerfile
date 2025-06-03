@@ -3,9 +3,8 @@ FROM node:18
 
 WORKDIR /app
 
-COPY build/ .
+COPY app/ .
 
 # Serve with a static server
 RUN npm install -g serve 
 CMD ["serve", "-s", ".", "-l", "3000"]
-

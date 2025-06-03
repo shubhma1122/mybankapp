@@ -54,22 +54,24 @@ export class RulesService {
           var { events: blockerEvents } = await this.blockerEngine.run(flattenedFacts);
 
           for (const event of blockerEvents) {
+            const key = event.type;
             const score = event.params?.score;
+            if (!triggeredRuleMap.has(key)) {
+              triggeredRuleMap.set(key, score);
+            }
             if (score == 100) {
               blockerRuleHit = true;
+              break;
             }
-            triggeredRuleMap.set(event.type, score);
           }
 
           for (const [blockerRuleId, weightage] of this.blockerRulesMap) {
             const score = triggeredRuleMap.get(`${blockerRuleId}`);
-            if (blockerRuleHit && score === 100) {
-              rulesResult = [{ rule: `${blockerRuleId}`, score }];
+            if (blockerRuleHit && score == 100) {
+              rulesResult = [{ rule: `${blockerRuleId}`, score: score! }];
               break;
-            } else if (blockerRuleHit && score !== 100) {
-              rulesResult.push({ rule: `${blockerRuleId}`, score: null });
             } else {
-              rulesResult.push({ rule: `${blockerRuleId}`, score: 0 });
+              rulesResult.push({ rule: `${blockerRuleId}`, score: score ? score : null });
             }
           }
         } else {
@@ -88,9 +90,12 @@ export class RulesService {
           var { events } = await this.engine.run(flattenedFacts);
 
           for (const event of events) {
+            const key = event.type;
             const score = event.params?.score;
 
-            triggeredRuleMap.set(event.type, score);
+            if (!triggeredRuleMap.has(key)) {
+              triggeredRuleMap.set(key, score);
+            }
           }
 
           for (const [ruleId, weightage] of this.rulesMap) {
@@ -203,7 +208,8 @@ export class RulesService {
 
       const allEntities: RuleEntity[] = cacheData.rules || [];
 
-      const rules = allEntities.filter(entity => !entity.blocker);
+      // const rules = allEntities.filter(entity => !entity.blocker);
+      const rules = allEntities.filter(entity => !entity.blocker && entity.weightage !== 0);
 
       this.rulesMap = new Map(rules.map(entity => [entity.id, entity.weightage ?? 0]));
 
@@ -254,22 +260,31 @@ export class RulesService {
       for (const updateDto of updateDtos) {
         await this.rulesRepository.updateRule(updateDto);
       }
-      const struct = updateDtos.map(ruledata => ({
-        id: ruledata.id,
-        name: ruledata.name ?? null,
-        description: ruledata.description ?? null,
-        category: ruledata.category ?? null,
-        weightage: ruledata.weightage ?? null,
-        isCustom: ruledata.isCustom ?? null,
-        blocker: ruledata.blocker ?? null,
-        rulesJson: ruledata.rulesJson ?? null,
-      }));
+      // const struct = updateDtos.map(ruledata => ({
+      //   id: ruledata.id,
+      //   name: ruledata.name ?? null,
+      //   description: ruledata.description ?? null,
+      //   category: ruledata.category ?? null,
+      //   weightage: ruledata.weightage ?? null,
+      //   isCustom: ruledata.isCustom ?? null,
+      //   blocker: ruledata.blocker ?? null,
+      //   rulesJson: ruledata.rulesJson ?? null,
+      // }));
+      // const cacheData = {
+      //   rules: struct,
+      //   updatedAt: new Date().toISOString(), // ISO timestamp
+      // };
+      // await this.ruleCacheService.setAllRules('1', cacheData);
+      // // setupdatetime
+      // await this.rulesRepository.setUpdatedTime();
+      // getallrules from db
+      const rules = (await this.rulesRepository.getAllRulesDetails()) || [];
+
       const cacheData = {
-        rules: struct,
+        rules: rules,
         updatedAt: new Date().toISOString(), // ISO timestamp
       };
       await this.ruleCacheService.setAllRules('1', cacheData);
-      // setupdatetime
       await this.rulesRepository.setUpdatedTime();
 
       // setCache
@@ -295,16 +310,42 @@ export class RulesService {
 
   async addRule(addRuleDto: addRuleDto): Promise<void | null> {
     try {
+      // Step 1: Parse the ruleJson (may be single or double stringified)
+      let json: any = JSON.parse(addRuleDto.ruleJson);
+      if (typeof json === 'string') {
+        json = JSON.parse(json);
+      }
+
+      // Step 2: Validate and extract event.type
+      if (!Array.isArray(json) || !json[0]?.event?.type) {
+        throw new Error('Invalid ruleJson structure');
+      }
+
+      // Step 3: Convert rule ID to string and update all event.type values
+      let id = String(json[0].event.type);
+
+      // Step 4: Create the entity with updated ruleJson
       const entity: AddRuleEntity = {
+        id: Number(id), // Only use this if your DB expects you to supply the ID
         name: addRuleDto.name,
         description: addRuleDto.description,
         category: addRuleDto.category,
-        rulesJson: addRuleDto.ruleJson,
+        rulesJson: json,
       };
+
+      // Step 5: Save to repository
       await this.rulesRepository.addRule(entity);
-      // setupdatetime
+      // getallrules from db
+      const rules = (await this.rulesRepository.getAllRulesDetails()) || [];
+
+      const cacheData = {
+        rules: rules,
+        updatedAt: new Date().toISOString(), // ISO timestamp
+      };
+      await this.ruleCacheService.setAllRules('1', cacheData);
       await this.rulesRepository.setUpdatedTime();
     } catch (error) {
+      console.log(error);
       return null;
     }
   }
@@ -312,6 +353,14 @@ export class RulesService {
   async deleteRule(id: string): Promise<void | null> {
     try {
       await this.rulesRepository.deleteRule(id);
+      const rules = (await this.rulesRepository.getAllRulesDetails()) || [];
+
+      const cacheData = {
+        rules: rules,
+        updatedAt: new Date().toISOString(), // ISO timestamp
+      };
+      await this.ruleCacheService.setAllRules('1', cacheData);
+
       // setupdatetime
       await this.rulesRepository.setUpdatedTime();
     } catch (error) {

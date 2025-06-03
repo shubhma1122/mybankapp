@@ -24,7 +24,7 @@ export class RulesRepository implements RulesRepositoryInterface {
       const rules = await this.drizzleService.db.select().from(allRules).orderBy(allRules.id);
       return rules;
     } catch (error) {
-      console.error('Error fetching rules from Db', error);
+      console.error('Error while fetching rules from DB', error);
       throw error;
     }
   }
@@ -39,7 +39,7 @@ export class RulesRepository implements RulesRepositoryInterface {
 
       return result;
     } catch (error) {
-      console.error('Error fetching rules from Db', error);
+      console.error('Error while fetching rules from DB', error);
       throw error;
     }
   }
@@ -55,7 +55,7 @@ export class RulesRepository implements RulesRepositoryInterface {
         .where(eq(tenant.id, 1)); // use number, not string
       console.log('updaTE DONE IN DB');
     } catch (error) {
-      console.error('Error updating ruleUpdationTime in DB:', error);
+      console.error('Error while updating ruleUpdationTime in DB:', error);
       throw error;
     }
   }
@@ -68,7 +68,7 @@ export class RulesRepository implements RulesRepositoryInterface {
         .where(eq(allRules.blocker, true))
         .orderBy(allRules.id);
     } catch (error) {
-      console.error('Error fetching blocker rules from Db', error);
+      console.error('Error while fetching blocker rules from Db', error);
       throw error;
     }
   }
@@ -80,7 +80,7 @@ export class RulesRepository implements RulesRepositoryInterface {
         .where(eq(allRules.id, RuleId));
       return ruleDetails[0];
     } catch (error) {
-      console.error('Error fetching rule details from Db', error);
+      console.error('Error while fetching rule details from DB', error);
       throw error;
     }
   }
@@ -93,7 +93,7 @@ export class RulesRepository implements RulesRepositoryInterface {
         .where(eq(allRules.id, updateDto.id))
         .execute();
     } catch (error) {
-      console.error('Error updating rule in Db', error);
+      console.error('Error while updating rule in DB', error);
       throw error;
     }
   }
@@ -102,7 +102,7 @@ export class RulesRepository implements RulesRepositoryInterface {
     try {
       await this.drizzleService.db.insert(allRules).values(addRule);
     } catch (error) {
-      return null;
+      throw new Error('Error while adding rule in DB', error);
     }
   }
 
@@ -111,7 +111,7 @@ export class RulesRepository implements RulesRepositoryInterface {
       let ruleId = Number(id);
       await this.drizzleService.db.delete(allRules).where(eq(allRules.id, ruleId!)).execute();
     } catch (error) {
-      console.error('Error deleting rule from Db', error);
+      console.error('Error while deleting rule from DB', error);
       return null;
     }
   }
