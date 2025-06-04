@@ -1,5 +1,4 @@
-// RuleEngineAgTable.jsx
-import React from 'react';
+import React, { memo, useCallback } from 'react';
 import { Switch, IconButton } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import deleteIcon from "../../Assests/deleteIcon.svg";
@@ -24,7 +23,8 @@ const SmallIconButton = styled(IconButton)({
   },
 });
 
-export const CategoryCellRenderer = (params) => {
+// OPTIMIZED: Added memo to prevent unnecessary re-renders
+export const CategoryCellRenderer = memo((params) => {
   return (
     <p
       style={{
@@ -37,9 +37,10 @@ export const CategoryCellRenderer = (params) => {
       {params.value}
     </p>
   );
-};
+});
 
-export const IdentifierCellRenderer = (params) => {
+// OPTIMIZED: Added memo
+export const IdentifierCellRenderer = memo((params) => {
   return (
     <p
       style={{
@@ -52,71 +53,80 @@ export const IdentifierCellRenderer = (params) => {
       {params.data.isCustom ? "Custom" : "Default"}
     </p>
   );
-};
+});
 
-export const NameCellRenderer = (params) => {
+// OPTIMIZED: Added memo
+export const NameCellRenderer = memo((params) => {
   return <InfoComp rowData={params.data} infoIconSrc={infoIcon} />;
-};
+});
 
-export const WeightageCellRenderer = (params) => {
-  // You'll need to pass these functions from the parent component
+// OPTIMIZED: Added memo and stable key
+export const WeightageCellRenderer = memo((params) => {
   const { onChangeHandler } = params.context || {};
   
   return (
     <Slider
-      key={`slider-${params.data.id}-${params.data.weightage}`}
+      key={params.data.id} // More stable key
       initialWt={params.data.weightage}
       ruleObj={params.data}
       onChangeHandler={onChangeHandler}
     />
   );
-};
+});
 
-export const BlockerRuleCellRenderer = (params) => {
-  // You'll need to pass this function from the parent component
+// OPTIMIZED: Added memo and useCallback for event handler
+export const BlockerRuleCellRenderer = memo((params) => {
   const { handleToggleChange } = params.context || {};
   
+  // Memoize the callback to prevent recreation on every render
+  const handleChange = useCallback(() => {
+    if (handleToggleChange) {
+      handleToggleChange(params.data);
+    }
+  }, [handleToggleChange, params.data.id]); // Only recreate if ID changes
+  
   return (
-
-    <box sx={{paddingBlock:"20px"}}>
-
     <Switch
       size="small"
       checked={params.data.blocker}
-      onChange={() => handleToggleChange && handleToggleChange(params.data)}
+      onChange={handleChange}
       sx={{
-          "& .MuiSwitch-switchBase.Mui-checked": { color: "#7F0717" },
-          "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
-              backgroundColor: "#7F0717",
-            },
-        }}
-        />
-        </box>
+        "& .MuiSwitch-switchBase.Mui-checked": { color: "#7F0717" },
+        "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
+          backgroundColor: "#7F0717",
+        },
+      }}
+    />
   );
-};
+});
 
-export const ActionsCellRenderer = (params) => {
-  // You'll need to pass these functions and role from the parent component
+// OPTIMIZED: Added memo and useCallback for both event handlers
+export const ActionsCellRenderer = memo((params) => {
   const { deleteRule, setOpenDialog, setRuleSelectedForEditting, role } = params.context || {};
+  
+  // Memoize delete handler
+  const handleDelete = useCallback(() => {
+    if (deleteRule) {
+      deleteRule(params.data.id);
+    }
+  }, [deleteRule, params.data.id]);
+  
+  // Memoize edit handler
+  const handleEdit = useCallback(() => {
+    if (setOpenDialog && setRuleSelectedForEditting) {
+      setOpenDialog(true);
+      setRuleSelectedForEditting(params.data);
+    }
+  }, [setOpenDialog, setRuleSelectedForEditting, params.data.id]);
   
   return (
     <div style={{ display: "flex", gap: 5 }}>
       {role === "Admin" ? (
         <>
-          <SmallIconButton
-            aria-label="delete"
-            onClick={() => deleteRule && deleteRule(params.data.id)}
-          >
+          <SmallIconButton aria-label="delete" onClick={handleDelete}>
             <img src={deleteIcon} alt="Delete" />
           </SmallIconButton>
-
-          <SmallIconButton
-            aria-label="edit"
-            onClick={() => {
-              setOpenDialog && setOpenDialog(true);
-              setRuleSelectedForEditting && setRuleSelectedForEditting(() => params.data);
-            }}
-          >
+          <SmallIconButton aria-label="edit" onClick={handleEdit}>
             <img src={editIcon} alt="Edit" />
           </SmallIconButton>
         </>
@@ -125,4 +135,4 @@ export const ActionsCellRenderer = (params) => {
       )}
     </div>
   );
-};
+});

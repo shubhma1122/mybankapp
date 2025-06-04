@@ -1,5 +1,5 @@
 import { ConfigService } from '@nestjs/config';
-import { DataCollectorInterface } from './datacollector.interface';
+import { DataCollectorInterface } from '../domain/datacollector.interface';
 import { Injectable } from '@nestjs/common';
 import { Logger } from 'nestjs-pino';
 import { AggregateDto } from '../dto/aggregate.dto';
@@ -18,6 +18,7 @@ export class SocialLinksCollector implements DataCollectorInterface {
 
   async getdata(aggregateData: AggregateDto): Promise<any> {
     try {
+      this.logger.log('Inside Social Link Data Collecter');
       const apiKey = this.configService.get<string>('SOCIAL_LINKS_API_KEY');
       const baseUrl = 'https://api.scoreplex.io/api/v1';
 
@@ -90,9 +91,10 @@ export class SocialLinksCollector implements DataCollectorInterface {
             const data = socialLinkData;
 
             // Map data to aggregateData
+            this.logger.log('Started mapping Social Links Data');
             aggregateData.identities = {
               email: {
-                email: data?.email[0],
+                email: data?.email,
                 disposable: data?.email_disposable,
                 first_name: data?.email_first_name,
                 suspect: data?.email_suspect,
@@ -176,7 +178,7 @@ export class SocialLinksCollector implements DataCollectorInterface {
               data_leaks_phone_list: data?.data_leaks_phone_list,
               data_leaks_email_list: data?.data_leaks_email_list,
             };
-
+            this.logger.log('Completed Mapping social links data');
             return;
           } else {
             this.logger.debug(
