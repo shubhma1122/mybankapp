@@ -3,23 +3,23 @@ import InfoComp from "../RuleEngine/InfoComp";
 import infoIcon from "../../Assests/infoIcon.svg"
 
 export const CategoryCellRenderer = (params) => {
-  return <p style={{ margin: "0px" , paddingLeft:"8px" , fontSize:"14px" }}>{params.value}</p>;
+  return <p style={{ margin: "0px" , paddingLeft:"8px" , fontSize:"14px" , color:"#626262" }}>{params.value}</p>;
 };
 
 export const IdentifierCellRenderer = (params) => {
   return (
-    <p style={{ margin: "0px" , fontSize:"14px" }}>
+    <p style={{ margin: "0px" , fontSize:"14px"  , color:'#626262' }}>
       {params.data.isCustom ? "Custom" : "Default"}
     </p>
   );
 };
 
 export const SubCategoryCellRenderer = (params) => {
-  return <p style={{ margin: "0px" , fontSize:"14px" }}>{params.value}</p>;
+  return <p style={{ margin: "0px" , fontSize:"14px" , color:'#626262' }}>{params.value}</p>;
 };
 
 export const NameCellRenderer = (params) => {
-  return <InfoComp rowData={params.data} infoIconSrc={infoIcon} />;
+  return <InfoComp color="#626262" rowData={params.data} infoIconSrc={infoIcon} />;
 };
 
 export const ScoreCellRenderer = (params) => {
@@ -103,7 +103,7 @@ export const ValueCellRenderer = (params) => {
       
       
     }}>
-      <span style={{ fontSize: "14px", textAlign: "left" , whiteSpace:"wrap" , wordBreak: "break-all"}}>
+      <span style={{ fontSize: "14px", textAlign: "left" , whiteSpace:"wrap" , wordBreak: "break-all" , color:"#626262"}}>
         {displayValue}
       </span>
     </div>

@@ -56,7 +56,9 @@ import {
 
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
-import redExclamation from "../../Assests/redExclamation.svg";
+import greenTick from "../../Assests/greenTick.svg";
+import systemError from "../../Assests/systemError.svg";
+import bargadLogoTransparent from "../../Assests/bargadLogoTransparent.svg";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import "primereact/resources/themes/lara-light-indigo/theme.css";
 import EFR from "../../Assests/EFR.png";
@@ -126,7 +128,7 @@ const CustomFreezeToast = ({ closeToast }) => (
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: "#F6D9D9",
+      backgroundColor: "#CFEFD3",
       color: "black",
       padding: "10px",
       borderRadius: "4px",
@@ -145,8 +147,8 @@ const CustomFreezeToast = ({ closeToast }) => (
       }}
     >
       {" "}
-      <p style={{ margin: "0px" }}>Case is Freezed</p>{" "}
-      <img style={{ margin: "0px" }} src={redExclamation} />{" "}
+      <p style={{ margin: "0px" , textAlign:'left' }}>Case has been <span style={{fontWeight:700}}>Freezed</span> successfully</p>{" "}
+      <img style={{ margin: "0px" }} src={greenTick} />{" "}
     </div>
   </div>
 );
@@ -157,13 +159,13 @@ const CustomFreezeToastFailed = ({ closeToast }) => (
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: "#CD5C5C",
-      color: "white",
+      backgroundColor: "#F6D9D9",
+      color: "#C60000",
       padding: "10px",
       borderRadius: "4px",
       height: "100%",
       width: "100%",
-            fontSize:"16px"
+      fontSize:"16px"
     }}
   >
     <div
@@ -176,24 +178,10 @@ const CustomFreezeToastFailed = ({ closeToast }) => (
       }}
     >
       {" "}
-      <p style={{ margin: "0px", textWeight: "bold" }}>
-        Failed to Freeze Case
+      <p style={{ margin: "0px", textWeight: "bold" , textAlign:"left" }}>
+        System Error : Case is not freezed 
       </p>{" "}
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        style={{ height: "32px", width: "32px" }}
-        fill="none"
-        viewBox="0 0 24 24"
-        strokeWidth={1.5}
-        stroke="currentColor"
-        className="size-2"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
-        />
-      </svg>
+      <img style={{ margin: "0px" }} src={systemError} />
     </div>
   </div>
 );
@@ -205,13 +193,13 @@ const CustomPassToast = ({ closeToast }) => (
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: "#CFDFD3",
+      background: "#CFEFD3",
       color: "black",
       padding: "10px",
       borderRadius: "4px",
       height: "100%",
       width: "100%",
-            fontSize:"16px"
+      fontSize:"16px"
     }}
   >
     <div
@@ -224,7 +212,7 @@ const CustomPassToast = ({ closeToast }) => (
       }}
     >
       {" "}
-      <p style={{ margin: "0px" }}>Case is Passed</p>{" "}
+      <p style={{ margin: "0px" , textAlign:"left" }}>Case has been <span style={{fontWeight:"800"}}><em>Passed</em></span> successfully</p>{" "}
       <img style={{ margin: "0px" }} src={greenCorrectMark} />{" "}
     </div>
   </div>
@@ -236,8 +224,8 @@ const CustomPassToastFailed = ({ closeToast }) => (
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: "#CD5C5C",
-      color: "white",
+      backgroundColor: "#F6D9D9",
+      color: "#C60000" ,
       padding: "10px",
       borderRadius: "4px",
       height: "100%",
@@ -255,24 +243,10 @@ const CustomPassToastFailed = ({ closeToast }) => (
       }}
     >
       {" "}
-      <p style={{ margin: "0px", textWeight: "bold" }}>
-        Failed to Pass Case
+      <p style={{ margin: "0px", textAlign:"left"  }}>
+        System Error : Case did not pass
       </p>{" "}
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        style={{ height: "32px", width: "32px" }}
-        fill="none"
-        viewBox="0 0 24 24"
-        strokeWidth={1.5}
-        stroke="currentColor"
-        className="size-2"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
-        />
-      </svg>
+      <img style={{ margin: "0px" }} src={systemError} />{" "}
     </div>
   </div>
 );
@@ -290,7 +264,7 @@ const CustomHoldToast = ({ closeToast }) => (
       borderRadius: "4px",
       height: "100%",
       width: "100%",
-            fontSize:"16px"
+      fontSize:"16px"
     }}
   >
     <div
@@ -303,8 +277,8 @@ const CustomHoldToast = ({ closeToast }) => (
       }}
     >
       {" "}
-      <p style={{ margin: "0px" }}>Case is Kept on HOLD</p>{" "}
-      <img style={{ margin: "0px" }} src={blackExclamation} />{" "}
+      <p style={{ margin: "0px" , textAlign:'left' , fontWeight:'normal'}}>Case has been <span style={{fontWeight:"800"}}> <em>put on hold</em></span> successfully</p>{" "}
+      <img style={{ margin: "0px" }} src={greenTick} />{" "}
     </div>
   </div>
 );
@@ -315,13 +289,13 @@ const CustomHoldToastFailed = ({ closeToast }) => (
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: "#CD5C5C",
-      color: "white",
+      backgroundColor: "#F6D9D9",
+      color: "#C60000",
       padding: "10px",
       borderRadius: "4px",
       height: "100%",
       width: "100%",
-            fontSize:"16px"
+      fontSize:"16px"
     }}
   >
     <div
@@ -334,24 +308,10 @@ const CustomHoldToastFailed = ({ closeToast }) => (
       }}
     >
       {" "}
-      <p style={{ margin: "0px", textWeight: "bold" }}>
-        Failed to Keep the case on HOLD
+      <p style={{ margin: "0px", textWeight: "bold" , textAlign:"left" }}>
+        System Error : Unable to put the case on hold
       </p>{" "}
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        style={{ height: "32px", width: "32px" }}
-        fill="none"
-        viewBox="0 0 24 24"
-        strokeWidth={1.5}
-        stroke="currentColor"
-        className="size-2"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
-        />
-      </svg>
+      <img  src={systemError}/>
     </div>
   </div>
 );
@@ -885,7 +845,7 @@ const gridOptions = useMemo(
   };
 
   // EXECUTED ON HOLD CLICK------------------------------------------------------->
-  const CaseOnHold = async () => {
+  const handleHoldClick = async () => {
     try {
       const response = await fetch(
         `${process.env.REACT_APP_BASE_URL}/api/v1/case/${caseNo}/setactionandstatus`,
@@ -917,30 +877,32 @@ const gridOptions = useMemo(
         lastAction: "Hold",
       }));
 
-      toast(CustomHoldToast, {
+    toast(CustomHoldToast, {
         position: "top-right",
         autoClose: 5000,
         hideProgressBar: true,
-        closeOnClick: false,
+        closeOnClick: true,
         pauseOnHover: true,
         draggable: true,
         progress: undefined,
-        theme: "light",
-        style: { background: "#CFDFD3", color: "black" },
-      });
-    } catch (error) {
-      toast(CustomHoldToastFailed, {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: true,
-        closeOnClick: false,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-        style: { background: "#CD5C5C", color: "black" },
+        closeButton: false,
+        theme: "light", 
+        style: { background: "#CFEFD3", color: "#C60000" , paddingBlock:"6px" , paddingInline:"12px" },
       });
 
+    } catch (error) {
+    toast(CustomHoldToastFailed, {
+         position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: true,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light", 
+        closeButton: false,
+        style: { background: "#F6D9D9", color: "#C60000" , paddingBlock:"6px" , paddingInline:"12px" , fontWeight:"bold"},
+      });
       console.error("Error calling the API:", error);
     }
   };
@@ -979,12 +941,13 @@ const gridOptions = useMemo(
         position: "top-right",
         autoClose: 5000,
         hideProgressBar: true,
-        closeOnClick: false,
+        closeOnClick: true,
         pauseOnHover: true,
         draggable: true,
         progress: undefined,
-        theme: "light", // Change from "colored" to "light"
-        style: { background: "#F6D9D9", color: "#C60000" },
+        closeButton: false,
+        theme: "light", 
+        style: { background: "#CFEFD3", color: "#C60000" , paddingBlock:"6px" , paddingInline:"12px" },
       });
     } catch (error) {
       toast(CustomFreezeToastFailed, {
@@ -996,8 +959,8 @@ const gridOptions = useMemo(
         draggable: true,
         progress: undefined,
         theme: "light", // Change from "colored" to "light"
-
-        style: { background: "#CD5C5C", color: "#C60000", fontWeight: "bold" },
+        closeButton: false,
+        style: { background: "#F6D9D9", color: "#C60000" , paddingBlock:"6px" , paddingInline:"12px" , fontWeight:"bold"},
       });
       console.error("Error freezing case:", error);
     }
@@ -1098,15 +1061,16 @@ const gridOptions = useMemo(
         position: "top-right",
         autoClose: 5000,
         hideProgressBar: true,
-        closeOnClick: false,
+        closeOnClick: true,
         pauseOnHover: true,
         draggable: true,
         progress: undefined,
-        theme: "light",
-        style: { background: "#CFDFD3", color: "black" },
+        closeButton: false,
+        theme: "light", 
+        style: { background: "#CFEFD3", color: "#C60000" , paddingBlock:"6px" , paddingInline:"12px" },
       });
     } catch (error) {
-      toast(CustomPassToastFailed, {
+        toast(CustomPassToastFailed, {
         position: "top-right",
         autoClose: 5000,
         hideProgressBar: true,
@@ -1114,8 +1078,9 @@ const gridOptions = useMemo(
         pauseOnHover: true,
         draggable: true,
         progress: undefined,
-        theme: "light", // Change from "colored" to "light"
-        style: { background: "#CD5C5C", color: "#C60000", fontWeight: "bold" },
+        theme: "light", 
+        closeButton: false,
+        style: { background: "#F6D9D9", color: "#C60000" , paddingBlock:"6px" , paddingInline:"12px" , fontWeight:"bold"},
       });
       console.error("Error updating case status:", error);
     }
@@ -1243,9 +1208,9 @@ const gridOptions = useMemo(
         margin: "0 auto",
         bgcolor: "#FFFFFF",
         borderRadius: "8px",
-        overflow: "hidden",
         fontFamily: "Mulish",
         boxShadow: 2,
+        position:"relative"
       }}
     >
   <style>
@@ -1511,7 +1476,7 @@ const gridOptions = useMemo(
               },
             }}
             onClick={() =>
-              openDialog(CaseOnHold, {
+              openDialog(handleHoldClick, {
                 label: "Confirm Hold ? ",
                 labelCSS: { color: "#7D7B7B", fontSize: "20px" },
                 value: "You can come back to this case and freeze / pass it.",
@@ -1574,13 +1539,6 @@ const gridOptions = useMemo(
                 selectedTab={selectedCategory}
               />
             </div>
-            {/* <div id="left-box-contains-search-Box-add-rule" style={{width:xy.x < 800 ? "100%":"auto"}}>
-              <SearchBox
-                setSearchTerm={setSearchTerm}
-                searchTerm={searchTerm}
-                width={xy.x > 950 ? "300px" : xy.x < 750 ? "100%" : "150px"}
-              />
-            </div> */}
             {xy.x > 1000 && (
               <div id="left-box-contains-search-Box-add-rule">
                 <SearchBox
@@ -1603,64 +1561,7 @@ const gridOptions = useMemo(
           </div>
         </section>
       </main>
-{/* 
-<button onClick={()=>{
-   toast(CustomFreezeToast, {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: true,
-        closeOnClick: false,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light", // Change from "colored" to "light"
-        style: { background: "#F6D9D9", color: "#C60000" },
-      });
-}}>click freeze:success</button>
-<button onClick={()=>{
-   toast(CustomFreezeToastFailed, {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: true,
-        closeOnClick: false,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light", // Change from "colored" to "light"
-
-        style: { background: "#CD5C5C", color: "#C60000", fontWeight: "bold" },
-      });
-}}>click freeze:fail</button> */}
-
-
-{/* <button onClick={()=>{
-  
-      toast(CustomHoldToast, {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: true,
-        closeOnClick: false,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-        style: { background: "#CFDFD3", color: "black" },
-      });
-}}>click hold:success</button>
-<button onClick={()=>{
-  toast(CustomHoldToastFailed, {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: true,
-        closeOnClick: false,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-        style: { background: "#CD5C5C", color: "black" },
-      });
-}}>click hold:fail</button> */}
-
+       <img src={bargadLogoTransparent} style={{position:"absolute" , bottom:"-3%" , right:'0%' , height:'1.57vh'}} /> 
       <Dialog
         open={dialogOpen}
         onClose={closeDialog}
