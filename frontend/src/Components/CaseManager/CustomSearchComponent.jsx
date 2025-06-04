@@ -4,7 +4,7 @@ const CustomSearchComponent = ({
   value, 
   onChange, 
   placeholder = "Search...", 
-  xy 
+  xy ,
 }) => {
   return (
     <div 
@@ -13,7 +13,7 @@ const CustomSearchComponent = ({
         position: 'relative',
         display: 'flex',
         alignItems: 'center',
-        width: xy.x > 1400 ? "330px" : xy.x > 1100 ? "170px" : "100%",
+        width: xy.x > 1400 ? "330px" : xy.x > 1100 ? "170px" : "110px",
         flexGrow: xy.x > 1100 ? 0 : 1,
         height: '40px',
         border: '1px solid #E9ECEF',

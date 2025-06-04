@@ -785,6 +785,8 @@ const CustomArrowIcon = (props) => (
             gap: "10px",
             alignItems: "center",
             height: "38px",
+            width:xy.x>1100 ? "fit-content" : "100%",
+            // background:"red"
           }}
         >
           <Select
@@ -864,23 +866,28 @@ const CustomArrowIcon = (props) => (
           </Select>
 
           <Button
-            variant="text"
-            color="primary"
-            onClick={handleResetFilters}
-            sx={{
-              fontSize: "16px",
-              textTransform: "none",
-              fontWeight:"700",
-              color: "#626262",
-              border: "1px solid #E9ECEF",
-              "&:hover": {
-                backgroundColor: "#eeeeee",
-                opacity: "0.5",
-              },
-            }}
-          >
-            Reset Filter
-          </Button>
+  variant="text"
+  color="primary"
+  onClick={handleResetFilters}
+  sx={{
+    fontSize: "16px",
+    textTransform: "none",
+    fontWeight: "700",
+    color: "#626262",
+    border: "1px solid #E9ECEF",
+    "&:hover": {
+      backgroundColor: "#eeeeee",
+      opacity: "0.5",
+    },
+    textWrap: "nowrap",
+    width: "110px",
+    minWidth: "110px",    // Add this
+    maxWidth: "110px",    // Add this
+    flexShrink: 0,        // Add this to prevent compression
+  }}
+>
+  Reset Filter
+</Button>
 
           <CustomSearchComponent
   value={searchTerm}

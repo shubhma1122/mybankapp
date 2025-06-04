@@ -1602,65 +1602,7 @@ const gridOptions = useMemo(
             {renderDataTable()}
           </div>
         </section>
-      </main>
- 
-<button onClick={()=>{
-   toast(CustomFreezeToast, {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: true,
-        closeOnClick: false,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light", // Change from "colored" to "light"
-        style: { background: "#F6D9D9", color: "#C60000" },
-      });
-}}>click freeze:success</button>
-<button onClick={()=>{
-   toast(CustomFreezeToastFailed, {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: true,
-        closeOnClick: false,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light", // Change from "colored" to "light"
-
-        style: { background: "#CD5C5C", color: "#C60000", fontWeight: "bold" },
-      });
-}}>click freeze:fail</button> 
-
-
-{/* <button onClick={()=>{
-  
-      toast(CustomHoldToast, {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: true,
-        closeOnClick: false,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-        style: { background: "#CFDFD3", color: "black" },
-      });
-}}>click hold:success</button>
-<button onClick={()=>{
-  toast(CustomHoldToastFailed, {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: true,
-        closeOnClick: false,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-        style: { background: "#CD5C5C", color: "black" },
-      });
-}}>click hold:fail</button> */}
-
+      </main> 
       <Dialog
         open={dialogOpen}
         onClose={closeDialog}
