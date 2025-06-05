@@ -1,4 +1,4 @@
-import React, { memo, useCallback } from 'react';
+import React, { memo, useCallback } from "react";
 import { Switch, IconButton } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import deleteIcon from "../../Assests/deleteIcon.svg";
@@ -32,6 +32,8 @@ export const CategoryCellRenderer = memo((params) => {
         color: params.data.weightage === 0 ? "#ADA9A9" : "#666666",
         fontSize: "14px",
         margin: "0px",
+        fontFamily:'Mulish',
+        fontWeight:800
       }}
     >
       {params.value}
@@ -47,7 +49,9 @@ export const IdentifierCellRenderer = memo((params) => {
         fontWeight: "bold",
         color: params.data.weightage === 0 ? "#ADA9A9" : "#666666",
         fontSize: "14px",
-        margin: "0px"
+        margin: "0px",
+        fontFamily:'Mulish',
+        fontWeight:800
       }}
     >
       {params.data.isCustom ? "Custom" : "Default"}
@@ -63,7 +67,7 @@ export const NameCellRenderer = memo((params) => {
 // OPTIMIZED: Added memo and stable key
 export const WeightageCellRenderer = memo((params) => {
   const { onChangeHandler } = params.context || {};
-  
+
   return (
     <Slider
       key={params.data.id} // More stable key
@@ -77,14 +81,14 @@ export const WeightageCellRenderer = memo((params) => {
 // OPTIMIZED: Added memo and useCallback for event handler
 export const BlockerRuleCellRenderer = memo((params) => {
   const { handleToggleChange } = params.context || {};
-  
+
   // Memoize the callback to prevent recreation on every render
   const handleChange = useCallback(() => {
     if (handleToggleChange) {
       handleToggleChange(params.data);
     }
   }, [handleToggleChange, params.data.id]); // Only recreate if ID changes
-  
+
   return (
     <Switch
       size="small"
@@ -102,15 +106,16 @@ export const BlockerRuleCellRenderer = memo((params) => {
 
 // OPTIMIZED: Added memo and useCallback for both event handlers
 export const ActionsCellRenderer = memo((params) => {
-  const { deleteRule, setOpenDialog, setRuleSelectedForEditting, role } = params.context || {};
-  
+  const { deleteRule, setOpenDialog, setRuleSelectedForEditting, role } =
+    params.context || {};
+
   // Memoize delete handler
   const handleDelete = useCallback(() => {
     if (deleteRule) {
       deleteRule(params.data.id);
     }
   }, [deleteRule, params.data.id]);
-  
+
   // Memoize edit handler
   const handleEdit = useCallback(() => {
     if (setOpenDialog && setRuleSelectedForEditting) {
@@ -118,21 +123,21 @@ export const ActionsCellRenderer = memo((params) => {
       setRuleSelectedForEditting(params.data);
     }
   }, [setOpenDialog, setRuleSelectedForEditting, params.data.id]);
-  
-  return (
-    <div style={{ display: "flex", gap: 5 }}>
-      {role === "Admin" ? (
-        <>
-          <SmallIconButton aria-label="delete" onClick={handleDelete}>
-            <img src={deleteIcon} alt="Delete" />
-          </SmallIconButton>
-          <SmallIconButton aria-label="edit" onClick={handleEdit}>
-            <img src={editIcon} alt="Edit" />
-          </SmallIconButton>
-        </>
-      ) : (
-        <p style={{ width: "100%", textAlign: "center", margin: "0px" }}> </p>
-      )}
+
+  return role === "Admin" ? (
+    <div style={{ display: "flex", width:"100%" , gap:"10px" , paddingRight:"10px"}}>
+      <div>
+        <SmallIconButton aria-label="delete" onClick={handleDelete}>
+          <img src={deleteIcon} alt="Delete" />
+        </SmallIconButton>
+      </div>
+      <div>
+        <SmallIconButton aria-label="edit" onClick={handleEdit}>
+          <img src={editIcon} alt="Edit" />
+        </SmallIconButton>
+      </div>
     </div>
+  ) : (
+    <p style={{ width: "100%", textAlign: "center", margin: "0px" }}> </p>
   );
 });

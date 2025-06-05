@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo , useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import {
@@ -56,8 +56,6 @@ const SmallIconButton = styled(IconButton)({
     objectFit: "contain",
   },
 });
-
-
 
 export default function RuleEngineSection3({
   toggle_Rule,
@@ -159,28 +157,27 @@ export default function RuleEngineSection3({
     setData(newData);
   };
 
-//   const handleToggleChange = useCallback((rowData) => {
-//   const updatedRowData = {
-//     ...rowData,
-//     blocker: !rowData.blocker,
-//     weightage: 0,
-//   };
+  //   const handleToggleChange = useCallback((rowData) => {
+  //   const updatedRowData = {
+  //     ...rowData,
+  //     blocker: !rowData.blocker,
+  //     weightage: 0,
+  //   };
 
-//   setData(prevData => {
-//     const newData = [...prevData];
-//     const index = newData.findIndex(item => item.id === rowData.id);
-//     if (index !== -1) {
-//       newData[index] = updatedRowData;
-//     }
-    
-//     setTimeout(() => {
-//       localStorage.setItem("RuleData", JSON.stringify(newData));
-//     }, 0);
-    
-//     return newData;
-//   });
-// }, []);
+  //   setData(prevData => {
+  //     const newData = [...prevData];
+  //     const index = newData.findIndex(item => item.id === rowData.id);
+  //     if (index !== -1) {
+  //       newData[index] = updatedRowData;
+  //     }
 
+  //     setTimeout(() => {
+  //       localStorage.setItem("RuleData", JSON.stringify(newData));
+  //     }, 0);
+
+  //     return newData;
+  //   });
+  // }, []);
 
   const handleSubmit = () => {
     // Call the update API with the updated data
@@ -370,9 +367,10 @@ export default function RuleEngineSection3({
         cellRenderer: CategoryCellRenderer,
         sortable: true,
         filter: false,
-        flex: 1,
-        minWidth: 100,
+        // flex: 1,
+        width: 150,
         cellStyle: {
+          fontFamily: "Mulish !important",
           padding: "0px",
           display: "flex",
           alignItems: "center",
@@ -386,8 +384,8 @@ export default function RuleEngineSection3({
         cellRenderer: IdentifierCellRenderer,
         sortable: true,
         filter: false,
-        flex: 1,
-        minWidth: 100,
+        // flex: 1,
+        width: 150,
         cellStyle: {
           padding: "0px",
           display: "flex",
@@ -416,8 +414,8 @@ export default function RuleEngineSection3({
         cellRenderer: WeightageCellRenderer,
         sortable: true,
         filter: false,
-        flex: 4,
-        minWidth: 400,
+        flex: 3.5,
+        minWidth: 350,
         cellStyle: {
           padding: "0px",
           display: "flex",
@@ -430,8 +428,8 @@ export default function RuleEngineSection3({
         headerName: "Blocker Rule",
         cellRenderer: BlockerRuleCellRenderer,
         sortable: true,
-        flex: 1,
-        minWidth: 100,
+        // flex: 1,
+        width: 140,
         cellStyle: {
           padding: "0px",
           display: "flex",
@@ -442,8 +440,8 @@ export default function RuleEngineSection3({
       {
         headerName: "Actions",
         cellRenderer: ActionsCellRenderer,
-        flex: 1,
-        minWidth: 100,
+        // flex: 1,
+        width: 100,
         sortable: false,
         filter: false,
         cellStyle: {
@@ -459,7 +457,7 @@ export default function RuleEngineSection3({
 
   const defaultColDef = useMemo(
     () => ({
-      resizable: true,
+      resizable: false,
       sortable: true,
       filter: false,
       floatingFilter: false,
@@ -477,10 +475,22 @@ export default function RuleEngineSection3({
       rowHeight: 38, // Match your current row height
       headerHeight: 40,
 
-      rowBuffer:15,
+      rowBuffer: 15,
       animateRows: false,
-      suppressScrollOnNewData:true,
-      suppressRowTransform:true,
+      suppressScrollOnNewData: true,
+      suppressRowTransform: true,
+
+      unSortIcon: true,
+
+      icons: {
+        sortUnSort: `
+       <svg xmlns="http://www.w3.org/2000/svg" width="22" height="21" viewBox="0 0 22 21" fill="none">
+  <rect width="21" height="21" transform="translate(0.833313)" fill="white"/>
+  <path d="M10.4851 13.9727C10.5461 14.0337 10.5945 14.1061 10.6276 14.1857C10.6606 14.2654 10.6776 14.3508 10.6776 14.437C10.6776 14.5233 10.6606 14.6087 10.6276 14.6883C10.5945 14.768 10.5461 14.8404 10.4851 14.9013L7.86011 17.5263C7.79916 17.5874 7.72678 17.6358 7.64712 17.6688C7.56745 17.7018 7.48205 17.7188 7.39581 17.7188C7.30957 17.7188 7.22417 17.7018 7.14451 17.6688C7.06484 17.6358 6.99246 17.5874 6.93151 17.5263L4.30651 14.9013C4.24554 14.8404 4.19718 14.768 4.16418 14.6883C4.13118 14.6087 4.1142 14.5233 4.1142 14.437C4.1142 14.3508 4.13118 14.2654 4.16418 14.1858C4.19718 14.1061 4.24554 14.0337 4.30651 13.9727C4.42965 13.8496 4.59667 13.7804 4.77081 13.7804C4.85704 13.7804 4.94242 13.7974 5.02209 13.8304C5.10175 13.8634 5.17414 13.9118 5.23511 13.9727L6.73956 15.478V3.93704C6.73956 3.76299 6.8087 3.59607 6.93177 3.473C7.05484 3.34993 7.22176 3.28079 7.39581 3.28079C7.56986 3.28079 7.73678 3.34993 7.85985 3.473C7.98292 3.59607 8.05206 3.76299 8.05206 3.93704V15.478L9.55651 13.9727C9.61746 13.9117 9.68984 13.8633 9.76951 13.8303C9.84917 13.7973 9.93457 13.7803 10.0208 13.7803C10.1071 13.7803 10.1924 13.7973 10.2721 13.8303C10.3518 13.8633 10.4242 13.9117 10.4851 13.9727ZM18.3601 6.09774L15.7351 3.47274C15.6742 3.41173 15.6018 3.36332 15.5221 3.3303C15.4424 3.29727 15.3571 3.28027 15.2708 3.28027C15.1846 3.28027 15.0992 3.29727 15.0195 3.3303C14.9398 3.36332 14.8675 3.41173 14.8065 3.47274L12.1815 6.09774C12.0584 6.22088 11.9892 6.38789 11.9892 6.56204C11.9892 6.73618 12.0584 6.9032 12.1815 7.02634C12.3047 7.14948 12.4717 7.21865 12.6458 7.21865C12.82 7.21865 12.987 7.14948 13.1101 7.02634L14.6146 5.52106V17.062C14.6146 17.2361 14.6837 17.403 14.8068 17.5261C14.9298 17.6491 15.0968 17.7183 15.2708 17.7183C15.4449 17.7183 15.6118 17.6491 15.7349 17.5261C15.8579 17.403 15.9271 17.2361 15.9271 17.062V5.52106L17.4315 7.02634C17.5547 7.14948 17.7217 7.21865 17.8958 7.21865C18.07 7.21865 18.237 7.14948 18.3601 7.02634C18.4832 6.9032 18.5524 6.73618 18.5524 6.56204C18.5524 6.38789 18.4832 6.22088 18.3601 6.09774Z" fill="#313131"/>
+</svg>
+      `,
+
+      },
 
       enableRangeSelection: false,
       suppressRowClickSelection: true,
@@ -517,11 +527,29 @@ export default function RuleEngineSection3({
   // -----------------------> AG TABLE
 
   return (
-
-    <Box style={{height:"calc( 63vh - 60px )" , marginTop:"10px"}}>
-
+    <Box style={{ height: "calc( 63vh - 60px )", marginTop: "10px" }}>
       <style>
         {`
+
+        
+        .ag-theme-alpine .ag-header-cell {
+  font-family: 'Mulish' !important;
+  font-weight:800;
+  color:"#333333";
+}
+
+.ag-theme-alpine .ag-header-cell-text {
+  font-family: 'Mulish' !important;
+  font-weight:800;
+    color:"#333333";
+}
+
+.ag-theme-alpine .ag-header-group-cell {
+  font-family: 'Mulish' !important;
+  font-weight:800;
+    color:"#333333";
+}
+        
           
           .ag-theme-alpine .ag-root-wrapper {
            border:  1px solid #DEDEDE;
@@ -531,10 +559,9 @@ export default function RuleEngineSection3({
            border-bottom: 10px solid ##DEDEDE;
            }
 
-           /* Add this to match your image exactly */
 .ag-theme-alpine {
   --ag-border-color: #e0e0e0;
-  font-family: 'Mulish', sans-serif;
+  font-family: 'Mulish' !important;
   --ag-cell-horizontal-padding: 0px;
 }
 
@@ -568,7 +595,6 @@ export default function RuleEngineSection3({
   padding-left: 8px !important;
 }
 
-          
           `}
       </style>
 
@@ -584,7 +610,7 @@ export default function RuleEngineSection3({
         className="ag-theme-alpine"
         style={{
           // height:  'calc( (100% - 17vh - 40px) * 0.70 )',
-         height:  'calc( ( 63vh - 70px ) * 0.9 )',
+          height: "calc( ( 63vh - 70px ) * 0.9 )",
           width: "100%",
           "--ag-header-height": "40px",
           "--ag-row-height": "38px",
@@ -620,8 +646,8 @@ export default function RuleEngineSection3({
           alignItems: "center",
           padding: 0,
           // backgroundColor: "#ffffff",
-           height:  'calc( ( 63vh - 70px ) * 0.1  )',
-           marginTop:"4px",
+          height: "calc( ( 63vh - 70px ) * 0.1  )",
+          marginTop: "4px",
           padding: 0,
         }}
       >
@@ -630,17 +656,21 @@ export default function RuleEngineSection3({
           sx={{
             border: "none",
             color: "#ffffff",
-            fontSize: "1.5vh",
+            fontSize: "1.7vh",
             fontWeight: 600,
             lineHeight: "21px",
             bgcolor: "#156E2D",
             ml: 2,
             height: "80%",
-            marginBlock:'10%',
+            marginBlock: "10%",
             backgroundColor: "#156E2D",
             "&:hover": {
               backgroundColor: "#009F25",
             },
+            width: "14.15vw",
+            height: "3.2vh",
+            maxHeight: "3.2vh",
+            borderRadius: "6px",
           }}
         >
           Submit Changes
