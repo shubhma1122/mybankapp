@@ -13,6 +13,8 @@ import WeightageTextUI from "../../Components/RuleEngine/WeightageTextUI";
 import { styled } from "@mui/material/styles";
 import deleteIcon from "../../Assests/deleteIcon.svg";
 import editIcon from "../../Assests/editIcon.svg";
+import greenTick from "../../Assests/greenTick.svg";
+import systemError from "../../Assests/systemError.svg";
 import Slider from "../Slider";
 import infoIcon from "../../Assests/infoIcon.svg";
 import InfoComp from "./InfoComp";
@@ -56,6 +58,73 @@ const SmallIconButton = styled(IconButton)({
     objectFit: "contain",
   },
 });
+
+const SuccessToastSubmitChanges = ({message="Changes are successfully made"}) => (
+  <div
+    style={{
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "#CFEFD3",
+      color: "black",
+      padding: "10px",
+      borderRadius: "4px",
+      height: "100%",
+      width: "100%",
+
+      fontSize: "16px",
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        margin: "0px",
+        justifyContent: "center",
+        alignItems: "center",
+        gap: "10px",
+      }}
+    >
+      {" "}
+      <p style={{ margin: "0px", textAlign: "left" }}>
+        {message}
+      </p>{" "}
+      <img style={{ margin: "0px" }} src={greenTick} />{" "}
+    </div>
+  </div>
+);
+
+const FailedToastSubmitChanges = ({message="System Error : Failed to make Changes"}) => (
+  <div
+    style={{
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "#F6D9D9",
+      color: "#C60000",
+      padding: "10px",
+      borderRadius: "4px",
+      height: "100%",
+      width: "100%",
+      fontSize: "16px",
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        margin: "0px",
+        justifyContent: "center",
+        alignItems: "center",
+        gap: "10px",
+      }}
+    >
+      {" "}
+      <p style={{ margin: "0px", textWeight: "bold", textAlign: "left" }}>
+        {message}
+      </p>{" "}
+      <img src={systemError} />
+    </div>
+  </div>
+);
 
 export default function RuleEngineSection3({
   toggle_Rule,
@@ -126,9 +195,44 @@ export default function RuleEngineSection3({
       }
       // setData(updates);
       functionFetch();
+      toast(SuccessToastSubmitChanges, {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: true,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        closeButton: false,
+        theme: "light",
+        style: {
+          background: "#CFEFD3",
+          color: "#C60000",
+          paddingBlock: "6px",
+          paddingInline: "12px",
+        },
+      });
       // fetchData();
     } catch (error) {
       console.error("Error updating data:", error);
+       toast(FailedToastSubmitChanges, {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: true,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+        closeButton: false,
+        style: {
+          background: "#F6D9D9",
+          color: "#C60000",
+          paddingBlock: "6px",
+          paddingInline: "12px",
+          fontWeight: "bold",
+        },
+      });
     }
   };
 
@@ -194,24 +298,85 @@ export default function RuleEngineSection3({
 
   const deleteRule = async (id) => {
     try {
-      let deleteRuleData = await axios.delete(
-        `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration/ruleid/${id}`
+      let resJSON = await axios.delete(
+        `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration/ruleid/${id}`,
+        {
+    withCredentials: true,
+        }
       );
-      console.log(deleteRuleData);
-      fetchData();
-      toast.success("Rule has been deleted successfully!", {
+      // console.log(deleteRuleData);
+
+      if(resJSON.status>=200 &&  resJSON.status<=299)
+      {
+        setTimeout(()=>
+        {
+          fetchData();
+        },1000);
+        toast(<SuccessToastSubmitChanges message="Rule has been successfully deleted" /> , {
         position: "top-right",
         autoClose: 5000,
         hideProgressBar: true,
-        closeOnClick: false,
+        closeOnClick: true,
         pauseOnHover: true,
         draggable: true,
         progress: undefined,
+        closeButton: false,
         theme: "light",
-        style: { zIndex: 100000 },
+        style: {
+          background: "#CFEFD3",
+          color: "#C60000",
+          paddingBlock: "6px",
+          paddingInline: "12px",
+        },
       });
-    } catch (error) {}
+      }
+      else if(resJSON.status>=400 &&  resJSON.status<=499)
+      {
+        toast(<FailedToastSubmitChanges message="System Error : This rule cannot be deleted because it has been executed" /> , {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: true,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        closeButton: false,
+        theme: "light",
+       style: {
+          background: "#F6D9D9",
+          color: "#C60000",
+          paddingBlock: "6px",
+          paddingInline: "12px",
+          fontWeight: "bold",
+        },
+      });
+      }
+      else 
+      {
+        throw new Error(resJSON.data || "Failed to delete Rule")
+      }
+    } catch (err) {
+       toast(<FailedToastSubmitChanges message={`System Error :  ${err.message}`} /> , {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: true,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        closeButton: false,
+        theme: "light",
+       style: {
+          background: "#F6D9D9",
+          color: "#C60000",
+          paddingBlock: "6px",
+          paddingInline: "12px",
+          fontWeight: "bold",
+        },
+      });
+    }
   };
+
 
   const BlockerRuleBodyTemplate = (rowData) => {
     return (
@@ -331,8 +496,12 @@ export default function RuleEngineSection3({
   };
 
   const filteredRulesData = useMemo(() => {
-    if (selectedTab === "All Rules"?.toLowerCase()) {
+    if (selectedTab === "All Rules") {
       return data;
+    }
+    else if(selectedTab==="Blocker")
+    {
+      return data.filter((elem)=>elem?.blocker);
     }
     return data.filter(
       (elem) => elem.category?.toLowerCase() === selectedTab?.toLowerCase()
@@ -367,8 +536,10 @@ export default function RuleEngineSection3({
         cellRenderer: CategoryCellRenderer,
         sortable: true,
         filter: false,
-        // flex: 1,
+        flex: 1,
         width: 150,
+        minWidth: 150,
+        // maxWidth: 150,
         cellStyle: {
           fontFamily: "Mulish !important",
           padding: "0px",
@@ -384,8 +555,10 @@ export default function RuleEngineSection3({
         cellRenderer: IdentifierCellRenderer,
         sortable: true,
         filter: false,
-        // flex: 1,
+        flex: 1,
         width: 150,
+        minWidth: 150,
+        // maxWidth: 150,
         cellStyle: {
           padding: "0px",
           display: "flex",
@@ -399,8 +572,8 @@ export default function RuleEngineSection3({
         cellRenderer: NameCellRenderer,
         sortable: true,
         filter: false,
-        flex: 1.5,
-        minWidth: 150,
+        flex: 1,
+        minWidth: 250,
         cellStyle: {
           padding: "0px",
           display: "flex",
@@ -414,7 +587,7 @@ export default function RuleEngineSection3({
         cellRenderer: WeightageCellRenderer,
         sortable: true,
         filter: false,
-        flex: 3.5,
+        flex: 1,
         minWidth: 350,
         cellStyle: {
           padding: "0px",
@@ -428,8 +601,10 @@ export default function RuleEngineSection3({
         headerName: "Blocker Rule",
         cellRenderer: BlockerRuleCellRenderer,
         sortable: true,
-        // flex: 1,
-        width: 140,
+        flex: 1,
+       width: 140,
+        minWidth: 140,
+        // maxWidth: 140,
         cellStyle: {
           padding: "0px",
           display: "flex",
@@ -440,8 +615,10 @@ export default function RuleEngineSection3({
       {
         headerName: "Actions",
         cellRenderer: ActionsCellRenderer,
-        // flex: 1,
+        flex: 1,
         width: 100,
+        minWidth: 100,
+        // maxWidth: 100,
         sortable: false,
         filter: false,
         cellStyle: {
@@ -554,6 +731,7 @@ export default function RuleEngineSection3({
           .ag-theme-alpine .ag-root-wrapper {
            border:  1px solid #DEDEDE;
            border-radius:10px;
+           border-top:none !important;
           }
            .ag-theme-alpine .ag-row {
            border-bottom: 10px solid ##DEDEDE;
@@ -612,6 +790,8 @@ export default function RuleEngineSection3({
           // height:  'calc( (100% - 17vh - 40px) * 0.70 )',
           height: "calc( ( 63vh - 70px ) * 0.9 )",
           width: "100%",
+           borderRadius: "47.5px 47.5px 0 0",
+           overflow:'hidden',
           "--ag-header-height": "40px",
           "--ag-row-height": "38px",
           "--ag-font-size": "12px",
@@ -668,6 +848,7 @@ export default function RuleEngineSection3({
               backgroundColor: "#009F25",
             },
             width: "14.15vw",
+            minWidth:"272px",
             height: "3.2vh",
             maxHeight: "3.2vh",
             borderRadius: "6px",
@@ -678,7 +859,7 @@ export default function RuleEngineSection3({
       </Box>
 
       {/* Snackbar to confirm successful submission */}
-      <Snackbar
+      {/* <Snackbar
         open={openSnackbar}
         autoHideDuration={3000}
         onClose={() => setOpenSnackbar(false)}
@@ -691,7 +872,8 @@ export default function RuleEngineSection3({
         >
           Your changes have been uploaded successfully!
         </Alert>
-      </Snackbar>
+      </Snackbar> */}
+
     </Box>
   );
 }

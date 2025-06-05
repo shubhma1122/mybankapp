@@ -59,12 +59,13 @@ export default function RuleEngineSection1({ data }) {
           position:"relative"
         }}
       >
-        <div style={{position:'absolute' , left:0 , top:0}}>
+        {/* <div style={{position:'absolute' , left:0 , top:0}}> */}
+        <div>
         <SliderTabButton />
         </div>
         <Typography
   sx={{
-    color: '#333',
+    color: 'black',
     fontSize: '3.2vh', // 32px converted to vh (32/1080 × 100)
     fontStyle: 'normal',
     fontWeight: 700,

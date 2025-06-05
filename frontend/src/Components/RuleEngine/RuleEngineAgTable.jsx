@@ -5,7 +5,8 @@ import deleteIcon from "../../Assests/deleteIcon.svg";
 import editIcon from "../../Assests/editIcon.svg";
 import Slider from "../Slider";
 import InfoComp from "./InfoComp";
-import infoIcon from "../../Assests/infoIcon.svg";
+// import infoIcon from "../../Assests/infoIcon.svg";
+import IOSSwitch from "../RuleEngine/IOSSwitchUI";
 
 const SmallIconButton = styled(IconButton)({
   width: 22,
@@ -13,14 +14,27 @@ const SmallIconButton = styled(IconButton)({
   padding: 0,
   scale: "0.8",
   transition: "all 0.3s",
-  "&:hover": {
-    scale: "1.25",
-  },
   "& img": {
     width: "100%",
     height: "100%",
     objectFit: "contain",
   },
+});
+
+const HoverableDiv = styled('div')({
+  padding: '5px',
+  borderRadius: '6px',
+  backgroundColor: 'transparent',
+  transition: 'all 0.2s ease',
+  cursor: 'pointer',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  
+  '&:hover': {
+    backgroundColor: '#F0F0F0',
+    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
+  }
 });
 
 // OPTIMIZED: Added memo to prevent unnecessary re-renders
@@ -61,7 +75,7 @@ export const IdentifierCellRenderer = memo((params) => {
 
 // OPTIMIZED: Added memo
 export const NameCellRenderer = memo((params) => {
-  return <InfoComp rowData={params.data} infoIconSrc={infoIcon} />;
+  return <InfoComp rowData={params.data}  />;
 });
 
 // OPTIMIZED: Added memo and stable key
@@ -90,19 +104,15 @@ export const BlockerRuleCellRenderer = memo((params) => {
   }, [handleToggleChange, params.data.id]); // Only recreate if ID changes
 
   return (
-    <Switch
-      size="small"
+    <IOSSwitch 
       checked={params.data.blocker}
       onChange={handleChange}
-      sx={{
-        "& .MuiSwitch-switchBase.Mui-checked": { color: "#7F0717" },
-        "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
-          backgroundColor: "#7F0717",
-        },
-      }}
+      checkedColor="#E0221C" 
+      sx={{ transform: 'scale(0.7)' }}
     />
   );
 });
+
 
 // OPTIMIZED: Added memo and useCallback for both event handlers
 export const ActionsCellRenderer = memo((params) => {
@@ -126,16 +136,35 @@ export const ActionsCellRenderer = memo((params) => {
 
   return role === "Admin" ? (
     <div style={{ display: "flex", width:"100%" , gap:"10px" , paddingRight:"10px"}}>
-      <div>
-        <SmallIconButton aria-label="delete" onClick={handleDelete}>
-          <img src={deleteIcon} alt="Delete" />
-        </SmallIconButton>
-      </div>
-      <div>
-        <SmallIconButton aria-label="edit" onClick={handleEdit}>
+  
+      
+      <HoverableDiv onClick={handleEdit}>
+        <SmallIconButton 
+          aria-label="edit"
+          sx={{
+            padding: 0,
+            '&:hover': {
+              backgroundColor: 'transparent',
+            }
+          }}
+        >
           <img src={editIcon} alt="Edit" />
         </SmallIconButton>
-      </div>
+      </HoverableDiv>
+
+        <HoverableDiv onClick={handleDelete}>
+        <SmallIconButton 
+          aria-label="delete"
+          sx={{
+            padding: 0,
+            '&:hover': {
+              backgroundColor: 'transparent',
+            }
+          }}
+        >
+          <img src={deleteIcon} alt="Delete" />
+        </SmallIconButton>
+      </HoverableDiv>
     </div>
   ) : (
     <p style={{ width: "100%", textAlign: "center", margin: "0px" }}> </p>

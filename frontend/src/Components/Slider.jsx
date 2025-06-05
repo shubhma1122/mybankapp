@@ -63,13 +63,15 @@ const getIndexValueFromWeight = (weight) => {
   return idxMap[weight] ?? 1;
 };
 
-// Styled slider with conditional label visibility and reduced height
+
 const SolidColorSlider = styled(Slider, {
   shouldForwardProp: (prop) => prop !== "direction",
 })(({ blocker,  value, direction }) => {
   const currentColor = thumbColors[value] || "#fff";
   const borderColor = darkerColor(currentColor);
-  const shadowColor = "#ffffff";
+  const shadowColor = hexToRgba(currentColor, 0.45); // Use thumb color with opacity for the ring
+  const dropShadow = "0px 6px 8px 0px rgba(0, 0, 0, 0.25)"; // Bigger drop shadow
+  const combinedShadow = `0px 0px 0px 4px ${shadowColor}, ${dropShadow}`; // Increased spread from 2px to 4px
 
   const trackTransition =
     direction === "backward"
@@ -114,17 +116,17 @@ const SolidColorSlider = styled(Slider, {
       width: blocker ? 6 : 10,
       backgroundColor: currentColor,
       border: `1.5px solid ${borderColor}`,
-      boxShadow: `0 0 0 2px ${shadowColor}`,
+      boxShadow: combinedShadow,
       transition: `background-color 0ms,border-color 0ms,box-shadow 0ms,${thumbTransition}`,
       // Remove all outlines and blue borders
       outline: "none !important",
       "&:hover, &.Mui-focusVisible, &.Mui-active": {
-        boxShadow: `0 0 0 2px ${shadowColor}`,
+        boxShadow: combinedShadow,
         outline: "none !important",
       },
       "&.Mui-focusVisible": {
         outline: "none !important",
-        boxShadow: `0 0 0 2px ${shadowColor}`,
+        boxShadow: combinedShadow,
         border: `1.5px solid ${borderColor}`,
       },
       "&:focus": {
@@ -132,7 +134,7 @@ const SolidColorSlider = styled(Slider, {
       },
       "&:focus-visible": {
         outline: "none !important",
-        boxShadow: `0 0 0 2px ${shadowColor}`,
+        boxShadow: combinedShadow,
         border: `1.5px solid ${borderColor}`,
       },
     },
@@ -147,6 +149,7 @@ const SolidColorSlider = styled(Slider, {
     "& .MuiSlider-thumb.Mui-disabled": {
       backgroundColor: "#bdbdbd", // grey thumb
       border: "1.5px solid #bdbdbd", // grey border
+      boxShadow: "0px 0px 0px 4px rgba(189, 189, 189, 0.45), 0px 6px 8px 0px rgba(0, 0, 0, 0.25)", // Bigger grey shadow for disabled state
     },
     "& .MuiSlider-markActive": {
       backgroundColor: currentColor,
@@ -170,6 +173,7 @@ const SolidColorSlider = styled(Slider, {
     },
   };
 });
+
 
 export default memo(function CustomSolidColorSlider(
   {

@@ -63,7 +63,7 @@ export default function RuleEngineSection2({
     return Array.isArray(data)
       ? Array.from(
           new Set(
-            ["All Rules"].concat(
+            ["All Rules" , "Blocker"].concat(
               data?.reduce((acc, elem, index) => acc.concat(elem?.category), [])
             )
           )
@@ -332,10 +332,11 @@ export default function RuleEngineSection2({
                 lineHeight: "21px",
                 px: 2,
                 py: 1,
-                borderRadius: "8px",
+                borderRadius: "6px",
                 backgroundColor: "#156E2D",
                 "&:hover": {
                   backgroundColor: "#009F25",
+                  boxShadow: "0px 4px 13px 0px rgba(0, 0, 0,0.25)",
                 },
                 "&.Mui-disabled": {
                   // target the disabled state
@@ -895,7 +896,7 @@ export default function RuleEngineSection2({
         </Drawer> */}
 
       {/* </Box> */}
-      <Snackbar
+      {/* <Snackbar
         open={openSnackbar}
         autoHideDuration={3000}
         onClose={() => setOpenSnackbar(false)}
@@ -908,7 +909,7 @@ export default function RuleEngineSection2({
         >
           You have Add Rule uploaded successfully!
         </Alert>
-      </Snackbar>
+      </Snackbar> */}
       <RuleEngineSection3
         role={role}
         data={data}
