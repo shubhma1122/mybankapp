@@ -42,7 +42,10 @@
         }
 
         let res = await fetch(
-          `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration`
+          `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration`,
+          {
+            credentials:'include'
+          }
         );
         let resData = await res.json();
         // let resData = [...b1,...b2 ,...b3,...b4];
