@@ -8,6 +8,7 @@ import { useState, useEffect } from "react";
 import RedirectingComp from "../Components/CaseManager/RedirectingComp";
 import { useSearchParams } from "react-router-dom";
 import useWindow from "../customHooks/useWindow";
+import bargadLogoTransparent from "../Assests/bargadLogoTransparent.svg"
 
 export default function CaseManager() {
   const [casesData, setCasesData] = useState(null);
@@ -126,7 +127,7 @@ export default function CaseManager() {
             borderRadius: "20px",
             paddingBlock: "2vh",
             height: "82vh",
-            overflow: "hidden",
+            position:"relative"
           }}
         >
           <CaseManagerSection2
@@ -145,6 +146,7 @@ export default function CaseManager() {
             autoRefresh={autoRefresh}
             setAutoRefresh={setAutoRefresh}
           />
+          <img src={bargadLogoTransparent} style={{position:"absolute" , bottom:"-3%" , right:'0%' , height:'1.57vh'}} />
         </Box>
       )}
     </Box>

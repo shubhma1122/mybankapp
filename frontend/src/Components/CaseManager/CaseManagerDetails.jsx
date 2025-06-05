@@ -134,6 +134,7 @@ const CustomFreezeToast = ({ closeToast }) => (
       borderRadius: "4px",
       height: "100%",
       width: "100%",
+
       fontSize: "16px",
     }}
   >
@@ -365,6 +366,7 @@ const TabsToggleRules_JSONRules = React.memo(
             handleTabChange("RULES");
             setSelectedCategory("All Rules");
           }}
+
           sx={{
             display: "flex",
             height: "90%",
@@ -402,6 +404,7 @@ const TabsToggleRules_JSONRules = React.memo(
         <Button
           onClick={() => {
             handleTabChange("JSON RULES");
+
             setSelectedCategory("All Data");
           }}
           sx={{
@@ -441,6 +444,7 @@ const TabsToggleRules_JSONRules = React.memo(
     );
   }
 );
+
 
 // --------------------------------> AG TABLE EXP
 
@@ -631,6 +635,7 @@ export default function CaseManagerDetails() {
           alignItems: "center",
           justifyContent: "flex-start",
           marginLeft: "7px",
+
           fontSize: "14px",
         },
       },
@@ -643,6 +648,7 @@ export default function CaseManagerDetails() {
         filter: true,
         flex: 1,
         minWidth: 120,
+
         fontSize: "14px",
         cellStyle: {
           height: "33px",
@@ -650,6 +656,7 @@ export default function CaseManagerDetails() {
           display: "flex",
           alignItems: "center",
           justifyContent: "flex-start",
+
           fontSize: "14px",
         },
       },
@@ -661,7 +668,7 @@ export default function CaseManagerDetails() {
         sortable: false,
         filter: true,
         flex: 2,
-        minWidth: 200,
+        minWidth: 200,on
         fontSize: "14px",
         cellStyle: {
           height: "33px",
@@ -675,6 +682,7 @@ export default function CaseManagerDetails() {
       {
         field: "score",
         resizable: false,
+
         headerName: "Score",
         cellRenderer: ScoreCellRenderer,
         sortable: true,
@@ -840,6 +848,7 @@ export default function CaseManagerDetails() {
     }),
     []
   );
+
 
   // ------------------------------------------------------> AG TABLE EXP
 
@@ -1564,18 +1573,18 @@ export default function CaseManagerDetails() {
               },
             }}
             onClick={() =>
+
               openDialog(handleHoldClick, {
                 label: "Confirm Hold ? ",
                 labelCSS: { color: "#7D7B7B", fontSize: "20px" },
                 value: "You can come back to this case and freeze / pass it.",
               })
             }
-            disabled={
-              caseData.status === "Closed" || caseData.status == "In-Progress"
-            }
+            disabled={caseData.status === "Closed" || caseData.status == "In-Progress"}
           >
             HOLD
           </Button>
+
           <TextField
             fullWidth
             multiline

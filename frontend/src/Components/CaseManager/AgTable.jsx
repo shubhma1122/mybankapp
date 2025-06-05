@@ -3,7 +3,9 @@ import InfoComp from "../RuleEngine/InfoComp";
 import infoIcon from "../../Assests/infoIcon.svg"
 
 export const CategoryCellRenderer = (params) => {
+
   return <p style={{ margin: "0px" , paddingLeft:"8px" , fontSize:"14px" , color:"#626262" }}>{params.value}</p>;
+
 };
 
 export const IdentifierCellRenderer = (params) => {
