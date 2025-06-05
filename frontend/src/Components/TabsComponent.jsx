@@ -7,7 +7,7 @@ const TabsComponent = ({
   parentRef,
   setSelectedTab,
   tabs = [],
-  selectedTab = "All rules",
+  selectedTab = "All Rules",
 }) => {
   // State variables
   const [tabWidth, setTabWidth] = useState(0); // W_btn
@@ -258,15 +258,15 @@ const handleLeftArrowClick = () => {
             style={{
               minWidth: `${tabWidth}px`,
               backgroundColor:"transparent",
-              padding: "8px 7px",
+              padding: "3px 7px",
               border: "none",
-              color: selectedTab === tab ? "#364372" : "",
-              borderBottom: selectedTab === tab ? "3px solid #364372" : "white",
+              color: selectedTab === tab ? "#01AE4D" : "",
+              borderBottom: selectedTab === tab ? "3px solid #01AE4D" : "white",
               cursor: "pointer",
               whiteSpace: "nowrap",
               textAlign: "center",
-              fontFamily: "Arial",
-              fontSize: "12px",
+              fontFamily: "Mulish",
+              fontSize: "16px",
             }}
           >
             {tab}

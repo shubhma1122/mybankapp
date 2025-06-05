@@ -3,7 +3,7 @@ import { Button } from "@mui/material";
 
 export const CaseNumberCellRenderer = (params) => {
   return (
-    <span style={{ textAlign: "center" }}>
+    <span style={{ textAlign: "center" , paddingLeft:"8px" , fontWeight: "bold"  , color:"#4A4A4A" }}>
       {params.value}
     </span>
   );
@@ -17,7 +17,7 @@ export const RiskCategoryCellRenderer = (params) => {
 export const DateCellRenderer = (params) => {
   const { formatDateToLocal } = params.context || {};
   return (
-    <span>
+    <span style={{fontWeight: "bold" , color:"#4A4A4A" }}>
       {formatDateToLocal ? formatDateToLocal(params.value) : params.value}
     </span>
   );
@@ -31,18 +31,18 @@ export const CountdownCellRenderer = (params) => {
       status={params.data.status}
     />
   ) : (
-    <span>{params.value}</span>
+    <span style={{ fontWeight: "bold" , color:"#4A4A4A"}}>{params.value}</span>
   );
 };
 
 export const ActionCellRenderer = (params) => {
   const { bodyActionJSX } = params.context || {};
-  return bodyActionJSX ? bodyActionJSX(params.data) : params.value;
+  return bodyActionJSX ? bodyActionJSX(params.data,+params.node.id) : params.value;
 };
 
 export const DefaultCellRenderer = (params) => {
   return (
-    <span style={{ textAlign: "center" }}>
+    <span style={{ color:"#4A4A4A" , textAlign: "center" , fontWeight: "800" }}>
       {params.value}
     </span>
   );
