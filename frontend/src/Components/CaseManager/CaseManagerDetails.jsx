@@ -668,7 +668,7 @@ export default function CaseManagerDetails() {
         sortable: false,
         filter: true,
         flex: 2,
-        minWidth: 200,on
+        minWidth: 200,
         fontSize: "14px",
         cellStyle: {
           height: "33px",
