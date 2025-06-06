@@ -134,7 +134,7 @@ export const ActionsCellRenderer = memo((params) => {
     }
   }, [setOpenDialog, setRuleSelectedForEditting, params.data.id]);
 
-  return role === "Admin" ? (
+  return role === "admin" ? (
     <div style={{ display: "flex", width:"100%" , gap:"10px" , paddingRight:"10px"}}>
   
       

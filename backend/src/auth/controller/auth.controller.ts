@@ -62,7 +62,7 @@ export class AuthController {
 
     // clear role
     res.clearCookie('role', {
-      httpOnly: true,
+      httpOnly: false,
       secure: false,
       sameSite: 'lax',
       path: '/',
