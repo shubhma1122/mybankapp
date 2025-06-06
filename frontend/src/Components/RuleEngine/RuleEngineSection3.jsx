@@ -407,7 +407,7 @@ export default function RuleEngineSection3({
   const EditDeleteBodyTemplate = (rowData) => {
     return (
       <div style={{ display: "flex", gap: 5 }}>
-        {role === "Admin" ? (
+        {role === "admin" ? (
           <>
             <SmallIconButton
               aria-label="delete"

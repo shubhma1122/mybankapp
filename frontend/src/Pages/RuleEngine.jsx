@@ -19,6 +19,18 @@
     return valueMap[buttonNumber] || 0;
   };
 
+
+  function getCookieValue(cookieName) {
+  const cookies = document.cookie.split(';');
+  for (let cookie of cookies) {
+    let [name, value] = cookie.trim().split('=');
+    if (name === cookieName) {
+      return decodeURIComponent(value);
+    }
+  }
+  return null;
+}
+
   export default function RuleEngine() {
     const [refresh, setRefresh] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -101,18 +113,30 @@
       }
     };
 
-    useEffect(()=>
-    {
-      const getRole=localStorage.getItem("role");
-      // if getRole is does not exist it will return null
-      if(!getRole)
-      {
-        console.log(`role does not exist in localStorage , that why i have directed the page back to login and removed the refresh token`)
-        logoutHandler();
-      }
+    // useEffect(()=>
+    // {
+    //   const getRole=localStorage.getItem("role");
+    //   // if getRole is does not exist it will return null
+    //   if(!getRole)
+    //   {
+    //     console.log(`role does not exist in localStorage , that why i have directed the page back to login and removed the refresh token`)
+    //     logoutHandler();
+    //   }
 
-      setRole(getRole);
-    },[])
+    //   setRole(getRole);
+    // },[])
+
+    useEffect(() => {
+    const roleValue = getCookieValue('role');
+    if(!roleValue)
+    {
+      logoutHandler();
+    }
+    else
+    {
+      setRole(roleValue);
+    }
+  }, []);
 
     return (
       <Box

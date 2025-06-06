@@ -76,19 +76,19 @@ const Login = () => {
       });
       const resData = await res.json();
 
-      const data = { role: "Admin" };
+      // const data = { role: "Admin" };
 
       if (!res.ok) {
         setLoginError("Incorrect Email or Password. Please try again.");
         return;
       }
 
-      let roleSavedInLC = localStorage.getItem("role");
-      if (roleSavedInLC) {
-        localStorage.removeItem("role");
-      }
+      // let roleSavedInLC = localStorage.getItem("role");
+      // if (roleSavedInLC) {
+      //   localStorage.removeItem("role");
+      // }
 
-      localStorage.setItem("role", data.role);
+      // localStorage.setItem("role", data.role);
 
       if (res.status === 201 && resData.message === "login done") {
         navigate("/ruleEngine");

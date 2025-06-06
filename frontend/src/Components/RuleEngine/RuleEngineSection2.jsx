@@ -318,7 +318,7 @@ export default function RuleEngineSection2({
           }}
         >
           <SearchBox setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
-          {role === "Admin" && (
+          {role === "admin" && (
             <Button
               variant="outlined"
               // disabled={true} // use boolean, not string
