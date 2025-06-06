@@ -24,18 +24,26 @@ export class AuthController {
       if ('error' in result) {
         throw new UnauthorizedException(result.error);
       }
-      // Set HTTP-only cookie
-      res.setCookie('access_token', result.access_token, {
-        httpOnly: true,
-        // secure: process.env.NODE_ENV === 'production',
-        secure: false,
-        sameSite: 'lax',
-        maxAge: 3600 * 1000, // 1 hour
-        path: '/', // make cookie available on all routes
-      }); // FastifyReply#setCookie :contentReference[oaicite:2]{index=2}
-      res.send({ message: 'login done' });
-      return { message: 'login done' };
-      // return res.status(HttpStatus.OK).send({ message: '' });
+      if (result.access_token && result.role) {
+        res.setCookie('access_token', result.access_token, {
+          httpOnly: true,
+          secure: false,
+          sameSite: 'lax',
+          maxAge: 3600 * 1000,
+          path: '/',
+        });
+
+        res.setCookie('role', result.role, {
+          httpOnly: false,
+          secure: false,
+          sameSite: 'lax',
+          maxAge: 3600 * 1000,
+          path: '/',
+        });
+
+        res.send({ message: 'login done' });
+        return;
+      }
     } catch (error) {
       // Logger.error(error, `error while login`);
       res.send(error);
@@ -51,6 +59,14 @@ export class AuthController {
       sameSite: 'lax',
       path: '/',
     }); // FastifyReply#clearCookie :contentReference[oaicite:3]{index=3}
+
+    // clear role
+    res.clearCookie('role', {
+      httpOnly: true,
+      secure: false,
+      sameSite: 'lax',
+      path: '/',
+    });
 
     return res.status(HttpStatus.OK).send({ message: 'Logged out' });
   }

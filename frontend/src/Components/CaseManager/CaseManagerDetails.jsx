@@ -366,7 +366,6 @@ const TabsToggleRules_JSONRules = React.memo(
             handleTabChange("RULES");
             setSelectedCategory("All Rules");
           }}
-
           sx={{
             display: "flex",
             height: "90%",
@@ -444,7 +443,6 @@ const TabsToggleRules_JSONRules = React.memo(
     );
   }
 );
-
 
 // --------------------------------> AG TABLE EXP
 
@@ -668,7 +666,7 @@ export default function CaseManagerDetails() {
         sortable: false,
         filter: true,
         flex: 2,
-        minWidth: 200,on
+        minWidth: 200,
         fontSize: "14px",
         cellStyle: {
           height: "33px",
@@ -848,7 +846,6 @@ export default function CaseManagerDetails() {
     }),
     []
   );
-
 
   // ------------------------------------------------------> AG TABLE EXP
 
@@ -1573,14 +1570,15 @@ export default function CaseManagerDetails() {
               },
             }}
             onClick={() =>
-
               openDialog(handleHoldClick, {
                 label: "Confirm Hold ? ",
                 labelCSS: { color: "#7D7B7B", fontSize: "20px" },
                 value: "You can come back to this case and freeze / pass it.",
               })
             }
-            disabled={caseData.status === "Closed" || caseData.status == "In-Progress"}
+            disabled={
+              caseData.status === "Closed" || caseData.status == "In-Progress"
+            }
           >
             HOLD
           </Button>

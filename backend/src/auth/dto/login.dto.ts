@@ -8,3 +8,9 @@ export class LoginDto {
   @IsNotEmpty()
   password: string;
 }
+
+export interface LoginResponseDto {
+  access_token?: string;
+  role?: string;
+  error?: string;
+}
