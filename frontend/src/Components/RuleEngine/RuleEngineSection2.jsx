@@ -262,7 +262,7 @@ export default function RuleEngineSection2({
         sx={{
           padding: 0,
           paddingBottom: "0px",
-          backgroundColor: "#ffffff",
+          backgroundColor: "#FFFFFF",
           height:'100%'
           // borderRadius: "20px 20px 0 0",
         }}
@@ -273,7 +273,7 @@ export default function RuleEngineSection2({
         alignItems="center"
         flexWrap="nowrap"
         marginTop="10px"
-        // backgroundColor="red"
+        // backgroundColor="#FF0000"
       >
         {/* Left Side: Search and Rules */}
         {/* <Stack
@@ -326,7 +326,7 @@ export default function RuleEngineSection2({
               sx={{
                 border: "none",
                 height: "32px",
-                color: "white", // base text color
+                color: "#FFFFFF", // base text color
                 fontSize: "15px",
                 fontWeight: 600,
                 lineHeight: "21px",
@@ -340,7 +340,7 @@ export default function RuleEngineSection2({
                 },
                 "&.Mui-disabled": {
                   // target the disabled state
-                  color: "white", // preserve text color
+                  color: "#FFFFFF", // preserve text color
                   opacity: 0.5, // fade the button
                   backgroundColor: "#364372", // (optionally lock bg)
                 },
@@ -379,7 +379,7 @@ export default function RuleEngineSection2({
               Rule Name
               <Typography
                 component="span"
-                sx={{ color: "red", marginLeft: "4px" }}
+                sx={{ color: "#FF0000", marginLeft: "4px" }}
               >
                 *
               </Typography>
@@ -401,7 +401,7 @@ export default function RuleEngineSection2({
               Category
               <Typography
                 component="span"
-                sx={{ color: "red", marginLeft: "4px" }}
+                sx={{ color: "#FF0000", marginLeft: "4px" }}
               >
                 *
               </Typography>
@@ -432,7 +432,7 @@ export default function RuleEngineSection2({
               Default Range (Overall Range 0 - 200)
               <Typography
                 component="span"
-                sx={{ color: "red", marginLeft: "4px" }}
+                sx={{ color: "#FF0000", marginLeft: "4px" }}
               >
                 *
               </Typography>
@@ -481,7 +481,7 @@ export default function RuleEngineSection2({
                   Base URL
                   <Typography
                     component="span"
-                    sx={{ color: "red", marginLeft: "4px" }}
+                    sx={{ color: "#FF0000", marginLeft: "4px" }}
                   >
                     *
                   </Typography>
@@ -509,7 +509,7 @@ export default function RuleEngineSection2({
                   End Point
                   <Typography
                     component="span"
-                    sx={{ color: "red", marginLeft: "4px" }}
+                    sx={{ color: "#FF0000", marginLeft: "4px" }}
                   >
                     *
                   </Typography>
@@ -537,7 +537,7 @@ export default function RuleEngineSection2({
               API Key
               <Typography
                 component="span"
-                sx={{ color: "red", marginLeft: "4px" }}
+                sx={{ color: "#FF0000", marginLeft: "4px" }}
               >
                 *
               </Typography>
@@ -569,7 +569,7 @@ export default function RuleEngineSection2({
                 Pass API Key using:
                 <Typography
                   component="span"
-                  sx={{ color: "red", marginLeft: "4px" }}
+                  sx={{ color: "#FF0000", marginLeft: "4px" }}
                 >
                   *
                 </Typography>
@@ -586,7 +586,7 @@ export default function RuleEngineSection2({
                     value="param"
                     sx={{
                       "&.Mui-checked": {
-                        color: "green",
+                        color: "#00FF00",
                       },
                     }}
                   />
@@ -597,7 +597,7 @@ export default function RuleEngineSection2({
                     value="header"
                     sx={{
                       "&.Mui-checked": {
-                        color: "green",
+                        color: "#00FF00",
                       },
                     }}
                   />
@@ -638,10 +638,10 @@ export default function RuleEngineSection2({
                 checked={false}
                 sx={{
                   "& .MuiSwitch-switchBase.Mui-checked": {
-                    color: "green",
+                    color: "#00FF00",
                   },
                   "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
-                    backgroundColor: "green",
+                    backgroundColor: "#00FF00",
                   },
                 }}
               />
@@ -653,7 +653,7 @@ export default function RuleEngineSection2({
               sx={{
                 height: "40px",
                 color: "#fff",
-                backgroundColor: "red",
+                backgroundColor: "#FF0000",
                 fontWeight: "500",
                 fontSize: "15px",
                 borderRadius: "10px",
@@ -728,7 +728,7 @@ export default function RuleEngineSection2({
               Category
               <Typography
                 component="span"
-                sx={{ color: "red", marginLeft: "4px" }}
+                sx={{ color: "#FF0000", marginLeft: "4px" }}
               >
                 *
               </Typography>
@@ -760,7 +760,7 @@ export default function RuleEngineSection2({
               Default Range (Overall Range 0 - 200)
               <Typography
                 component="span"
-                sx={{ color: "red", marginLeft: "4px" }}
+                sx={{ color: "#FF0000", marginLeft: "4px" }}
               >
                 *
               </Typography>
@@ -808,7 +808,7 @@ export default function RuleEngineSection2({
               Base URL
               <Typography
                 component="span"
-                sx={{ color: "red", marginLeft: "4px" }}
+                sx={{ color: "#FF0000", marginLeft: "4px" }}
               >
                 *
               </Typography>
@@ -835,7 +835,7 @@ export default function RuleEngineSection2({
               End Point
               <Typography
                 component="span"
-                sx={{ color: "red", marginLeft: "4px" }}
+                sx={{ color: "#FF0000", marginLeft: "4px" }}
               >
                 *
               </Typography>
@@ -858,7 +858,7 @@ export default function RuleEngineSection2({
               API Key
               <Typography
                 component="span"
-                sx={{ color: "red", marginLeft: "4px" }}
+                sx={{ color: "#FF0000", marginLeft: "4px" }}
               >
                 *
               </Typography>
