@@ -1454,7 +1454,7 @@ export default function CaseManagerDetails() {
               background:
                 stylesRiskCategorization[`${caseData.riskCategory}`]
                   .backgroundColor,
-              : "white",
+              color: "white",
               width: "45px",
               height: "45px",
               borderRadius: "1000px",
