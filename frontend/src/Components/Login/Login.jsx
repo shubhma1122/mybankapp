@@ -34,7 +34,7 @@ const StyledInput = styled("input")({
   outline: "none",
   boxSizing: "border-box",
   "&:focus": {
-    borderColor: "#80bdff",
+    outline: "none",
   },
 });
 
@@ -51,15 +51,20 @@ const Login = () => {
   const [data, setData] = useState(initialData);
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
-  const [loginError, setLoginError] = useState(false);
+  const [loginError, setLoginError] = useState(null);
   const [scale, setScale] = useState(0.5);
 
   const handleClickShowPassword = () => {
     setShowPassword(!showPassword);
   };
 
+  // Email validation regex
+  const validateEmail = (email) => {
+    const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
+    return emailRegex.test(email);
+  };
+
   const performLogin = async (formData) => {
-    setLoginError(false);
     try {
       const res = await fetch(`${process.env.REACT_APP_BASE_URL}/auth/login`, {
         body: JSON.stringify(formData),
@@ -74,7 +79,8 @@ const Login = () => {
       const data = { role: "Admin" };
 
       if (!res.ok) {
-        throw new Error(resData.message);
+        setLoginError("Incorrect Email or Password. Please try again.");
+        return;
       }
 
       let roleSavedInLC = localStorage.getItem("role");
@@ -88,13 +94,26 @@ const Login = () => {
         navigate("/ruleEngine");
       }
     } catch (err) {
-      setLoginError(true);
-      // console.log(err, "err");
+      setLoginError("Incorrect Email or Password. Please try again.");
     }
   };
 
   const onSubmitHandler = (e) => {
     e.preventDefault();
+    
+    // Reset error state at each login submit
+    setLoginError(null);
+
+    // Validate email and password before API call
+    const isEmailValid = validateEmail(data.email);
+    const isPasswordValid = data.password.trim() !== "";
+
+    if (!isEmailValid || !isPasswordValid) {
+      setLoginError("Invalid Email or Password. Please try again.");
+      return;
+    }
+
+    // If validation passes, proceed with API call
     performLogin(data);
   };
 
@@ -144,32 +163,28 @@ const Login = () => {
           src={pattern}
           style={{ position: "absolute", top: "-200px", left: "-200px" }}
         /> */}
+        <Box sx={{height:"521px" , width:'540px' , display:'flex' , justifyContent:"center" , alignItems:"center" , bgcolor:'#FFFFFF' ,  boxShadow: "0px 0px 10px rgba(0, 0, 0, 0.1)",  borderRadius: "20px",}}>
         <form
           onSubmit={onSubmitHandler}
           style={{
-            width: "440px",
-            marginTop: "50px",
-            // height: "50vh",
+            width: "365px",
+            height:'fit-content',
             display: "flex",
             flexDirection: "column",
             alignItems: "flex-start",
             justifyContent: "center",
-            paddingBlock: "2%",
-            paddingInline: "4%",
-            boxShadow: "0px 0px 10px rgba(0, 0, 0, 0.1)",
-            borderRadius: "20px",
+
             backgroundColor: "white",
-            transform: "translateY(-10%)",
           }}
         >
-          <p></p>
+          {/* <p></p> */}
           <Typography
             variant="h4"
             component="h1"
             sx={{
               fontSize: "28px",
               marginBottom: "30px",
-              fontWeight: "bold",
+              fontWeight: "800",
               width: "100%",
               textAlign: "left",
             }}
@@ -181,9 +196,8 @@ const Login = () => {
             <StyledLabel htmlFor="email-input">Email</StyledLabel>
             <StyledInput
               id="email-input"
-              type="email"
+              type="text"
               name="email"
-              required
               placeholder="JohnDoe@gmail.com"
               onChange={onChangeHandler}
             />
@@ -194,7 +208,6 @@ const Login = () => {
             <PasswordInputWrapper>
               <StyledInput
                 id="password-input"
-                required
                 name="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
@@ -227,7 +240,7 @@ const Login = () => {
                   color: "red",
                 }}
               >
-                Invalid Email or Password. Please try again.{" "}
+                {loginError}
               </p>
             )}
           </div>
@@ -246,12 +259,14 @@ const Login = () => {
               textTransform: "none",
               boxShadow: "none",
               borderRadius: "8px",
+              fontWeight:"600"
             }}
             type="submit"
           >
             Login now
           </Button>
         </form>
+        </Box>
 
         <img
           style={{
