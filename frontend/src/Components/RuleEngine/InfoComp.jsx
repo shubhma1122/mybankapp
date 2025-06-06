@@ -62,8 +62,8 @@ const RuleNameDisplayWithCustomPopup = ({ rowData , textSize="14px" }) => {
                 zIndex: 9999, // Very high z-index to appear above everything
                 maxWidth: '200px',
                 fontSize: '11px',
-                backgroundColor: 'white',
-                color: 'black',
+                backgroundColor: '#FFFFFF',
+                color: '#000000',
                 boxShadow: '0px 3px 6px rgba(0,0,0,0.16)',
                 borderRadius: '10px',
                 padding: '10px',
@@ -76,7 +76,7 @@ const RuleNameDisplayWithCustomPopup = ({ rowData , textSize="14px" }) => {
             },
             arrow: {
               sx: {
-                color: 'white',
+                color: '#FFFFFF',
                 '&::before': {
                   border: '1px solid #e0e0e0',
                 }
