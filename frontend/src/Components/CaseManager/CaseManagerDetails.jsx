@@ -103,18 +103,18 @@ const Countdown = ({ endTime, status }) => {
   }, [endTime]);
 
   return (
-    <span style={{ color: timeRemaining === "Expired" ? "red" : "green" }}>
+    <span style={{ color: timeRemaining === "Expired" ? "#FF0000" : "#00FF00" }}>
       {status === "Closed" ? "-" : timeRemaining}
     </span>
   );
 };
 
 const stylesRiskCategorization = {
-  P1: { backgroundColor: "#C60000", color: "blaxk", label: "High Risky" },
-  P2: { backgroundColor: "#FE0000", color: "black", label: "Risky" },
-  P3: { backgroundColor: "#F7BA00", color: "black", label: "Medium" },
-  P4: { backgroundColor: "#91D14D", color: "black", label: "Low Risk" },
-  P5: { backgroundColor: "#01AE4D", color: "black", label: "No Risk" },
+  P1: { backgroundColor: "#C60000", color: "#000000", label: "High Risky" },
+  P2: { backgroundColor: "#FE0000", color: "#000000", label: "Risky" },
+  P3: { backgroundColor: "#F7BA00", color: "#000000", label: "Medium" },
+  P4: { backgroundColor: "#91D14D", color: "#000000", label: "Low Risk" },
+  P5: { backgroundColor: "#01AE4D", color: "#000000", label: "No Risk" },
 };
 
 const getRiskCategoryStyle = (category) => {
@@ -129,7 +129,7 @@ const CustomFreezeToast = ({ closeToast }) => (
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: "#CFEFD3",
-      color: "black",
+      color: "#000000",
       padding: "10px",
       borderRadius: "4px",
       height: "100%",
@@ -198,7 +198,7 @@ const CustomPassToast = ({ closeToast }) => (
       alignItems: "center",
       justifyContent: "center",
       background: "#CFEFD3",
-      color: "black",
+      color: "#000000",
       padding: "10px",
       borderRadius: "4px",
       height: "100%",
@@ -269,7 +269,7 @@ const CustomHoldToast = ({ closeToast }) => (
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: "transparent",
-      color: "black",
+      color: "#000000",
       padding: "10px",
       borderRadius: "4px",
       height: "100%",
@@ -373,8 +373,8 @@ const TabsToggleRules_JSONRules = React.memo(
             flexDirection: "row",
             justifyContent: "center",
             alignItems: "center",
-            color: tab == "RULES" ? "black" : "grey",
-            backgroundColor: tab === "RULES" ? "white" : "transparent",
+            color: tab == "RULES" ? "#000000" : "#808080",
+            backgroundColor: tab === "RULES" ? "#FFFFFF" : "transparent",
             borderRadius: "6px",
             flex: 1,
             textTransform: "none",
@@ -386,7 +386,7 @@ const TabsToggleRules_JSONRules = React.memo(
         >
           <span>Rules</span>
           <svg
-            style={{ color: tab == "RULES" ? "black" : "grey" }}
+            style={{ color: tab == "RULES" ? "#000000" : "#808080" }}
             width="25"
             height="24"
             viewBox="0 0 25 24"
@@ -414,8 +414,8 @@ const TabsToggleRules_JSONRules = React.memo(
             flexDirection: "row",
             justifyContent: "center",
             alignItems: "center",
-            color: tab == "JSON RULES" ? "black" : "grey",
-            backgroundColor: tab === "JSON RULES" ? "white" : "transparent",
+            color: tab == "JSON RULES" ? "#000000" : "#808080",
+            backgroundColor: tab === "JSON RULES" ? "#FFFFFF" : "transparent",
             borderRadius: "6px",
             flex: 1,
             textTransform: "none",
@@ -426,7 +426,7 @@ const TabsToggleRules_JSONRules = React.memo(
         >
           <svg
             width="24"
-            style={{ color: tab === "JSON RULES" ? "black" : "grey" }}
+            style={{ color: tab === "JSON RULES" ? "#000000" : "#808080" }}
             height="24"
             viewBox="0 0 24 24"
             fill="none"
@@ -1005,7 +1005,7 @@ export default function CaseManagerDetails() {
         pauseOnHover: true,
         draggable: true,
         progress: undefined,
-        theme: "light", // Change from "colored" to "light"
+        theme: "light", // Change from "ed" to "light"
         closeButton: false,
         style: {
           background: "#F6D9D9",
@@ -1217,7 +1217,7 @@ export default function CaseManagerDetails() {
   };
 
   // krishna
-  const decideColor = (val) => {
+  const decide = (val) => {
     if (val >= 90) {
       return "#C60000";
     } else if (val >= 70 && val < 90) {

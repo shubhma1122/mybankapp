@@ -55,22 +55,29 @@ export default function RuleEngineSection1({ data }) {
           // justifyContent: "space-between",
           // paddingTop: "35px",
           // paddingBottom: "22.5px",
-          marginLeft:'0px'
+          marginLeft:'0px',
+          position:"relative"
         }}
       >
+        {/* <div style={{position:'absolute' , left:0 , top:0}}> */}
+        <div>
         <SliderTabButton />
+        </div>
         <Typography
   sx={{
-    color: '#333',
-    fontSize: '2.96vh', // 32px converted to vh (32/1080 × 100)
+    color: '#000000',
+    fontSize: '3.2vh', // 32px converted to vh (32/1080 × 100)
     fontStyle: 'normal',
     fontWeight: 700,
     lineHeight: 'normal',
     textAlign: "left",
-    marginTop: "1.85vh" // 20px converted to vh (20/1080 × 100)
+    // marginTop: "1.85vh", // 20px converted to vh (20/1080 × 100),
+    marginTop: "auto",
+  marginBottom: "auto",
+  fontWeight:'800'
   }}
 >
-  Rules Manager
+  Manage Rules
 </Typography>
 
       </Box>

@@ -29,18 +29,3 @@ export default function Allroutes() {
     </Routes>
   );
 }
-
-{
-  /* <Route
-          path="/caseManager"
-          element={
-            <div style={{ height: "100%", overflow: "hidden" }}>
-              <TabSwitch />
-              This is case CaseManager screen
-            </div>
-          }
-        /> */
-}
-{
-  /* <Route path="/caseSummary" element={<CaseSummary />} /> */
-}

@@ -5,21 +5,6 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Tooltip from '@mui/material/Tooltip';
 
-// Default Info Icon (Material UI Info Icon Outline)
-const DefaultInfoIcon = (props) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    height="16px"
-    viewBox="0 0 24 24"
-    width="16px"
-    fill="currentColor"
-    {...props}
-  >
-    <path d="M0 0h24v24H0V0z" fill="none" />
-    <path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
-  </svg>
-);
-
 /**
  * RuleNameDisplayWithCustomPopup component
  * Displays a rule name and an info icon. Hovering over the info icon
@@ -30,14 +15,19 @@ const DefaultInfoIcon = (props) => (
  * @param {string} props.rowData.name - The name of the rule.
  * @param {string} props.rowData.description - The description of the rule.
  * @param {number|string} [props.rowData.weightage] - Weightage to determine name color.
- * @param {string} [props.infoIconSrc] - Optional URL/path for a custom info icon image.
+ * @param {boolean} [props.rowData.blocker] - Whether the rule is a blocker.
  */
-const RuleNameDisplayWithCustomPopup = ({ rowData, infoIconSrc , textSize="14px" }) => {
+
+const RuleNameDisplayWithCustomPopup = ({ rowData , textSize="14px" }) => {
+
   if (!rowData) {
     return null;
   }
 
-  const { name, description, weightage } = rowData;
+  const { name, description, weightage, blocker } = rowData;
+
+  // Determine the icon color based on blocker and weightage
+  const iconColor = (blocker === true || weightage === 0) ? '#ADA9A9' : '#666666';
 
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
@@ -72,8 +62,8 @@ const RuleNameDisplayWithCustomPopup = ({ rowData, infoIconSrc , textSize="14px"
                 zIndex: 9999, // Very high z-index to appear above everything
                 maxWidth: '200px',
                 fontSize: '11px',
-                backgroundColor: 'white',
-                color: 'black',
+                backgroundColor: '#FFFFFF',
+                color: '#000000',
                 boxShadow: '0px 3px 6px rgba(0,0,0,0.16)',
                 borderRadius: '10px',
                 padding: '10px',
@@ -86,7 +76,7 @@ const RuleNameDisplayWithCustomPopup = ({ rowData, infoIconSrc , textSize="14px"
             },
             arrow: {
               sx: {
-                color: 'white',
+                color: '#FFFFFF',
                 '&::before': {
                   border: '1px solid #e0e0e0',
                 }
@@ -99,21 +89,29 @@ const RuleNameDisplayWithCustomPopup = ({ rowData, infoIconSrc , textSize="14px"
             size="small"
             sx={{
               padding: '2px',
-              color: '#666666',
               '&:hover': {
                 backgroundColor: 'rgba(0, 0, 0, 0.04)'
               }
             }}
           >
-            {infoIconSrc ? (
-              <img
-                src={infoIconSrc}
-                alt="info"
-                style={{ width: '16px', height: '16px', display: 'block' }}
+            <svg 
+              xmlns="http://www.w3.org/2000/svg" 
+              fill="none" 
+              viewBox="0 0 24 24" 
+              strokeWidth={1.5} 
+              className="size-6"
+              style={{ 
+                width: '16px', 
+                height: '16px',
+                stroke: iconColor
+              }}
+            >
+              <path 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" 
               />
-            ) : (
-              <DefaultInfoIcon style={{ width: '16px', height: '16px' }} />
-            )}
+            </svg>
           </IconButton>
         </Tooltip>
       )}
@@ -126,8 +124,8 @@ RuleNameDisplayWithCustomPopup.propTypes = {
     name: PropTypes.string.isRequired,
     description: PropTypes.string,
     weightage: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    blocker: PropTypes.bool,
   }).isRequired,
-  infoIconSrc: PropTypes.string,
 };
 
 export default RuleNameDisplayWithCustomPopup;

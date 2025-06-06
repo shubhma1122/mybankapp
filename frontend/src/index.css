@@ -1,14 +1,9 @@
 body {
   margin: 0;
-  font-family: "Mulish";
+  font-family: "Mulish" !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-
-/* code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
-} */
 
 /* in your .css/.scss file */
 .myList li::marker {

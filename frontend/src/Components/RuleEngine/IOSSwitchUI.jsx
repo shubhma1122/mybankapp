@@ -3,7 +3,7 @@ import Switch from '@mui/material/Switch';
 
 const IOSSwitch = styled((props) => (
   <Switch focusVisibleClassName=".Mui-focusVisible" disableRipple {...props} />
-))(({ theme }) => ({
+))(({ theme, checkedColor = '#65C466' }) => ({
   width: 42,
   height: 26,
   padding: 0,
@@ -15,11 +15,11 @@ const IOSSwitch = styled((props) => (
       transform: 'translateX(16px)',
       color: '#fff',
       '& + .MuiSwitch-track': {
-        backgroundColor: '#65C466',
+        backgroundColor: checkedColor, // Dynamic color
         opacity: 1,
         border: 0,
         ...theme.applyStyles('dark', {
-          backgroundColor: '#2ECA45',
+          backgroundColor: checkedColor, // Dynamic color for dark mode
         }),
       },
       '&.Mui-disabled + .MuiSwitch-track': {
@@ -27,7 +27,7 @@ const IOSSwitch = styled((props) => (
       },
     },
     '&.Mui-focusVisible .MuiSwitch-thumb': {
-      color: '#33cf4d',
+      color: checkedColor, // Dynamic focus color
       border: '6px solid #fff',
     },
     '&.Mui-disabled .MuiSwitch-thumb': {
@@ -50,15 +50,15 @@ const IOSSwitch = styled((props) => (
   },
   '& .MuiSwitch-track': {
     borderRadius: 26 / 2,
-    backgroundColor: '#E9E9EA',
+    backgroundColor: '#2D2D2D', // Changed from '#E9E9EA' to '#2D2D2D'
     opacity: 1,
     transition: theme.transitions.create(['background-color'], {
       duration: 500,
     }),
     ...theme.applyStyles('dark', {
-      backgroundColor: '#39393D',
+      backgroundColor: '#2D2D2D', // Also updated dark mode to maintain consistency
     }),
   },
 }));
 
-export default IOSSwitch
+export default IOSSwitch;
