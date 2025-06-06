@@ -252,7 +252,7 @@ export default memo(function CustomSolidColorSlider(
             outline: "none !important",
           },
           "& .MuiSlider-thumb.Mui-disabled": {
-            backgroundColor: "grey", // Set your desired grey color here
+            backgroundColor: "#808080", // Set your desired grey color here
           },
           transform: "translateY(-10%) translateX(-0%)",
         }}
