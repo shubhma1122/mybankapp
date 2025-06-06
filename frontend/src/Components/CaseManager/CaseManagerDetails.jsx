@@ -103,18 +103,18 @@ const Countdown = ({ endTime, status }) => {
   }, [endTime]);
 
   return (
-    <span style={{ color: timeRemaining === "Expired" ? "red" : "green" }}>
+    <span style={{ color: timeRemaining === "Expired" ? "#FF0000" : "#00FF00" }}>
       {status === "Closed" ? "-" : timeRemaining}
     </span>
   );
 };
 
 const stylesRiskCategorization = {
-  P1: { backgroundColor: "#C60000", color: "blaxk", label: "High Risky" },
-  P2: { backgroundColor: "#FE0000", color: "black", label: "Risky" },
-  P3: { backgroundColor: "#F7BA00", color: "black", label: "Medium" },
-  P4: { backgroundColor: "#91D14D", color: "black", label: "Low Risk" },
-  P5: { backgroundColor: "#01AE4D", color: "black", label: "No Risk" },
+  P1: { backgroundColor: "#C60000", color: "#000000", label: "High Risky" },
+  P2: { backgroundColor: "#FE0000", color: "#000000", label: "Risky" },
+  P3: { backgroundColor: "#F7BA00", color: "#000000", label: "Medium" },
+  P4: { backgroundColor: "#91D14D", color: "#000000", label: "Low Risk" },
+  P5: { backgroundColor: "#01AE4D", color: "#000000", label: "No Risk" },
 };
 
 const getRiskCategoryStyle = (category) => {
@@ -129,7 +129,7 @@ const CustomFreezeToast = ({ closeToast }) => (
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: "#CFEFD3",
-      color: "black",
+      color: "#000000",
       padding: "10px",
       borderRadius: "4px",
       height: "100%",
@@ -198,7 +198,7 @@ const CustomPassToast = ({ closeToast }) => (
       alignItems: "center",
       justifyContent: "center",
       background: "#CFEFD3",
-      color: "black",
+      color: "#000000",
       padding: "10px",
       borderRadius: "4px",
       height: "100%",
@@ -269,7 +269,7 @@ const CustomHoldToast = ({ closeToast }) => (
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: "transparent",
-      color: "black",
+      color: "#000000",
       padding: "10px",
       borderRadius: "4px",
       height: "100%",
@@ -374,8 +374,8 @@ const TabsToggleRules_JSONRules = React.memo(
             flexDirection: "row",
             justifyContent: "center",
             alignItems: "center",
-            color: tab == "RULES" ? "black" : "grey",
-            backgroundColor: tab === "RULES" ? "white" : "transparent",
+            color: tab == "RULES" ? "#000000" : "#808080",
+            backgroundColor: tab === "RULES" ? "#FFFFFF" : "transparent",
             borderRadius: "6px",
             flex: 1,
             textTransform: "none",
@@ -387,7 +387,7 @@ const TabsToggleRules_JSONRules = React.memo(
         >
           <span>Rules</span>
           <svg
-            style={{ color: tab == "RULES" ? "black" : "grey" }}
+            style={{ color: tab == "RULES" ? "#000000" : "#808080" }}
             width="25"
             height="24"
             viewBox="0 0 25 24"
@@ -415,8 +415,8 @@ const TabsToggleRules_JSONRules = React.memo(
             flexDirection: "row",
             justifyContent: "center",
             alignItems: "center",
-            color: tab == "JSON RULES" ? "black" : "grey",
-            backgroundColor: tab === "JSON RULES" ? "white" : "transparent",
+            color: tab == "JSON RULES" ? "#000000" : "#808080",
+            backgroundColor: tab === "JSON RULES" ? "#FFFFFF" : "transparent",
             borderRadius: "6px",
             flex: 1,
             textTransform: "none",
@@ -427,7 +427,7 @@ const TabsToggleRules_JSONRules = React.memo(
         >
           <svg
             width="24"
-            style={{ color: tab === "JSON RULES" ? "black" : "grey" }}
+            style={{ color: tab === "JSON RULES" ? "#000000" : "#808080" }}
             height="24"
             viewBox="0 0 24 24"
             fill="none"
@@ -924,7 +924,7 @@ export default function CaseManagerDetails() {
         theme: "light",
         style: {
           background: "#CFEFD3",
-          color: "#C60000",
+          : "#C60000",
           paddingBlock: "6px",
           paddingInline: "12px",
         },
@@ -942,7 +942,7 @@ export default function CaseManagerDetails() {
         closeButton: false,
         style: {
           background: "#F6D9D9",
-          color: "#C60000",
+          : "#C60000",
           paddingBlock: "6px",
           paddingInline: "12px",
           fontWeight: "bold",
@@ -994,7 +994,7 @@ export default function CaseManagerDetails() {
         theme: "light",
         style: {
           background: "#CFEFD3",
-          color: "#C60000",
+          : "#C60000",
           paddingBlock: "6px",
           paddingInline: "12px",
         },
@@ -1008,11 +1008,11 @@ export default function CaseManagerDetails() {
         pauseOnHover: true,
         draggable: true,
         progress: undefined,
-        theme: "light", // Change from "colored" to "light"
+        theme: "light", // Change from "ed" to "light"
         closeButton: false,
         style: {
           background: "#F6D9D9",
-          color: "#C60000",
+          : "#C60000",
           paddingBlock: "6px",
           paddingInline: "12px",
           fontWeight: "bold",
@@ -1137,7 +1137,7 @@ export default function CaseManagerDetails() {
         theme: "light",
         style: {
           background: "#CFEFD3",
-          color: "#C60000",
+          : "#C60000",
           paddingBlock: "6px",
           paddingInline: "12px",
         },
@@ -1155,7 +1155,7 @@ export default function CaseManagerDetails() {
         closeButton: false,
         style: {
           background: "#F6D9D9",
-          color: "#C60000",
+          : "#C60000",
           paddingBlock: "6px",
           paddingInline: "12px",
           fontWeight: "bold",
@@ -1220,7 +1220,7 @@ export default function CaseManagerDetails() {
   };
 
   // krishna
-  const decideColor = (val) => {
+  const decide = (val) => {
     if (val >= 90) {
       return "#C60000";
     } else if (val >= 70 && val < 90) {
@@ -1257,11 +1257,11 @@ export default function CaseManagerDetails() {
           "--ag-header-height": "40px",
           "--ag-row-height": "33px",
           "--ag-font-size": "12px",
-          "--ag-header-foreground-color": "#333",
-          "--ag-header-background-color": "#FFFFFF",
-          "--ag-odd-row-background-color": "#fafafa",
-          "--ag-row-hover-color": "#e3f2fd",
-          "--ag-border-color": "#ddd",
+          "--ag-header-foreground-": "#333",
+          "--ag-header-background-": "#FFFFFF",
+          "--ag-odd-row-background-": "#fafafa",
+          "--ag-row-hover-": "#e3f2fd",
+          "--ag-border-": "#ddd",
         }}
       >
         <AgGridReact
@@ -1290,7 +1290,7 @@ export default function CaseManagerDetails() {
         width: xy.x > 1200 ? "84vw" : "94vw",
         height: "82vh",
         margin: "0 auto",
-        bgcolor: "#FFFFFF",
+        bg: "#FFFFFF",
         borderRadius: "8px",
         fontFamily: "Mulish",
         boxShadow: 2,
@@ -1377,7 +1377,7 @@ export default function CaseManagerDetails() {
         }}
       >
         <SliderTabButton />
-        <p style={{ fontSize: "1.26vh", color: "#757575" }}>
+        <p style={{ fontSize: "1.26vh", : "#757575" }}>
           <span
             style={{ cursor: "pointer", fontSize: "1.26vh" }}
             onClick={() => navigate(`/casesummary`)}
@@ -1453,8 +1453,8 @@ export default function CaseManagerDetails() {
               alignItems: "center",
               background:
                 stylesRiskCategorization[`${caseData.riskCategory}`]
-                  .backgroundColor,
-              color: "white",
+                  .background,
+              : "white",
               width: "45px",
               height: "45px",
               borderRadius: "1000px",
