@@ -65,7 +65,7 @@ export default function RuleEngineSection1({ data }) {
         </div>
         <Typography
   sx={{
-    color: 'black',
+    color: '#000000',
     fontSize: '3.2vh', // 32px converted to vh (32/1080 × 100)
     fontStyle: 'normal',
     fontWeight: 700,
