@@ -924,7 +924,7 @@ export default function CaseManagerDetails() {
         theme: "light",
         style: {
           background: "#CFEFD3",
-          : "#C60000",
+          color: "#C60000",
           paddingBlock: "6px",
           paddingInline: "12px",
         },
@@ -942,7 +942,7 @@ export default function CaseManagerDetails() {
         closeButton: false,
         style: {
           background: "#F6D9D9",
-          : "#C60000",
+          color: "#C60000",
           paddingBlock: "6px",
           paddingInline: "12px",
           fontWeight: "bold",
@@ -994,7 +994,7 @@ export default function CaseManagerDetails() {
         theme: "light",
         style: {
           background: "#CFEFD3",
-          : "#C60000",
+          color: "#C60000",
           paddingBlock: "6px",
           paddingInline: "12px",
         },
@@ -1012,7 +1012,7 @@ export default function CaseManagerDetails() {
         closeButton: false,
         style: {
           background: "#F6D9D9",
-          : "#C60000",
+          color: "#C60000",
           paddingBlock: "6px",
           paddingInline: "12px",
           fontWeight: "bold",
@@ -1137,7 +1137,7 @@ export default function CaseManagerDetails() {
         theme: "light",
         style: {
           background: "#CFEFD3",
-          : "#C60000",
+          color: "#C60000",
           paddingBlock: "6px",
           paddingInline: "12px",
         },
@@ -1155,7 +1155,7 @@ export default function CaseManagerDetails() {
         closeButton: false,
         style: {
           background: "#F6D9D9",
-          : "#C60000",
+          color: "#C60000",
           paddingBlock: "6px",
           paddingInline: "12px",
           fontWeight: "bold",
@@ -1257,11 +1257,11 @@ export default function CaseManagerDetails() {
           "--ag-header-height": "40px",
           "--ag-row-height": "33px",
           "--ag-font-size": "12px",
-          "--ag-header-foreground-": "#333",
-          "--ag-header-background-": "#FFFFFF",
-          "--ag-odd-row-background-": "#fafafa",
-          "--ag-row-hover-": "#e3f2fd",
-          "--ag-border-": "#ddd",
+          "--ag-header-foreground-color": "#333",
+          "--ag-header-background-color": "#FFFFFF",
+          "--ag-odd-row-background-color": "#fafafa",
+          "--ag-row-hover-color": "#e3f2fd",
+          "--ag-border-color": "#ddd",
         }}
       >
         <AgGridReact
@@ -1290,7 +1290,7 @@ export default function CaseManagerDetails() {
         width: xy.x > 1200 ? "84vw" : "94vw",
         height: "82vh",
         margin: "0 auto",
-        bg: "#FFFFFF",
+        bgcolor: "#FFFFFF",
         borderRadius: "8px",
         fontFamily: "Mulish",
         boxShadow: 2,
@@ -1377,7 +1377,7 @@ export default function CaseManagerDetails() {
         }}
       >
         <SliderTabButton />
-        <p style={{ fontSize: "1.26vh", : "#757575" }}>
+        <p style={{ fontSize: "1.26vh", color: "#757575" }}>
           <span
             style={{ cursor: "pointer", fontSize: "1.26vh" }}
             onClick={() => navigate(`/casesummary`)}
@@ -1453,7 +1453,7 @@ export default function CaseManagerDetails() {
               alignItems: "center",
               background:
                 stylesRiskCategorization[`${caseData.riskCategory}`]
-                  .background,
+                  .backgroundColor,
               : "white",
               width: "45px",
               height: "45px",
