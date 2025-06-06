@@ -26,6 +26,7 @@ const Navbar = () => {
         zIndex: "1000",
         display: "flex",
         justifyContent: "center",
+        overflow:"hidden"
       }}
     >
       {/* <Toolbar

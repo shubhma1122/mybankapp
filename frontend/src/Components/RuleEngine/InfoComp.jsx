@@ -17,9 +17,9 @@ import Tooltip from '@mui/material/Tooltip';
  * @param {number|string} [props.rowData.weightage] - Weightage to determine name color.
  * @param {boolean} [props.rowData.blocker] - Whether the rule is a blocker.
  */
-const RuleNameDisplayWithCustomPopup = ({ rowData }) => {
 
-  console.log(`rowData`,rowData);
+const RuleNameDisplayWithCustomPopup = ({ rowData , textSize="14px" }) => {
+
   if (!rowData) {
     return null;
   }
@@ -35,7 +35,7 @@ const RuleNameDisplayWithCustomPopup = ({ rowData }) => {
         component="span"
         sx={{
           color: weightage === 0 ? '#ADA9A9' : '#666666',
-          fontSize: '16px',
+          fontSize:textSize,
           fontWeight: "bold",
         }}
       >
@@ -61,7 +61,7 @@ const RuleNameDisplayWithCustomPopup = ({ rowData }) => {
               sx: {
                 zIndex: 9999, // Very high z-index to appear above everything
                 maxWidth: '200px',
-                fontSize: '10px',
+                fontSize: '11px',
                 backgroundColor: 'white',
                 color: 'black',
                 boxShadow: '0px 3px 6px rgba(0,0,0,0.16)',
