@@ -37,7 +37,7 @@ const SearchBox = ({ setSearchTerm, searchTerm , width ="174px" }) => {
         position: 'relative',
         border: '1px solid #E9ECEF',
         borderRadius: '6px',
-        backgroundColor: 'white',
+        backgroundColor: '#FFFFFF',
         width: width,
         height: '30px',
         display: 'flex',
