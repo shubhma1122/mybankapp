@@ -66,7 +66,7 @@ const SuccessToastSubmitChanges = ({message="Changes are successfully made"}) =>
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: "#CFEFD3",
-      color: "black",
+      color: "#000000",
       padding: "10px",
       borderRadius: "4px",
       height: "100%",
