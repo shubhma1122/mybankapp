@@ -35,8 +35,8 @@ import { useState , useEffect } from "react";
   return (
     <div style={{display:"flex" , justifyContent:"center" , alignItems:"center"}}>
     <div style={{padding:"10px" , height:"200px" , width:"400px" , display:'flex' , flexDirection:'column' , justifyContent:'center' , alignItems:'center' , backgroundColor:"white" , borderRadius:"10px"}}>
-      <p style={{margin:0 , marginBottom:"5px"}}>No Such Case Exists</p>
-      <p  style={{margin:0}} >Redirecting you to Case List page in <span style={{color:'red' , fontSize:"20px" , fontWeight:"bold"}}>{timer}</span> </p>
+      <p style={{margin:0 , marginBottom:"5px" , color:'red'}}>Session Expired ! Please Login Again. </p>
+      <p  style={{margin:0}} >Redirecting you to <span style={{fontWeight:800}}>Login page</span> in <span style={{color:'red' , fontSize:"20px" , fontWeight:"bold"}}>{timer}</span> </p>
     </div>
     </div>
   )
