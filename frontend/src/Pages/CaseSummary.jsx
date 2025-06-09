@@ -25,6 +25,7 @@ import calenderInfoIcon from "../Assests/calenderInfoIcon.svg";
 import bargadLogoTransparent from "../Assests/bargadLogoTransparent.svg";
 
 import SliderTabButton from "../Components/RuleEngine/TabSwitch";
+import ErrorToaster from "../Components/Toast/ErrorToaster";
 
 const colorP = {
   P1: "#C60000",
@@ -62,6 +63,13 @@ export default function CaseSummary() {
       setCaseSummary(response.data);
       console.log(response); // Assuming the first object in the array is needed
     } catch (error) {
+      if (error.status === 401) {
+        ErrorToaster("Session Expired. Please login again !");
+        navigate("/",{
+          replace:true
+        });
+      }
+
       console.error("Error fetching case summary:", error);
     }
   };
@@ -930,7 +938,7 @@ export default function CaseSummary() {
                           }}
                         >
                           <Button
-                            disabled={value<=0 || value ==="NA"}
+                            disabled={value <= 0 || value === "NA"}
                             onClick={() =>
                               handleCellClick(row.priority, status[colIndex])
                             }

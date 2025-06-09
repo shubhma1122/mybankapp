@@ -70,6 +70,7 @@ import greenCorrectMark from "../../Assests/greenCorrectMark.svg";
 import blackExclamation from "../../Assests/blackExclamation.svg";
 import whiteExclamation from "../../Assests/whiteExclamation.svg";
 import TabsComponent from "../TabsComponent";
+import ErrorToaster from "../Toast/ErrorToaster.jsx";
 
 const Countdown = ({ endTime, status }) => {
   const [timeRemaining, setTimeRemaining] = useState("");
@@ -103,7 +104,9 @@ const Countdown = ({ endTime, status }) => {
   }, [endTime]);
 
   return (
-    <span style={{ color: timeRemaining === "Expired" ? "#FF0000" : "#00FF00" }}>
+    <span
+      style={{ color: timeRemaining === "Expired" ? "#FF0000" : "#00FF00" }}
+    >
       {status === "Closed" ? "-" : timeRemaining}
     </span>
   );
@@ -493,6 +496,12 @@ export default function CaseManagerDetails() {
       const data = await response.json();
 
       if (!response.ok) {
+        if (response.status === 401) {
+          ErrorToaster("Session Expired. Please login again ! ");
+          navigate("/", {
+            replace: true,
+          });
+        }
         throw new Error("Failed to Get Data");
       }
 
@@ -595,7 +604,6 @@ export default function CaseManagerDetails() {
       setJsonRules(transformedData);
       setIsDataTableLoading(false);
     } catch (error) {
-      setCaseData("redirect");
       console.error("Error fetching data:", error);
     }
   }, []);
@@ -898,6 +906,12 @@ export default function CaseManagerDetails() {
       );
 
       if (!response.ok) {
+        if (response.status === 401) {
+          ErrorToaster("Session Expired. Please login again ! ");
+          navigate("/", {
+            replace: true,
+          });
+        }
         const errorData = await response.json();
         throw new Error(errorData.message || "Failed to update case status");
       }
@@ -971,6 +985,13 @@ export default function CaseManagerDetails() {
       );
 
       if (!response.ok) {
+        if (response.status === 401) {
+          ErrorToaster("Session Expired. Please login again ! ");
+          navigate("/", {
+            replace: true,
+          });
+        }
+
         throw new Error("Failed to freeze the case");
       }
       const data = await response.json();
@@ -1114,6 +1135,13 @@ export default function CaseManagerDetails() {
         }
       );
       if (!response.ok) {
+        if (response.status === 401) {
+          ErrorToaster("Session Expired. Please login again ! ");
+          navigate("/", {
+            replace: true,
+          });
+        }
+
         throw new Error("Failed to update case status");
       }
       const data = await response.json();
@@ -1164,9 +1192,7 @@ export default function CaseManagerDetails() {
 
   if (caseData === null) {
     return <div>Loading...</div>;
-  } else if (caseData === "redirect") {
-    return <RedirectingComp />;
-  }
+  } 
 
   const riskStyle = getRiskCategoryStyle(caseData.risk_category);
 
