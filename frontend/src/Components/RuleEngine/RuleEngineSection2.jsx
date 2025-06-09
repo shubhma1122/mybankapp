@@ -158,7 +158,7 @@ export default function RuleEngineSection2({
         }
       );
 
-      if (response.ok) {
+      if (!response.ok) {
 
          if(response.status===401)
           {
