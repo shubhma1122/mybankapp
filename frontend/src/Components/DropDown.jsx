@@ -35,6 +35,7 @@ const UserDropdown = () => {
     // console.log("resData", resData);
 
     if (res.status === 200 && resData.message === "Logged out") {
+          localStorage.removeItem("role");
       navigate("/",{
         replace:true
       });
@@ -42,12 +43,15 @@ const UserDropdown = () => {
 
     if (!res.ok) {
       if (res.status === 401) {
+            localStorage.removeItem("role");
         ErrorToaster("Session Expired. Please login again !");
         navigate("/",{
           replace:true
         });
       }
     }
+
+
 
     setAnchorEl(null); // Close menu after logout
   };

@@ -51,6 +51,7 @@ export class RulesController {
       throw new InternalServerErrorException('Unable to update rules at this time.');
     }
   }
+  @UseGuards(RolesGuard)
   @Post('/rule_configuration/addrule')
   async addRule(@Body() addRuleDto: addRuleDto): Promise<void | null> {
     try {

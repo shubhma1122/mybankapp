@@ -15,6 +15,7 @@ function LogoutBTN() {
     console.log("resData", resData);
 
     if (res.status === 200 && resData.message === "Logged out") {
+          localStorage.removeItem("role")
       navigate("/",{
         replace:true
       });
@@ -22,6 +23,7 @@ function LogoutBTN() {
 
     if (!res.ok) {
       if (res.status === 401) {
+            localStorage.removeItem("role")
         ErrorToaster("Session Expired. Please login again ! ");
         navigate("/", {
           replace: true,
