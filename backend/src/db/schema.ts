@@ -64,7 +64,7 @@ export const webDataAggregation = pgTable(
 // TABLE: all_rules
 //
 export const allRules = pgTable('all_rules', {
-  id: integer('id').primaryKey(),
+  id: serial('id').primaryKey(),
   name: varchar('name', { length: 100 }),
   description: text('description'),
   category: varchar('category', { length: 100 }),

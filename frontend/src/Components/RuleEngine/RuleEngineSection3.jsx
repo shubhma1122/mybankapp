@@ -19,7 +19,7 @@ import Slider from "../Slider";
 import infoIcon from "../../Assests/infoIcon.svg";
 import InfoComp from "./InfoComp";
 import axios from "axios";
-
+import { useNavigate } from "react-router-dom";
 import useWindow from "../../customHooks/useWindow";
 
 import { toast } from "react-toastify";
@@ -40,6 +40,7 @@ import {
   BlockerRuleCellRenderer,
   ActionsCellRenderer,
 } from "./RuleEngineAgTable";
+import ErrorToaster from "../Toast/ErrorToaster";
 
 // ----------------------------------------------------> AG TABLE
 
@@ -59,7 +60,9 @@ const SmallIconButton = styled(IconButton)({
   },
 });
 
-const SuccessToastSubmitChanges = ({message="Changes are successfully made"}) => (
+const SuccessToastSubmitChanges = ({
+  message = "Changes are successfully made",
+}) => (
   <div
     style={{
       display: "flex",
@@ -85,15 +88,15 @@ const SuccessToastSubmitChanges = ({message="Changes are successfully made"}) =>
       }}
     >
       {" "}
-      <p style={{ margin: "0px", textAlign: "left" }}>
-        {message}
-      </p>{" "}
+      <p style={{ margin: "0px", textAlign: "left" }}>{message}</p>{" "}
       <img style={{ margin: "0px" }} src={greenTick} />{" "}
     </div>
   </div>
 );
 
-const FailedToastSubmitChanges = ({message="System Error : Failed to make Changes"}) => (
+const FailedToastSubmitChanges = ({
+  message = "System Error : Failed to make Changes",
+}) => (
   <div
     style={{
       display: "flex",
@@ -146,6 +149,7 @@ export default function RuleEngineSection3({
   const [editingRows, setEditingRows] = useState({});
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const xy = useWindow();
+  const navigate = useNavigate();
   console.log(xy, `refreshing`);
 
   useEffect(() => {
@@ -179,7 +183,7 @@ export default function RuleEngineSection3({
 
     try {
       const response = await fetch(
-        `${process.env.REACT_APP_BASE_URL}/api/v1/updaterules/rule_configuration`,
+        `${process.env.REACT_APP_BASE_URL}/api/v1/updaterules/rule_configuration/v2`,
         {
           method: "PATCH",
           headers: {
@@ -191,6 +195,12 @@ export default function RuleEngineSection3({
       );
 
       if (!response.ok) {
+        if (response.status === 401) {
+          ErrorToaster("Session Expired. Please login again !");
+          navigate("/",{
+            replace:true
+          });
+        }
         throw new Error("Failed to update data");
       }
       // setData(updates);
@@ -215,7 +225,7 @@ export default function RuleEngineSection3({
       // fetchData();
     } catch (error) {
       console.error("Error updating data:", error);
-       toast(FailedToastSubmitChanges, {
+      toast(FailedToastSubmitChanges, {
         position: "top-right",
         autoClose: 5000,
         hideProgressBar: true,
@@ -301,82 +311,84 @@ export default function RuleEngineSection3({
       let resJSON = await axios.delete(
         `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration/ruleid/${id}`,
         {
-    withCredentials: true,
+          withCredentials: true,
         }
       );
       // console.log(deleteRuleData);
 
-      if(resJSON.status>=200 &&  resJSON.status<=299)
-      {
-        setTimeout(()=>
-        {
+      if (resJSON.status >= 200 && resJSON.status <= 299) {
+        setTimeout(() => {
           fetchData();
-        },1000);
-        toast(<SuccessToastSubmitChanges message="Rule has been successfully deleted" /> , {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: true,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        closeButton: false,
-        theme: "light",
-        style: {
-          background: "#CFEFD3",
-          color: "#C60000",
-          paddingBlock: "6px",
-          paddingInline: "12px",
-        },
-      });
-      }
-      else if(resJSON.status>=400 &&  resJSON.status<=499)
-      {
-        toast(<FailedToastSubmitChanges message="System Error : This rule cannot be deleted because it has been executed" /> , {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: true,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        closeButton: false,
-        theme: "light",
-       style: {
-          background: "#F6D9D9",
-          color: "#C60000",
-          paddingBlock: "6px",
-          paddingInline: "12px",
-          fontWeight: "bold",
-        },
-      });
-      }
-      else 
-      {
-        throw new Error(resJSON.data || "Failed to delete Rule")
+        }, 1000);
+        toast(
+          <SuccessToastSubmitChanges message="Rule has been successfully deleted" />,
+          {
+            position: "top-right",
+            autoClose: 5000,
+            hideProgressBar: true,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            closeButton: false,
+            theme: "light",
+            style: {
+              background: "#CFEFD3",
+              color: "#C60000",
+              paddingBlock: "6px",
+              paddingInline: "12px",
+            },
+          }
+        );
+      } else if (resJSON.status >= 400 && resJSON.status <= 499) {
+        toast(
+          <FailedToastSubmitChanges message="System Error : This rule cannot be deleted because it has been executed" />,
+          {
+            position: "top-right",
+            autoClose: 5000,
+            hideProgressBar: true,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            closeButton: false,
+            theme: "light",
+            style: {
+              background: "#F6D9D9",
+              color: "#C60000",
+              paddingBlock: "6px",
+              paddingInline: "12px",
+              fontWeight: "bold",
+            },
+          }
+        );
+      } else {
+        throw new Error(resJSON.data || "Failed to delete Rule");
       }
     } catch (err) {
-       toast(<FailedToastSubmitChanges message={`System Error :  ${err.message}`} /> , {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: true,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        closeButton: false,
-        theme: "light",
-       style: {
-          background: "#F6D9D9",
-          color: "#C60000",
-          paddingBlock: "6px",
-          paddingInline: "12px",
-          fontWeight: "bold",
-        },
-      });
+      toast(
+        <FailedToastSubmitChanges message={`System Error :  ${err.message}`} />,
+        {
+          position: "top-right",
+          autoClose: 5000,
+          hideProgressBar: true,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          closeButton: false,
+          theme: "light",
+          style: {
+            background: "#F6D9D9",
+            color: "#C60000",
+            paddingBlock: "6px",
+            paddingInline: "12px",
+            fontWeight: "bold",
+          },
+        }
+      );
     }
   };
-
 
   const BlockerRuleBodyTemplate = (rowData) => {
     return (
@@ -498,10 +510,8 @@ export default function RuleEngineSection3({
   const filteredRulesData = useMemo(() => {
     if (selectedTab === "All Rules") {
       return data;
-    }
-    else if(selectedTab==="Blocker")
-    {
-      return data.filter((elem)=>elem?.blocker);
+    } else if (selectedTab === "Blocker") {
+      return data.filter((elem) => elem?.blocker);
     }
     return data.filter(
       (elem) => elem.category?.toLowerCase() === selectedTab?.toLowerCase()
@@ -602,7 +612,7 @@ export default function RuleEngineSection3({
         cellRenderer: BlockerRuleCellRenderer,
         sortable: true,
         flex: 1,
-       width: 140,
+        width: 140,
         minWidth: 140,
         // maxWidth: 140,
         cellStyle: {
@@ -666,7 +676,6 @@ export default function RuleEngineSection3({
   <path d="M10.4851 13.9727C10.5461 14.0337 10.5945 14.1061 10.6276 14.1857C10.6606 14.2654 10.6776 14.3508 10.6776 14.437C10.6776 14.5233 10.6606 14.6087 10.6276 14.6883C10.5945 14.768 10.5461 14.8404 10.4851 14.9013L7.86011 17.5263C7.79916 17.5874 7.72678 17.6358 7.64712 17.6688C7.56745 17.7018 7.48205 17.7188 7.39581 17.7188C7.30957 17.7188 7.22417 17.7018 7.14451 17.6688C7.06484 17.6358 6.99246 17.5874 6.93151 17.5263L4.30651 14.9013C4.24554 14.8404 4.19718 14.768 4.16418 14.6883C4.13118 14.6087 4.1142 14.5233 4.1142 14.437C4.1142 14.3508 4.13118 14.2654 4.16418 14.1858C4.19718 14.1061 4.24554 14.0337 4.30651 13.9727C4.42965 13.8496 4.59667 13.7804 4.77081 13.7804C4.85704 13.7804 4.94242 13.7974 5.02209 13.8304C5.10175 13.8634 5.17414 13.9118 5.23511 13.9727L6.73956 15.478V3.93704C6.73956 3.76299 6.8087 3.59607 6.93177 3.473C7.05484 3.34993 7.22176 3.28079 7.39581 3.28079C7.56986 3.28079 7.73678 3.34993 7.85985 3.473C7.98292 3.59607 8.05206 3.76299 8.05206 3.93704V15.478L9.55651 13.9727C9.61746 13.9117 9.68984 13.8633 9.76951 13.8303C9.84917 13.7973 9.93457 13.7803 10.0208 13.7803C10.1071 13.7803 10.1924 13.7973 10.2721 13.8303C10.3518 13.8633 10.4242 13.9117 10.4851 13.9727ZM18.3601 6.09774L15.7351 3.47274C15.6742 3.41173 15.6018 3.36332 15.5221 3.3303C15.4424 3.29727 15.3571 3.28027 15.2708 3.28027C15.1846 3.28027 15.0992 3.29727 15.0195 3.3303C14.9398 3.36332 14.8675 3.41173 14.8065 3.47274L12.1815 6.09774C12.0584 6.22088 11.9892 6.38789 11.9892 6.56204C11.9892 6.73618 12.0584 6.9032 12.1815 7.02634C12.3047 7.14948 12.4717 7.21865 12.6458 7.21865C12.82 7.21865 12.987 7.14948 13.1101 7.02634L14.6146 5.52106V17.062C14.6146 17.2361 14.6837 17.403 14.8068 17.5261C14.9298 17.6491 15.0968 17.7183 15.2708 17.7183C15.4449 17.7183 15.6118 17.6491 15.7349 17.5261C15.8579 17.403 15.9271 17.2361 15.9271 17.062V5.52106L17.4315 7.02634C17.5547 7.14948 17.7217 7.21865 17.8958 7.21865C18.07 7.21865 18.237 7.14948 18.3601 7.02634C18.4832 6.9032 18.5524 6.73618 18.5524 6.56204C18.5524 6.38789 18.4832 6.22088 18.3601 6.09774Z" fill="#313131"/>
 </svg>
       `,
-
       },
 
       enableRangeSelection: false,
@@ -790,8 +799,8 @@ export default function RuleEngineSection3({
           // height:  'calc( (100% - 17vh - 40px) * 0.70 )',
           height: "calc( ( 63vh - 70px ) * 0.9 )",
           width: "100%",
-           borderRadius: "47.5px 47.5px 0 0",
-           overflow:'hidden',
+          borderRadius: "47.5px 47.5px 0 0",
+          overflow: "hidden",
           "--ag-header-height": "40px",
           "--ag-row-height": "38px",
           "--ag-font-size": "12px",
@@ -848,7 +857,7 @@ export default function RuleEngineSection3({
               backgroundColor: "#009F25",
             },
             width: "14.15vw",
-            minWidth:"272px",
+            minWidth: "272px",
             height: "3.2vh",
             maxHeight: "3.2vh",
             borderRadius: "6px",
@@ -873,7 +882,6 @@ export default function RuleEngineSection3({
           Your changes have been uploaded successfully!
         </Alert>
       </Snackbar> */}
-
     </Box>
   );
 }

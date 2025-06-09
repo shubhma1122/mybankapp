@@ -498,7 +498,7 @@ function AddRuleDialogBox({
           marginBottom: "15px",
         }}
       >
-        <h3 style={{ margin: "0 0 15px 0" }}>Datapoints Reference:</h3>
+        <h3 style={{ margin: "0 0 15px 0" }}>Attributes:</h3>
 
         <div style={{ display: "flex", justifyContent: "space-between" }}>
           <div style={{ width: "30%" }}>
