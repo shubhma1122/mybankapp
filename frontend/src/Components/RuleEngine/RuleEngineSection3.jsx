@@ -183,7 +183,7 @@ export default function RuleEngineSection3({
 
     try {
       const response = await fetch(
-        `${process.env.REACT_APP_BASE_URL}/api/v1/updaterules/rule_configuration`,
+        `${process.env.REACT_APP_BASE_URL}/api/v1/updaterules/rule_configuration/v2`,
         {
           method: "PATCH",
           headers: {

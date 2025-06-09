@@ -2,7 +2,7 @@ import { DrizzleService } from 'src/db/drizzle.service';
 import { allRules, tenant } from 'src/db/schema';
 import { AddRuleEntity, RuleEntity } from '../domain/entities/rules.entity';
 import { Injectable } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import { UpdateRuleDto } from '../dto/updaterule.dto';
 import { RulesRepositoryInterface } from '../domain/interfaces/rules.repository.interface';
 import { addRuleDto } from '../dto/addrule.dto';
@@ -21,10 +21,9 @@ export class RulesRepository implements RulesRepositoryInterface {
 
   async getRules(): Promise<RuleEntity[]> {
     try {
-      const rules = await this.drizzleService.db.select().from(allRules).orderBy(allRules.id);
+      const rules = await this.drizzleService.db.select().from(allRules).orderBy(desc(allRules.id));
       return rules;
     } catch (error) {
-     
       throw error;
     }
   }
@@ -39,7 +38,6 @@ export class RulesRepository implements RulesRepositoryInterface {
 
       return result;
     } catch (error) {
-     
       throw error;
     }
   }
@@ -48,14 +46,12 @@ export class RulesRepository implements RulesRepositoryInterface {
   async setUpdatedTime(): Promise<void> {
     try {
       const now = new Date();
-      
+
       await this.drizzleService.db
         .update(tenant)
         .set({ ruleUpdationTime: now })
         .where(eq(tenant.id, 1)); // use number, not string
-   
     } catch (error) {
-   
       throw error;
     }
   }
@@ -68,7 +64,6 @@ export class RulesRepository implements RulesRepositoryInterface {
         .where(eq(allRules.blocker, true))
         .orderBy(allRules.id);
     } catch (error) {
-   
       throw error;
     }
   }
@@ -80,7 +75,6 @@ export class RulesRepository implements RulesRepositoryInterface {
         .where(eq(allRules.id, RuleId));
       return ruleDetails[0];
     } catch (error) {
- 
       throw error;
     }
   }
@@ -93,7 +87,6 @@ export class RulesRepository implements RulesRepositoryInterface {
         .where(eq(allRules.id, updateDto.id))
         .execute();
     } catch (error) {
-     
       throw error;
     }
   }
@@ -105,11 +98,8 @@ export class RulesRepository implements RulesRepositoryInterface {
         .values(rule)
         .returning({ id: allRules.id });
 
-
-
       return inserted.id;
     } catch (error) {
-   
       throw new Error('Error while inserting rule');
     }
   }
@@ -130,7 +120,6 @@ export class RulesRepository implements RulesRepositoryInterface {
       let ruleId = Number(id);
       await this.drizzleService.db.delete(allRules).where(eq(allRules.id, ruleId!)).execute();
     } catch (error) {
-
       return null;
     }
   }
