@@ -113,30 +113,30 @@
       }
     };
 
-    // useEffect(()=>
-    // {
-    //   const getRole=localStorage.getItem("role");
-    //   // if getRole is does not exist it will return null
-    //   if(!getRole)
-    //   {
-    //     console.log(`role does not exist in localStorage , that why i have directed the page back to login and removed the refresh token`)
-    //     logoutHandler();
-    //   }
-
-    //   setRole(getRole);
-    // },[])
-
-    useEffect(() => {
-    const roleValue = getCookieValue('role');
-    if(!roleValue)
+    useEffect(()=>
     {
-      logoutHandler();
-    }
-    else
-    {
-      setRole(roleValue);
-    }
-  }, []);
+      const getRole=localStorage.getItem("role");
+      // if getRole is does not exist it will return null
+      if(!getRole)
+      {
+        console.log(`role does not exist in localStorage , that why i have directed the page back to login and removed the refresh token`)
+        logoutHandler();
+      }
+
+      setRole(getRole);
+    },[])
+
+  //   useEffect(() => {
+  //   const roleValue = getCookieValue('role');
+  //   if(!roleValue)
+  //   {
+  //     logoutHandler();
+  //   }
+  //   else
+  //   {
+  //     setRole(roleValue);
+  //   }
+  // }, []);
 
     return (
       <Box
