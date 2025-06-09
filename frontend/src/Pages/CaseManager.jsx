@@ -6,9 +6,10 @@ import CaseManagerSection2 from "../Components/CaseManager/CaseManagerSection2";
 import RuleEngineGreen from "../Assests/RuleEngineGreen.svg";
 import { useState, useEffect } from "react";
 import RedirectingComp from "../Components/CaseManager/RedirectingComp";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import useWindow from "../customHooks/useWindow";
-import bargadLogoTransparent from "../Assests/bargadLogoTransparent.svg"
+import bargadLogoTransparent from "../Assests/bargadLogoTransparent.svg";
+import ErrorToaster from "../Components/Toast/ErrorToaster";
 
 export default function CaseManager() {
   const [casesData, setCasesData] = useState(null);
@@ -16,10 +17,10 @@ export default function CaseManager() {
   const [statusFilter, setStatusFilter] = useState("");
   const [riskFilter, setRiskFilter] = useState("");
   const [searchParams, setSearchParams] = useSearchParams("");
-  const xy=useWindow();
-
-  const [autoRefresh,setAutoRefresh]=useState(false);
-  const [timer,setTimer]=useState(60);
+  const xy = useWindow();
+  const navigate = useNavigate();
+  const [autoRefresh, setAutoRefresh] = useState(false);
+  const [timer, setTimer] = useState(60);
 
   const getQueryParams = () => {
     const priority = searchParams.get("priority");
@@ -32,71 +33,61 @@ export default function CaseManager() {
     };
   };
 
-   
-     const fetchCases = async () => {
-      const { priority, status } = getQueryParams();
-      try {
-        const response = await fetch(
-          `${process.env.REACT_APP_BASE_URL}/api/v1/cases?priority=${priority}&status=${status}`,
-          {
-            method: "GET",
-            credentials: "include",
-          }
-        );
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error("Error fetching case Data");
+  const fetchCases = async () => {
+    const { priority, status } = getQueryParams();
+    try {
+      const response = await fetch(
+        `${process.env.REACT_APP_BASE_URL}/api/v1/cases?priority=${priority}&status=${status}`,
+        {
+          method: "GET",
+          credentials: "include",
         }
-        setCasesData(data);
-        setFilteredData(data);
-        console.log(data);
-      } catch (error) {
-        setCasesData("redirect");
-        console.error("Error fetching data:", error);
+      );
+      const data = await response.json();
+      if (!response.ok) {
+        if (response.status === 401) {
+          ErrorToaster("Session Expired. Please login again !");
+          navigate("/",{
+            replace:true
+          });
+        }
+        throw new Error("Error fetching case Data");
       }
-    };
-
+      setCasesData(data);
+      setFilteredData(data);
+      console.log(data);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  };
 
   useEffect(() => {
-    
     fetchCases();
   }, [statusFilter, riskFilter]);
 
-  useEffect(()=>
-  {
+  useEffect(() => {
     let timerRef;
-    if(autoRefresh)
-    {
-      timerRef=setInterval(()=>
-      {
-        if(timer>0)
-        {
-          setTimer((timer)=>--timer);
-        }
-        else
-        {
+    if (autoRefresh) {
+      timerRef = setInterval(() => {
+        if (timer > 0) {
+          setTimer((timer) => --timer);
+        } else {
           fetchCases();
           setTimer(60);
         }
-      },1000)
-    }
-    else
-    { 
-      if(timer!==60)
-      {
+      }, 1000);
+    } else {
+      if (timer !== 60) {
         setTimer(60);
       }
     }
 
-    return ()=>
-    {
-       if(timerRef)
-      {
+    return () => {
+      if (timerRef) {
         clearInterval(timerRef);
       }
-    }
-  },[autoRefresh,timer])
-
+    };
+  }, [autoRefresh, timer]);
 
   return (
     <Box
@@ -116,8 +107,6 @@ export default function CaseManager() {
     >
       {casesData === null ? (
         <div>Loading...</div>
-      ) : casesData === "redirect" ? (
-        <RedirectingComp />
       ) : (
         <Box
           sx={{
@@ -127,7 +116,7 @@ export default function CaseManager() {
             borderRadius: "20px",
             paddingBlock: "2vh",
             height: "82vh",
-            position:"relative"
+            position: "relative",
           }}
         >
           <CaseManagerSection2
@@ -146,7 +135,15 @@ export default function CaseManager() {
             autoRefresh={autoRefresh}
             setAutoRefresh={setAutoRefresh}
           />
-          <img src={bargadLogoTransparent} style={{position:"absolute" , bottom:"-3%" , right:'0%' , height:'1.57vh'}} />
+          <img
+            src={bargadLogoTransparent}
+            style={{
+              position: "absolute",
+              bottom: "-3%",
+              right: "0%",
+              height: "1.57vh",
+            }}
+          />
         </Box>
       )}
     </Box>

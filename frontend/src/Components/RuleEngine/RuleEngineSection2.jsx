@@ -28,6 +28,8 @@ import TabsOptionsBTN from "./TabsOptionsBTN";
 import SearchBox from "./SearchBox";
 import TabsComponent from "../TabsComponent";
 import AddRuleDialogBox from "../RuleEngine/AddRuleDialogBox";
+import ErrorToaster from "../Toast/ErrorToaster";
+import { useNavigate } from "react-router-dom";
 
 export default function RuleEngineSection2({
   functionFetch,
@@ -42,6 +44,7 @@ export default function RuleEngineSection2({
   role,
 }) {
   // // console.log("selected_toggle_Rule",data.selected_toggle_Rule)
+  const navigate=useNavigate();
   const parentContainerForTabs = useRef(null);
   const [showMore, setShowMore] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -155,7 +158,16 @@ export default function RuleEngineSection2({
         }
       );
 
-      if (response.ok) {
+      if (!response.ok) {
+
+         if(response.status===401)
+          {
+            ErrorToaster("Session Expired. Please login again ! ");
+            navigate("/",{
+              replace:true
+            });
+          }
+
         let maxSpeedometerValue = JSON.parse(localStorage.getItem("MaxValue"));
         let speedometerValue = JSON.parse(localStorage.getItem("Value"));
         speedometerValue = speedometerValue + default_range;

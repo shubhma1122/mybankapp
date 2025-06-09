@@ -7,6 +7,7 @@
   import RuleEngineSection2 from "../Components/RuleEngine/RuleEngineSection2";
   import {useNavigate} from "react-router-dom";
   import bargadLogoTransparent from "../Assests/bargadLogoTransparent.svg";
+import ErrorToaster from "../Components/Toast/ErrorToaster";
 
   const getValueForButton = (buttonNumber) => {
     const valueMap = {
@@ -63,8 +64,18 @@
         // let resData = [...b1,...b2 ,...b3,...b4];
       
         if (!res.ok) {
+
+          if(res.status===401)
+          {
+            ErrorToaster("Session Expired. Please login again ! ");
+            navigate("/",{
+              replace:true
+            });
+          }
+
           throw new Error(resData.message || "Failed to fetch Data");
         }
+
 
         console.log(`res--------->`, resData);
         // and saving it in the localeStorage
@@ -109,8 +120,20 @@
       console.log("resData", resData);
 
       if (res.status === 200 && resData.message === "Logged out") {
-        navigate("/");
+        navigate("/",{
+          replace:true
+        });
       }
+      
+      if(!res.ok) {
+        if (res.status === 401) {
+            ErrorToaster("Session Expired. Please login again !");
+            navigate("/",{
+              replace:true
+            });
+        }
+      }
+
     };
 
     useEffect(()=>
