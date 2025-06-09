@@ -36,9 +36,21 @@ export class RulesController {
 
   @Patch('/updaterules/rule_configuration')
   async handleUpdateRules(@Body() updateDto: UpdateRuleDto[]): Promise<void> {
-    return this.rulesService.updateRules(updateDto);
+    try {
+      await this.rulesService.updateRules(updateDto);
+    } catch (error) {
+      throw new InternalServerErrorException('Unable to update rules at this time.');
+    }
   }
 
+  @Patch('/updaterules/rule_configuration/v2')
+  async handleUpdateRules2(@Body() updateDto: UpdateRuleDto[]): Promise<void> {
+    try {
+      await this.rulesService.updateRules(updateDto);
+    } catch (error) {
+      throw new InternalServerErrorException('Unable to update rules at this time.');
+    }
+  }
   @Post('/rule_configuration/addrule')
   async addRule(@Body() addRuleDto: addRuleDto): Promise<void | null> {
     try {

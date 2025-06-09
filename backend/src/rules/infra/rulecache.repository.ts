@@ -18,11 +18,19 @@ export class RulesCacheRepository implements RulesCacheRepositoryInterface {
   }
   async getAllRules(tenantId: string): Promise<{ rules: RuleEntity[]; updatedAt: string }> {
     try {
-      let key: string = `rules:${tenantId}:all`;
+      const key: string = `rules:${tenantId}:all`;
       const cacheData: any = await this.redisClient.get(key);
-      return JSON.parse(cacheData);
+
+      if (!cacheData) {
+        throw new Error('Rules not found in cache');
+      }
+
+      const parsed = JSON.parse(cacheData);
+      parsed.rules.sort((a: RuleEntity, b: RuleEntity) => a.id - b.id); // sort by id ascending
+
+      return parsed;
     } catch (error) {
-      throw new Error('Method not implemented.');
+      throw new Error(`Error fetching rules from cache: ${error.message}`);
     }
   }
 }
