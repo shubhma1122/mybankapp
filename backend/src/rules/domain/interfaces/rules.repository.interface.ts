@@ -10,6 +10,8 @@ export interface RulesRepositoryInterface {
   getRuleById(RuleId: number): Promise<RuleEntity | null>;
   updateRule(updateDto: UpdateRuleDto): Promise<void>;
   getAllRulesDetails(): Promise<RuleEntity[] | null>;
-  addRule(addRule: AddRuleEntity): Promise<void | null>;
+  // addRule(addRule: AddRuleEntity): Promise<void | null>;
+  addRuleReturningId(rule: AddRuleEntity): Promise<number>;
+  updateRuleJson(id: number, rule: any[]): Promise<void>;
   deleteRule(id: string): Promise<void | null>;
 }

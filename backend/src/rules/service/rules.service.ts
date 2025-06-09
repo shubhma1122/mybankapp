@@ -258,26 +258,22 @@ export class RulesService {
     try {
       // Loop through each rule and update it
       for (const updateDto of updateDtos) {
+        if (Array.isArray(updateDto.rulesJson)) {
+          updateDto.rulesJson = updateDto.rulesJson.map((rule: any) => {
+            if (rule?.event?.type !== String(updateDto.id)) {
+              return {
+                ...rule,
+                event: {
+                  ...rule.event,
+                  type: String(updateDto.id),
+                },
+              };
+            }
+            return rule;
+          });
+        }
         await this.rulesRepository.updateRule(updateDto);
       }
-      // const struct = updateDtos.map(ruledata => ({
-      //   id: ruledata.id,
-      //   name: ruledata.name ?? null,
-      //   description: ruledata.description ?? null,
-      //   category: ruledata.category ?? null,
-      //   weightage: ruledata.weightage ?? null,
-      //   isCustom: ruledata.isCustom ?? null,
-      //   blocker: ruledata.blocker ?? null,
-      //   rulesJson: ruledata.rulesJson ?? null,
-      // }));
-      // const cacheData = {
-      //   rules: struct,
-      //   updatedAt: new Date().toISOString(), // ISO timestamp
-      // };
-      // await this.ruleCacheService.setAllRules('1', cacheData);
-      // // setupdatetime
-      // await this.rulesRepository.setUpdatedTime();
-      // getallrules from db
       const rules = (await this.rulesRepository.getAllRulesDetails()) || [];
 
       const cacheData = {
@@ -310,42 +306,52 @@ export class RulesService {
 
   async addRule(addRuleDto: addRuleDto): Promise<void | null> {
     try {
-      // Step 1: Parse the ruleJson (may be single or double stringified)
-      let json: any = JSON.parse(addRuleDto.ruleJson);
-      if (typeof json === 'string') {
-        json = JSON.parse(json);
+      // Step 1: Parse the ruleJson (might be stringified twice)
+      let { name, category, description } = addRuleDto;
+      let ruleJson = JSON.parse(addRuleDto.ruleJson!);
+      if (typeof ruleJson === 'string') {
+        ruleJson = JSON.parse(ruleJson);
       }
 
-      // Step 2: Validate and extract event.type
-      if (!Array.isArray(json) || !json[0]?.event?.type) {
-        throw new Error('Invalid ruleJson structure');
+      if (!Array.isArray(ruleJson)) {
+        throw new Error('ruleJson must be an array');
       }
 
-      // Step 3: Convert rule ID to string and update all event.type values
-      let id = String(json[0].event.type);
-
-      // Step 4: Create the entity with updated ruleJson
-      const entity: AddRuleEntity = {
-        id: Number(id), // Only use this if your DB expects you to supply the ID
-        name: addRuleDto.name,
-        description: addRuleDto.description,
-        category: addRuleDto.category,
-        rulesJson: json,
+      // Step 2: Insert rule (without ruleJson), get inserted ID
+      const partialEntity: addRuleDto = {
+        name: name,
+        description: description,
+        category: category,
       };
 
-      // Step 5: Save to repository
-      await this.rulesRepository.addRule(entity);
-      // getallrules from db
+      const insertedRule = await this.rulesRepository.addRuleReturningId(partialEntity);
+      const generatedId = insertedRule;
+
+      if (!generatedId) {
+        throw new Error('Failed to generate rule ID');
+      }
+
+      // Step 3: Update all event.type with the generated ID
+      for (const rule of ruleJson) {
+        if (rule?.event) {
+          rule.event.type = String(generatedId); // ensure it's a string
+        }
+      }
+
+      // Step 4: Update rule row with JSON
+      await this.rulesRepository.updateRuleJson(generatedId, ruleJson);
+
+      // Step 5: Update cache
       const rules = (await this.rulesRepository.getAllRulesDetails()) || [];
 
       const cacheData = {
         rules: rules,
-        updatedAt: new Date().toISOString(), // ISO timestamp
+        updatedAt: new Date().toISOString(),
       };
+
       await this.ruleCacheService.setAllRules('1', cacheData);
       await this.rulesRepository.setUpdatedTime();
     } catch (error) {
-      console.log(error);
       return null;
     }
   }

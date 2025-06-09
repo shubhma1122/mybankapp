@@ -24,7 +24,7 @@ export class RulesRepository implements RulesRepositoryInterface {
       const rules = await this.drizzleService.db.select().from(allRules).orderBy(allRules.id);
       return rules;
     } catch (error) {
-      console.error('Error while fetching rules from DB', error);
+     
       throw error;
     }
   }
@@ -39,7 +39,7 @@ export class RulesRepository implements RulesRepositoryInterface {
 
       return result;
     } catch (error) {
-      console.error('Error while fetching rules from DB', error);
+     
       throw error;
     }
   }
@@ -48,14 +48,14 @@ export class RulesRepository implements RulesRepositoryInterface {
   async setUpdatedTime(): Promise<void> {
     try {
       const now = new Date();
-      console.log('setUpdatedTime', now);
+      
       await this.drizzleService.db
         .update(tenant)
         .set({ ruleUpdationTime: now })
         .where(eq(tenant.id, 1)); // use number, not string
-      console.log('updaTE DONE IN DB');
+   
     } catch (error) {
-      console.error('Error while updating ruleUpdationTime in DB:', error);
+   
       throw error;
     }
   }
@@ -68,7 +68,7 @@ export class RulesRepository implements RulesRepositoryInterface {
         .where(eq(allRules.blocker, true))
         .orderBy(allRules.id);
     } catch (error) {
-      console.error('Error while fetching blocker rules from Db', error);
+   
       throw error;
     }
   }
@@ -80,7 +80,7 @@ export class RulesRepository implements RulesRepositoryInterface {
         .where(eq(allRules.id, RuleId));
       return ruleDetails[0];
     } catch (error) {
-      console.error('Error while fetching rule details from DB', error);
+ 
       throw error;
     }
   }
@@ -93,16 +93,35 @@ export class RulesRepository implements RulesRepositoryInterface {
         .where(eq(allRules.id, updateDto.id))
         .execute();
     } catch (error) {
-      console.error('Error while updating rule in DB', error);
+     
       throw error;
     }
   }
 
-  async addRule(addRule: AddRuleEntity): Promise<void | null> {
+  async addRuleReturningId(rule: Omit<AddRuleEntity, 'rulesJson'>): Promise<number> {
     try {
-      await this.drizzleService.db.insert(allRules).values(addRule);
+      const [inserted] = await this.drizzleService.db
+        .insert(allRules)
+        .values(rule)
+        .returning({ id: allRules.id });
+
+
+
+      return inserted.id;
     } catch (error) {
-      throw new Error('Error while adding rule in DB', error);
+   
+      throw new Error('Error while inserting rule');
+    }
+  }
+
+  async updateRuleJson(id: number, ruleJson: any[]): Promise<void> {
+    try {
+      await this.drizzleService.db
+        .update(allRules)
+        .set({ rulesJson: ruleJson }) // assumes 'rulesJson' is a column in the table
+        .where(eq(allRules.id, id));
+    } catch (error) {
+      throw new Error(`Failed to update rulesJson for rule ID ${id}`);
     }
   }
 
@@ -111,7 +130,7 @@ export class RulesRepository implements RulesRepositoryInterface {
       let ruleId = Number(id);
       await this.drizzleService.db.delete(allRules).where(eq(allRules.id, ruleId!)).execute();
     } catch (error) {
-      console.error('Error while deleting rule from DB', error);
+
       return null;
     }
   }
