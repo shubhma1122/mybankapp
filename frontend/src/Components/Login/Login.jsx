@@ -66,6 +66,7 @@ const Login = () => {
 
   const performLogin = async (formData) => {
     try {
+      localStorage.removeItem("role")
       const res = await fetch(`${process.env.REACT_APP_BASE_URL}/auth/login`, {
         body: JSON.stringify(formData),
         headers: {
@@ -75,8 +76,6 @@ const Login = () => {
         credentials: "include",
       });
       const resData = await res.json();
-
-      // const data = { role: "Admin" };
 
       if (!res.ok) {
         setLoginError("Incorrect Email or Password. Please try again.");

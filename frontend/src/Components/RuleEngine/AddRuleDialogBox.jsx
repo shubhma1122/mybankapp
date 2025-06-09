@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
+import ErrorToaster from "../Toast/ErrorToaster";
 // ruleEditorData[0]?.subcategories[0]?.datapoints;
 const ruleEditorData = [
   {
@@ -318,65 +319,73 @@ function AddRuleDialogBox({
 
         console.log("after", ruleSelectedForEditting);
         console.log("ruleCategoryState", ruleCategoryState);
+        try {
+          let updateRule = await axios.patch(
+            `${process.env.REACT_APP_BASE_URL}/api/v1/updaterules/rule_configuration`,
+            [ruleSelectedForEditting],
+            {
+              withCredentials: true,
+              headers: {
+                "Content-Type": "application/json",
+                // 'Authorization': `Bearer ${yourAuthToken}` // if needed
+              },
+            }
+          );
+          console.log("xxxxxxxxxxxxxx", updateRule);
 
-        let updateRule = await axios.patch(
-          `${process.env.REACT_APP_BASE_URL}/api/v1/updaterules/rule_configuration`,
-          [ruleSelectedForEditting],
-          {
-            withCredentials: true,
-            headers: {
-              "Content-Type": "application/json",
-              // 'Authorization': `Bearer ${yourAuthToken}` // if needed
-            },
-          }
-        );
-        console.log("xxxxxxxxxxxxxx", updateRule);
-
-        setOpenDialog((prev) => !prev);
-        toast.success(" Rule has been updated successfully!", {
-          position: "top-right",
-          autoClose: 5000,
-          hideProgressBar: true,
-          closeOnClick: false,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
-          theme: "light",
-          style: { zIndex: 100000 },
-        });
-        // await fetchData();
+          setOpenDialog((prev) => !prev);
+          toast.success(" Rule has been updated successfully!", {
+            position: "top-right",
+            autoClose: 5000,
+            hideProgressBar: true,
+            closeOnClick: false,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "light",
+            style: { zIndex: 100000 },
+          });
+        } catch (err) {
+          ErrorToaster(`System Error : ${err.message}`);
+          console.log(err);
+        }
       } else {
-        let data = {
-          name: nameState,
-          category: ruleCategoryState,
-          description: ruleDescriptionState,
-          ruleJson: JSON.stringify(ruleJson),
-        };
-        let addRule = await axios.post(
-          `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration/addrule`,
-          data,
-          {
-            withCredentials: true,
-            headers: {
-              "Content-Type": "application/json",
-              // 'Authorization': `Bearer ${yourAuthToken}` // if needed
-            },
-          }
-        );
+        try {
+          let data = {
+            name: nameState,
+            category: ruleCategoryState,
+            description: ruleDescriptionState,
+            ruleJson: JSON.stringify(ruleJson),
+          };
+          let addRule = await axios.post(
+            `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration/addrule`,
+            data,
+            {
+              withCredentials: true,
+              headers: {
+                "Content-Type": "application/json",
+                // 'Authorization': `Bearer ${yourAuthToken}` // if needed
+              },
+            }
+          );
 
-        setOpenDialog((prev) => !prev);
-        toast.success("Rule has been added successfully!", {
-          position: "top-right",
-          autoClose: 5000,
-          hideProgressBar: true,
-          closeOnClick: false,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
-          theme: "light",
-          style: { zIndex: 100000 },
-        });
-        console.log(addRule);
+          setOpenDialog((prev) => !prev);
+          toast.success("Rule has been added successfully!", {
+            position: "top-right",
+            autoClose: 5000,
+            hideProgressBar: true,
+            closeOnClick: false,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "light",
+            style: { zIndex: 100000 },
+          });
+          console.log(addRule);
+        } catch (err) {
+          ErrorToaster(`System Error : ${err.message}`);
+          console.log(err);
+        }
       }
       setTimeout(() => {
         fetchData();

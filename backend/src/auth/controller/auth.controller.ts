@@ -7,10 +7,12 @@ import {
   HttpStatus,
   Res,
   Logger,
+  UseGuards,
 } from '@nestjs/common';
 import { AuthService } from '../service/auth.service';
 import { LoginDto, LoginSuccessResponseDto } from '../dto/login.dto';
 import { FastifyReply } from 'fastify';
+import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -46,6 +48,7 @@ export class AuthController {
       res.send(error);
     }
   }
+  @UseGuards(JwtAuthGuard)
   @Post('logout')
   async logout(@Res() res: FastifyReply) {
     // Clear the cookie on logout
