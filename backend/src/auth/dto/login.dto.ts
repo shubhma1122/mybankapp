@@ -14,3 +14,8 @@ export interface LoginResponseDto {
   role?: string;
   error?: string;
 }
+
+export interface LoginSuccessResponseDto {
+  message: string;
+  role: string;
+}

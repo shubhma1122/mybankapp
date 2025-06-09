@@ -15,6 +15,7 @@ import { UpdateRuleDto } from '../dto/updaterule.dto';
 import { RuleEntity } from '../domain/entities/rules.entity';
 import { addRuleDto } from '../dto/addrule.dto';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { RolesGuard } from 'src/auth/guards/role.guard';
 
 @Controller('api/v1')
 @UseGuards(JwtAuthGuard)
@@ -33,7 +34,7 @@ export class RulesController {
       throw new InternalServerErrorException('Unable to retrieve rules at this time.');
     }
   }
-
+  @UseGuards(RolesGuard)
   @Patch('/updaterules/rule_configuration')
   async handleUpdateRules(@Body() updateDto: UpdateRuleDto[]): Promise<void> {
     try {
@@ -42,7 +43,6 @@ export class RulesController {
       throw new InternalServerErrorException('Unable to update rules at this time.');
     }
   }
-
   @Patch('/updaterules/rule_configuration/v2')
   async handleUpdateRules2(@Body() updateDto: UpdateRuleDto[]): Promise<void> {
     try {
@@ -65,6 +65,7 @@ export class RulesController {
       throw new InternalServerErrorException('Unable to add rule at this time.');
     }
   }
+  @UseGuards(RolesGuard)
   @Delete('/rule_configuration/ruleid/:id')
   async deleteRule(@Param('id') id: string): Promise<void | null> {
     try {

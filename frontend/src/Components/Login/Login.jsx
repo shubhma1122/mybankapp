@@ -83,12 +83,7 @@ const Login = () => {
         return;
       }
 
-      // let roleSavedInLC = localStorage.getItem("role");
-      // if (roleSavedInLC) {
-      //   localStorage.removeItem("role");
-      // }
-
-      // localStorage.setItem("role", data.role);
+      localStorage.setItem("role", resData?.role || "user" );
 
       if (res.status === 201 && resData.message === "login done") {
         navigate("/ruleEngine");

@@ -9,7 +9,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { AuthService } from '../service/auth.service';
-import { LoginDto } from '../dto/login.dto';
+import { LoginDto, LoginSuccessResponseDto } from '../dto/login.dto';
 import { FastifyReply } from 'fastify';
 
 @Controller('auth')
@@ -33,15 +33,12 @@ export class AuthController {
           path: '/',
         });
 
-        res.setCookie('role', result.role, {
-          httpOnly: false,
-          secure: false,
-          sameSite: 'lax',
-          maxAge: 3600 * 1000,
-          path: '/',
-        });
+        const response: LoginSuccessResponseDto = {
+          message: 'login done',
+          role: result.role,
+        };
 
-        res.send({ message: 'login done' });
+        res.send(response);
         return;
       }
     } catch (error) {
@@ -59,14 +56,6 @@ export class AuthController {
       sameSite: 'lax',
       path: '/',
     }); // FastifyReply#clearCookie :contentReference[oaicite:3]{index=3}
-
-    // clear role
-    res.clearCookie('role', {
-      httpOnly: false,
-      secure: false,
-      sameSite: 'lax',
-      path: '/',
-    });
 
     return res.status(HttpStatus.OK).send({ message: 'Logged out' });
   }
