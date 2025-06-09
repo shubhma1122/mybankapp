@@ -210,7 +210,8 @@ export default memo(function CustomSolidColorSlider(
       r.id === ruleObj.id ? { ...r, weightage: newWeight } : r
     );
     localStorage.setItem("RuleData", JSON.stringify(updatedRuleData));
-    onChangeHandler(updatedRuleData);
+    // onChangeHandler(updatedRuleData);
+    onChangeHandler({ ...ruleObj, weightage: newWeight })
   };
 
   return (
