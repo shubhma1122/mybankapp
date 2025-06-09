@@ -21,9 +21,9 @@ export const event = pgTable(
   'event',
   {
     id: serial('id').primaryKey(),
-    uniqueId: varchar('uniqueid', { length: 255 }),
-    visitorId: varchar('visitorid', { length: 255 }),
-    sessionId: varchar('sessionid', { length: 255 }),
+    uniqueId: varchar('uniqueid', { length: 255 }).notNull(),
+    visitorId: varchar('visitorid', { length: 255 }).notNull(),
+    sessionId: varchar('sessionid', { length: 255 }).notNull(),
     name: varchar('name', { length: 255 }),
     datapoints: jsonb('datapoints'),
     timestamp: timestamp('createdat'),
@@ -39,10 +39,10 @@ export const event = pgTable(
 export const webDataAggregation = pgTable(
   'web_data_aggregation',
   {
-    uniqueId: varchar('uniqueid', { length: 50 }),
-    timestamp: timestamp('createdate'),
-    visitorId: varchar('visitorid', { length: 100 }),
-    sessionId: varchar('sessionid', { length: 100 }),
+    uniqueId: varchar('uniqueid', { length: 50 }).notNull(),
+    timestamp: timestamp('createdat'),
+    visitorId: varchar('visitorid', { length: 100 }).notNull(),
+    sessionId: varchar('sessionid', { length: 100 }).notNull(),
     identities: jsonb('identitiesjson'),
     darknet: jsonb('darknetjson'),
     bargadData: jsonb('bargadDatajson'),
@@ -98,7 +98,7 @@ export const caseTable = pgTable('case', {
   lastAction: varchar('lastaction', { length: 255 }), // change to lastAction
   overAllScore: integer('overallscore'),
   status: varchar('status', { length: 255 }).default('New'),
-  createdAt: date('createdate').defaultNow(),
+  createdAt: date('createdat').defaultNow(),
   createdTime: varchar('createdTime'),
   updatedAt: date('updatedat'),
   caseNote: text('casenote'), // change to caseNote
