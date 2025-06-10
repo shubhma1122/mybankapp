@@ -52,6 +52,7 @@ import { AggregatorService } from '../../aggregator/service/aggregator.service';
 import { OnboardingUserDto } from '../../aggregator/dto/onboardinguser.dto';
 import { CreateEventEntity, EventEntity } from '../domain/events.entity';
 import { EventRepositoryInterface } from '../domain/events.repository.interface';
+import { Logger } from 'nestjs-pino';
 
 const eventTypeHandlers = {
   botRiskAnalysis: (data: any) => data as BotRiskAnalysisDto,
@@ -103,7 +104,7 @@ export class EventService {
 
   constructor(
     private readonly AggregatorService: AggregatorService,
-    private readonly drizzleService: DrizzleService,
+    private readonly logger: Logger,
     @Inject('IEventsRepository')
     private readonly eventRepository: EventRepositoryInterface,
   ) {}
@@ -123,6 +124,8 @@ export class EventService {
     if (!createEventDto.uniqueId || !createEventDto.visitorId || !createEventDto.sessionId) {
       throw new BadRequestException('Missing required fields: uniqueId, visitorId, or sessionId');
     }
+
+    this.logger.debug('Processing events for uniqueId', createEventDto.uniqueId);
 
     try {
       if (createEventDto.webMain) {
@@ -171,6 +174,7 @@ export class EventService {
         //send ip from formtime event
         //SDK-Comment ::--
         if (eventName == 'formTime') {
+          this.logger.log('FormTime event triggred, Starting aggregation');
           let data: OnboardingUserDto = {
             visitorId: createEventDto.visitorId,
             sessionId: createEventDto.sessionId,
@@ -181,19 +185,26 @@ export class EventService {
           try {
             await this.AggregatorService.aggregate(data);
           } catch (error) {
-            console.error('Error fetching event data:', error);
-            throw error;
+            this.logger.error('Error while aggregating', error);
+            throw new Error('Error while aggregation', error);
           }
         }
       }
       return event;
     } catch (error) {
-      console.error('Error processing event:', error);
+      this.logger.error('Error processing event:', error);
       throw new InternalServerErrorException('Error in processing the request');
     }
   }
 
   async getAllEvents(onboardingUser: OnboardingUserDto): Promise<EventEntity[] | null> {
-    return await this.eventRepository.getEventData(onboardingUser);
+    try {
+      this.logger.log('Getting Events Data');
+      const events = await this.eventRepository.getEventData(onboardingUser);
+      return events;
+    } catch (error) {
+      this.logger.error('Error fetching events:', error);
+      return null;
+    }
   }
 }

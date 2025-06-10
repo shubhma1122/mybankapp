@@ -27,8 +27,9 @@ import ScrollableRuleButtons from "./ScrollableRuleButtons";
 import TabsOptionsBTN from "./TabsOptionsBTN";
 import SearchBox from "./SearchBox";
 import TabsComponent from "../TabsComponent";
-import AddRuleDialogBox from "../RuleEngine/AddRuleDialogBox"
-
+import AddRuleDialogBox from "../RuleEngine/AddRuleDialogBox";
+import ErrorToaster from "../Toast/ErrorToaster";
+import { useNavigate } from "react-router-dom";
 
 export default function RuleEngineSection2({
   functionFetch,
@@ -44,13 +45,14 @@ export default function RuleEngineSection2({
 
   // AG TABLE Optimizaton Props 
   allRules_LookUp,
-  allCategory_LookUp
+  allCategory_LookUp,
+  originalData
 }) {
 
   const parentContainerForTabs = useRef(null);
   const [showMore, setShowMore] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-
+  const navigate=useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   let [toggle_Rule, selected_toggle_Rule] = useState("All rules");
   
@@ -58,7 +60,7 @@ export default function RuleEngineSection2({
     return Array.isArray(data)
       ? Array.from(
           new Set(
-            ["All Rules"].concat(
+            ["All Rules" , "Blocker"].concat(
               data?.reduce((acc, elem, index) => acc.concat(elem?.category), [])
             )
           )
@@ -139,15 +141,27 @@ export default function RuleEngineSection2({
       api_key &&
       apiRequestType
     ) {
-      const response = await fetch(`${process.env.REACT_APP_BASE_URL}/add_rule`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(ruleDataWithDefaults),
-      });
+      const response = await fetch(
+        `${process.env.REACT_APP_BASE_URL}/add_rule`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(ruleDataWithDefaults),
+        }
+      );
 
-      if (response.ok) {
+      if (!response.ok) {
+
+         if(response.status===401)
+          {
+            ErrorToaster("Session Expired. Please login again ! ");
+            navigate("/",{
+              replace:true
+            });
+          }
+
         let maxSpeedometerValue = JSON.parse(localStorage.getItem("MaxValue"));
         let speedometerValue = JSON.parse(localStorage.getItem("Value"));
         speedometerValue = speedometerValue + default_range;
@@ -249,26 +263,26 @@ export default function RuleEngineSection2({
   }, [openDialog]);
 
   return (
-    <Box style={{height:"calc( 63vh - 15px )" }}>
+    <Box style={{ height: "calc( 63vh - 15px )" }}>
       {/* <Box
         sx={{
           padding: 0,
           paddingBottom: "0px",
-          backgroundColor: "#ffffff",
+          backgroundColor: "#FFFFFF",
           height:'100%'
           // borderRadius: "20px 20px 0 0",
         }}
       > */}
-        {/* Main Stack for Tabs and Button */}
-        <Stack
-          direction="row"
-          alignItems="center"
-          flexWrap="nowrap"
-          marginTop="10px"
-          // backgroundColor="red"
-        >
-          {/* Left Side: Search and Rules */}
-          {/* <Stack
+      {/* Main Stack for Tabs and Button */}
+      <Stack
+        direction="row"
+        alignItems="center"
+        flexWrap="nowrap"
+        marginTop="10px"
+        // backgroundColor="#FF0000"
+      >
+        {/* Left Side: Search and Rules */}
+        {/* <Stack
             direction="row"
             spacing={1}
             alignItems="center"
@@ -276,14 +290,17 @@ export default function RuleEngineSection2({
             marginBottom="0px"
             sx={{ flexGrow: 1 }}
           > */}
-          <div ref={parentContainerForTabs} style={{ width:'calc(100% - 303px)' }}>
-            <TabsComponent
-              parentRef={parentContainerForTabs}
-              setSelectedTab={setSelectedRule}
-              tabs={rules}
-              selectedTab={selectedRule}
-            />
-            {/* <TabsOptionsBTN
+        <div
+          ref={parentContainerForTabs}
+          style={{ width: "calc(100% - 303px)" }}
+        >
+          <TabsComponent
+            parentRef={parentContainerForTabs}
+            setSelectedTab={setSelectedRule}
+            tabs={rules}
+            selectedTab={selectedRule}
+          />
+          {/* <TabsOptionsBTN
                 items={rules}
                 ref={parentContainerForTabs}
                 selectedRule={selectedRule}
@@ -291,23 +308,23 @@ export default function RuleEngineSection2({
                 selected_toggle_Rule={selected_toggle_Rule}
                 ruleChangeHandler={ruleChangeHandler}
               /> */}
-          </div>
-          {/* </Stack> */}
+        </div>
+        {/* </Stack> */}
 
-          {/* Right Side: Generate Report Button */}
-          <Box
-            sx={{
-              display: "flex",
-              // justifyContent: "flex-end", // Align the box to the right of the parent
-              alignItems: "center", // Center align items inside vertically
-              gap: 2, // Add a gap between the child components inside the box
-              marginRight: "0px", // Add a little space to the right of the parent box
-              width:"303px",
-              justifyContent:'right'
-            }}
-          >
-            <SearchBox setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
-            {role==="Admin" &&
+        {/* Right Side: Generate Report Button */}
+        <Box
+          sx={{
+            display: "flex",
+            // justifyContent: "flex-end", // Align the box to the right of the parent
+            alignItems: "center", // Center align items inside vertically
+            gap: 2, // Add a gap between the child components inside the box
+            marginRight: "0px", // Add a little space to the right of the parent box
+            width: "303px",
+            justifyContent: "right",
+          }}
+        >
+          <SearchBox setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
+          {role === "admin" && (
             <Button
               variant="outlined"
               // disabled={true} // use boolean, not string
@@ -315,30 +332,32 @@ export default function RuleEngineSection2({
               sx={{
                 border: "none",
                 height: "32px",
-                color: "white", // base text color
+                color: "#FFFFFF", // base text color
                 fontSize: "15px",
                 fontWeight: 600,
                 lineHeight: "21px",
                 px: 2,
                 py: 1,
-                borderRadius: "8px",
+                borderRadius: "6px",
                 backgroundColor: "#156E2D",
-              "&:hover": {
-                backgroundColor: "#009F25",
-              },
+                "&:hover": {
+                  backgroundColor: "#009F25",
+                  boxShadow: "0px 4px 13px 0px rgba(0, 0, 0,0.25)",
+                },
                 "&.Mui-disabled": {
                   // target the disabled state
-                  color: "white", // preserve text color
+                  color: "#FFFFFF", // preserve text color
                   opacity: 0.5, // fade the button
                   backgroundColor: "#364372", // (optionally lock bg)
                 },
               }}
             >
               Add Rule
-            </Button>}
-          </Box>
+            </Button>
+          )}
+        </Box>
 
-          {/* <Button
+        {/* <Button
             sx={{
               width: "15%",
               border: "none",
@@ -359,7 +378,7 @@ export default function RuleEngineSection2({
       </Stack>
 
       <RuleEngineSection3
-      role={role}
+        role={role}
         data={data}
         setData={setData}
         toggle_Rule={{ toggle_Rule }}
@@ -375,21 +394,27 @@ export default function RuleEngineSection2({
         // AG TABLE Optimizaton Props 
   allRules_LookUp={allRules_LookUp}
   allCategory_LookUp={allCategory_LookUp}
+  originalData={originalData}
 
       />
-        {  openDialog && <AddRuleDialogBox setOpenDialog={setOpenDialog}
-        ListOfCategories={ListOfCategories}
-        setRuleSelectedForEditting={setRuleSelectedForEditting}
-        ruleSelectedForEditting={ruleSelectedForEditting}
-        fetchData={fetchData}
-        />} 
+      {openDialog && (
+        <AddRuleDialogBox
+          setOpenDialog={setOpenDialog}
+          ListOfCategories={ListOfCategories}
+          setRuleSelectedForEditting={setRuleSelectedForEditting}
+          ruleSelectedForEditting={ruleSelectedForEditting}
+          fetchData={fetchData}
+        />
+      )}
     </Box>
   );
 }
 
-{/* <TabsComponent
+{
+  /* <TabsComponent
               parentRef={parentContainerForTabs}
               setSelectedTab={setSelectedRule}
               tabs={rules}
               selectedTab={selectedRule}
-            /> */}
+            /> */
+}

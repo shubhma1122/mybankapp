@@ -1,6 +1,7 @@
 export interface addRuleDto {
-  name: string;
-  description: string;
-  category: string;
-  ruleJson: JSON;
+  id?: number;
+  name?: string;
+  description?: string;
+  category?: string;
+  ruleJson?: string;
 }

@@ -7038,6 +7038,18 @@ const b5=[
     return valueMap[buttonNumber] || 0;
   };
 
+
+  function getCookieValue(cookieName) {
+  const cookies = document.cookie.split(';');
+  for (let cookie of cookies) {
+    let [name, value] = cookie.trim().split('=');
+    if (name === cookieName) {
+      return decodeURIComponent(value);
+    }
+  }
+  return null;
+}
+
   export default function RuleEngine() {
     const [refresh, setRefresh] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -7049,12 +7061,14 @@ const b5=[
     const navigate=useNavigate();
 
     const ListOfCategories=useRef(null);
+    const originalData=useRef(null);
     const allRules_LookUp=useRef(null);
     const allCategory_LookUp=useRef(null);
 
 
     const initializeDataStructure=(rulesData)=>
     {
+      originalData.current=rulesData;
       const allRules_LookUp_Obj={};
       const allCategory_LookUp_Obj={};
 
@@ -7097,14 +7111,27 @@ const b5=[
         }
 
         let res = await fetch(
-          `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration`
+          `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration`,
+          {
+            credentials:"include"
+          }
         );
         // let resData = await res.json();
         let resData = [...b1,...b2 ,...b3,...b4];
       
         if (!res.ok) {
+
+          if(res.status===401)
+          {
+            ErrorToaster("Session Expired. Please login again ! ");
+            navigate("/",{
+              replace:true
+            });
+          }
+
           throw new Error(resData.message || "Failed to fetch Data");
         }
+
 
         // console.log(`res--------->`, resData);
         // and saving it in the localeStorage
@@ -7151,10 +7178,23 @@ const b5=[
       console.log("resData", resData);
 
       if (res.status === 200 && resData.message === "Logged out") {
-        navigate("/");
+            localStorage.removeItem("role")
+        navigate("/",{
+          replace:true
+        });
       }
-    };
+      
+      if(!res.ok) {
+        if (res.status === 401) {
+              localStorage.removeItem("role")
+            ErrorToaster("Session Expired. Please login again !");
+            navigate("/",{
+              replace:true
+            });
+        }
+      }
 
+    };
 
     useEffect(()=>
     {
@@ -7168,6 +7208,18 @@ const b5=[
 
       setRole(getRole);
     },[])
+
+  //   useEffect(() => {
+  //   const roleValue = getCookieValue('role');
+  //   if(!roleValue)
+  //   {
+  //     logoutHandler();
+  //   }
+  //   else
+  //   {
+  //     setRole(roleValue);
+  //   }
+  // }, []);
 
     return (
       <Box
@@ -7245,7 +7297,7 @@ const b5=[
               // AG TABLE Optimizaton Props
               allRules_LookUp={allRules_LookUp}
               allCategory_LookUp={allCategory_LookUp}
-             
+              originalData={originalData}
             />
             <img src={bargadLogoTransparent} style={{position:"absolute" , bottom:"-3%" , right:'0%' , height:'1.57vh'}} />
           </Box>

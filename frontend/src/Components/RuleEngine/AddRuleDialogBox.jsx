@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
+import ErrorToaster from "../Toast/ErrorToaster";
 // ruleEditorData[0]?.subcategories[0]?.datapoints;
 const ruleEditorData = [
   {
@@ -28,7 +29,10 @@ const ruleEditorData = [
           "user_activity",
           "phone_numbers",
           "first_seen_human",
-          "domain_age",
+          // "domain_age"
+          "domain_age_human",
+          "domain_age_timestamp",
+          "domain_age_iso",
           "risky_tld",
           "spf_record",
           "dmarc_record",
@@ -111,7 +115,7 @@ const ruleEditorData = [
   //     subcategories: [],
   //     datapoints: [],
   //   },
- {
+  {
     id: 5,
     category: "bargadData",
     subcategories: [],
@@ -198,7 +202,7 @@ function AddRuleDialogBox({
   // State for all controlled components
   // Section 1
   const [nameState, setNameState] = useState("");
-  const [ruleCategoryState, setRuleCategoryState] = useState("");
+  const [ruleCategoryState, setRuleCategoryState] = useState("identities");
   const [ruleDescriptionState, setRuleDescriptionState] = useState("");
   const [ruleJson, setRuleJson] = useState("");
 
@@ -259,8 +263,6 @@ function AddRuleDialogBox({
     })()
   );
 
-  const [ruleJsonState, setRuleJsonState] = useState("");
-
   // DONE
   const handleCategoryChange = (category) => {
     // index of category
@@ -300,9 +302,9 @@ function AddRuleDialogBox({
   };
 
   useEffect(() => {
-    setRuleJson(JSON.stringify(ruleSelectedForEditting?.rulesJson || []));
+    setRuleJson(JSON.stringify(ruleSelectedForEditting?.rulesJson) || []);
     setNameState(ruleSelectedForEditting?.name || "");
-    setRuleCategoryState(ruleSelectedForEditting?.category || "");
+    // setRuleCategoryState(ruleSelectedForEditting?.category || "");
     setRuleDescriptionState(ruleSelectedForEditting?.description || "");
   }, [ruleSelectedForEditting]);
 
@@ -313,71 +315,81 @@ function AddRuleDialogBox({
         ruleSelectedForEditting.name = nameState;
         ruleSelectedForEditting.category = ruleCategoryState;
         ruleSelectedForEditting.description = ruleDescriptionState;
-        ruleSelectedForEditting.rulesJson = ruleJson;
+        ruleSelectedForEditting.rulesJson = JSON.parse(ruleJson);
 
         console.log("after", ruleSelectedForEditting);
         console.log("ruleCategoryState", ruleCategoryState);
+        try {
+          let updateRule = await axios.patch(
+            `${process.env.REACT_APP_BASE_URL}/api/v1/updaterules/rule_configuration`,
+            [ruleSelectedForEditting],
+            {
+              withCredentials: true,
+              headers: {
+                "Content-Type": "application/json",
+                // 'Authorization': `Bearer ${yourAuthToken}` // if needed
+              },
+            }
+          );
+          console.log("xxxxxxxxxxxxxx", updateRule);
 
-        let updateRule = await axios.patch(
-          `${process.env.REACT_APP_BASE_URL}/api/v1/updaterules/rule_configuration`,
-          [ruleSelectedForEditting],
-          {
-            withCredentials: true,
-            headers: {
-              "Content-Type": "application/json",
-              // 'Authorization': `Bearer ${yourAuthToken}` // if needed
-            },
-          }
-        );
-        console.log("xxxxxxxxxxxxxx", updateRule);
-        fetchData();
-        setOpenDialog((prev) => !prev);
-        toast.success(" Rule has been updated successfully!", {
-          position: "top-right",
-          autoClose: 5000,
-          hideProgressBar: true,
-          closeOnClick: false,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
-          theme: "light",
-          style: { zIndex: 100000 },
-        });
-        
+          setOpenDialog((prev) => !prev);
+          toast.success(" Rule has been updated successfully!", {
+            position: "top-right",
+            autoClose: 5000,
+            hideProgressBar: true,
+            closeOnClick: false,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "light",
+            style: { zIndex: 100000 },
+          });
+        } catch (err) {
+          ErrorToaster(`System Error : ${err.message}`);
+          console.log(err);
+        }
       } else {
-        let data = {
-          name: nameState,
-          category: ruleCategoryState,
-          description: ruleDescriptionState,
-          ruleJson: ruleJson,
-        };
-        let addRule = await axios.post(
-          `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration/addrule`,
-          data,
-          {
-            withCredentials: true,
-            headers: {
-              "Content-Type": "application/json",
-              // 'Authorization': `Bearer ${yourAuthToken}` // if needed
-            },
-          }
-        );
+        try {
+          let data = {
+            name: nameState,
+            category: ruleCategoryState,
+            description: ruleDescriptionState,
+            ruleJson: JSON.stringify(ruleJson),
+          };
+          let addRule = await axios.post(
+            `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration/addrule`,
+            data,
+            {
+              withCredentials: true,
+              headers: {
+                "Content-Type": "application/json",
+                // 'Authorization': `Bearer ${yourAuthToken}` // if needed
+              },
+            }
+          );
 
-        fetchData();
-        setOpenDialog((prev) => !prev);
-        toast.success("Rule has been added successfully!", {
-          position: "top-right",
-          autoClose: 5000,
-          hideProgressBar: true,
-          closeOnClick: false,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
-          theme: "light",
-          style: { zIndex: 100000 },
-        });
-        console.log(addRule);
+          setOpenDialog((prev) => !prev);
+          toast.success("Rule has been added successfully!", {
+            position: "top-right",
+            autoClose: 5000,
+            hideProgressBar: true,
+            closeOnClick: false,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "light",
+            style: { zIndex: 100000 },
+          });
+          console.log(addRule);
+        } catch (err) {
+          ErrorToaster(`System Error : ${err.message}`);
+          console.log(err);
+        }
       }
+      setTimeout(() => {
+        fetchData();
+      }, 1000);
     } catch (error) {
       console.log(error);
     }
@@ -437,14 +449,17 @@ function AddRuleDialogBox({
               border: "1px solid #ccc",
             }}
             value={ruleCategoryState}
-            onChange={(e) => setRuleCategoryState(e.target.value)}
+            onChange={(e) => {
+              console.log(e.target.value);
+              setRuleCategoryState(e.target.value);
+            }}
           >
             {/* {mode==="ADD" ? [ruleSelectedForEditting===null ? ...categoryState : ruleCategoryState  ].categoryState?.map((category, index) => (
               <option key={index} value={category}>{category}</option>
             )) : []?.map((category, index) => (
               <option key={index} value={category}>{category}</option>
             ))  } */}
-            {ruleSelectedForEditting === null
+            {/* {ruleSelectedForEditting === null
               ? categoryState.map((category, index) => (
                   <option key={index} value={category}>
                     {category}
@@ -454,7 +469,12 @@ function AddRuleDialogBox({
                   <option key={index} value={category}>
                     {category}
                   </option>
-                ))}
+                ))} */}
+            {["identities", "darkNet", "bargadData"].map((val, index) => (
+              <option key={index} value={val}>
+                {val}
+              </option>
+            ))}
           </select>
         </div>
       </div>
@@ -487,7 +507,7 @@ function AddRuleDialogBox({
           marginBottom: "15px",
         }}
       >
-        <h3 style={{ margin: "0 0 15px 0" }}>Datapoints Reference:</h3>
+        <h3 style={{ margin: "0 0 15px 0" }}>Attributes:</h3>
 
         <div style={{ display: "flex", justifyContent: "space-between" }}>
           <div style={{ width: "30%" }}>

@@ -9,9 +9,16 @@ import Redis from 'ioredis';
 import { RulesCacheService } from './service/rulecache.service';
 import { CacheModule } from '@nestjs/cache-manager';
 import { RulesCacheRepository } from './infra/rulecache.repository';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 
 @Module({
-  imports: [AuthModule, DatabaseModule, CacheModule.register(), forwardRef(() => CasesModule)],
+  imports: [
+    AuthModule,
+    DatabaseModule,
+    ConfigModule.forRoot(),
+    CacheModule.register(),
+    forwardRef(() => CasesModule),
+  ],
   controllers: [RulesController],
   providers: [
     RulesService,
@@ -27,11 +34,23 @@ import { RulesCacheRepository } from './infra/rulecache.repository';
     },
     {
       provide: 'REDIS_CLIENT',
-      useFactory: async () => {
+      useFactory: async (configService: ConfigService) => {
+        const redisHost = configService.get<string>('REDIS_HOST', 'localhost');
+        const redisPort = configService.get<number>('REDIS_PORT', 6379);
+        const redisPassword = configService.get<string>('REDIS_PASSWORD', '');
+        const redisDB = configService.get<number>('REDIS_DB', 0);
+
+        if (!redisHost || !redisPort) {
+          throw new Error('Redis configuration is missing required parameters.');
+        }
+
         const redis = new Redis({
-          host: 'localhost',
-          port: 6379,
+          host: redisHost,
+          port: redisPort,
+          password: redisPassword,
+          db: redisDB,
         });
+
         redis.on('connect', () => {
           console.log('Redis connected successfully');
         });
@@ -42,6 +61,7 @@ import { RulesCacheRepository } from './infra/rulecache.repository';
 
         return redis;
       },
+      inject: [ConfigService],
     },
   ],
   exports: [

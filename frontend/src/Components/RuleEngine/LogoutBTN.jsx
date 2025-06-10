@@ -15,7 +15,20 @@ function LogoutBTN() {
     console.log("resData", resData);
 
     if (res.status === 200 && resData.message === "Logged out") {
-      navigate("/");
+          localStorage.removeItem("role")
+      navigate("/",{
+        replace:true
+      });
+    }
+
+    if (!res.ok) {
+      if (res.status === 401) {
+            localStorage.removeItem("role")
+        ErrorToaster("Session Expired. Please login again ! ");
+        navigate("/", {
+          replace: true,
+        });
+      }
     }
   };
 

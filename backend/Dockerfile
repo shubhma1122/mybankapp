@@ -1,14 +1,17 @@
-# backend/Dockerfile
 FROM node:22.15.1
 
 WORKDIR /app
 
-# Copy dependency manifests and install dependencies
+# Copy dependency manifests from root directory
 COPY package*.json ./
 RUN npm install
 
-# Copy all source code
+# Copy all obfuscated source code from app/ directory
 COPY app/ .
 
-# Start the app
-CMD ["npm", "run", "start:prod", "8003"]
+# Copy the updated package.json again to overwrite
+COPY package.json ./
+
+RUN npm --version && node --version
+
+CMD ["npm", "run", "start:prod"]

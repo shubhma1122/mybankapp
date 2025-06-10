@@ -47,7 +47,7 @@ export class RulesCacheService {
     } catch (error) {
       this.logger.error('getting error in cache');
       // return null;
-      throw new error('error');
+      throw new Error('error');
     }
   }
 

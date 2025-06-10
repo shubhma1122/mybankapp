@@ -7,10 +7,12 @@ import {
   HttpStatus,
   Res,
   Logger,
+  UseGuards,
 } from '@nestjs/common';
 import { AuthService } from '../service/auth.service';
-import { LoginDto } from '../dto/login.dto';
+import { LoginDto, LoginSuccessResponseDto } from '../dto/login.dto';
 import { FastifyReply } from 'fastify';
+import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -24,23 +26,29 @@ export class AuthController {
       if ('error' in result) {
         throw new UnauthorizedException(result.error);
       }
-      // Set HTTP-only cookie
-      res.setCookie('access_token', result.access_token, {
-        httpOnly: true,
-        // secure: process.env.NODE_ENV === 'production',
-        secure: false,
-        sameSite: 'lax',
-        maxAge: 3600 * 1000, // 1 hour
-        path: '/', // make cookie available on all routes
-      }); // FastifyReply#setCookie :contentReference[oaicite:2]{index=2}
-      res.send({ message: 'login done' });
-      return { message: 'login done' };
-      // return res.status(HttpStatus.OK).send({ message: '' });
+      if (result.access_token && result.role) {
+        res.setCookie('access_token', result.access_token, {
+          httpOnly: true,
+          secure: false,
+          sameSite: 'lax',
+          maxAge: 3600 * 1000,
+          path: '/',
+        });
+
+        const response: LoginSuccessResponseDto = {
+          message: 'login done',
+          role: result.role,
+        };
+
+        res.send(response);
+        return;
+      }
     } catch (error) {
       // Logger.error(error, `error while login`);
       res.send(error);
     }
   }
+  @UseGuards(JwtAuthGuard)
   @Post('logout')
   async logout(@Res() res: FastifyReply) {
     // Clear the cookie on logout

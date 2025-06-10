@@ -54,22 +54,24 @@ export class RulesService {
           var { events: blockerEvents } = await this.blockerEngine.run(flattenedFacts);
 
           for (const event of blockerEvents) {
+            const key = event.type;
             const score = event.params?.score;
+            if (!triggeredRuleMap.has(key)) {
+              triggeredRuleMap.set(key, score);
+            }
             if (score == 100) {
               blockerRuleHit = true;
+              break;
             }
-            triggeredRuleMap.set(event.type, score);
           }
 
           for (const [blockerRuleId, weightage] of this.blockerRulesMap) {
             const score = triggeredRuleMap.get(`${blockerRuleId}`);
-            if (blockerRuleHit && score === 100) {
-              rulesResult = [{ rule: `${blockerRuleId}`, score }];
+            if (blockerRuleHit && score == 100) {
+              rulesResult = [{ rule: `${blockerRuleId}`, score: score! }];
               break;
-            } else if (blockerRuleHit && score !== 100) {
-              rulesResult.push({ rule: `${blockerRuleId}`, score: null });
             } else {
-              rulesResult.push({ rule: `${blockerRuleId}`, score: 0 });
+              rulesResult.push({ rule: `${blockerRuleId}`, score: score ? score : null });
             }
           }
         } else {
@@ -88,9 +90,12 @@ export class RulesService {
           var { events } = await this.engine.run(flattenedFacts);
 
           for (const event of events) {
+            const key = event.type;
             const score = event.params?.score;
 
-            triggeredRuleMap.set(event.type, score);
+            if (!triggeredRuleMap.has(key)) {
+              triggeredRuleMap.set(key, score);
+            }
           }
 
           for (const [ruleId, weightage] of this.rulesMap) {
@@ -203,7 +208,8 @@ export class RulesService {
 
       const allEntities: RuleEntity[] = cacheData.rules || [];
 
-      const rules = allEntities.filter(entity => !entity.blocker);
+      // const rules = allEntities.filter(entity => !entity.blocker);
+      const rules = allEntities.filter(entity => !entity.blocker && entity.weightage !== 0);
 
       this.rulesMap = new Map(rules.map(entity => [entity.id, entity.weightage ?? 0]));
 
@@ -252,24 +258,29 @@ export class RulesService {
     try {
       // Loop through each rule and update it
       for (const updateDto of updateDtos) {
+        if (Array.isArray(updateDto.rulesJson)) {
+          updateDto.rulesJson = updateDto.rulesJson.map((rule: any) => {
+            if (rule?.event?.type !== String(updateDto.id)) {
+              return {
+                ...rule,
+                event: {
+                  ...rule.event,
+                  type: String(updateDto.id),
+                },
+              };
+            }
+            return rule;
+          });
+        }
         await this.rulesRepository.updateRule(updateDto);
       }
-      const struct = updateDtos.map(ruledata => ({
-        id: ruledata.id,
-        name: ruledata.name ?? null,
-        description: ruledata.description ?? null,
-        category: ruledata.category ?? null,
-        weightage: ruledata.weightage ?? null,
-        isCustom: ruledata.isCustom ?? null,
-        blocker: ruledata.blocker ?? null,
-        rulesJson: ruledata.rulesJson ?? null,
-      }));
+      const rules = (await this.rulesRepository.getAllRulesDetails()) || [];
+
       const cacheData = {
-        rules: struct,
+        rules: rules,
         updatedAt: new Date().toISOString(), // ISO timestamp
       };
       await this.ruleCacheService.setAllRules('1', cacheData);
-      // setupdatetime
       await this.rulesRepository.setUpdatedTime();
 
       // setCache
@@ -295,14 +306,50 @@ export class RulesService {
 
   async addRule(addRuleDto: addRuleDto): Promise<void | null> {
     try {
-      const entity: AddRuleEntity = {
-        name: addRuleDto.name,
-        description: addRuleDto.description,
-        category: addRuleDto.category,
-        rulesJson: addRuleDto.ruleJson,
+      // Step 1: Parse the ruleJson (might be stringified twice)
+      let { name, category, description } = addRuleDto;
+      let ruleJson = JSON.parse(addRuleDto.ruleJson!);
+      if (typeof ruleJson === 'string') {
+        ruleJson = JSON.parse(ruleJson);
+      }
+
+      if (!Array.isArray(ruleJson)) {
+        throw new Error('ruleJson must be an array');
+      }
+
+      // Step 2: Insert rule (without ruleJson), get inserted ID
+      const partialEntity: addRuleDto = {
+        name: name,
+        description: description,
+        category: category,
       };
-      await this.rulesRepository.addRule(entity);
-      // setupdatetime
+
+      const insertedRule = await this.rulesRepository.addRuleReturningId(partialEntity);
+      const generatedId = insertedRule;
+
+      if (!generatedId) {
+        throw new Error('Failed to generate rule ID');
+      }
+
+      // Step 3: Update all event.type with the generated ID
+      for (const rule of ruleJson) {
+        if (rule?.event) {
+          rule.event.type = String(generatedId); // ensure it's a string
+        }
+      }
+
+      // Step 4: Update rule row with JSON
+      await this.rulesRepository.updateRuleJson(generatedId, ruleJson);
+
+      // Step 5: Update cache
+      const rules = (await this.rulesRepository.getAllRulesDetails()) || [];
+
+      const cacheData = {
+        rules: rules,
+        updatedAt: new Date().toISOString(),
+      };
+
+      await this.ruleCacheService.setAllRules('1', cacheData);
       await this.rulesRepository.setUpdatedTime();
     } catch (error) {
       return null;
@@ -312,6 +359,14 @@ export class RulesService {
   async deleteRule(id: string): Promise<void | null> {
     try {
       await this.rulesRepository.deleteRule(id);
+      const rules = (await this.rulesRepository.getAllRulesDetails()) || [];
+
+      const cacheData = {
+        rules: rules,
+        updatedAt: new Date().toISOString(), // ISO timestamp
+      };
+      await this.ruleCacheService.setAllRules('1', cacheData);
+
       // setupdatetime
       await this.rulesRepository.setUpdatedTime();
     } catch (error) {

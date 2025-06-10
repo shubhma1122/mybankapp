@@ -4,6 +4,7 @@ import PersonIcon from "@mui/icons-material/Person";
 import downArrow from "../Assests/downArrow.svg";
 import profileIcon from "../Assests/profileIcon.svg";
 import { useNavigate } from "react-router-dom";
+import ErrorToaster from "./Toast/ErrorToaster";
 
 const UserDropdown = () => {
   const navigate = useNavigate();
@@ -34,8 +35,24 @@ const UserDropdown = () => {
     // console.log("resData", resData);
 
     if (res.status === 200 && resData.message === "Logged out") {
-      navigate("/");
+          localStorage.removeItem("role");
+      navigate("/",{
+        replace:true
+      });
     }
+
+    if (!res.ok) {
+      if (res.status === 401) {
+            localStorage.removeItem("role");
+        ErrorToaster("Session Expired. Please login again !");
+        navigate("/",{
+          replace:true
+        });
+      }
+    }
+
+
+
     setAnchorEl(null); // Close menu after logout
   };
 
@@ -59,22 +76,24 @@ const UserDropdown = () => {
           padding: "6px 8px",
           transition: "background-color 0.2s ease",
           "&:hover": {
-            backgroundColor: open ? "rgba(0, 0, 0, 0.12)" : "rgba(0, 0, 0, 0.04)",
+            backgroundColor: open
+              ? "rgba(0, 0, 0, 0.12)"
+              : "rgba(0, 0, 0, 0.04)",
           },
         }}
       >
         <img src={profileIcon} style={{ height: "30px" }} />
-        
+
         {/* Arrow with rotation and background change when open */}
-        <img 
-          src={downArrow} 
-          style={{ 
+        <img
+          src={downArrow}
+          style={{
             height: "20px",
             transition: "transform 0.2s ease, filter 0.2s ease",
             transform: open ? "rotate(180deg)" : "rotate(0deg)", // Rotate arrow when open
             filter: open ? "brightness(0.7)" : "brightness(1)", // Darken arrow when open
-          }} 
-          alt="downArrow" 
+          }}
+          alt="downArrow"
         />
       </Button>
       <Menu
