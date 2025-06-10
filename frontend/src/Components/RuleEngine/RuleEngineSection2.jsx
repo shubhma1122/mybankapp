@@ -39,7 +39,7 @@ export default function RuleEngineSection2({
   setData,
   setRuleSelectedForEditting,
   ruleSelectedForEditting,
-  ListOfCategories,
+  listOfCategories,
   fetchData,
   role,
 
@@ -56,17 +56,13 @@ export default function RuleEngineSection2({
   const [isOpen, setIsOpen] = useState(false);
   let [toggle_Rule, selected_toggle_Rule] = useState("All rules");
   
-  const rules = useMemo(() => {
-    return Array.isArray(data)
-      ? Array.from(
-          new Set(
-            ["All Rules" , "Blocker"].concat(
-              data?.reduce((acc, elem, index) => acc.concat(elem?.category), [])
-            )
-          )
-        )
-      : ["All Rules"];
-  }, [data]);
+  // const rules = useMemo(() => {
+  //   return Array.isArray(ListOfCategories.current)
+  //     ? Array.from(
+  //         new Set(
+  //           ["All Rules" , "Blocker"].concat([...ListOfCategories.current])))
+  //     : ["All Rules"];
+  // }, [originalData.current]);
 
   const [selectedRule, setSelectedRule] = useState("All Rules");
   const [maxDisplayCount, setMaxDisplayCount] = useState(6);
@@ -194,14 +190,14 @@ export default function RuleEngineSection2({
     setOpenDialog(false);
   };
 
-  const filteredRules = rules;
-  // .filter((rule) =>
-  //   rule.toLowerCase().includes(searchTerm.toLowerCase())
-  // );
+  // const filteredRules = rules;
+  // // .filter((rule) =>
+  // //   rule.toLowerCase().includes(searchTerm.toLowerCase())
+  // // );
 
-  const displayedRules = showMore
-    ? filteredRules
-    : filteredRules?.slice(0, maxDisplayCount);
+  // const displayedRules = showMore
+  //   ? filteredRules
+  //   : filteredRules?.slice(0, maxDisplayCount);
 
   const ruleChangeHandler = (rule) => {
     selected_toggle_Rule(rule);
@@ -297,7 +293,7 @@ export default function RuleEngineSection2({
           <TabsComponent
             parentRef={parentContainerForTabs}
             setSelectedTab={setSelectedRule}
-            tabs={rules}
+            tabs={listOfCategories}
             selectedTab={selectedRule}
           />
           {/* <TabsOptionsBTN
@@ -400,7 +396,7 @@ export default function RuleEngineSection2({
       {openDialog && (
         <AddRuleDialogBox
           setOpenDialog={setOpenDialog}
-          ListOfCategories={ListOfCategories}
+          listOfCategories={listOfCategories}
           setRuleSelectedForEditting={setRuleSelectedForEditting}
           ruleSelectedForEditting={ruleSelectedForEditting}
           fetchData={fetchData}

@@ -595,7 +595,7 @@ const onChangeHandler = useCallback((updatedRuleRow) => {
         },
       },
       {
-        field: "identifier",
+        field: "isCustom",
         headerName: "Identifier",
         cellRenderer: IdentifierCellRenderer,
         sortable: true,
@@ -948,21 +948,6 @@ const tableData = useMemo(() => {
         </Button>
       </Box>
 
-      {/* Snackbar to confirm successful submission */}
-      {/* <Snackbar
-        open={openSnackbar}
-        autoHideDuration={3000}
-        onClose={() => setOpenSnackbar(false)}
-        anchorOrigin={{ vertical: "top", horizontal: "center" }}
-      >
-        <Alert
-          onClose={() => setOpenSnackbar(false)}
-          severity="success"
-          sx={{ width: "100%" }}
-        >
-          Your changes have been uploaded successfully!
-        </Alert>
-      </Snackbar> */}
     </Box>
   );
 }
