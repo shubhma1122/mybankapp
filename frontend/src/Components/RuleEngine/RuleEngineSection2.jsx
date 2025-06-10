@@ -39,40 +39,30 @@ export default function RuleEngineSection2({
   setData,
   setRuleSelectedForEditting,
   ruleSelectedForEditting,
-  ListOfCategories,
+  listOfCategories,
   fetchData,
   role,
+
+  // AG TABLE Optimizaton Props 
+  allRules_LookUp,
+  allCategory_LookUp,
+  originalData
 }) {
-  // // console.log("selected_toggle_Rule",data.selected_toggle_Rule)
-  const navigate=useNavigate();
+
   const parentContainerForTabs = useRef(null);
   const [showMore, setShowMore] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-
+  const navigate=useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   let [toggle_Rule, selected_toggle_Rule] = useState("All rules");
-  // const [newRule, setNewRule] = useState('');
-  // const [rules, setRules] = useState([
-  //   "All rules",
-  //   "Email rules",
-  //   "IP rules",
-  //   "Mobile rules",
-  //   "Bot rules",
-  //   "Dark Web Rules",
-  //   "Custom Rules",
-  // ]);
-  // console.log(data);
-  const rules = useMemo(() => {
-    return Array.isArray(data)
-      ? Array.from(
-          new Set(
-            ["All Rules" , "Blocker"].concat(
-              data?.reduce((acc, elem, index) => acc.concat(elem?.category), [])
-            )
-          )
-        )
-      : ["All Rules"];
-  }, [data]);
+  
+  // const rules = useMemo(() => {
+  //   return Array.isArray(ListOfCategories.current)
+  //     ? Array.from(
+  //         new Set(
+  //           ["All Rules" , "Blocker"].concat([...ListOfCategories.current])))
+  //     : ["All Rules"];
+  // }, [originalData.current]);
 
   const [selectedRule, setSelectedRule] = useState("All Rules");
   const [maxDisplayCount, setMaxDisplayCount] = useState(6);
@@ -200,14 +190,14 @@ export default function RuleEngineSection2({
     setOpenDialog(false);
   };
 
-  const filteredRules = rules;
-  // .filter((rule) =>
-  //   rule.toLowerCase().includes(searchTerm.toLowerCase())
-  // );
+  // const filteredRules = rules;
+  // // .filter((rule) =>
+  // //   rule.toLowerCase().includes(searchTerm.toLowerCase())
+  // // );
 
-  const displayedRules = showMore
-    ? filteredRules
-    : filteredRules?.slice(0, maxDisplayCount);
+  // const displayedRules = showMore
+  //   ? filteredRules
+  //   : filteredRules?.slice(0, maxDisplayCount);
 
   const ruleChangeHandler = (rule) => {
     selected_toggle_Rule(rule);
@@ -303,7 +293,7 @@ export default function RuleEngineSection2({
           <TabsComponent
             parentRef={parentContainerForTabs}
             setSelectedTab={setSelectedRule}
-            tabs={rules}
+            tabs={listOfCategories}
             selectedTab={selectedRule}
           />
           {/* <TabsOptionsBTN
@@ -382,546 +372,7 @@ export default function RuleEngineSection2({
             Generate Report
           </Button> */}
       </Stack>
-      {/* <Dialog open={openDialog} onClose={handleCloseDialog}>
-          <DialogTitle>Add New Rule</DialogTitle>
-          <DialogContent>
-            <InputLabel
-              sx={{ marginBottom: "-5px", width: "1000px", color: "#000000" }}
-            >
-              Rule Name
-              <Typography
-                component="span"
-                sx={{ color: "#FF0000", marginLeft: "4px" }}
-              >
-                *
-              </Typography>
-            </InputLabel>
-            <TextField
-              autoFocus
-              margin="dense"
-              type="text"
-              fullWidth
-              variant="outlined"
-              value={ruleData.name}
-              onChange={(e) =>
-                setRuleData({ ...ruleData, name: e.target.value })
-              }
-            />
-            <InputLabel
-              sx={{ marginBottom: "5px", mt: "10px", color: "#000000" }}
-            >
-              Category
-              <Typography
-                component="span"
-                sx={{ color: "#FF0000", marginLeft: "4px" }}
-              >
-                *
-              </Typography>
-            </InputLabel>
-            <Select
-              margin="dense"
-              fullWidth
-              variant="outlined"
-              label="Category"
-              value={ruleData.category}
-              onChange={(e) =>
-                setRuleData({ ...ruleData, category: e.target.value })
-              }
-            >
-              {rules
-                .filter(
-                  (rule) => rule !== "All rules" && rule !== "Custom Rules"
-                )
-                .map((rule, index) => (
-                  <MenuItem key={index} value={rule}>
-                    {rule}
-                  </MenuItem>
-                ))}
-            </Select>
-            <InputLabel
-              sx={{ marginBottom: "-5px", mt: "10px", color: "#000000" }}
-            >
-              Default Range (Overall Range 0 - 200)
-              <Typography
-                component="span"
-                sx={{ color: "#FF0000", marginLeft: "4px" }}
-              >
-                *
-              </Typography>
-            </InputLabel>
-            <Box
-              sx={{
-                display: "flex",
-                gap: "10px",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "50%",
-              }}
-            >
-              <Box sx={{ width: "20%" }}>
-                <TextField
-                  margin="dense"
-                  type="number"
-                  fullWidth
-                  variant="outlined"
-                  value="0"
-                  disabled
-                />
-              </Box>
-              <Typography> - </Typography>
-              <Box sx={{ width: "70%" }}>
-                <TextField
-                  margin="dense"
-                  type="number"
-                  fullWidth
-                  variant="outlined"
-                  value={ruleData.default_range}
-                  onChange={(e) =>
-                    setRuleData({
-                      ...ruleData,
-                      default_range: Number(e.target.value),
-                    })
-                  }
-                />
-              </Box>
-            </Box>
-            <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-              <Box sx={{ width: "60%", mt: "-2px" }}>
-                <InputLabel
-                  sx={{ marginBottom: "5px", mt: "10px", color: "#000000" }}
-                >
-                  Base URL
-                  <Typography
-                    component="span"
-                    sx={{ color: "#FF0000", marginLeft: "4px" }}
-                  >
-                    *
-                  </Typography>
-                </InputLabel>
-                <Select
-                  margin="dense"
-                  fullWidth
-                  variant="outlined"
-                  value={ruleData.base_url}
-                  onChange={(e) =>
-                    setRuleData({ ...ruleData, base_url: e.target.value })
-                  }
-                >
-                  {whitelistedHosts?.map((host) => (
-                    <MenuItem key={host.Id} value={host.Host}>
-                      {host.Host}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </Box>
-              <Box sx={{ width: "35%" }}>
-                <InputLabel
-                  sx={{ marginBottom: "-5px", mt: "10px", color: "#000000" }}
-                >
-                  End Point
-                  <Typography
-                    component="span"
-                    sx={{ color: "#FF0000", marginLeft: "4px" }}
-                  >
-                    *
-                  </Typography>
-                </InputLabel>
-                <TextField
-                  margin="dense"
-                  type="Text"
-                  fullWidth
-                  variant="outlined"
-                  value={ruleData.end_point}
-                  onChange={(e) =>
-                    setRuleData({ ...ruleData, end_point: e.target.value })
-                  }
-                />
-              </Box>
-            </Box>
-            <InputLabel
-              sx={{
-                marginBottom: "-5px",
-                width: "100px",
-                mt: "10px",
-                color: "#000000",
-              }}
-            >
-              API Key
-              <Typography
-                component="span"
-                sx={{ color: "#FF0000", marginLeft: "4px" }}
-              >
-                *
-              </Typography>
-            </InputLabel>
-            <TextField
-              autoFocus
-              margin="dense"
-              type="text"
-              fullWidth
-              variant="outlined"
-              value={ruleData.api_key}
-              onChange={(e) =>
-                setRuleData({ ...ruleData, api_key: e.target.value })
-              }
-            />
-            <Box
-              sx={{
-                ml: "-10px",
-              }}
-            >
-              <InputLabel
-                sx={{
-                  marginBottom: "-5px",
-                  mt: "20px",
-                  ml: "10px",
-                  color: "#000000",
-                }}
-              >
-                Pass API Key using:
-                <Typography
-                  component="span"
-                  sx={{ color: "#FF0000", marginLeft: "4px" }}
-                >
-                  *
-                </Typography>
-              </InputLabel>
-              <RadioGroup
-                row
-                aria-labelledby="demo-row-radio-buttons-group-label"
-                name="row-radio-buttons-group"
-                value={ruleData.apiRequestType}
-                onChange={handleRadioChange}
-              >
-                <Box display="flex" alignItems="center" marginRight={2}>
-                  <Radio
-                    value="param"
-                    sx={{
-                      "&.Mui-checked": {
-                        color: "#00FF00",
-                      },
-                    }}
-                  />
-                  <Typography>Param</Typography>
-                </Box>
-                <Box display="flex" alignItems="center">
-                  <Radio
-                    value="header"
-                    sx={{
-                      "&.Mui-checked": {
-                        color: "#00FF00",
-                      },
-                    }}
-                  />
-                  <Typography>Header</Typography>
-                </Box>
-              </RadioGroup>
-            </Box>
-            <InputLabel
-              sx={{ marginBottom: "-5px", mt: "10px", color: "#000000" }}
-            >
-              URL
-            </InputLabel>
-            <TextField
-              margin="dense"
-              type="Text"
-              fullWidth
-              variant="outlined"
-              value={
-                ruleData.base_url
-                  ? "http:/" +
-                    ruleData.base_url +
-                    "/" +
-                    (ruleData.rule_path ? ruleData.rule_path + "/" : "") +
-                    ruleData.end_point
-                  : ""
-              }
-            />
 
-            <Stack direction="row" alignItems="center" spacing={1}>
-              <label
-                sx={{
-                  color: "#000000",
-                }}
-              >
-                Enable:
-              </label>
-              <Switch
-                checked={false}
-                sx={{
-                  "& .MuiSwitch-switchBase.Mui-checked": {
-                    color: "#00FF00",
-                  },
-                  "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
-                    backgroundColor: "#00FF00",
-                  },
-                }}
-              />
-            </Stack>
-          </DialogContent>
-          <DialogActions>
-            <Button
-              onClick={handleCloseDialog}
-              sx={{
-                height: "40px",
-                color: "#fff",
-                backgroundColor: "#FF0000",
-                fontWeight: "500",
-                fontSize: "15px",
-                borderRadius: "10px",
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleAddRule}
-              sx={{
-                height: "40px",
-                color: "#fff",
-                backgroundColor: "#11AF22",
-                fontWeight: "500",
-                fontSize: "15px",
-                borderRadius: "10px",
-              }}
-            >
-              Add
-            </Button>
-          </DialogActions>
-        </Dialog> */}
-      {/* <Drawer
-          anchor="right"
-          open={openDialog} // Whether the Drawer is open
-          onClose={handleClose} // Close the Drawer
-          sx={{
-            width: "30%",
-            flexShrink: 0,
-            "& .MuiDrawer-paper": {
-              width: "30%",
-              backgroundColor: "#ffffff",
-              padding: "20px",
-              boxShadow: "0px 4px 10px rgba(0, 0, 0, 0.1)",
-            },
-          }}
-        >
-          <Box>
-           =
-            <TextField
-              inputRef={inputRef} // Attach the ref to the TextField
-              margin="dense"
-              type="text"
-              fullWidth
-              variant="standard" // Standard removes the outlined border
-              value={ruleData.name}
-              placeholder="Enter Rule Name"
-              onChange={(e) =>
-                setRuleData({ ...ruleData, name: e.target.value })
-              }
-              InputProps={{
-                disableUnderline: true, // Remove the default underline
-                sx: {
-                  border: "none", // Remove the default border
-                  borderBottom: "1px solid grey", // Add bottom border
-                  "&:focus-within": {
-                    borderBottom: "2px solid grey", // Keep bottom border on focus
-                  },
-                },
-              }}
-              sx={{
-                "& .MuiInputBase-input": {
-                  padding: "5px 0", // Adjust padding for a cleaner look
-                },
-              }}
-            />
-
-
-            <InputLabel
-              sx={{ marginBottom: "5px", mt: "10px", color: "#000000" }}
-            >
-              Category
-              <Typography
-                component="span"
-                sx={{ color: "#FF0000", marginLeft: "4px" }}
-              >
-                *
-              </Typography>
-            </InputLabel>
-            <Select
-              margin="dense"
-              fullWidth
-              variant="outlined"
-              value={ruleData.category}
-              onChange={(e) =>
-                setRuleData({ ...ruleData, category: e.target.value })
-              }
-            >
-              {rules
-                .filter(
-                  (rule) => rule !== "All rules" && rule !== "Custom Rules"
-                )
-                .map((rule, index) => (
-                  <MenuItem key={index} value={rule}>
-                    {rule}
-                  </MenuItem>
-                ))}
-            </Select>
-
-
-            <InputLabel
-              sx={{ marginBottom: "-5px", mt: "10px", color: "#000000" }}
-            >
-              Default Range (Overall Range 0 - 200)
-              <Typography
-                component="span"
-                sx={{ color: "#FF0000", marginLeft: "4px" }}
-              >
-                *
-              </Typography>
-            </InputLabel>
-            <Box
-              sx={{
-                display: "flex",
-                gap: "10px",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "50%",
-              }}
-            >
-              <Box sx={{ width: "20%" }}>
-                <TextField
-                  margin="dense"
-                  type="number"
-                  fullWidth
-                  variant="outlined"
-                  value="0"
-                  disabled
-                />
-              </Box>
-              <Typography> - </Typography>
-              <Box sx={{ width: "70%" }}>
-                <TextField
-                  margin="dense"
-                  type="number"
-                  fullWidth
-                  variant="outlined"
-                  value={ruleData.default_range}
-                  onChange={(e) =>
-                    setRuleData({
-                      ...ruleData,
-                      default_range: Number(e.target.value),
-                    })
-                  }
-                />
-              </Box>
-            </Box>
-
-            <InputLabel
-              sx={{ marginBottom: "5px", mt: "10px", color: "#000000" }}
-            >
-              Base URL
-              <Typography
-                component="span"
-                sx={{ color: "#FF0000", marginLeft: "4px" }}
-              >
-                *
-              </Typography>
-            </InputLabel>
-            <Select
-              margin="dense"
-              fullWidth
-              variant="outlined"
-              value={ruleData.base_url}
-              onChange={(e) =>
-                setRuleData({ ...ruleData, base_url: e.target.value })
-              }
-            >
-              {whitelistedHosts?.map((host) => (
-                <MenuItem key={host.Id} value={host.Host}>
-                  {host.Host}
-                </MenuItem>
-              ))}
-            </Select>
-
-            <InputLabel
-              sx={{ marginBottom: "-5px", mt: "10px", color: "#000000" }}
-            >
-              End Point
-              <Typography
-                component="span"
-                sx={{ color: "#FF0000", marginLeft: "4px" }}
-              >
-                *
-              </Typography>
-            </InputLabel>
-            <TextField
-              margin="dense"
-              type="text"
-              fullWidth
-              variant="outlined"
-              value={ruleData.endpoint}
-              onChange={(e) =>
-                setRuleData({ ...ruleData, endpoint: e.target.value })
-              }
-            />
-
-           
-            <InputLabel
-              sx={{ marginBottom: "-5px", mt: "10px", color: "#000000" }}
-            >
-              API Key
-              <Typography
-                component="span"
-                sx={{ color: "#FF0000", marginLeft: "4px" }}
-              >
-                *
-              </Typography>
-            </InputLabel>
-            <TextField
-              margin="dense"
-              type="text"
-              fullWidth
-              variant="outlined"
-              value={ruleData.api_key}
-              onChange={(e) =>
-                setRuleData({ ...ruleData, api_key: e.target.value })
-              }
-            />
-
-            
-            <Box
-              sx={{ display: "flex", justifyContent: "space-between", mt: 2 }}
-            >
-              <Button
-                onClick={handleAddRule}
-                sx={{
-                  height: "40px",
-                  color: "#fff",
-                  backgroundColor: "#11AF22",
-                  fontWeight: "500",
-                  fontSize: "15px",
-                  borderRadius: "10px",
-                }}
-              >
-                Save
-              </Button>
-            </Box>
-          </Box>
-        </Drawer> */}
-
-      {/* </Box> */}
-      {/* <Snackbar
-        open={openSnackbar}
-        autoHideDuration={3000}
-        onClose={() => setOpenSnackbar(false)}
-        anchorOrigin={{ vertical: "top", horizontal: "center" }}
-      >
-        <Alert
-          onClose={() => setOpenSnackbar(false)}
-          severity="success"
-          sx={{ width: "100%" }}
-        >
-          You have Add Rule uploaded successfully!
-        </Alert>
-      </Snackbar> */}
       <RuleEngineSection3
         role={role}
         data={data}
@@ -935,11 +386,17 @@ export default function RuleEngineSection2({
         setRuleSelectedForEditting={setRuleSelectedForEditting}
         ruleSelectedForEditting={ruleSelectedForEditting}
         fetchData={fetchData}
+
+        // AG TABLE Optimizaton Props 
+  allRules_LookUp={allRules_LookUp}
+  allCategory_LookUp={allCategory_LookUp}
+  originalData={originalData}
+
       />
       {openDialog && (
         <AddRuleDialogBox
           setOpenDialog={setOpenDialog}
-          ListOfCategories={ListOfCategories}
+          listOfCategories={listOfCategories}
           setRuleSelectedForEditting={setRuleSelectedForEditting}
           ruleSelectedForEditting={ruleSelectedForEditting}
           fetchData={fetchData}

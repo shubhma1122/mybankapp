@@ -101,7 +101,8 @@ export const BlockerRuleCellRenderer = memo((params) => {
     if (handleToggleChange) {
       handleToggleChange(params.data);
     }
-  }, [handleToggleChange, params.data.id]); // Only recreate if ID changes
+
+  }, [handleToggleChange, params.data]); // Only recreate if ID changes
 
   return (
     <IOSSwitch 

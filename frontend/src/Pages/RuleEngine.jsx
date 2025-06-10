@@ -9,7 +9,8 @@
   import bargadLogoTransparent from "../Assests/bargadLogoTransparent.svg";
 import ErrorToaster from "../Components/Toast/ErrorToaster";
 
-  const getValueForButton = (buttonNumber) => {
+
+const getValueForButton = (buttonNumber) => {
     const valueMap = {
       1: 0,
       2: 25,
@@ -41,8 +42,48 @@ import ErrorToaster from "../Components/Toast/ErrorToaster";
     const [ruleSelectedForEditting,setRuleSelectedForEditting]=useState(null);
     const [role,setRole]=useState(null);
     const navigate=useNavigate();
+    const [listOfCategories,setListOfCategories]=useState([]);
 
-    const ListOfCategories=useRef(null);
+    // const ListOfCategories=useRef(null);
+    const originalData=useRef(null);
+    const allRules_LookUp=useRef(null);
+    const allCategory_LookUp=useRef(null);
+
+
+    const initializeDataStructure=(rulesData)=>
+    {
+      originalData.current=rulesData;
+      const allRules_LookUp_Obj={};
+      const allCategory_LookUp_Obj={};
+
+      allCategory_LookUp_Obj["Blocker"]=[];
+      rulesData.forEach((rule)=>
+      {
+        allRules_LookUp_Obj[rule.id]=rule;
+
+        if(!allCategory_LookUp_Obj[rule.category])
+        {
+          allCategory_LookUp_Obj[rule.category]=[];
+        }
+
+        if(rule.blocker)
+        {
+          allCategory_LookUp_Obj["Blocker"].push(rule.id);
+        }
+        allCategory_LookUp_Obj[rule.category].push(rule.id)
+      })
+
+      allRules_LookUp.current=allRules_LookUp_Obj;
+      allCategory_LookUp.current=allCategory_LookUp_Obj;
+      // ListOfCategories.current=Object.keys(allCategory_LookUp_Obj);
+      setListOfCategories(Array.from(new Set(["All Rules" , "Blocker",...Object.keys(allCategory_LookUp_Obj)])));
+      setData(rulesData);
+
+      console.log(allRules_LookUp.current);
+      console.log(allCategory_LookUp.current);
+      // console.log(ListOfCategories.current);
+
+    }
 
     const fetchData = async (val = 0) => {
       try {
@@ -61,12 +102,12 @@ import ErrorToaster from "../Components/Toast/ErrorToaster";
           }
         );
         let resData = await res.json();
-        // let resData = [...b1,...b2 ,...b3,...b4];
-      
+   
+    
+        console.log(res);
         if (!res.ok) {
-
           if(res.status===401)
-          {
+            {
             ErrorToaster("Session Expired. Please login again ! ");
             navigate("/",{
               replace:true
@@ -77,13 +118,15 @@ import ErrorToaster from "../Components/Toast/ErrorToaster";
         }
 
 
-        console.log(`res--------->`, resData);
+        // console.log(`res--------->`, resData);
         // and saving it in the localeStorage
-        localStorage.setItem("RuleData", JSON.stringify(resData));
+        // localStorage.setItem("RuleData", JSON.stringify(resData));
         // localStorage.setItem("ActualRuleData", JSON.stringify(resData));
-        setData(resData);
-        ListOfCategories.current=Array.from(new Set(resData.reduce((acc,elem)=>acc.concat(elem.category),[])));
+        // setData(resData);
+        // ListOfCategories.current=Array.from(new Set(resData.reduce((acc,elem)=>acc.concat(elem.category),[])));
         localStorage.setItem("CheckRuleData", JSON.stringify(resData));
+
+        initializeDataStructure(resData);
 
         if (isInitialLoad) {
           setRefresh(!refresh);
@@ -223,10 +266,10 @@ import ErrorToaster from "../Components/Toast/ErrorToaster";
               position:"relative"
             }}
           >
-            <RuleEngineSection1 data={data} />
+            <RuleEngineSection1 data={data} allRules_LookUp={allRules_LookUp} />
             <RuleEngineSection2
               role={role}
-              ListOfCategories={ListOfCategories}
+              listOfCategories={listOfCategories}
               setOpenDialog={setOpenDialog}
               openDialog={openDialog}
               data={data}
@@ -235,6 +278,11 @@ import ErrorToaster from "../Components/Toast/ErrorToaster";
               setRuleSelectedForEditting={setRuleSelectedForEditting}
               ruleSelectedForEditting={ruleSelectedForEditting}
               fetchData={fetchData}
+
+              // AG TABLE Optimizaton Props
+              allRules_LookUp={allRules_LookUp}
+              allCategory_LookUp={allCategory_LookUp}
+              originalData={originalData}
             />
             <img src={bargadLogoTransparent} style={{position:"absolute" , bottom:"-3%" , right:'0%' , height:'1.57vh'}} />
           </Box>
