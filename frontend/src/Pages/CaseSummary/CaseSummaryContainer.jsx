@@ -5,7 +5,7 @@ import axios from "axios";
 import { Typography } from "@mui/material";
 
 import CaseSummaryView from "./CaseSummaryView";
-import ErrorToaster from "../../Components/Toast/ErrorToaster";
+import ErrorToaster from "../../Components/SharedComponents/Toast/ErrorToaster.jsx";
 
 const CaseSummaryContainer = () => {
   const [caseSummary, setCaseSummary] = useState(null);

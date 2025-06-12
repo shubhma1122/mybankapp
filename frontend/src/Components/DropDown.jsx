@@ -4,7 +4,7 @@ import PersonIcon from "@mui/icons-material/Person";
 import downArrow from "../Assests/downArrow.svg";
 import profileIcon from "../Assests/profileIcon.svg";
 import { useNavigate } from "react-router-dom";
-import ErrorToaster from "./Toast/ErrorToaster";
+import ErrorToaster from "../Components/SharedComponents/Toast/ErrorToaster";
 
 const UserDropdown = () => {
   const navigate = useNavigate();

@@ -1,9 +1,6 @@
-import React from 'react';
-import { Button } from "@mui/material";
-
 export const CaseNumberCellRenderer = (params) => {
   return (
-    <span style={{ textAlign: "center" , paddingLeft:"8px" , fontWeight: "bold"  , color:"#4A4A4A" }}>
+    <span style={{ textAlign: "center" , paddingLeft:"8px" , fontWeight: "bold"  , color:"#4A4A4A" , fontFamily:"Mulish !important"}}>
       {params.value}
     </span>
   );
@@ -17,7 +14,7 @@ export const RiskCategoryCellRenderer = (params) => {
 export const DateCellRenderer = (params) => {
   const { formatDateToLocal } = params.context || {};
   return (
-    <span style={{fontWeight: "bold" , color:"#4A4A4A" }}>
+    <span style={{fontWeight: "bold" , color:"#4A4A4A" , fontFamily:"Mulish !important" }}>
       {formatDateToLocal ? formatDateToLocal(params.value) : params.value}
     </span>
   );
@@ -31,7 +28,7 @@ export const CountdownCellRenderer = (params) => {
       status={params.data.status}
     />
   ) : (
-    <span style={{ fontWeight: "bold" , color:"#4A4A4A"}}>{params.value}</span>
+    <span style={{ fontWeight: "bold" , color:"#4A4A4A" , fontFamily:"Mulish !important"}}>{params.value}</span>
   );
 };
 
@@ -42,7 +39,7 @@ export const ActionCellRenderer = (params) => {
 
 export const DefaultCellRenderer = (params) => {
   return (
-    <span style={{ color:"#4A4A4A" , textAlign: "center" , fontWeight: "800" }}>
+    <span style={{ color:"#4A4A4A" , textAlign: "center" , fontWeight: "800" , fontFamily:"Mulish !important" }}>
       {params.value}
     </span>
   );

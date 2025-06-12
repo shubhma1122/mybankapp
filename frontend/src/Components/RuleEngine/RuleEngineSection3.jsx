@@ -40,7 +40,7 @@ import {
   BlockerRuleCellRenderer,
   ActionsCellRenderer,
 } from "./RuleEngineAgTable";
-import ErrorToaster from "../Toast/ErrorToaster";
+import ErrorToaster from "../SharedComponents/Toast/ErrorToaster.jsx";
 
 // ----------------------------------------------------> AG TABLE
 

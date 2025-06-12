@@ -7,7 +7,7 @@
   import RuleEngineSection2 from "../Components/RuleEngine/RuleEngineSection2";
   import {useNavigate} from "react-router-dom";
   import bargadLogoTransparent from "../Assests/bargadLogoTransparent.svg";
-import ErrorToaster from "../Components/Toast/ErrorToaster";
+  import ErrorToaster from "../Components/SharedComponents/Toast/ErrorToaster.jsx";
 
 
 const getValueForButton = (buttonNumber) => {

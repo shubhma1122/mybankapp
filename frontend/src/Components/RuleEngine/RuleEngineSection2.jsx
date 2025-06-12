@@ -28,7 +28,7 @@ import TabsOptionsBTN from "./TabsOptionsBTN";
 import SearchBox from "./SearchBox";
 import TabsComponent from "../TabsComponent";
 import AddRuleDialogBox from "../RuleEngine/AddRuleDialogBox";
-import ErrorToaster from "../Toast/ErrorToaster";
+import ErrorToaster from "../../Components/SharedComponents/Toast/ErrorToaster.jsx";
 import { useNavigate } from "react-router-dom";
 
 export default function RuleEngineSection2({

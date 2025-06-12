@@ -2,7 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@mui/material";
 import LogoutIcon from "../../Assests/logout.png";
-import ErrorToaster from "../Toast/ErrorToaster";
+import ErrorToaster from "../../Components/SharedComponents/Toast/ErrorToaster.jsx";
 
 function LogoutBTN() {
   const navigate = useNavigate();
