@@ -3,9 +3,10 @@ import { Routes, Route } from "react-router-dom";
 import RuleEngine from "../Pages/RuleEngine";
 import CaseManager from "../Pages/CaseManager";
 import CaseDetails from "../Pages/CaseDetails";
-import CaseSummary from "../Pages/CaseSummary";
-import Slider from "../Components/Slider";
+
+// Refactored Pages
 import Login from "../Pages/Login";
+import CaseSummary from "../Pages/CaseSummary";
 
 import ProtectedRoute from "../Components/ProtectedRoute";
 import { Navigate } from "react-router-dom";
