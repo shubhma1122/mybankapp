@@ -21,7 +21,6 @@ import useWindow from "../../customHooks/useWindow.js";
 // Register AG Grid modules
 ModuleRegistry.registerModules([AllCommunityModule]);
 
-import 
 
 import {
   CategoryCellRenderer,
