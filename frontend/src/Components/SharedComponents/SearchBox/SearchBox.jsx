@@ -28,7 +28,10 @@ const SearchBox = ({ setSearchTerm, searchTerm , width ="174px" }) => {
 
   // Only call setSearchTerm when the debounced value changes
   useEffect(() => {
-    setSearchTerm(debouncedInputValue);
+    if(setSearchTerm)
+    {
+      setSearchTerm(debouncedInputValue);
+    }
   }, [debouncedInputValue, setSearchTerm]);
 
   return (
