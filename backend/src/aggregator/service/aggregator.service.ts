@@ -25,7 +25,7 @@ export class AggregatorService {
 
     try {
       this.logger.debug('OnBoarding User info', onboardingUser);
-      aggregateData.onboardingUser = onboardingUser;
+      aggregateData.OnboardingUser = onboardingUser;
       try {
         this.logger.log('Data collection started');
         await Promise.all(this.collectors.map(collector => collector.getdata(aggregateData)));
@@ -38,10 +38,10 @@ export class AggregatorService {
         uniqueId: onboardingUser.uniqueId,
         visitorId: onboardingUser.visitorId,
         sessionId: onboardingUser.sessionId,
-        identities: aggregateData.identities,
+        identities: aggregateData.Identities,
         // socialmedia: aggregateData.socialMedia,
-        darknet: aggregateData.darknet,
-        bargadData: aggregateData.bargadData,
+        darknet: aggregateData.Darknet,
+        bargadData: aggregateData.BargadData,
         timestamp: new Date(),
       });
 

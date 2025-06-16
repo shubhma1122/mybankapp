@@ -131,7 +131,7 @@ export class RulesService {
         rulesResult,
         totalScore,
         overallPercentage,
-        uniqueId: facts.onboardingUser.uniqueId,
+        uniqueId: facts.OnboardingUser.uniqueId,
         aggregateData: facts,
       };
 
