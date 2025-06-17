@@ -9,7 +9,7 @@ import RedirectingComp from "../Components/CaseManager/RedirectingComp";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import useWindow from "../customHooks/useWindow";
 import bargadLogoTransparent from "../Assests/bargadLogoTransparent.svg";
-import ErrorToaster from "../Components/Toast/ErrorToaster";
+import ErrorToaster from "../Components/SharedComponents/Toast/ErrorToaster.jsx";
 
 export default function CaseManager() {
   const [casesData, setCasesData] = useState(null);
