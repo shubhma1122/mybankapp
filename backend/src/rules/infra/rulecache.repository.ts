@@ -1,36 +1,63 @@
 import { RuleEntity } from '../domain/entities/rules.entity';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import Redis from 'ioredis';
 import { RulesCacheRepositoryInterface } from '../domain/interfaces/rulescache.repository.interface';
+import { RulesCacheService } from '../service/rulecache.service';
+import { CachedRulesDto } from '../dto/cached.rules.dto';
 @Injectable()
 export class RulesCacheRepository implements RulesCacheRepositoryInterface {
+  private readonly logger = new Logger(RulesCacheService.name);
   constructor(@Inject('REDIS_CLIENT') private readonly redisClient: Redis) {}
-  async setAllRules(
-    tenantId: string,
-    data: { rules: RuleEntity[]; updatedAt: string },
-  ): Promise<void> {
+  async setAllRules(tenantId: string, data: CachedRulesDto): Promise<void> {
+    let key: string = `rules:${tenantId}:all`;
     try {
-      let key: string = `rules:${tenantId}:all`;
       await this.redisClient.set(key, JSON.stringify(data));
+      this.logger.log(`Rules cache SET for tenant ${tenantId}`);
     } catch (error) {
-      throw new Error('Method not implemented.');
+      this.logger.error(
+        `Failed to set rules cache for tenant ${tenantId}: ${error.message}`,
+        error,
+      );
+      throw new Error(`Failed to set rules cache for tenant ${tenantId}: ${error.message}`);
     }
   }
-  async getAllRules(tenantId: string): Promise<{ rules: RuleEntity[]; updatedAt: string }> {
+  async getAllRules(tenantId: string): Promise<CachedRulesDto | null> {
+    const key = `rules:${tenantId}:all`;
+    let cacheData: string | null;
     try {
-      const key: string = `rules:${tenantId}:all`;
-      const cacheData: any = await this.redisClient.get(key);
-
-      if (!cacheData) {
-        throw new Error('Rules not found in cache');
-      }
-
+      cacheData = await this.redisClient.get(key);
+    } catch (error) {
+      this.logger.error(`Redis GET error for tenant ${tenantId}: ${error.message}`, error);
+      throw new Error(`Error fetching rules from Redis for tenant ${tenantId}: ${error.message}`);
+    }
+    if (!cacheData) {
+      // cache miss: return null so service can fetch from DB
+      return null;
+    }
+    try {
       const parsed = JSON.parse(cacheData);
-      parsed.rules.sort((a: RuleEntity, b: RuleEntity) => a.id - b.id); // sort by id ascending
-
+      // Validate shape
+      if (!parsed || !Array.isArray(parsed.rules) || typeof parsed.updatedAt !== 'string') {
+        // Malformed shape: delete and treat as miss
+        this.logger.warn(`Malformed cache data for tenant ${tenantId}, deleting key`);
+        await this.redisClient.del(key);
+        return null;
+      }
+      parsed.rules.sort((a: RuleEntity, b: RuleEntity) => a.id - b.id);
       return parsed;
     } catch (error) {
-      throw new Error(`Error fetching rules from cache: ${error.message}`);
+      this.logger.warn(
+        `Error parsing cache JSON for tenant ${tenantId}: ${error.message}. Deleting key.`,
+      );
+      try {
+        await this.redisClient.del(key);
+      } catch (delErr) {
+        this.logger.error(
+          `Failed to delete malformed cache key for tenant ${tenantId}: ${delErr.message}`,
+          delErr,
+        );
+      }
+      return null;
     }
   }
 }

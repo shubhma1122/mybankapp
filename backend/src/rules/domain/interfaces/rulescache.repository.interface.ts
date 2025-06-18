@@ -1,10 +1,8 @@
+import { CachedRulesDto } from 'src/rules/dto/cached.rules.dto';
 import { RuleEntity } from '../entities/rules.entity';
 
 export interface RulesCacheRepositoryInterface {
-  getAllRules(tenantId: string): Promise<{
-    rules: RuleEntity[];
-    updatedAt: string;
-  }>;
+  getAllRules(tenantId: string): Promise<CachedRulesDto | null>;
 
-  setAllRules(tenantId: string, data: { rules: RuleEntity[]; updatedAt: string }): Promise<void>;
+  setAllRules(tenantId: string, data: CachedRulesDto): Promise<void>;
 }
