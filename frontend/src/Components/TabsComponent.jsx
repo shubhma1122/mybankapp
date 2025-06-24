@@ -30,7 +30,7 @@ const TabsComponent = ({
 
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d");
-    context.font = "12px Arial";
+    context.font = "16px Mulish";
 
     let maxWidth = 0;
     tabs.forEach((tab) => {

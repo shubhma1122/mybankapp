@@ -6,7 +6,7 @@ import SliderTabButton from "../../Components/RuleEngine/TabSwitch";
 import useWindow from "../../customHooks/useWindow";
 
 
-export default function RuleEngineSection1({ data }) {
+export default function RuleEngineSection1({ data , allRules_LookUp }) {
   // console.log(`RuleEngineSection1`,data )
   const [isSpeedometerVisible, setIsSpeedometerVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -15,13 +15,13 @@ export default function RuleEngineSection1({ data }) {
 
   // Calculate speedometer values using useMemo with data dependency
   const speedometerValues = useMemo(() => {
-    if (!data || !data?.length) return { maxValue: 1, value: 0 };
+    if (Object.values(allRules_LookUp.current).length==0) return { maxValue: 1, value: 0 };
 
     // Calculate maximum possible value (sum of all weightages)
-    const maxValue = data.filter((elem)=>!elem.blocker)?.length*100;
+    const maxValue = Object.values(allRules_LookUp.current).filter((elem)=>!elem.blocker)?.length*100;
     
     // Calculate current value (sum of active weightages)
-    const value = data.filter((elem)=>!elem.blocker)?.reduce((acc, elem) => {
+    const value = Object.values(allRules_LookUp.current).filter((elem)=>!elem.blocker)?.reduce((acc, elem) => {
       return acc + (elem?.isBlocker === true ? 100 : elem?.weightage);
     }, 0);
 

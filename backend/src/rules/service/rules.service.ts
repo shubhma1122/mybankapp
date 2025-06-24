@@ -10,6 +10,7 @@ import { CasesService } from 'src/cases/service/cases.service';
 import { addRuleDto } from '../dto/addrule.dto';
 import { InjectPinoLogger, Logger } from 'nestjs-pino';
 import { RulesCacheService } from './rulecache.service';
+import { CachedRulesDto } from '../dto/cached.rules.dto';
 
 interface RuleResult {
   rule: string;
@@ -296,8 +297,7 @@ export class RulesService {
   async getAllRulesDetails(): Promise<RuleEntity[] | null> {
     try {
       // let rules = await this.rulesRepository.getAllRulesDetails();
-      const allEntities: { rules: RuleEntity[]; updatedAt: string } =
-        await this.ruleCacheService.getAllRules('1');
+      const allEntities: CachedRulesDto = await this.ruleCacheService.getAllRules('1');
       return allEntities.rules;
     } catch (error) {
       return null;

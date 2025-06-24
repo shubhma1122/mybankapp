@@ -815,30 +815,25 @@ const CustomArrowIcon = (props) => (
             <MenuItem value="Closed">Closed</MenuItem>
           </Select>
 
-          <Select
-            value={riskFilter}
-            // onChange={handleRiskFilterChange}
-            IconComponent={CustomArrowIcon} 
-            displayEmpty
-            size="small"
-            variant="outlined"
-            sx={{
-              fontSize: "16px",
-              minWidth: 150,
-              color: "#156E2D",
-              "& .MuiOutlinedInput-notchedOutline": { border: "none" },
-              "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                border: "none",
-              },
-            }}
-          >
-            <MenuItem value="">All Assignee</MenuItem>
-            {/* {["P1", "P2", "P3", "P4", "P5"].map((p) => (
-              <MenuItem key={p} value={p}>
-                {p}
-              </MenuItem>
-            ))} */}
-          </Select>
+<Select
+      value={"All Assignee"}
+      IconComponent={CustomArrowIcon} 
+      size="small"
+      variant="outlined"
+      renderValue={() => "All Assignee"}
+      sx={{
+        fontSize: "16px",
+        minWidth: 150,
+        color: "#156E2D",
+        "& .MuiOutlinedInput-notchedOutline": { border: "none" },
+        "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+          border: "none",
+        },
+      }}
+    >
+      <MenuItem value="">All Assignee</MenuItem>
+    </Select>
+
 
           <Select
             value={riskFilter}

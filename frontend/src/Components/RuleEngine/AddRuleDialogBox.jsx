@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
-import ErrorToaster from "../Toast/ErrorToaster";
+import ErrorToaster from "../SharedComponents/Toast/ErrorToaster";
 // ruleEditorData[0]?.subcategories[0]?.datapoints;
 const ruleEditorData = [
   {
