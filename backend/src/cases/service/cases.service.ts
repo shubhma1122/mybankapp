@@ -218,10 +218,7 @@ export class CasesService {
         updatedSummaryInfo = this.updateP5Case(summaryInfo, body);
       }
 
-      let updateSummaryTable = await this.caseRepository.updateCaseSummary(
-        summaryInfo.id,
-        updatedSummaryInfo,
-      );
+      await this.caseRepository.updateCaseSummary(summaryInfo.id, updatedSummaryInfo);
     } catch (error) {
       throw new Error('Case Summary table not updated');
     }
@@ -229,13 +226,21 @@ export class CasesService {
 
   updateP1Case(summaryInfo: CaseSummaryDto, body: UpdateCaseStatusActionDto): CaseSummaryDto {
     const { currentStatus, updateStatus } = body;
-    if (currentStatus === 'New') {
+    if (currentStatus === 'New' && summaryInfo.darkRedNew > 0 && summaryInfo.totalNewCase > 0) {
       summaryInfo.darkRedNew = summaryInfo.darkRedNew - 1;
       summaryInfo.totalNewCase = summaryInfo.totalNewCase - 1;
-    } else if (currentStatus === 'Opened') {
+    } else if (
+      currentStatus === 'Opened' &&
+      summaryInfo.darkRedOpened > 0 &&
+      summaryInfo.totalOpenedCase > 0
+    ) {
       summaryInfo.darkRedOpened = summaryInfo.darkRedOpened - 1;
       summaryInfo.totalOpenedCase = summaryInfo.totalOpenedCase - 1;
-    } else if (currentStatus === 'In-Progress') {
+    } else if (
+      currentStatus === 'In-Progress' &&
+      summaryInfo.darkRedInProgress > 0 &&
+      summaryInfo.totalInProgressCase > 0
+    ) {
       summaryInfo.darkRedInProgress = summaryInfo.darkRedInProgress - 1;
       summaryInfo.totalInProgressCase = summaryInfo.totalInProgressCase - 1;
     }
@@ -257,13 +262,21 @@ export class CasesService {
   }
   updateP2Case(summaryInfo: CaseSummaryDto, body: UpdateCaseStatusActionDto): CaseSummaryDto {
     const { currentStatus, updateStatus } = body;
-    if (currentStatus === 'New') {
+    if (currentStatus === 'New' && summaryInfo.redNew > 0 && summaryInfo.totalNewCase > 0) {
       summaryInfo.redNew = summaryInfo.redNew - 1;
       summaryInfo.totalNewCase = summaryInfo.totalNewCase - 1;
-    } else if (currentStatus === 'Opened') {
+    } else if (
+      currentStatus === 'Opened' &&
+      summaryInfo.redOpened > 0 &&
+      summaryInfo.totalOpenedCase > 0
+    ) {
       summaryInfo.redOpened = summaryInfo.redOpened - 1;
       summaryInfo.totalOpenedCase = summaryInfo.totalOpenedCase - 1;
-    } else if (currentStatus === 'In-Progress') {
+    } else if (
+      currentStatus === 'In-Progress' &&
+      summaryInfo.redInProgress > 0 &&
+      summaryInfo.totalInProgressCase > 0
+    ) {
       summaryInfo.redInProgress = summaryInfo.redInProgress - 1;
       summaryInfo.totalInProgressCase = summaryInfo.totalInProgressCase - 1;
     }
@@ -285,13 +298,21 @@ export class CasesService {
   }
   updateP3Case(summaryInfo: CaseSummaryDto, body: UpdateCaseStatusActionDto): CaseSummaryDto {
     const { currentStatus, updateStatus } = body;
-    if (currentStatus === 'New') {
+    if (currentStatus === 'New' && summaryInfo.amberNew > 0 && summaryInfo.totalNewCase > 0) {
       summaryInfo.amberNew = summaryInfo.amberNew - 1;
       summaryInfo.totalNewCase = summaryInfo.totalNewCase - 1;
-    } else if (currentStatus === 'Opened') {
+    } else if (
+      currentStatus === 'Opened' &&
+      summaryInfo.amberOpened > 0 &&
+      summaryInfo.totalOpenedCase > 0
+    ) {
       summaryInfo.amberOpened = summaryInfo.amberOpened - 1;
       summaryInfo.totalOpenedCase = summaryInfo.totalOpenedCase - 1;
-    } else if (currentStatus === 'In-Progress') {
+    } else if (
+      currentStatus === 'In-Progress' &&
+      summaryInfo.amberInProgress > 0 &&
+      summaryInfo.totalInProgressCase > 0
+    ) {
       summaryInfo.amberInProgress = summaryInfo.amberInProgress - 1;
       summaryInfo.totalInProgressCase = summaryInfo.totalInProgressCase - 1;
     }
@@ -313,13 +334,21 @@ export class CasesService {
   }
   updateP4Case(summaryInfo: CaseSummaryDto, body: UpdateCaseStatusActionDto): CaseSummaryDto {
     const { currentStatus, updateStatus } = body;
-    if (currentStatus === 'New') {
+    if (currentStatus === 'New' && summaryInfo.greenNew > 0 && summaryInfo.totalNewCase > 0) {
       summaryInfo.greenNew = summaryInfo.greenNew - 1;
       summaryInfo.totalNewCase = summaryInfo.totalNewCase - 1;
-    } else if (currentStatus === 'Opened') {
+    } else if (
+      currentStatus === 'Opened' &&
+      summaryInfo.greenOpened > 0 &&
+      summaryInfo.totalOpenedCase > 0
+    ) {
       summaryInfo.greenOpened = summaryInfo.greenOpened - 1;
       summaryInfo.totalOpenedCase = summaryInfo.totalOpenedCase - 1;
-    } else if (currentStatus === 'In-Progress') {
+    } else if (
+      currentStatus === 'In-Progress' &&
+      summaryInfo.greenInProgress > 0 &&
+      summaryInfo.totalInProgressCase > 0
+    ) {
       summaryInfo.greenInProgress = summaryInfo.greenInProgress - 1;
       summaryInfo.totalInProgressCase = summaryInfo.totalInProgressCase - 1;
     }
@@ -341,13 +370,21 @@ export class CasesService {
   }
   updateP5Case(summaryInfo: CaseSummaryDto, body: UpdateCaseStatusActionDto): CaseSummaryDto {
     const { currentStatus, updateStatus } = body;
-    if (currentStatus === 'New') {
+    if (currentStatus === 'New' && summaryInfo.darkGreenNew > 0 && summaryInfo.totalNewCase > 0) {
       summaryInfo.darkGreenNew = summaryInfo.darkGreenNew - 1;
       summaryInfo.totalNewCase = summaryInfo.totalNewCase - 1;
-    } else if (currentStatus === 'Opened') {
+    } else if (
+      currentStatus === 'Opened' &&
+      summaryInfo.darkGreenOpened > 0 &&
+      summaryInfo.totalOpenedCase > 0
+    ) {
       summaryInfo.darkGreenOpened = summaryInfo.darkGreenOpened - 1;
       summaryInfo.totalOpenedCase = summaryInfo.totalOpenedCase - 1;
-    } else if (currentStatus === 'In-Progress') {
+    } else if (
+      currentStatus === 'In-Progress' &&
+      summaryInfo.darkGreenInProgress > 0 &&
+      summaryInfo.totalInProgressCase > 0
+    ) {
       summaryInfo.darkGreenInProgress = summaryInfo.darkGreenInProgress - 1;
       summaryInfo.totalInProgressCase = summaryInfo.totalInProgressCase - 1;
     }
