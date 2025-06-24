@@ -1,72 +1,127 @@
-version: '3.8'
+# version: '3.8'
+
+# services:
+#   postgres:
+#     image: postgres:latest
+#     container_name: some-postgres
+#     environment:
+#       POSTGRES_USER: postgres
+#       POSTGRES_PASSWORD: mysecretpassword
+#       POSTGRES_DB: whatsloan
+#     ports:
+#       - "5432:5432"
+#     volumes:
+#       - pgdata:/var/lib/postgresql/data
+#     networks:
+#       - backend-network
+#     healthcheck:
+#       test: ["CMD-SHELL", "pg_isready -U postgres"]
+#       interval: 5s
+#       timeout: 5s
+#       retries: 5
+#     restart: unless-stopped
+
+#   backend:
+#     build:
+#       context: ./backend
+#       dockerfile: Dockerfile
+#     container_name: backend
+#     depends_on:
+#       postgres:
+#         condition: service_healthy
+#     ports:
+#       - "8003:8003"
+#     networks:
+#       - backend-network
+#     environment:
+#       DATABASE_URL: "postgres://postgres:mysecretpassword@some-postgres:5432/whatsloan"
+#       PORT: "8003"
+#     restart: unless-stopped
+
+#   account-opening-form:
+#     build:
+#       context: ./account-opening-form
+#       dockerfile: Dockerfile
+#     container_name: account-opening-form
+#     ports:
+#       - "5000:5000"
+#     networks:
+#       - backend-network
+#     environment:
+#       BACKEND_API_URL: "http://backend:8003"
+#     restart: unless-stopped
+
+#   frontend:
+#     build:
+#       context: ./frontend
+#       dockerfile: Dockerfile
+#     container_name: frontend
+#     ports:
+#       - "3000:3000"
+#     networks:
+#       - backend-network
+#     environment:
+#       REACT_APP_API_URL: "http://backend:8003"  # ✅ Use internal container name for Docker
+#     restart: unless-stopped
+
+# volumes:
+#   pgdata:
+
+# networks:
+#   backend-network:
+#     driver: bridge
+version: '4.8'
 
 services:
-  postgres:
-    image: postgres:latest
-    container_name: some-postgres
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: mysecretpassword
-      POSTGRES_DB: whatsloan
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
     ports:
-      - "5432:5432"
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - grafana_data:/var/lib/grafana
     networks:
-      - backend-network
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-    restart: unless-stopped
-
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: backend
+      - brd-network
     depends_on:
-      postgres:
-        condition: service_healthy
-    ports:
-      - "8003:8003"
-    networks:
-      - backend-network
-    environment:
-      DATABASE_URL: "postgres://postgres:mysecretpassword@some-postgres:5432/whatsloan"
-      PORT: "8003"
-    restart: unless-stopped
+      - prometheus
 
-  account-opening-form:
-    build:
-      context: ./account-opening-form
-      dockerfile: Dockerfile
-    container_name: account-opening-form
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
     ports:
-      - "5000:5000"
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
     networks:
-      - backend-network
-    environment:
-      BACKEND_API_URL: "http://backend:8003"
-    restart: unless-stopped
+      - brd-network
 
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: frontend
+  loki:
+    image: grafana/loki:2.9.3
+    container_name: loki
     ports:
-      - "3000:3000"
+      - "3100:3100"
+    command: -config.file=/etc/loki/local-config.yaml
     networks:
-      - backend-network
-    environment:
-      REACT_APP_API_URL: "http://backend:8003"  # ✅ Use internal container name for Docker
-    restart: unless-stopped
+      - brd-network
+
+  promtail:
+    image: grafana/promtail:2.9.3
+    container_name: promtail
+    volumes:
+      - /var/log:/var/ 
+      - ./promtail-config.yml:/etc/promtail/config.yml
+    command: -config.file=/etc/promtail/config.yml
+    networks:
+      - brd-network
+    depends_on:
+      - loki
 
 volumes:
-  pgdata:
+  grafana_data:
 
 networks:
-  backend-network:
-    driver: bridge
+  brd-network:
+    external: true
