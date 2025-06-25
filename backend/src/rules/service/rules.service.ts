@@ -141,7 +141,7 @@ export class RulesService {
 
       await this.caseService.createCase(ruleEngineResult);
     } catch (error) {
-      this.logger.error('Rule Engine failed:', error);
+      this.logger.error(error, 'Rule Engine failed:');
       throw error;
     }
   }

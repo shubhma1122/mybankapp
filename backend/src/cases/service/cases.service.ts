@@ -133,8 +133,8 @@ export class CasesService {
         uniqueId,
         totalScore,
         risk_category,
-        aggregateData.onboardingUser.sessionId,
-        aggregateData.onboardingUser.visitorId,
+        aggregateData.OnboardingUser.sessionId,
+        aggregateData.OnboardingUser.visitorId,
       );
 
       let caseSummaryData = {
