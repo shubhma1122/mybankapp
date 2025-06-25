@@ -1,5 +1,4 @@
 export interface IdentitiesEmailDto {
-  Email_First_Seen_Date?: string;
   Email_Linked_To_This_ID?: number;
   Email_Temporary?: boolean;
   Email_User_Name?: string;
@@ -7,7 +6,6 @@ export interface IdentitiesEmailDto {
   Email_Generic?: boolean;
   Email_Popular_Domain?: boolean;
   Email_Human_First_Seen?: string;
-  Email_First_Seen?: string; //need to change
   Email_Activity?: string;
   Email_Spam_Trap_Score?: string;
   Email_Frequent_Complaint_History?: boolean;
@@ -24,7 +22,7 @@ export interface IdentitiesEmailDto {
   Email_Phishing?: boolean;
   Email_Mail_Exchange?: string;
   Email_Valid?: boolean;
-  Email_Be_Delivered: string;
+  Email_Be_Delivered?: string;
   Email_Domain_Age?: number;
 }
 
@@ -36,7 +34,7 @@ export interface IdentitiesPhoneDto {
   Phone_No_Line_Type?: string;
   Phone_No_Fraud_Score?: number;
   Phone_No_Recent_Abuse_Activity?: boolean;
-  Phone_No_Spammer?: boolean;
+  Phone_No_Spam?: boolean;
   Phone_No_Internet_Based?: string | null;
   Phone_No_Prepaid?: boolean;
   Phone_No_Risky_Activity?: boolean;
@@ -49,11 +47,11 @@ export interface IdentitiesPhoneDto {
 }
 
 export interface IdentitiesIpDto {
-  IP_Hostname?: string;
+  IP?: string;
   IP_Country?: string;
   IP_City?: string;
   IP_Region?: string;
-  IP_Time_zone?: string;
+  IP_Timezone?: string;
   IP_Connection_Type?: string;
   IP_Latitude?: number;
   IP_Longitude?: number;
