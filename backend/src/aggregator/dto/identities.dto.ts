@@ -24,7 +24,7 @@ export interface IdentitiesEmailDto {
   Email_Phishing?: boolean;
   Email_Mail_Exchange?: string;
   Email_Valid?: boolean;
-  Email_Be_Delivered: string;
+  Email_Be_Delivered?: string;
   Email_Domain_Age?: number;
 }
 
