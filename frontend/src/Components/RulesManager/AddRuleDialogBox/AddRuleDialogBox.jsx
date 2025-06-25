@@ -470,9 +470,9 @@ function AddRuleDialogBox({
                     {category}
                   </option>
                 ))} */}
-            {["identities", "darkNet", "bargadData"].map((val, index) => (
+            {["Identities", "DarkNet", "BargadData"].map((val, index) => (
               <option key={index} value={val}>
-                {val.slice(0,1).toUpperCase()+val.slice(1)}
+                {val}
               </option>
             ))}
           </select>
