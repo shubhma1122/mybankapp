@@ -29,12 +29,12 @@ export class EventDataCollector implements DataCollectorInterface {
     //Change this to return DTO // done - its a void function
     try {
       this.logger.log('Inside EventDataCollecter');
-      let onboardingUser = aggregateData.onboardingUser;
+      let onboardingUser = aggregateData.OnboardingUser;
       let eventData = await this.eventService.getAllEvents(onboardingUser);
       this.logger.log('Event Data Collected successfully');
 
-      if (!aggregateData.bargadData) {
-        aggregateData.bargadData = {
+      if (!aggregateData.BargadData) {
+        aggregateData.BargadData = {
           mobileNumber: '',
           timeToFillForm: 0,
           singleOtpAttempt: 0,
@@ -125,14 +125,14 @@ export class EventDataCollector implements DataCollectorInterface {
         if (event.name === 'formTime') {
           const datapoints = event.datapoints as FormTimeDto;
           if (datapoints.timeTaken) {
-            aggregateData.bargadData.timeToFillForm = datapoints.timeTaken;
+            aggregateData.BargadData.timeToFillForm = datapoints.timeTaken;
           }
         }
 
         if (event.name === 'timeSpentReport') {
           const datapoints = event.datapoints as TimeSpentReportDto;
           if (datapoints.timeSpentInSeconds) {
-            aggregateData.bargadData.timeSpentPerPage = datapoints.timeSpentInSeconds;
+            aggregateData.BargadData.timeSpentPerPage = datapoints.timeSpentInSeconds;
           }
         }
 
@@ -165,53 +165,53 @@ export class EventDataCollector implements DataCollectorInterface {
         if (event.name === 'displaySettings') {
           const datapoints = event.datapoints as DisplaySettingsDto;
 
-          aggregateData.bargadData.displaySettings.displaySettingsResolution =
+          aggregateData.BargadData.displaySettings.displaySettingsResolution =
             datapoints.displaySettingsResolution;
 
-          aggregateData.bargadData.displaySettings.displaySettingsColorDepth =
+          aggregateData.BargadData.displaySettings.displaySettingsColorDepth =
             datapoints.displaySettingsColorDepth;
 
-          aggregateData.bargadData.displaySettings.displaySettingsMaxTouchPoints =
+          aggregateData.BargadData.displaySettings.displaySettingsMaxTouchPoints =
             datapoints.displaySettingsMaxTouchPoints;
         }
 
         if (event.name === 'browserLanguages') {
           const datapoints = event.datapoints as BrowserLanguagesDto;
 
-          aggregateData.bargadData.availableLanguages = datapoints.languages;
+          aggregateData.BargadData.availableLanguages = datapoints.languages;
         }
 
         if (event.name === 'ipData') {
           const datapoints = event.datapoints as IpDataDto;
 
-          aggregateData.bargadData.globalIpAddress = datapoints.globalIP;
+          aggregateData.BargadData.globalIpAddress = datapoints.globalIP;
         }
 
         if (event.name === 'deviceMemoryEvents') {
           const datapoints = event.datapoints as DeviceMemoryEventsDto;
 
-          aggregateData.bargadData.deviceMemoryRam = datapoints.deviceMemory;
+          aggregateData.BargadData.deviceMemoryRam = datapoints.deviceMemory;
         }
 
         if (event.name === 'operatingSystem') {
           const datapoints = event.datapoints as OperatingSystemDto;
 
-          aggregateData.bargadData.osVersion = datapoints.osVersion;
+          aggregateData.BargadData.osVersion = datapoints.osVersion;
         }
 
         if (event.name === 'fonts') {
           const datapoints = event.datapoints as FontsDto;
 
-          aggregateData.bargadData.fontsInfo = datapoints.fonts;
+          aggregateData.BargadData.fontsInfo = datapoints.fonts;
         }
       });
 
-      aggregateData.bargadData.clipboardCopyEvents = clipboardCopyEventCount;
-      aggregateData.bargadData.clipboardPasteEvents = clipboardPasteEventCount;
-      aggregateData.bargadData.clipboardCutEvents = clipboardCutEventCount;
+      aggregateData.BargadData.clipboardCopyEvents = clipboardCopyEventCount;
+      aggregateData.BargadData.clipboardPasteEvents = clipboardPasteEventCount;
+      aggregateData.BargadData.clipboardCutEvents = clipboardCutEventCount;
 
-      aggregateData.bargadData.backspaceCount = backspaceCount;
-      aggregateData.bargadData.deleteKeyCount = deleteKeyCount;
+      aggregateData.BargadData.backspaceCount = backspaceCount;
+      aggregateData.BargadData.deleteKeyCount = deleteKeyCount;
       this.logger.log('EventData mapping completed');
     } catch (error) {
       this.logger.error('Error while collecting eventData or mapping', error);

@@ -5,8 +5,8 @@ import { OnboardingUserDto } from './onboardinguser.dto';
 import { SocialMediaDto } from './socialmedia.dto';
 
 export class AggregateDto {
-  onboardingUser: OnboardingUserDto;
-  identities: IdentitiesCategoryDto;
-  darknet: DarknetDto;
-  bargadData: BargadSdkDto;
+  OnboardingUser: OnboardingUserDto;
+  Identities: IdentitiesCategoryDto;
+  Darknet: DarknetDto;
+  BargadData: BargadSdkDto;
 }
