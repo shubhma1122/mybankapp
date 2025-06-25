@@ -56,9 +56,9 @@ export default function RuleEngineSection3({
   setRuleSelectedForEditting,
   fetchData,
   role,
-
   allRules_LookUp,
   allCategory_LookUp,
+  originalData
 }) {
   // console.log(toggle_Rule)
   // const [data, setData] = useState([]);
@@ -78,8 +78,13 @@ export default function RuleEngineSection3({
   console.log(xy, `refreshing`);
 
   const UpdateData = async () => {
-    let checkData = JSON.parse(localStorage.getItem("CheckRuleData"));
-    let updates = JSON.parse(localStorage.getItem("RuleData"));
+    // let checkData = JSON.parse(localStorage.getItem("CheckRuleData"));
+    console.log(`clicked-------->`)
+    let checkData = originalData.current;
+    console.log(checkData);
+    // let updates = JSON.parse(localStorage.getItem("RuleData"));
+    let updates = data;
+    console.log(data);
 
     updates = updates.filter((update, index) => {
       const original = checkData[index];
@@ -89,7 +94,7 @@ export default function RuleEngineSection3({
 
     // If there are no differences, skip the API call
     if (updates.length === 0) {
-      // console.log("No changes detected. Skipping API call.");
+      console.log("No changes detected. Skipping API call.");
       return;
     }
 
