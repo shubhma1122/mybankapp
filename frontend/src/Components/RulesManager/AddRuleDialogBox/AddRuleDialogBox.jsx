@@ -13,7 +13,6 @@ const ruleEditorData = [
         id: 1,
         name: "Email",
         datapoints: [
-          "Email_First_Seen_Date",
           "Email_Linked_To_This_ID",
           "Email_Temporary",
           "Email_User_Name",
@@ -21,7 +20,6 @@ const ruleEditorData = [
           "Email_Generic",
           "Email_Popular_Domain",
           "Email_Human_First_Seen",
-          "Email_First_Seen", //need to change
           "Email_Activity",
           "Email_Spam_Trap_Score",
           "Email_Frequent_Complaint_History",
