@@ -94,7 +94,6 @@ export class SocialLinksCollector implements DataCollectorInterface {
             this.logger.log('Started mapping Social Links Data');
             aggregateData.Identities = {
               Email: {
-                Email_First_Seen_Date: data?.email_first_seen_date,
                 Email_Linked_To_This_ID: data?.email_addresses_amount,
                 Email_Temporary: data?.email_disposable,
                 Email_User_Name: data?.email_first_name,
@@ -102,7 +101,6 @@ export class SocialLinksCollector implements DataCollectorInterface {
                 Email_Generic: data?.email_generic,
                 Email_Popular_Domain: data?.email_common,
                 Email_Human_First_Seen: data?.email_first_seen_human,
-                Email_First_Seen: data?.email_first_seen_iso,
                 Email_Activity: data?.email_user_activity,
                 Email_Spam_Trap_Score: data?.email_spam_trap_score,
                 Email_Frequent_Complaint_History: data?.email_frequent_complainer,
@@ -131,7 +129,7 @@ export class SocialLinksCollector implements DataCollectorInterface {
                 Phone_No_Line_Type: data?.phone_line_type,
                 Phone_No_Fraud_Score: data?.phone_fraud_score,
                 Phone_No_Recent_Abuse_Activity: data?.phone_recent_abuse,
-                Phone_No_Spammer: data?.phone_spammer,
+                Phone_No_Spam: data?.phone_spammer,
                 Phone_No_Internet_Based: data?.phone_voip,
                 Phone_No_Prepaid: data?.phone_prepaid,
                 Phone_No_Risky_Activity: data?.phone_risky,
@@ -144,11 +142,11 @@ export class SocialLinksCollector implements DataCollectorInterface {
               },
 
               Ip: {
-                IP_Hostname: data?.ip_hostname,
+                IP: data?.ip_hostname,
                 IP_Country: data?.ip_country,
                 IP_City: data?.ip_city,
                 IP_Region: data?.ip_region,
-                IP_Time_zone: data?.ip_time_zone,
+                IP_Timezone: data?.ip_time_zone,
                 IP_Connection_Type: data?.ip_connection_type,
                 IP_Latitude: data?.ip_latitude,
                 IP_Longitude: data?.ip_longitude,
