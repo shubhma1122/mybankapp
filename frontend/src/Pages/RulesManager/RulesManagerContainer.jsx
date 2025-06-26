@@ -4,6 +4,8 @@ import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {ErrorToaster} from "../../Components/SharedComponents/Toast";
 import RuleEngineView from "./RulesManagerView.jsx";
+import {api} from "../../Utils/AxiosApi.js"
+
 
 const getValueForButton = (buttonNumber) => {
   const valueMap = {
@@ -70,50 +72,39 @@ export default function RulesManagerContainer() {
     console.log(allCategory_LookUp.current);
   };
 
+
   const fetchData = async (val = 0) => {
-    try {
-      if (val === 1) {
-        setLoading(true);
-      }
-      if (isInitialLoad) {
-        setLoading(true);
-      }
-
-      let res = await fetch(
-        `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration`,
-        {
-          credentials: "include"
-        }
-      );
-      let resData = await res.json();
-
-      console.log(res);
-      if (!res.ok) {
-        if (res.status === 401) {
-          ErrorToaster("Session Expired. Please login again ! ");
-          navigate("/", {
-            replace: true
-          });
-        }
-
-        throw new Error(resData.message || "Failed to fetch Data");
-      }
-
-      localStorage.setItem("CheckRuleData", JSON.stringify(resData));
-
-      initializeDataStructure(resData);
-
-      if (isInitialLoad) {
-        setRefresh(!refresh);
-        setIsInitialLoad(false);
-      }
-
-      setLoading(false);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      setLoading(false);
+  try {
+  
+    if (val === 1 || isInitialLoad) {
+      setLoading(true);
     }
-  };
+
+    const { data } = await api.get("/api/v1/rule_configuration");
+
+    localStorage.setItem("CheckRuleData", JSON.stringify(data));
+    initializeDataStructure(data);
+
+    if (isInitialLoad) {
+      setRefresh(!refresh);
+      setIsInitialLoad(false);
+    }
+
+  } catch (error) {
+    if (error.response?.status === 401) {
+      ErrorToaster("Session Expired. Please login again ! ");
+      navigate("/", { replace: true });
+    } else {
+      console.error("Error fetching data:", error);
+    }
+  }
+  finally
+  {
+    setLoading(false);
+  }
+};
+
+
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -125,30 +116,23 @@ export default function RulesManagerContainer() {
   }, []);
 
   const logoutHandler = async () => {
-    const res = await fetch(`${process.env.REACT_APP_BASE_URL}/auth/logout`, {
-      method: "POST",
-      credentials: "include",
-    });
-    const resData = await res.json();
-    console.log("resData", resData);
-
-    if (res.status === 200 && resData.message === "Logged out") {
+  try {
+    
+    const { data, status } = await api.post("/auth/logout");
+    if (status === 200 && data.message === "Logged out") {
       localStorage.removeItem("role");
-      navigate("/", {
-        replace: true
-      });
+      navigate("/", { replace: true });
     }
-
-    if (!res.ok) {
-      if (res.status === 401) {
-        localStorage.removeItem("role");
-        ErrorToaster("Session Expired. Please login again !");
-        navigate("/", {
-          replace: true
-        });
-      }
+  } catch (error) {
+    if (error.response?.status === 401) {
+      localStorage.removeItem("role");
+      ErrorToaster("Session Expired. Please login again !");
+      navigate("/", { replace: true });
+    } else {
+      console.error("Logout error:", error);
     }
-  };
+  }
+};
 
   useEffect(() => {
     const getRole = localStorage.getItem("role");

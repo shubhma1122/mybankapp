@@ -5,6 +5,7 @@ import downArrow from "../Assests/downArrow.svg";
 import profileIcon from "../Assests/profileIcon.svg";
 import { useNavigate } from "react-router-dom";
 import ErrorToaster from "../Components/SharedComponents/Toast/ErrorToaster";
+import {api} from "../Utils/AxiosApi.js";
 
 const UserDropdown = () => {
   const navigate = useNavigate();
@@ -27,34 +28,25 @@ const UserDropdown = () => {
   console.log(process.env.REACT_APP_BASE_URL);
 
   const handleLogout = async () => {
-    const res = await fetch(`${process.env.REACT_APP_BASE_URL}/auth/logout`, {
-      method: "POST",
-      credentials: "include",
-    });
-    const resData = await res.json();
-    // console.log("resData", resData);
+  try {
+    const { data, status } = await api.post('/auth/logout');
 
-    if (res.status === 200 && resData.message === "Logged out") {
-          localStorage.removeItem("role");
-      navigate("/",{
-        replace:true
-      });
+    if (status === 200 && data.message === 'Logged out') {
+      localStorage.removeItem('role');
+      navigate('/', { replace: true });
     }
-
-    if (!res.ok) {
-      if (res.status === 401) {
-            localStorage.removeItem("role");
-        ErrorToaster("Session Expired. Please login again !");
-        navigate("/",{
-          replace:true
-        });
-      }
+  } catch (error) {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('role');
+      ErrorToaster('Session Expired. Please login again !');
+      navigate('/', { replace: true });
+    } else {
+      console.error(error);
     }
-
-
-
-    setAnchorEl(null); // Close menu after logout
-  };
+  } finally {
+    setAnchorEl(null);
+  }
+};
 
   return (
     <Box style={{ marginRight: "2.5vw" }}>

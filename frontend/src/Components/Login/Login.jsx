@@ -65,32 +65,26 @@ const Login = () => {
   };
 
   const performLogin = async (formData) => {
-    try {
-      localStorage.removeItem("role")
-      const res = await fetch(`${process.env.REACT_APP_BASE_URL}/auth/login`, {
-        body: JSON.stringify(formData),
-        headers: {
-          "Content-Type": "application/json",
-        },
-        method: "POST",
-        credentials: "include",
-      });
-      const resData = await res.json();
+  try {
 
-      if (!res.ok) {
-        setLoginError("Incorrect Email or Password. Please try again.");
-        return;
-      }
+    localStorage.removeItem("role");
+    
+    const { data, status } = await api.post(
+      "/auth/login",
+      formData, 
+      { headers: { "Content-Type": "application/json" } }
+    );
 
-      localStorage.setItem("role", resData?.role || "user" );
+    localStorage.setItem("role", data?.role || "user");
 
-      if (res.status === 201 && resData.message === "login done") {
-        navigate("/ruleEngine");
-      }
-    } catch (err) {
-      setLoginError("Incorrect Email or Password. Please try again.");
+    if (status === 201 && data.message === "login done") {
+      navigate("/ruleEngine");
     }
-  };
+  } catch (error) {
+    setLoginError("Incorrect Email or Password. Please try again.");
+    console.error("Login error:", error);
+  }
+};
 
   const onSubmitHandler = (e) => {
     e.preventDefault();

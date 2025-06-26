@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LoginView from "./LoginView";
+import { api } from "../../Utils/AxiosApi";
 
 const LoginContainer = () => {
   const [data, setData] = useState({ email: "", password: "" });
@@ -19,29 +20,30 @@ const LoginContainer = () => {
     setData((prevData) => ({ ...prevData, [name]: value }));
   };
 
+
   const performLogin = async (formData) => {
-    try {
-      localStorage.removeItem("role");
-      const res = await fetch(`${process.env.REACT_APP_BASE_URL}/auth/login`, {
-        body: JSON.stringify(formData),
-        headers: { "Content-Type": "application/json" },
-        method: "POST",
-        credentials: "include",
-      });
-      const resData = await res.json();
+  try {
+   
+    localStorage.removeItem("role");
 
-      if (!res.ok) {
-        throw new Error("Incorrect Email or Password. Please try again.");
-      }
+    const { data, status } = await api.post(
+      "/auth/login",
+      formData,                              
+      { headers: { "Content-Type": "application/json" } }
+    );
 
-      localStorage.setItem("role", resData?.role || "user");
-      if (res.status === 201 && resData.message === "login done") {
-        navigate("/ruleEngine");
-      }
-    } catch (err) {
-      setLoginError(err.message);
+    localStorage.setItem("role", data?.role || "user");
+
+    if (status === 201 && data.message === "login done") {
+      navigate("/ruleEngine",{replace:true});
     }
-  };
+  } catch (err) {
+    setLoginError(
+      err.response?.data?.message ||
+      "Incorrect Email or Password. Please try again."
+    );
+  }
+};
 
   const onSubmitHandler = (e) => {
     e.preventDefault();

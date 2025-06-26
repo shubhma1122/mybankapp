@@ -4,6 +4,8 @@ import CaseManagerView from "./CaseListView.jsx";
 import ErrorToaster from "../../Components/SharedComponents/Toast/ErrorToaster.jsx";
 import useWindow from "../../customHooks/useWindow";
 
+import { api } from "../../Utils/AxiosApi.js"
+
 const CaseManagerContainer = () => {
   const [casesData, setCasesData] = useState(null);
   const [filteredData, setFilteredData] = useState(null);
@@ -25,29 +27,23 @@ const CaseManagerContainer = () => {
   };
 
   const fetchCases = async () => {
-    const { priority, status } = getQueryParams();
-    try {
-      const response = await fetch(
-        `${process.env.REACT_APP_BASE_URL}/api/v1/cases?priority=${priority}&status=${status}`,
-        {
-          method: "GET",
-          credentials: "include",
-        }
-      );
-      const data = await response.json();
-      if (!response.ok) {
-        if (response.status === 401) {
-          ErrorToaster("Session Expired. Please login again!");
-          navigate("/", { replace: true });
-        }
-        throw new Error("Error fetching case Data");
-      }
-      setCasesData(data);
-      setFilteredData(data);
-    } catch (error) {
+  const { priority, status } = getQueryParams();
+
+  try {
+    const { data } = await api.get("/api/v1/cases", {
+      params: { priority, status },           
+    });
+    setCasesData(data);
+    setFilteredData(data);
+  } catch (error) {
+    if (error.response?.status === 401) {
+      ErrorToaster("Session Expired. Please login again!");
+      navigate("/", { replace: true });
+    } else {
       console.error("Error fetching data:", error);
     }
-  };
+  }
+};
 
   useEffect(() => {
     fetchCases();
