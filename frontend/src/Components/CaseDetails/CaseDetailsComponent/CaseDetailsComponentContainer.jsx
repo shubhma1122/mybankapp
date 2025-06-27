@@ -347,6 +347,7 @@ export default function CaseDetailsComponentContainer() {
         fontFamily: "Mulish",
         fontSize: "14px",
       },
+      suppressMovable: true,
     }),
     []
   );
