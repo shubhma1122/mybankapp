@@ -8,7 +8,7 @@ import { useNavigate } from "react-router-dom";
 import DropDown from "../Components/DropDown";
 import B_SECURE from "../Assests/B_SECURE.svg";
 
-const Navbar = () => {
+const Navbar = ({handleOpenChangePasswordDailog}) => {
   const theme = useTheme();
   const location = useLocation();
   let display =
@@ -62,7 +62,7 @@ const Navbar = () => {
         >
           Bargad.ai
         </Typography> */}
-        {display && <DropDown />}
+        {display && <DropDown handleOpenChangePasswordDailog={handleOpenChangePasswordDailog} />}
       </Box>
       {/* </Toolbar> */}
     </AppBar>
