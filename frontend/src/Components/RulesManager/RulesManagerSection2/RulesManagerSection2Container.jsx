@@ -8,6 +8,7 @@ import React, {
 import { useNavigate } from "react-router-dom";
 import {ErrorToaster} from "../../../Components/SharedComponents/Toast";
 import RulesManagerSection2View from "./RulesManagerSection2View";
+import {api} from "../../../Utils/AxiosApi.js";
 
 /* -------------  CONTAINER (all state / handlers) ---------------- */
 
@@ -65,76 +66,73 @@ const RulesManagerSection2Container = ({
   /* ---------------------  handlers (unaltered)  ------------------ */
 
   const handleAddRule = async () => {
-    const {
-      name,
-      category,
-      default_range,
-      base_url,
-      end_point,
-      action,
-      api_key,
-      apiRequestType,
-    } = ruleData;
 
-    let ruleDataWithDefaults = {
+  const {
+    name,
+    category,
+    default_range,
+    base_url,
+    end_point,
+    action,
+    api_key,
+    apiRequestType,
+  } = ruleData;
+
+ 
+  let ruleDataWithDefaults = {
+    ...ruleData,
+    category: category,
+    action: 1,
+  };
+
+  
+  if (default_range > 200) {
+    alert("Default Range can't be greater then 200");
+    return;
+  }
+
+ 
+  const dataLocal = JSON.parse(localStorage.getItem("CheckRuleData"));
+  const max_range = dataLocal?.[0]?.Custom_Overall;
+  if (max_range) {
+    let ans = 200 / default_range;
+    ans = max_range / ans;
+    const Custom_Individual = ans.toFixed(2);
+    const Custom_Overall    = max_range;
+
+    ruleDataWithDefaults = {
       ...ruleData,
-      category: category,
-      action: 1,
+      Custom_Individual,
+      Custom_Overall,
     };
+  }
 
-    if (default_range > 200) {
-      alert("Default Range can't be greater then 200");
-      return;
-    }
-
-    const dataLocal = JSON.parse(localStorage.getItem("CheckRuleData"));
-    let max_range = dataLocal[0]?.Custom_Overall;
-    if (max_range) {
-      let ans = 200 / default_range;
-      ans = max_range / ans;
-      let Custom_Individual = ans.toFixed(2);
-      let Custom_Overall = max_range;
-
-      ruleDataWithDefaults = {
-        ...ruleData,
-        Custom_Individual: Custom_Individual,
-        Custom_Overall: Custom_Overall,
-      };
-    }
-
-    if (
-      name.trim() &&
-      ruleDataWithDefaults.category.trim() &&
-      default_range &&
-      base_url &&
-      end_point &&
-      api_key &&
-      apiRequestType
-    ) {
-      const response = await fetch(
-        `${process.env.REACT_APP_BASE_URL}/add_rule`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(ruleDataWithDefaults),
-        }
+ 
+  if (
+    name.trim() &&
+    ruleDataWithDefaults.category.trim() &&
+    default_range &&
+    base_url &&
+    end_point &&
+    api_key &&
+    apiRequestType
+  ) {
+    try {
+     
+      const { status } = await api.post(
+        "/add_rule",
+        ruleDataWithDefaults,
+        { headers: { "Content-Type": "application/json" } }
       );
 
-      if (!response.ok) {
-        if (response.status === 401) {
-          ErrorToaster("Session Expired. Please login again ! ");
-          navigate("/", { replace: true });
-        }
-        return;
-      }
+      if (status < 200 || status >= 300) return;
 
-      /* reset speedometer local-storage values – identical logic */
       let maxSpeedometerValue = JSON.parse(localStorage.getItem("MaxValue"));
-      let speedometerValue = JSON.parse(localStorage.getItem("Value"));
-      speedometerValue = speedometerValue + default_range;
-      maxSpeedometerValue = maxSpeedometerValue + default_range;
+      let speedometerValue    = JSON.parse(localStorage.getItem("Value"));
+      speedometerValue        = speedometerValue + default_range;
+      maxSpeedometerValue     = maxSpeedometerValue + default_range;
       localStorage.setItem("MaxValue", JSON.stringify(0));
-      localStorage.setItem("Value", JSON.stringify(0));
+      localStorage.setItem("Value",    JSON.stringify(0));
 
       setOpenSnackbar(true);
       setRuleData({
@@ -151,10 +149,18 @@ const RulesManagerSection2Container = ({
       });
       handleClose();
       functionFetch(1);
-    } else {
-      alert("Please fill in all required fields");
+    } catch (error) {
+      if (error.response?.status === 401) {
+        ErrorToaster("Session Expired. Please login again ! ");
+        navigate("/", { replace: true });
+      } else {
+        console.error("Error adding rule:", error);
+      }
     }
-  };
+  } else {
+    alert("Please fill in all required fields");
+  }
+};
 
   const handleClose = () => {
     setOpenDialog(false);
@@ -173,7 +179,7 @@ const RulesManagerSection2Container = ({
     else setMaxDisplayCount(7);
   }, []);
 
-  /* --------------------  side-effects  --------------------------- */
+  
 
   useEffect(() => {
     updateDisplayCount();
@@ -187,7 +193,7 @@ const RulesManagerSection2Container = ({
     }
   }, [openDialog]);
 
-  /* ---------------------  render view  --------------------------- */
+
   return (
     <RulesManagerSection2View
       /* props FROM PARENT */

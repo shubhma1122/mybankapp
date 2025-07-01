@@ -15,7 +15,7 @@ import InfoComp from "../../SharedComponents/InfoComp";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import useWindow from "../../../customHooks/useWindow";
-
+import {api} from "../../../Utils/AxiosApi.js";
 
 import {
   CategoryCellRenderer,
@@ -77,68 +77,7 @@ export default function RuleEngineSection3({
   const navigate = useNavigate();
   console.log(xy, `refreshing`);
 
-  const UpdateData = async () => {
-    // let checkData = JSON.parse(localStorage.getItem("CheckRuleData"));
-    console.log(`clicked-------->`)
-    let checkData = originalData.current;
-    console.log(checkData);
-    // let updates = JSON.parse(localStorage.getItem("RuleData"));
-    let updates = data;
-    console.log(data);
 
-    updates = updates.filter((update, index) => {
-      const original = checkData[index];
-      // Check if any property in `update` differs from the corresponding `original` entry
-      return Object.keys(update).some((key) => update[key] !== original[key]);
-    });
-
-    // If there are no differences, skip the API call
-    if (updates.length === 0) {
-      console.log("No changes detected. Skipping API call.");
-      return;
-    }
-
-    // console.log(updates);
-    let max_val = JSON.parse(localStorage.getItem("max_range"));
-    // console.log(max_val)
-    updates = updates.map((update) => ({
-      ...update,
-      Custom_Overall: max_val,
-    }));
-
-    try {
-      const response = await fetch(
-        `${process.env.REACT_APP_BASE_URL}/api/v1/updaterules/rule_configuration/v2`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include", // includes cookies for auth
-          body: JSON.stringify(updates),
-        }
-      );
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          ErrorToaster("Session Expired. Please login again !");
-          navigate("/", {
-            replace: true,
-          });
-        }
-        throw new Error("Failed to update data");
-      }
-      // setData(updates);
-      functionFetch();
-      SuccessToaster("Changes are successfully made")
-      // fetchData();
-    } catch (error) {
-      console.error("Error updating data:", error);
-
-    ErrorToaster("System Error : Failed to make Changes");
-    }
-
-  };
 
   // ✅ REPLACE your existing handleToggleChange with this one.
   const handleToggleChange = useCallback(
@@ -213,6 +152,51 @@ export default function RuleEngineSection3({
     },
     [allRules_LookUp, allCategory_LookUp]
   );
+
+  const UpdateData = async () => {
+  console.log("clicked-------->");
+  const checkData = originalData.current;   // snapshot of the table before edits
+  console.log(checkData);
+
+  /* 1️⃣  Identify rows that changed --------------------------------- */
+  let updates = data;                       // edited rows on the UI
+  console.log(updates);
+
+  updates = updates.filter((row, idx) =>
+    Object.keys(row).some(key => row[key] !== checkData[idx][key])
+  );
+
+  if (updates.length === 0) {
+    console.log("No changes detected. Skipping API call.");
+    return;
+  }
+
+  /* 2️⃣  Add Custom_Overall to every row ---------------------------- */
+  const max_val = JSON.parse(localStorage.getItem("max_range"));
+  updates = updates.map(row => ({ ...row, Custom_Overall: max_val }));
+
+  /* 3️⃣  Send PATCH request via Axios -------------------------------- */
+  try {
+    await api.patch(
+      "/api/v1/updaterules/rule_configuration/v2",
+      updates,
+      { headers: { "Content-Type": "application/json" } } // keeps old header
+    );
+
+    /* 4️⃣  Success path (unchanged) --------------------------------- */
+    functionFetch();                              // refresh parent list/grid
+    SuccessToaster("Changes are successfully made");
+  } catch (error) {
+    /* 5️⃣  Error handling (mirrors original) ------------------------ */
+    if (error.response?.status === 401) {
+      ErrorToaster("Session Expired. Please login again !");
+      navigate("/", { replace: true });
+    } else {
+      console.error("Error updating data:", error);
+      ErrorToaster("System Error : Failed to make Changes");
+    }
+  }
+};
 
   const handleSubmit = () => {
     // Call the update API with the updated data
