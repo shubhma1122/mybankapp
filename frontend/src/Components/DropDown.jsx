@@ -7,7 +7,7 @@ import { useNavigate } from "react-router-dom";
 import ErrorToaster from "../Components/SharedComponents/Toast/ErrorToaster";
 import {api} from "../Utils/AxiosApi.js";
 
-const UserDropdown = () => {
+const UserDropdown = ({handleOpenChangePasswordDailog}) => {
   const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = useState(null);
   const open = Boolean(anchorEl);
@@ -113,6 +113,9 @@ const UserDropdown = () => {
           },
         }}
       >
+         <MenuItem onClick={handleOpenChangePasswordDailog} sx={{ fontSize: "0.875rem" }}>
+          Change Password
+        </MenuItem>
         <MenuItem onClick={handleLogout} sx={{ fontSize: "0.875rem" }}>
           Logout
         </MenuItem>
