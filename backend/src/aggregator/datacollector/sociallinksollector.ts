@@ -28,8 +28,6 @@ export class SocialLinksCollector implements DataCollectorInterface {
         email: email,
         ip: ip,
         exclude_social_search: true,
-        first_name: '',
-        last_name: '',
       };
 
       // First API call
@@ -49,10 +47,7 @@ export class SocialLinksCollector implements DataCollectorInterface {
         );
         SocialLinksPostResponseData = response.data;
       } catch (error) {
-        this.logger.error(
-          'Error in initial social link request',
-          error?.response?.data || error.message,
-        );
+        this.logger.error(error, 'Error in initial social link request');
         throw new Error('Initial Social Link API call failed');
       }
 
@@ -184,10 +179,7 @@ export class SocialLinksCollector implements DataCollectorInterface {
             await this.sleep(10000);
           }
         } catch (error) {
-          this.logger.error(
-            'Error in follow-up social link request',
-            error?.response?.data || error.message,
-          );
+          this.logger.error(error, 'Error in follow-up social link request');
           throw new Error('Follow-up Social Link API call failed');
         }
 
@@ -196,7 +188,7 @@ export class SocialLinksCollector implements DataCollectorInterface {
 
       throw new Error('Max retries reached. Social link data still in progress.');
     } catch (err) {
-      this.logger.error('SocialLinksCollector error:', err.message);
+      this.logger.error(err, 'Error in SocialLinksCollector');
       throw err;
     }
   }

@@ -16,9 +16,6 @@ export class CreateEventDto {
   @IsString()
   sessionId: string;
 
-  @IsString()
-  uniqueId: string;
-
   // Web fields
   @IsOptional()
   webMain?: DataPointsDto;

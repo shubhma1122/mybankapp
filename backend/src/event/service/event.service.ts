@@ -1,8 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { DrizzleService } from '../../db/drizzle.service';
 import * as schema from '../../db/schema';
-
 import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import {
   AudioDevicesDto,
@@ -121,11 +119,11 @@ export class EventService {
   async createEvent(createEventDto: CreateEventDto): Promise<boolean> {
     let event: boolean = false;
     // Validate required fields
-    if (!createEventDto.uniqueId || !createEventDto.visitorId || !createEventDto.sessionId) {
-      throw new BadRequestException('Missing required fields: uniqueId, visitorId, or sessionId');
+    if (!createEventDto.visitorId || !createEventDto.sessionId) {
+      throw new BadRequestException('Missing required fields: visitorId or sessionId');
     }
 
-    this.logger.debug('Processing events for uniqueId', createEventDto.uniqueId);
+    this.logger.debug('Processing events for sessionId', createEventDto.sessionId);
 
     try {
       if (createEventDto.webMain) {
@@ -162,7 +160,6 @@ export class EventService {
         const { eventName, timestamp, ...webMainWithoutInfo } = processedWebMain;
 
         const data: CreateEventEntity = {
-          uniqueId: createEventDto.uniqueId,
           visitorId: createEventDto.visitorId,
           sessionId: createEventDto.sessionId,
           name: eventName,
@@ -178,21 +175,21 @@ export class EventService {
           let data: OnboardingUserDto = {
             visitorId: createEventDto.visitorId,
             sessionId: createEventDto.sessionId,
-            uniqueId: createEventDto.uniqueId,
+            uniqueId: webMainWithoutInfo.mobile,
             email: webMainWithoutInfo.email,
             ip: webMainWithoutInfo.ip,
           };
           try {
             await this.AggregatorService.aggregate(data);
           } catch (error) {
-            this.logger.error('Error while aggregating', error);
+            this.logger.error(error, 'Error while aggregating');
             throw new Error('Error while aggregation', error);
           }
         }
       }
       return event;
     } catch (error) {
-      this.logger.error('Error processing event:', error);
+      this.logger.error(error, 'Error processing event');
       throw new InternalServerErrorException('Error in processing the request');
     }
   }
@@ -203,7 +200,7 @@ export class EventService {
       const events = await this.eventRepository.getEventData(onboardingUser);
       return events;
     } catch (error) {
-      this.logger.error('Error fetching events:', error);
+      this.logger.error(error, 'Error fetching events');
       return null;
     }
   }

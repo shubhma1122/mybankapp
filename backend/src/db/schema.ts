@@ -21,7 +21,6 @@ export const event = pgTable(
   'event',
   {
     id: serial('id').primaryKey(),
-    uniqueId: varchar('uniqueid', { length: 255 }).notNull(),
     visitorId: varchar('visitorid', { length: 255 }).notNull(),
     sessionId: varchar('sessionid', { length: 255 }).notNull(),
     name: varchar('name', { length: 255 }),
@@ -29,7 +28,7 @@ export const event = pgTable(
     timestamp: timestamp('createdat'),
   },
   table => ({
-    userSessionIndex: index('idx_user_event').on(table.uniqueId, table.visitorId, table.sessionId),
+    userSessionIndex: index('idx_user_event').on(table.visitorId, table.sessionId),
   }),
 );
 
