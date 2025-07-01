@@ -52,8 +52,9 @@ export class CasesService {
           riskCategory: caseDetails.riskCategory!,
           caseNote: '',
         };
-        this.setActionAndStatus(caseDetails.id, summaryData);
+        await this.setActionAndStatus(caseDetails.id, summaryData);
       }
+
       caseDetails = await this.caseRepository.getCaseDetails(numericCaseId);
       const caseRulesDetails = await this.caseRepository.getCaseRules(numericCaseId);
       let aggregatedData = await this.aggregator.getAggregatedData(
