@@ -24,7 +24,6 @@ export class EventRepository implements EventRepositoryInterface {
         .from(event)
         .where(
           and(
-            eq(event.uniqueId, onboardingUser.uniqueId),
             eq(event.visitorId, onboardingUser.visitorId),
             eq(event.sessionId, onboardingUser.sessionId),
           ),

@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DataCollectorInterface } from '../domain/datacollector.interface';
-import { OnboardingUserDto as onboardingUserDto } from '../dto/onboardinguser.dto';
+import { OnboardingUserDto } from '../dto/onboardinguser.dto';
 import { EventRepositoryInterface } from 'src/event/domain/events.repository.interface';
 import { AggregatorRepository } from '../infra/aggregator.repository';
 import { AggregateDto } from '../dto/aggregate.dto';
@@ -20,7 +20,7 @@ export class AggregatorService {
     //refer to interface
     private readonly aggregateRepository: AggregatorRepository,
   ) {}
-  async aggregate(onboardingUser: onboardingUserDto): Promise<void> {
+  async aggregate(onboardingUser: OnboardingUserDto): Promise<void> {
     const aggregateData = new AggregateDto();
 
     try {
@@ -31,7 +31,7 @@ export class AggregatorService {
         await Promise.all(this.collectors.map(collector => collector.getdata(aggregateData)));
         this.logger.log('Data Collection Completed');
       } catch (e) {
-        this.logger.error('Error while collecting data:', e);
+        this.logger.error(e, 'Error while collecting data:');
       }
 
       await this.aggregateRepository.insertAggregatedData({
@@ -49,7 +49,7 @@ export class AggregatorService {
       this.logger.log('Rule Engine excution Started');
       await this.ruleService.runRuleEngine(aggregateData);
     } catch (error) {
-      this.logger.error('Error in aggregation', error);
+      this.logger.error(error, 'Error in aggregation');
       throw new Error('Error in aggregation', error);
     }
   }
@@ -74,8 +74,8 @@ export class AggregatorService {
       this.logger.log('Aggregation data retrived successfully');
       return aggregatedData;
     } catch (error) {
-      this.logger.error('Error in retriving event Data', error);
-      throw new Error('Error in retriving event Data', error);
+      this.logger.error(error, 'Error in retrieving event Data');
+      throw new Error('Error in retrieving event Data', error);
     }
   }
 }

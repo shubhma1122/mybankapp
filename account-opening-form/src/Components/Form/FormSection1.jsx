@@ -82,6 +82,7 @@ export default function FormSection1() {
         ["account-opening-form"],
         ["submitBtn"],
         ["email-input"],
+        ["mobile"]
         // ["formId1", "formId2", ..."formIdN"],
         // ["submitId1", "submitId2", ..."submitIdN"],s
       ],
@@ -541,6 +542,7 @@ export default function FormSection1() {
                 }}
                 containerStyle={{ width: "100%", marginTop: "5px" }}
                 inputProps={{
+                  id:"mobile",
                   name: "mobileNo",
                   required: true,
                 }}
