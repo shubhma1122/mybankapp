@@ -468,7 +468,7 @@ function AddRuleDialogBox({
                     {category}
                   </option>
                 ))} */}
-            {["identities", "darkNet", "bargadData"].map((val, index) => (
+            {["Identities", "DarkNet", "BargadData"].map((val, index) => (
               <option key={index} value={val}>
                 {val}
               </option>
@@ -522,9 +522,10 @@ function AddRuleDialogBox({
               value={categoryKeyState.name}
               onChange={(e) => handleCategoryChange(e.target.value)}
             >
+              
               {categoryState?.map((category, index) => (
                 <option key={index} value={category}>
-                  {category}
+                  {category.slice(0,1).toUpperCase()+category.slice(1)}
                 </option>
               ))}
             </select>

@@ -269,7 +269,7 @@ const handleLeftArrowClick = () => {
               fontSize: "16px",
             }}
           >
-            {tab}
+           {tab.slice(0,1).toUpperCase()+tab.slice(1)}
           </button>
         ))}
       </div>
