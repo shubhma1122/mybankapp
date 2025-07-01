@@ -7,12 +7,22 @@ import LogoutBTN from "../Components/RuleEngine/LogoutBTN";
 import { useNavigate } from "react-router-dom";
 import DropDown from "../Components/DropDown";
 import B_SECURE from "../Assests/B_SECURE.svg";
+import { useState } from "react";
+import ChangePasswordDialog from "../Components/SharedComponents/ChangePasswordDialogBox";
 
-const Navbar = ({handleOpenChangePasswordDailog}) => {
+
+const Navbar = () => {
   const theme = useTheme();
   const location = useLocation();
   let display =
     location.pathname == "/" || location.pathname == "/" ? false : true;
+
+    
+      const [changePasswordDialogBox,setChangePasswordDailogBox]=useState(false);
+    
+      const handleOpenChangePasswordDailog=()=>setChangePasswordDailogBox(true);
+      const handleCloseChangePasswordDailog=()=>setChangePasswordDailogBox(false);
+    
 
   return (
     <AppBar
@@ -65,6 +75,10 @@ const Navbar = ({handleOpenChangePasswordDailog}) => {
         {display && <DropDown handleOpenChangePasswordDailog={handleOpenChangePasswordDailog} />}
       </Box>
       {/* </Toolbar> */}
+      <ChangePasswordDialog
+              open={changePasswordDialogBox}
+              onClose={handleCloseChangePasswordDailog}
+            />
     </AppBar>
   );
 };

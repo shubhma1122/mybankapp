@@ -1,19 +1,17 @@
-import { useState} from "react";
 import "./App.css";
 import Navbar from "./Components/Navbar";
 import Form from "./Pages/Form";
 import Allroutes from "./Routes/Allroutes";
 // import { Bargad } from "./Custom-Build/dist2024-02-28/bargad-bundle";
 import { ToastContainer } from "react-toastify";
-import ChangePasswordDialog from "./Components/SharedComponents/ChangePasswordDialogBox";
 
 
 function App() {
 
-  const [changePasswordDialogBox,setChangePasswordDailogBox]=useState(false);
+  // const [changePasswordDialogBox,setChangePasswordDailogBox]=useState(false);
 
-  const handleOpenChangePasswordDailog=()=>setChangePasswordDailogBox(true);
-  const handleCloseChangePasswordDailog=()=>setChangePasswordDailogBox(false);
+  // const handleOpenChangePasswordDailog=()=>setChangePasswordDailogBox(true);
+  // const handleCloseChangePasswordDailog=()=>setChangePasswordDailogBox(false);
 
   // useEffect(() => {
   // const apiKey = process.env.REACT_APP_API_KEY;
@@ -48,7 +46,7 @@ function App() {
 
   return (
     <div className="App" style={{ height: "100vh" }}>
-      <Navbar handleOpenChangePasswordDailog={handleOpenChangePasswordDailog} />
+      <Navbar />
       <Allroutes />
       <ToastContainer
         position="top-right"
@@ -62,10 +60,10 @@ function App() {
         pauseOnHover
         theme="light"
       />
-      <ChangePasswordDialog
+      {/* <ChangePasswordDialog
         open={changePasswordDialogBox}
         onClose={handleCloseChangePasswordDailog}
-      />
+      /> */}
 
     </div>
   );
