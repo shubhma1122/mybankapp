@@ -503,6 +503,7 @@ export default function RuleEngineSection3({
       filter: false,
       floatingFilter: false,
       suppressMenu: true,
+      suppressMovable: true,
       cellStyle: {
         fontSize: "12px",
         fontFamily: "Mulish",

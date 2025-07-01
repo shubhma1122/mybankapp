@@ -254,6 +254,7 @@ const CaseListComponentContainer = ({
       floatingFilter: false,
       resizable: false,
       suppressMenu: true,
+      suppressMovable: true,
     }),
     []
   );
