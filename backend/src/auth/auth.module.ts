@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module,forwardRef  } from '@nestjs/common';
 import { AuthController } from './controller/auth.controller';
 import { AuthService } from './service/auth.service';
 import { JwtModule } from '@nestjs/jwt';
@@ -8,6 +8,7 @@ import { UserModule } from '../user/user.module';
 
 @Module({
   imports: [
+    forwardRef(() => AuthModule),
     ConfigModule,
     DatabaseModule,
     UserModule,

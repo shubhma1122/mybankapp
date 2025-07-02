@@ -54,7 +54,7 @@ export class AuthService {
       } else {
         role = 'user';
       }
-      const payload: JwtPayloadDto = { username: user.username, role: role };
+      const payload: JwtPayloadDto = { id:user.id,username: user.username, role: role };
       const access_token = this.jwtService.sign(payload);
       if (!access_token || !role) {
         return { error: 'Token or role missing' };

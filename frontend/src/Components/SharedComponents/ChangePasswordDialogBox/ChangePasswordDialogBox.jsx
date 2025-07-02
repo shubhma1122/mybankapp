@@ -36,8 +36,8 @@ const passwordRules = [
     test: (pw) => /\d/.test(pw),
   },
   {
-    label: 'At least 8 characters long',
-    test: (pw) => pw.length >= 8,
+    label: 'At least 8 characters long ( no tabSpace )',
+    test: (pw) => pw.trim().length >= 8,
   },
 ];
 
@@ -68,7 +68,7 @@ export default function ChangePasswordDialog({ open, onClose }) {
 
   const handleChange = (prop) => (event) => {
     const newValue = event.target.value;
-    setValues({ ...values, [prop]: newValue });
+    setValues({ ...values, [prop]: typeof newValue === "string" ? newValue.trim() : newValue });
     if (prop === 'currentPassword') {
       setCurrentPasswordError(''); // Clear error as user types
     }
@@ -93,19 +93,20 @@ export default function ChangePasswordDialog({ open, onClose }) {
 
   const onSubmit = async () => {
     try {
-      const { status, data } = await api.post(
-        '',
+      const { status, data } = await api.patch(
+        `/user/password`,
         {
           currentPassword: values.currentPassword,
           newPassword: values.newPassword,
-          confirmPassword: values.confirmPassword,
+          confirmNewPassword: values.confirmPassword,
         }
       );
       onClose();
       setValues(initialData);
       SuccessToaster("Password has been Updated.");
     } catch (err) {
-      if (err.response?.status === 401) {
+      // err.response?.status === 404 ||
+      if ( err.response?.status === 401) {
         setCurrentPasswordError("Current Password is incorrect");
         if (currentPasswordRef.current) currentPasswordRef.current.focus();
       } else {
