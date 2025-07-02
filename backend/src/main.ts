@@ -25,20 +25,21 @@ async function bootstrap() {
     secret: process.env.COOKIE_SECRET || 'change_me',
   });
 
-  const allowedOrigins = [
-    `${process.env.HOST}:${process.env.FORM_PORT}`,
-    `${process.env.HOST}:${process.env.ENGINE_PORT}`,
-  ];
+  const origins = configService
+    .get<string>('CORS_ORIGIN', '')
+    .split(',')
+    .map(origin => origin.trim());
+
+  console.log('origins', origins);
 
   app.enableCors({
-    origin: configService.get('CORS_ORIGIN', allowedOrigins),
+    origin: origins,
     methods: configService.get('CORS_METHODS', 'GET,HEAD,PUT,PATCH,POST,DELETE'),
-    allowedHeaders: configService.get('CORS_ALLOWED_HEADERS', 'Content-Type,x-api-key'), // Added x-api-key
-    // credentials: configService.get('CORS_CREDENTIALS', 'false') === 'true',
+    allowedHeaders: configService.get('CORS_ALLOWED_HEADERS', 'Content-Type,x-api-key'),
     credentials: true,
     maxAge: parseInt(configService.get('CORS_MAX_AGE', '86400')),
   });
 
-  await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
+  await app.listen(process.env.PORT ?? 4432, '0.0.0.0');
 }
 bootstrap();
