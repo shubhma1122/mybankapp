@@ -62,37 +62,24 @@ export default function FormSection1() {
 
   const states = state;
 
-  // let navigate = useNavigate();
-
-  function instanceCreation(uniqueId, isEnabled) {
+  function instanceCreation(isEnabled) {
     let apiKey = "xcfgvbjhgfhgjh";
-
-    const bargadInstance = new Bargad(apiKey, uniqueId, isEnabled);
-
-    console.log(bargadInstance);
-
-    bargadInstance.trackOTPAttempts = {
-      enabled: true,
-      args: [["buttonId1", "buttonId2", ..."buttonIdN"]],
+    let obj = {
+      formId: ["account-opening-form"],
+      submitId: ["submitBtn"],
+      emailId: ["email-input"],
+      mobileId: ["mobile"],
+      capchaId: ["CheckBox"],
+      otpAttempts: ["buttonId1", "buttonId2", "buttonIdN"],
     };
 
-    bargadInstance.trackFormTime = {
-      enabled: true,
-      args: [
-        ["account-opening-form"],
-        ["submitBtn"],
-        ["email-input"],
-        ["mobile"]
-        // ["formId1", "formId2", ..."formIdN"],
-        // ["submitId1", "submitId2", ..."submitIdN"],s
-      ],
-    };
+    const bargadInstance = new Bargad(apiKey, isEnabled, obj);
 
-    bargadInstance.trackBotRiskAnalysis = {
-      enabled: true,
-      // args: ["submitBtn"],
-      args: ["CheckBox"],
-    };
+    bargadInstance.trackOTPAttempts = isEnabled;
+
+    bargadInstance.trackFormTime = isEnabled;
+
+    bargadInstance.trackBotRiskAnalysis = isEnabled;
 
     bargadInstance.trackAllHTMLEvents = isEnabled;
 
@@ -229,8 +216,8 @@ export default function FormSection1() {
         mobileNo: value,
         countryCode: prev?.countryCode,
       }));
-      // setisEnabled(true)
-      instanceCreation(uniqueId, true);
+      // setisEnabled(true);
+      // instanceCreation(true);
       return;
     }
 
@@ -242,6 +229,9 @@ export default function FormSection1() {
 
   const employmentTypes = ["Full-time", "Part-time", "Contract", "Internship"];
 
+  useEffect(() => {
+    instanceCreation(true);
+  }, []);
   const handleSubmit = async (e) => {
     let value = inputValues.mobileNo;
     let code = inputValues.countryCode;
@@ -331,32 +321,32 @@ export default function FormSection1() {
     }
   };
 
-  const handleSubmit2 = async () => {
-    await fetch("http://127.0.0.1:8003/api/v1/aggregate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        uniqueId: null,
-      }),
-    });
-    setInputValues({
-      firstName: "",
-      middleName: "",
-      lastName: "",
-      mobileNo: "",
-      email: "",
-      dob: "",
-      fatherName: "",
-      motherName: "",
-      state: "Maharashtra",
-      employmentType: "Full-time",
-      city: "",
-      pincode: "",
-      fullAddress: "",
-      countryCode: "+91",
-      termsAccepted: false,
-    });
-  };
+  // const handleSubmit2 = async () => {
+  //   await fetch("http://127.0.0.1:8003/api/v1/aggregate", {
+  //     method: "POST",
+  //     headers: { "Content-Type": "application/json" },
+  //     body: JSON.stringify({
+  //       uniqueId: null,
+  //     }),
+  //   });
+  //   setInputValues({
+  //     firstName: "",
+  //     middleName: "",
+  //     lastName: "",
+  //     mobileNo: "",
+  //     email: "",
+  //     dob: "",
+  //     fatherName: "",
+  //     motherName: "",
+  //     state: "Maharashtra",
+  //     employmentType: "Full-time",
+  //     city: "",
+  //     pincode: "",
+  //     fullAddress: "",
+  //     countryCode: "+91",
+  //     termsAccepted: false,
+  //   });
+  // };
 
   const inputStyles = (value) => ({
     "& .MuiOutlinedInput-root": {
@@ -542,7 +532,7 @@ export default function FormSection1() {
                 }}
                 containerStyle={{ width: "100%", marginTop: "5px" }}
                 inputProps={{
-                  id:"mobile",
+                  id: "mobile",
                   name: "mobileNo",
                   required: true,
                 }}

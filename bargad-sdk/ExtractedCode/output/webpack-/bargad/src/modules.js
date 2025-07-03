@@ -20,8 +20,12 @@ import {
 
 const app = initializeApp(FIREBASE_CONFIG);
 let globalIp;
+let stopEvent = false;
 
 export async function addDataToEvents(data, apiKey) {
+  if (stopEvent) {
+    return;
+  }
   await new Promise((resolve) => setTimeout(resolve, 1000));
 
   fetch(API_URL, {
@@ -37,21 +41,19 @@ export async function addDataToEvents(data, apiKey) {
       // Handle any errors
       console.error("Error:", error);
     });
+  if (data.webMain.eventName === "formTime") {
+    stopEvent = true;
+  }
 }
 
-export async function trackBotRiskAnalysis(
-  visitorId,
-  sessionId,
-  apiKey,
-  buttonId
-) {
+export async function trackBotRiskAnalysis(visitorId, sessionId, apiKey, args) {
   var scriptElement = document.createElement("script");
   scriptElement.src = RECAPTCHA_SERVICE_URL;
 
   document.head.appendChild(scriptElement);
   var token;
   scriptElement.onload = function () {
-    const button = document.getElementById(buttonId);
+    const button = document.getElementById(args.capchaId);
     if (button) {
       button.onclick = function () {
         grecaptcha.enterprise.ready(async () => {
@@ -746,19 +748,13 @@ export function trackFonts(visitorId, sessionId, apiKey) {
   }
 }
 
-export function trackFormTime(
-  visitorId,
-  sessionId,
-  apiKey,
-  formIds,
-  submitIds,
-  emailIds,
-  mobile
-) {
-  const formIdArray = Array.isArray(formIds) ? formIds : [formIds];
-  const submitIdArray = Array.isArray(submitIds) ? submitIds : [submitIds];
-  const emailIdArray = Array.isArray(emailIds) ? emailIds : [emailIds];
-  const mobileArray = Array.isArray(mobile) ? mobile : [mobile];
+export function trackFormTime(visitorId, sessionId, apiKey, args = {}) {
+  const { formId = [], submitId = [], emailId = [], mobileId = [] } = args;
+
+  const formIdArray = Array.isArray(formId) ? formId : [formId];
+  const submitIdArray = Array.isArray(submitId) ? submitId : [submitId];
+  const emailIdArray = Array.isArray(emailId) ? emailId : [emailId];
+  const mobileArray = Array.isArray(mobileId) ? mobileId : [mobileId];
 
   const observedForms = new WeakSet(); // Prevent duplicate event binding
 
@@ -1831,9 +1827,9 @@ function observeOTPMutations(visitorId, sessionId, apiKey, otpList) {
   });
 }
 
-export function trackOTPAttempts(visitorId, sessionId, apiKey, otpList) {
-  setupEventListeners(otpList);
-  observeOTPMutations(visitorId, sessionId, apiKey, otpList);
+export function trackOTPAttempts(visitorId, sessionId, apiKey, args) {
+  setupEventListeners(args.otpAttempts);
+  observeOTPMutations(visitorId, sessionId, apiKey, args.otpAttempts);
 }
 
 export function trackPermissionsEnabled(visitorId, sessionId, apiKey) {

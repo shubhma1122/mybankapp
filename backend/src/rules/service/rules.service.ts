@@ -109,7 +109,7 @@ export class RulesService {
             });
           }
         } catch (error) {
-          this.logger.error('Error running non-blocker engine:', error);
+          this.logger.error(error, 'Error running non-blocker engine:');
           throw new Error('Rule engine execution failed');
         }
       }

@@ -4,12 +4,15 @@ import * as modules from "./modules.js";
 const functionMap = new Map();
 
 class Bargad {
-  constructor(apiKey, uniqueId, isEnabled) {
+  constructor(apiKey, isEnabled, args) {
+    console.log("Bargad SDK initialized with API Key:", apiKey);
     // Initialize functionMap with function names and their initial true/false values
 
     this.visitorId = null;
 
     this.apiKey = apiKey;
+
+    this.args = args;
 
     // this.uniqueId = uniqueId;
 
@@ -41,10 +44,7 @@ class Bargad {
 
     this.trackFonts = isEnabled;
 
-    this.trackFormTime = {
-      enabled: isEnabled,
-      args: [],
-    };
+    this.trackFormTime = isEnabled;
 
     this.trackGraphicCard = isEnabled;
 
@@ -70,10 +70,7 @@ class Bargad {
 
     this.trackOS = isEnabled;
 
-    this.trackOTPAttempts = {
-      enabled: isEnabled,
-      args: [],
-    };
+    this.trackOTPAttempts = isEnabled;
 
     this.trackPermissionsEnabled = isEnabled;
 
@@ -162,14 +159,21 @@ class Bargad {
     const visitorId = await this.getVisitorId();
     const sessionId = await this.generateSessionId();
     const apiKey = this.apiKey;
+    let args = this.args;
     if (visitorId) {
       this.visitorId = visitorId;
       for (let [name, value] of functionMap) {
+        // console.log("name")
         if (value === true) {
-          modules[name](visitorId, sessionId, apiKey);
+          modules[name](visitorId, sessionId, apiKey, args);
         } else if (typeof value === "object" && value.enabled === true) {
           const functionData = this[name];
           modules[name](visitorId, sessionId, apiKey, ...functionData.args);
+        }
+
+        if (name === "trackFormTime") {
+          console.log(name, value);
+          break;
         }
       }
     }
