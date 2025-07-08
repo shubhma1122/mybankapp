@@ -1,20 +1,29 @@
 import { load } from "@fingerprintjs/fingerprintjs";
 import * as modules from "./modules.js";
-// (()=>{
+
 const functionMap = new Map();
 
 class Bargad {
-  constructor(apiKey, isEnabled, args) {
-    console.log("Bargad SDK initialized with API Key:", apiKey);
-    // Initialize functionMap with function names and their initial true/false values
-
+  constructor(
+    apiKey,
+    isEnabled,
+    submitId,
+    emailId,
+    mobileId,
+    capchaId,
+    otpAttempts
+  ) {
     this.visitorId = null;
 
     this.apiKey = apiKey;
 
-    this.args = args;
-
-    // this.uniqueId = uniqueId;
+    this.args = {
+      submitId,
+      emailId,
+      mobileId,
+      capchaId,
+      otpAttempts,
+    };
 
     this.trackAllHTMLEvents = isEnabled;
 
@@ -58,7 +67,7 @@ class Bargad {
 
     this.trackLocation = isEnabled;
 
-    this.trackLongPressEvents = isEnabled;
+    // this.trackLongPressEvents = isEnabled;
 
     this.trackMediaDevices = isEnabled;
 
@@ -130,7 +139,7 @@ class Bargad {
       this.trackSessionStorageChanges
     );
     functionMap.set("trackLocation", this.trackLocation);
-    functionMap.set("trackLongPressEvents", this.trackLongPressEvents);
+    // functionMap.set("trackLongPressEvents", this.trackLongPressEvents);
     functionMap.set("trackMediaDevices", this.trackMediaDevices);
     functionMap.set("trackNetInfo", this.trackNetInfo);
     functionMap.set("trackNumberOfCores", this.trackNumberOfCores);
@@ -150,7 +159,6 @@ class Bargad {
     functionMap.set("trackUserAgent", this.trackUserAgent);
     functionMap.set("trackWindowEvents", this.trackWindowEvents);
 
-    // Additional Firebase initialization code if needed
     this.fpPromise = await load();
     await this.startTracking();
   }
@@ -163,17 +171,8 @@ class Bargad {
     if (visitorId) {
       this.visitorId = visitorId;
       for (let [name, value] of functionMap) {
-        // console.log("name")
         if (value === true) {
           modules[name](visitorId, sessionId, apiKey, args);
-        } else if (typeof value === "object" && value.enabled === true) {
-          const functionData = this[name];
-          modules[name](visitorId, sessionId, apiKey, ...functionData.args);
-        }
-
-        if (name === "trackFormTime") {
-          console.log(name, value);
-          break;
         }
       }
     }

@@ -64,106 +64,23 @@ export default function FormSection1() {
 
   function instanceCreation(isEnabled) {
     let apiKey = "xcfgvbjhgfhgjh";
-    let obj = {
-      formId: ["account-opening-form"],
-      submitId: ["submitBtn"],
-      emailId: ["email-input"],
-      mobileId: ["mobile"],
-      capchaId: ["CheckBox"],
-      otpAttempts: ["buttonId1", "buttonId2", "buttonIdN"],
-    };
+    let submitId = "submitBtn";
+    let emailId = "email-input";
+    let mobileId = "mobile";
+    let capchaId = "CheckBox";
+    let otpAttempts = "buttonId1";
 
-    const bargadInstance = new Bargad(apiKey, isEnabled, obj);
-
-    bargadInstance.trackOTPAttempts = isEnabled;
-
-    bargadInstance.trackFormTime = isEnabled;
-
-    bargadInstance.trackBotRiskAnalysis = isEnabled;
-
-    bargadInstance.trackAllHTMLEvents = isEnabled;
-
-    bargadInstance.customClipboardEvents = isEnabled;
-
-    bargadInstance.trackDoNotTrack = isEnabled;
-
-    bargadInstance.trackKeyEvents = isEnabled;
-
-    bargadInstance.listAllElements = isEnabled;
-
-    bargadInstance.trackMouseEvents = isEnabled;
-
-    bargadInstance.trackAudio = isEnabled;
-
-    bargadInstance.trackCanvas = isEnabled;
-
-    bargadInstance.trackCookiesEnabled = isEnabled;
-
-    bargadInstance.trackDeviceMemory = isEnabled;
-
-    bargadInstance.trackDisplaySettings = isEnabled;
-
-    bargadInstance.trackDynamicScripts = isEnabled;
-
-    bargadInstance.trackFonts = isEnabled;
-
-    bargadInstance.trackGraphicCard = isEnabled;
-
-    bargadInstance.trackIP = isEnabled;
-
-    bargadInstance.trackBrowserLanguages = isEnabled;
-
-    bargadInstance.trackLocalStorageChanges = isEnabled;
-
-    bargadInstance.trackSessionStorageChanges = isEnabled;
-
-    bargadInstance.trackLocation = isEnabled;
-
-    bargadInstance.trackLongPressEvents = isEnabled;
-
-    bargadInstance.trackMediaDevices = isEnabled;
-
-    bargadInstance.trackNetInfo = isEnabled;
-
-    bargadInstance.trackNumberOfCores = isEnabled;
-
-    bargadInstance.trackOrientation = isEnabled;
-
-    bargadInstance.trackOS = isEnabled;
-
-    bargadInstance.trackPermissionsEnabled = isEnabled;
-
-    bargadInstance.trackPinchZoom = isEnabled;
-
-    bargadInstance.trackBrowserPlugins = isEnabled;
-
-    bargadInstance.trackPrintDialog = isEnabled;
-
-    bargadInstance.trackPrivateBrowsing = isEnabled;
-
-    bargadInstance.trackSpecialKeyEvents = isEnabled;
-
-    bargadInstance.trackTabEvents = isEnabled;
-
-    bargadInstance.trackTimeOnAllPages = isEnabled;
-
-    bargadInstance.trackTouchEvents = isEnabled;
-
-    bargadInstance.trackTimezone = isEnabled;
-
-    bargadInstance.trackUserAgent = isEnabled;
-
-    bargadInstance.trackWindowEvents = isEnabled;
-
-    bargadInstance.trackGyroEvents = isEnabled;
-
-    bargadInstance.trackLinearAcceleration = isEnabled;
+    const bargadInstance = new Bargad(
+      apiKey,
+      isEnabled,
+      submitId,
+      emailId,
+      mobileId,
+      capchaId,
+      otpAttempts
+    );
 
     bargadInstance.initialize();
-    setTimeout(() => {
-      setIPAddress(bargadInstance["ipAddress"]);
-      console.log("Anmol", bargadInstance["ipAddress"]);
-    }, 2000);
   }
 
   const handleCheckboxChange = () => {

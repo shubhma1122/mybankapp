@@ -20,12 +20,25 @@ import {
 
 const app = initializeApp(FIREBASE_CONFIG);
 let globalIp;
-let stopEvent = false;
+
+window._bargadHandlers = window._bargadHandlers || [];
+
+(function () {
+  const originalAddEventListener = EventTarget.prototype.addEventListener;
+
+  EventTarget.prototype.addEventListener = function (type, handler, options) {
+    window._bargadHandlers.push({
+      target: this,
+      type,
+      handler,
+      options,
+    });
+
+    originalAddEventListener.call(this, type, handler, options);
+  };
+})();
 
 export async function addDataToEvents(data, apiKey) {
-  if (stopEvent) {
-    return;
-  }
   await new Promise((resolve) => setTimeout(resolve, 1000));
 
   fetch(API_URL, {
@@ -38,11 +51,16 @@ export async function addDataToEvents(data, apiKey) {
   })
     .then((response) => response.json())
     .catch((error) => {
-      // Handle any errors
       console.error("Error:", error);
     });
   if (data.webMain.eventName === "formTime") {
-    stopEvent = true;
+    if (window._bargadHandlers) {
+      for (const { target, type, handler, options } of window._bargadHandlers) {
+        target.removeEventListener(type, handler, options);
+      }
+
+      window._bargadHandlers = [];
+    }
   }
 }
 
@@ -134,7 +152,6 @@ export async function addTimeData(collectionName, data) {
         timeSpentInSeconds: data.timeSpentInSeconds,
       });
     }
-    console.log(`Time updated for document with ID: ${existingDoc.id}`);
   } else {
     const newDocRef = await addDoc(eventsCollection, { ...data });
     console.log(
@@ -747,130 +764,97 @@ export function trackFonts(visitorId, sessionId, apiKey) {
     console.log("Font tracking is not supported in this browser.");
   }
 }
+// 👇 Make it global within the module
+const globalObservedForms = new WeakSet();
 
 export function trackFormTime(visitorId, sessionId, apiKey, args = {}) {
-  const { formId = [], submitId = [], emailId = [], mobileId = [] } = args;
+  const { submitId, emailId, mobileId } = args;
 
-  const formIdArray = Array.isArray(formId) ? formId : [formId];
-  const submitIdArray = Array.isArray(submitId) ? submitId : [submitId];
-  const emailIdArray = Array.isArray(emailId) ? emailId : [emailId];
-  const mobileArray = Array.isArray(mobileId) ? mobileId : [mobileId];
+  const observedForms = globalObservedForms;
 
-  const observedForms = new WeakSet(); // Prevent duplicate event binding
+  const setupTracking = () => {
+    const submitElement = document.getElementById(submitId);
+    if (!submitElement) {
+      return;
+    }
 
-  formIdArray.forEach((formId, index) => {
-    const submitId = submitIdArray[index];
-    const emailId = emailIdArray[index];
-    const mobileNo = mobileArray[index];
+    const form = submitElement.closest("form");
+    if (!form) {
+      return;
+    }
 
-    const observeForm = (form) => {
-      if (observedForms.has(form)) return; // Skip if already attached
-      observedForms.add(form); // Mark as handled
+    if (observedForms.has(form)) return;
+    observedForms.add(form);
 
-      let startTime;
-      let endTime;
+    let startTime;
+    let endTime;
 
-      // Start timer on form focus
-      form.addEventListener("focusin", function () {
-        if (!startTime) {
-          startTime = new Date();
-        }
-      });
-
-      if (submitId) {
-        const submit = document.getElementById(submitId);
-        if (!submit) {
-          console.error(
-            `Submit id ${submitId} not found for form id ${formId}`
-          );
-          return;
-        }
-
-        submit.addEventListener("click", function () {
-          const emailInput = document.getElementById(emailId);
-          const emailVal = emailInput ? emailInput.value : null;
-          const no = document.getElementById(mobileNo);
-          const mobileVal = no ? no.value.replace(/\D/g, "") : null;
-
-          endTime = new Date();
-          if (startTime && endTime) {
-            const time = (endTime - startTime) / 1000;
-            startTime = null;
-            endTime = null;
-
-            const eventData = {
-              visitorId,
-              sessionId,
-              webMain: {
-                eventName: "formTime",
-                timeTaken: time,
-                formId,
-                pageName: window.location.href,
-                timestamp: Date.now(),
-                email: emailVal,
-                ip: globalIp,
-                mobile: mobileVal,
-              },
-            };
-            addDataToEvents(eventData, apiKey);
-          }
-        });
-      } else {
-        form.addEventListener("submit", function () {
-          endTime = new Date();
-          if (startTime && endTime) {
-            const emailVal = emailInput ? emailInput.value : null;
-            const time = (endTime - startTime) / 1000;
-            startTime = null;
-            endTime = null;
-
-            const eventData = {
-              visitorId,
-              sessionId,
-              webMain: {
-                eventName: "formTime",
-                timeTaken: time,
-                formId,
-                pageName: window.location.href,
-                timestamp: Date.now(),
-                email: emailVal,
-                ip: globalIp,
-              },
-            };
-            addDataToEvents(eventData, apiKey);
-          }
-        });
+    form.addEventListener("focusin", () => {
+      if (!startTime) {
+        startTime = new Date();
       }
-    };
+    });
 
-    const observeMutations = () => {
-      const observer = new MutationObserver((mutationsList) => {
-        for (const mutation of mutationsList) {
-          if (mutation.type === "childList") {
-            for (const addedNode of mutation.addedNodes) {
-              if (addedNode instanceof HTMLElement) {
-                const form =
-                  addedNode.querySelector?.(`#${formId}`) ||
-                  (addedNode.id === formId ? addedNode : null);
-                if (form) {
-                  observeForm(form);
-                }
+    submitElement.addEventListener("click", () => {
+      const emailInput = document.getElementById(emailId);
+      const emailVal = emailInput ? emailInput.value : null;
+
+      const mobileInput = document.getElementById(mobileId);
+      const mobileVal = mobileInput
+        ? mobileInput.value.replace(/\D/g, "")
+        : null;
+
+      endTime = new Date();
+
+      if (startTime && endTime) {
+        const time = (endTime - startTime) / 1000;
+
+        const eventData = {
+          visitorId,
+          sessionId,
+          webMain: {
+            eventName: "formTime",
+            timeTaken: time,
+            pageName: window.location.href,
+            timestamp: Date.now(),
+            email: emailVal,
+            ip: globalIp,
+            mobile: mobileVal,
+          },
+        };
+
+        addDataToEvents(eventData, apiKey);
+
+        startTime = null;
+        endTime = null;
+      }
+    });
+  };
+
+  const observeMutations = () => {
+    const observer = new MutationObserver((mutationsList) => {
+      for (const mutation of mutationsList) {
+        if (mutation.type === "childList") {
+          for (const addedNode of mutation.addedNodes) {
+            if (addedNode instanceof HTMLElement) {
+              const submitBtn =
+                addedNode.querySelector?.(`#${submitId}`) ||
+                (addedNode.id === submitId ? addedNode : null);
+              if (submitBtn) {
+                setupTracking();
               }
             }
           }
         }
-      });
+      }
+    });
 
-      observer.observe(document.body, { childList: true, subtree: true });
-    };
+    observer.observe(document.body, { childList: true, subtree: true });
+  };
 
-    observeMutations();
+  observeMutations();
 
-    const existingForm = document.querySelector(`#${formId}`);
-    if (existingForm) {
-      observeForm(existingForm);
-    }
-  });
+  setupTracking(); // Attempt to track immediately if already in DOM
 }
 
 export function trackGraphicCard(visitorId, sessionId, apiKey) {
@@ -1766,6 +1750,11 @@ function trackAttempts(submitId) {
 }
 
 function setupEventListeners(otpList) {
+  // ✅ Convert string to array if needed
+  if (otpList && !Array.isArray(otpList)) {
+    otpList = [otpList];
+  }
+
   if (otpList) {
     otpList.forEach((element) => {
       const submitBtn = document.getElementById(element);
@@ -1773,6 +1762,7 @@ function setupEventListeners(otpList) {
       if (submitBtn && !trackedElements.has(element)) {
         const tracker = trackAttempts(element);
         trackerMap.set(element, tracker);
+
         submitBtn.addEventListener("click", function (event) {
           console.log(
             "Attempt count for",
@@ -1781,6 +1771,7 @@ function setupEventListeners(otpList) {
             tracker.getAttemptCount()
           );
         });
+
         trackedElements.add(element);
       }
     });
@@ -1788,6 +1779,10 @@ function setupEventListeners(otpList) {
 }
 
 function observeOTPMutations(visitorId, sessionId, apiKey, otpList) {
+  if (otpList && !Array.isArray(otpList)) {
+    otpList = [otpList];
+  }
+
   const observer = new MutationObserver(function (mutationsList) {
     for (let mutation of mutationsList) {
       if (mutation.type === "childList") {
@@ -1797,9 +1792,11 @@ function observeOTPMutations(visitorId, sessionId, apiKey, otpList) {
         const removedElements = [...trackedElements].filter(
           (element) => !document.getElementById(element)
         );
+
         if (removedElements.length > 0) {
           removedElements.forEach((element) => {
             const tracker = trackerMap.get(element);
+
             const eventData = {
               visitorId: visitorId,
               sessionId: sessionId,
@@ -1811,6 +1808,7 @@ function observeOTPMutations(visitorId, sessionId, apiKey, otpList) {
                 timestamp: Date.now(),
               },
             };
+
             addDataToEvents(eventData, apiKey);
             trackedElements.delete(element);
             trackerMap.delete(element);
@@ -1827,7 +1825,7 @@ function observeOTPMutations(visitorId, sessionId, apiKey, otpList) {
   });
 }
 
-export function trackOTPAttempts(visitorId, sessionId, apiKey, args) {
+export function trackOTPAttempts(visitorId, sessionId, apiKey, args = {}) {
   setupEventListeners(args.otpAttempts);
   observeOTPMutations(visitorId, sessionId, apiKey, args.otpAttempts);
 }
@@ -3265,28 +3263,3 @@ export function trackGyroEvents(visitorId, sessionId, apiKey) {
     console.warn("Gyroscope not supported");
   }
 }
-
-// export function trackLightLevel(visitorId) {
-//   function handleLightSensorReading(event) {
-//     const lightLevel = event.value;
-
-//     const eventData = {
-//
-//       visitorId: visitorId,
-//       pageName : window.location.href,
-//       lightLevel: lightLevel,
-//       timestamp: Date.now(),
-//     };
-
-//     addDataToEvents('lightSensors', eventData);
-//     console.log(eventData)
-//   }
-//   if ('AmbientLightSensor' in window) {
-//     const sensor = new AmbientLightSensor();
-//     sensor.onreading = handleLightSensorReading;
-//     sensor.onerror = error => console.error('Light sensor error: ', error);
-//     sensor.start();
-//   } else {
-//     console.warn('Ambient Light Sensor not supported');
-//   }
-// }
