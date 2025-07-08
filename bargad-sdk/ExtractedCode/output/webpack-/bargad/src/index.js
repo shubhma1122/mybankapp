@@ -11,7 +11,7 @@ class Bargad {
 
     this.apiKey = apiKey;
 
-    this.uniqueId = uniqueId;
+    // this.uniqueId = uniqueId;
 
     this.trackAllHTMLEvents = isEnabled;
 
@@ -166,16 +166,10 @@ class Bargad {
       this.visitorId = visitorId;
       for (let [name, value] of functionMap) {
         if (value === true) {
-          modules[name](this.uniqueId, visitorId, sessionId, apiKey);
+          modules[name](visitorId, sessionId, apiKey);
         } else if (typeof value === "object" && value.enabled === true) {
           const functionData = this[name];
-          modules[name](
-            this.uniqueId,
-            visitorId,
-            sessionId,
-            apiKey,
-            ...functionData.args
-          );
+          modules[name](visitorId, sessionId, apiKey, ...functionData.args);
         }
       }
     }

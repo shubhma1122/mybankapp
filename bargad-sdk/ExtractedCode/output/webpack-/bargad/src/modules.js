@@ -40,7 +40,6 @@ export async function addDataToEvents(data, apiKey) {
 }
 
 export async function trackBotRiskAnalysis(
-  uniqueId,
   visitorId,
   sessionId,
   apiKey,
@@ -76,7 +75,6 @@ export async function trackBotRiskAnalysis(
             .then((data) => {
               // Handle the response data
               const eventData = {
-                uniqueId: uniqueId,
                 visitorId: visitorId,
                 sessionId: sessionId,
                 webMain: {
@@ -143,11 +141,10 @@ export async function addTimeData(collectionName, data) {
   }
 }
 
-function logEvent(event, uniqueId, visitorId, sessionId, apiKey) {
+function logEvent(event, visitorId, sessionId, apiKey) {
   var elementId = event.target.id || "No ID";
 
   const eventData = {
-    uniqueId: uniqueId,
     visitorId: visitorId,
     sessionId: sessionId,
     webMain: {
@@ -167,33 +164,33 @@ function hasChildren(element) {
   return element.children.length > 0;
 }
 
-function attachEventListeners(element, uniqueId, visitorId, sessionId, apiKey) {
+function attachEventListeners(element, visitorId, sessionId, apiKey) {
   if (!hasChildren(element)) {
     element.addEventListener("input", function (event) {
-      logEvent(event, uniqueId, visitorId, sessionId, apiKey);
+      logEvent(event, visitorId, sessionId, apiKey);
     });
 
     element.addEventListener("focus", function (event) {
-      logEvent(event, uniqueId, visitorId, sessionId, apiKey);
+      logEvent(event, visitorId, sessionId, apiKey);
     });
 
     element.addEventListener("click", function (event) {
-      logEvent(event, uniqueId, visitorId, sessionId, apiKey);
+      logEvent(event, visitorId, sessionId, apiKey);
     });
   } else {
     var children = element.children;
     for (var i = 0; i < children.length; i++) {
-      attachEventListeners(children[i], uniqueId, visitorId, sessionId, apiKey);
+      attachEventListeners(children[i], visitorId, sessionId, apiKey);
     }
   }
 }
 
-export function trackAllHTMLEvents(uniqueId, visitorId, sessionId, apiKey) {
+export function trackAllHTMLEvents(visitorId, sessionId, apiKey) {
   var body = document.body;
-  attachEventListeners(body, uniqueId, visitorId, sessionId, apiKey);
+  attachEventListeners(body, visitorId, sessionId, apiKey);
 }
 
-export function customClipboardEvents(uniqueId, visitorId, sessionId, apiKey) {
+export function customClipboardEvents(visitorId, sessionId, apiKey) {
   // Copy event
   window.addEventListener("copy", function (event) {
     var clipboardData = event.clipboardData || window.clipboardData;
@@ -202,7 +199,6 @@ export function customClipboardEvents(uniqueId, visitorId, sessionId, apiKey) {
 
     var copiedValue = clipboardData.getData("text/plain");
     const obj = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       webMain: {
@@ -221,7 +217,6 @@ export function customClipboardEvents(uniqueId, visitorId, sessionId, apiKey) {
     var clipboardData = event.clipboardData || window.clipboardData;
     var pastedData = clipboardData.getData("text/plain");
     const obj = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       webMain: {
@@ -243,7 +238,6 @@ export function customClipboardEvents(uniqueId, visitorId, sessionId, apiKey) {
 
     var cutValue = clipboardData.getData("text/plain");
     const obj = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       webMain: {
@@ -258,11 +252,10 @@ export function customClipboardEvents(uniqueId, visitorId, sessionId, apiKey) {
   });
 }
 
-export function trackDoNotTrack(uniqueId, visitorId, sessionId, apiKey) {
+export function trackDoNotTrack(visitorId, sessionId, apiKey) {
   const doNotTrack = navigator.doNotTrack ? navigator.doNotTrack : false;
 
   const eventData = {
-    uniqueId: uniqueId,
     visitorId: visitorId,
     sessionId: sessionId,
     webMain: {
@@ -285,7 +278,7 @@ function isNumber(character) {
 }
 
 // Function to log the key event
-function logKeyEvent(event, uniqueId, visitorId, sessionId, apiKey) {
+function logKeyEvent(event, visitorId, sessionId, apiKey) {
   if (!event || !event.key) {
     return;
   }
@@ -331,7 +324,6 @@ function logKeyEvent(event, uniqueId, visitorId, sessionId, apiKey) {
         if (event.key === "$" || event.key === "&") {
           type = "Special";
           const eventData = {
-            uniqueId: uniqueId,
             visitorId: visitorId,
             sessionId: sessionId,
             webMain: {
@@ -349,7 +341,6 @@ function logKeyEvent(event, uniqueId, visitorId, sessionId, apiKey) {
         } else {
           type = "Combination";
           const eventData = {
-            uniqueId: uniqueId,
             visitorId: visitorId,
             sessionId: sessionId,
             webMain: {
@@ -368,7 +359,6 @@ function logKeyEvent(event, uniqueId, visitorId, sessionId, apiKey) {
       } else {
         type = "Combination";
         const eventData = {
-          uniqueId: uniqueId,
           visitorId: visitorId,
           sessionId: sessionId,
           webMain: {
@@ -403,7 +393,6 @@ function logKeyEvent(event, uniqueId, visitorId, sessionId, apiKey) {
             combo = combo ? false : combo;
           } else {
             const eventData = {
-              uniqueId: uniqueId,
               visitorId: visitorId,
               sessionId: sessionId,
               webMain: {
@@ -426,22 +415,22 @@ function logKeyEvent(event, uniqueId, visitorId, sessionId, apiKey) {
 }
 
 // Function to track key events
-export function trackKeyEvents(uniqueId, visitorId, sessionId, apiKey) {
+export function trackKeyEvents(visitorId, sessionId, apiKey) {
   // Attach keyup event listener
   window.addEventListener("keyup", function (event) {
-    logKeyEvent(event, uniqueId, visitorId, sessionId, apiKey);
+    logKeyEvent(event, visitorId, sessionId, apiKey);
   });
 
   // Attach keydown event listener
   window.addEventListener("keydown", function (event) {
-    logKeyEvent(event, uniqueId, visitorId, sessionId, apiKey);
+    logKeyEvent(event, visitorId, sessionId, apiKey);
   });
 
   // Attach keypress event listener
   // window.addEventListener('keypress', logKeyEvent);
 }
 
-export function listAllElements(uniqueId, visitorId, sessionId, apiKey) {
+export function listAllElements(visitorId, sessionId, apiKey) {
   function logElements(apiKey) {
     var htmlElements = document.querySelectorAll("*");
     let elements = [];
@@ -463,7 +452,6 @@ export function listAllElements(uniqueId, visitorId, sessionId, apiKey) {
     }
 
     const eventData = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       htmlElements: elements,
@@ -480,10 +468,9 @@ export function listAllElements(uniqueId, visitorId, sessionId, apiKey) {
   logElements(apiKey);
 }
 
-export function trackMouseEvents(uniqueId, visitorId, sessionId, apiKey) {
+export function trackMouseEvents(visitorId, sessionId, apiKey) {
   function logMouseEvent(event) {
     const eventData = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       webMain: {
@@ -502,7 +489,7 @@ export function trackMouseEvents(uniqueId, visitorId, sessionId, apiKey) {
   document.addEventListener("click", logMouseEvent);
   document.addEventListener("contextmenu", logMouseEvent);
 }
-function audioMain(uniqueId, visitorId, sessionId, apiKey) {
+function audioMain(visitorId, sessionId, apiKey) {
   // Create an audio context
   const AudioContext =
     window.AudioContext ||
@@ -521,7 +508,6 @@ function audioMain(uniqueId, visitorId, sessionId, apiKey) {
       getAvailableAudioDevices();
     } catch (error) {
       const eventData = {
-        uniqueId: uniqueId,
         visitorId: visitorId,
         sessionId: sessionId,
         webMain: {
@@ -559,7 +545,6 @@ function audioMain(uniqueId, visitorId, sessionId, apiKey) {
       });
       if (deviceObjects.length > 0) {
         const eventData = {
-          uniqueId: uniqueId,
           visitorId: visitorId,
           sessionId: sessionId,
           audioDevices: deviceObjects,
@@ -597,19 +582,19 @@ function audioMain(uniqueId, visitorId, sessionId, apiKey) {
     requestMicrophonePermission();
   }
 }
-export function trackAudio(uniqueId, visitorId, sessionId, apiKey) {
+export function trackAudio(visitorId, sessionId, apiKey) {
   // Check if the Web Audio API and mediaDevices are supported in the browser
   if (
     "mediaDevices" in navigator &&
     (navigator.mediaDevices.getUserMedia ||
       navigator.mediaDevices.enumerateDevices)
   ) {
-    audioMain(uniqueId, visitorId, sessionId, apiKey);
+    audioMain(visitorId, sessionId, apiKey);
   } else if (
     ("AudioContext" in window || "webkitAudioContext" in window) &&
     "mediaDevices" in navigator
   ) {
-    audioMain(uniqueId, visitorId, sessionId, apiKey);
+    audioMain(visitorId, sessionId, apiKey);
   } else {
     console.log(
       "Web Audio API or mediaDevices is not supported in this browser."
@@ -621,9 +606,8 @@ var isCanvasSupported = function () {
   return !!(elem.getContext && elem.getContext("2d"));
 };
 
-export function trackCanvas(uniqueId, visitorId, sessionId, apiKey) {
+export function trackCanvas(visitorId, sessionId, apiKey) {
   const eventData = {
-    uniqueId: uniqueId,
     visitorId: visitorId,
     sessionId: sessionId,
     webMain: {
@@ -636,9 +620,8 @@ export function trackCanvas(uniqueId, visitorId, sessionId, apiKey) {
   addDataToEvents(eventData, apiKey);
 }
 
-export function trackCookiesEnabled(uniqueId, visitorId, sessionId, apiKey) {
+export function trackCookiesEnabled(visitorId, sessionId, apiKey) {
   const eventData = {
-    uniqueId: uniqueId,
     visitorId: visitorId,
     sessionId: sessionId,
     webMain: {
@@ -651,11 +634,10 @@ export function trackCookiesEnabled(uniqueId, visitorId, sessionId, apiKey) {
   addDataToEvents(eventData, apiKey);
 }
 
-export function trackDeviceMemory(uniqueId, visitorId, sessionId, apiKey) {
+export function trackDeviceMemory(visitorId, sessionId, apiKey) {
   function logDeviceMemory() {
     const deviceMemory = navigator.deviceMemory || "Unknown";
     const eventData = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       webMain: {
@@ -672,10 +654,9 @@ export function trackDeviceMemory(uniqueId, visitorId, sessionId, apiKey) {
   logDeviceMemory();
 }
 
-export function trackDisplaySettings(uniqueId, visitorId, sessionId, apiKey) {
+export function trackDisplaySettings(visitorId, sessionId, apiKey) {
   function logDisplaySettings() {
     const eventData = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       webMain: {
@@ -693,7 +674,7 @@ export function trackDisplaySettings(uniqueId, visitorId, sessionId, apiKey) {
   logDisplaySettings();
 }
 
-export function trackDynamicScripts(uniqueId, visitorId, sessionId, apiKey) {
+export function trackDynamicScripts(visitorId, sessionId, apiKey) {
   // Function to log details about dynamically loaded scripts
   function logDynamicScripts(mutationsList) {
     mutationsList.forEach((mutation) => {
@@ -701,7 +682,6 @@ export function trackDynamicScripts(uniqueId, visitorId, sessionId, apiKey) {
         mutation.addedNodes.forEach((node) => {
           if (node.tagName === "SCRIPT") {
             const data = {
-              uniqueId: uniqueId,
               visitorId: visitorId,
               sessionId: sessionId,
               webMain: {
@@ -730,7 +710,7 @@ export function trackDynamicScripts(uniqueId, visitorId, sessionId, apiKey) {
   });
 }
 
-export function trackFonts(uniqueId, visitorId, sessionId, apiKey) {
+export function trackFonts(visitorId, sessionId, apiKey) {
   function logFonts() {
     const fontSettings = [];
 
@@ -746,7 +726,6 @@ export function trackFonts(uniqueId, visitorId, sessionId, apiKey) {
     });
 
     const eventData = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       fonts: fontSettings,
@@ -768,23 +747,25 @@ export function trackFonts(uniqueId, visitorId, sessionId, apiKey) {
 }
 
 export function trackFormTime(
-  uniqueId,
   visitorId,
   sessionId,
   apiKey,
   formIds,
   submitIds,
-  emailIds
+  emailIds,
+  mobile
 ) {
   const formIdArray = Array.isArray(formIds) ? formIds : [formIds];
   const submitIdArray = Array.isArray(submitIds) ? submitIds : [submitIds];
   const emailIdArray = Array.isArray(emailIds) ? emailIds : [emailIds];
+  const mobileArray = Array.isArray(mobile) ? mobile : [mobile];
 
   const observedForms = new WeakSet(); // Prevent duplicate event binding
 
   formIdArray.forEach((formId, index) => {
     const submitId = submitIdArray[index];
     const emailId = emailIdArray[index];
+    const mobileNo = mobileArray[index];
 
     const observeForm = (form) => {
       if (observedForms.has(form)) return; // Skip if already attached
@@ -812,6 +793,8 @@ export function trackFormTime(
         submit.addEventListener("click", function () {
           const emailInput = document.getElementById(emailId);
           const emailVal = emailInput ? emailInput.value : null;
+          const no = document.getElementById(mobileNo);
+          const mobileVal = no ? no.value.replace(/\D/g, "") : null;
 
           endTime = new Date();
           if (startTime && endTime) {
@@ -820,7 +803,6 @@ export function trackFormTime(
             endTime = null;
 
             const eventData = {
-              uniqueId,
               visitorId,
               sessionId,
               webMain: {
@@ -831,6 +813,7 @@ export function trackFormTime(
                 timestamp: Date.now(),
                 email: emailVal,
                 ip: globalIp,
+                mobile: mobileVal,
               },
             };
             addDataToEvents(eventData, apiKey);
@@ -846,7 +829,6 @@ export function trackFormTime(
             endTime = null;
 
             const eventData = {
-              uniqueId,
               visitorId,
               sessionId,
               webMain: {
@@ -895,7 +877,7 @@ export function trackFormTime(
   });
 }
 
-export function trackGraphicCard(uniqueId, visitorId, sessionId, apiKey) {
+export function trackGraphicCard(visitorId, sessionId, apiKey) {
   var getWebglCanvas = function () {
     var canvas = document.createElement("canvas");
     var gl = null;
@@ -941,7 +923,6 @@ export function trackGraphicCard(uniqueId, visitorId, sessionId, apiKey) {
   };
   function logGraphicCardInfo(renderer) {
     const eventData = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       webMain: {
@@ -984,11 +965,10 @@ async function getGlobalIPAddress() {
   }
 }
 
-async function getIPAddresses(uniqueId, visitorId, sessionId, apiKey) {
+async function getIPAddresses(visitorId, sessionId, apiKey) {
   const globalIPAddress = await getGlobalIPAddress();
   globalIp = globalIPAddress;
   const ipData = {
-    uniqueId: uniqueId,
     visitorId: visitorId,
     sessionId: sessionId,
     webMain: {
@@ -1001,8 +981,8 @@ async function getIPAddresses(uniqueId, visitorId, sessionId, apiKey) {
   addDataToEvents(ipData, apiKey);
 }
 
-export function trackIP(uniqueId, visitorId, sessionId, apiKey) {
-  getIPAddresses(uniqueId, visitorId, sessionId, apiKey);
+export function trackIP(visitorId, sessionId, apiKey) {
+  getIPAddresses(visitorId, sessionId, apiKey);
 }
 
 var langCodes = {
@@ -1206,14 +1186,13 @@ var langCodes = {
   ji: "Yiddish",
   zu: "Zulu",
 };
-export function trackBrowserLanguages(uniqueId, visitorId, sessionId, apiKey) {
+export function trackBrowserLanguages(visitorId, sessionId, apiKey) {
   const languages = navigator.languages || [navigator.language] || ["Unknown"];
   const languageNames = languages.map(
     (language) => langCodes[language.toLowerCase()] || language
   );
 
   const eventData = {
-    uniqueId: uniqueId,
     visitorId: visitorId,
     sessionId: sessionId,
     webMain: {
@@ -1226,7 +1205,7 @@ export function trackBrowserLanguages(uniqueId, visitorId, sessionId, apiKey) {
   addDataToEvents(eventData, apiKey);
 }
 
-function localStorageEvents(uniqueId, visitorId, sessionId) {
+function localStorageEvents(visitorId, sessionId) {
   const localStorageMethods = {
     setItem: localStorage.setItem.bind(localStorage),
     getItem: localStorage.getItem.bind(localStorage),
@@ -1241,7 +1220,6 @@ function localStorageEvents(uniqueId, visitorId, sessionId) {
       if (argumentList[0] !== "_grecaptcha") {
         const event = new CustomEvent("localstorage", {
           detail: {
-            uniqueId: uniqueId,
             visitorId: visitorId,
             sessionId: sessionId,
             webMain: {
@@ -1273,7 +1251,6 @@ function localStorageEvents(uniqueId, visitorId, sessionId) {
       delete clearedKeys[key];
       const event = new CustomEvent("localstorage", {
         detail: {
-          uniqueId: uniqueId,
           visitorId: visitorId,
           sessionId: sessionId,
           webMain: {
@@ -1297,7 +1274,6 @@ function localStorageEvents(uniqueId, visitorId, sessionId) {
       });
       const event = new CustomEvent("localstorage", {
         detail: {
-          uniqueId: uniqueId,
           visitorId: visitorId,
           sessionId: sessionId,
           webMain: {
@@ -1323,18 +1299,13 @@ function localStorageEvents(uniqueId, visitorId, sessionId) {
   });
 }
 
-export function trackLocalStorageChanges(
-  uniqueId,
-  visitorId,
-  sessionId,
-  apiKey
-) {
-  localStorageEvents(uniqueId, visitorId, sessionId, apiKey);
+export function trackLocalStorageChanges(visitorId, sessionId, apiKey) {
+  localStorageEvents(visitorId, sessionId, apiKey);
   window.addEventListener("localstorage", function (event) {
     addDataToEvents(event.detail, apiKey);
   });
 }
-function sessionStorageEvents(uniqueId, visitorId, sessionId) {
+function sessionStorageEvents(visitorId, sessionId) {
   const sessionStorageMethods = {
     setItem: sessionStorage.setItem.bind(sessionStorage),
     getItem: sessionStorage.getItem.bind(sessionStorage),
@@ -1348,7 +1319,6 @@ function sessionStorageEvents(uniqueId, visitorId, sessionId) {
     apply(target, thisArg, argumentList) {
       const event = new CustomEvent("sessionstorage", {
         detail: {
-          uniqueId: uniqueId,
           visitorId: visitorId,
           sessionId: sessionId,
           webMain: {
@@ -1379,7 +1349,6 @@ function sessionStorageEvents(uniqueId, visitorId, sessionId) {
       delete clearedKeys[key];
       const event = new CustomEvent("sessionstorage", {
         detail: {
-          uniqueId: uniqueId,
           visitorId: visitorId,
           sessionId: sessionId,
           webMain: {
@@ -1403,7 +1372,6 @@ function sessionStorageEvents(uniqueId, visitorId, sessionId) {
       });
       const event = new CustomEvent("sessionstorage", {
         detail: {
-          uniqueId: uniqueId,
           visitorId: visitorId,
           sessionId: sessionId,
           webMain: {
@@ -1430,25 +1398,19 @@ function sessionStorageEvents(uniqueId, visitorId, sessionId) {
   });
 }
 
-export function trackSessionStorageChanges(
-  uniqueId,
-  visitorId,
-  sessionId,
-  apiKey
-) {
-  sessionStorageEvents(uniqueId, visitorId, sessionId);
+export function trackSessionStorageChanges(visitorId, sessionId, apiKey) {
+  sessionStorageEvents(visitorId, sessionId);
   window.addEventListener("sessionstorage", function (event) {
     console.log("sessionStorage event:", event.detail);
     addDataToEvents(event.detail, apiKey);
   });
 }
 
-export function trackLocation(uniqueId, visitorId, sessionId, apiKey) {
+export function trackLocation(visitorId, sessionId, apiKey) {
   function logLocation(position) {
     const { latitude, longitude } = position.coords;
 
     const eventData = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       webMain: {
@@ -1465,7 +1427,6 @@ export function trackLocation(uniqueId, visitorId, sessionId, apiKey) {
 
   function handleDenied() {
     const eventData = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       webMain: {
@@ -1508,7 +1469,6 @@ function handleLongPress(
   element,
   screenX,
   screenY,
-  uniqueId,
   visitorId,
   sessionId,
   apiKey
@@ -1518,7 +1478,6 @@ function handleLongPress(
 
   if (pressDuration > 500) {
     const eventData = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       webMain: {
@@ -1541,7 +1500,6 @@ function handlePressStart(
   element,
   screenX,
   screenY,
-  uniqueId,
   visitorId,
   sessionId,
   apiKey
@@ -1549,31 +1507,16 @@ function handlePressStart(
   pressStartTime = Date.now();
 
   pressIntervalId = setInterval(function () {
-    handleLongPress(
-      element,
-      screenX,
-      screenY,
-      uniqueId,
-      visitorId,
-      sessionId,
-      apiKey
-    );
+    handleLongPress(element, screenX, screenY, visitorId, sessionId, apiKey);
   }, 100);
 }
 
-function handlePressEnd(
-  element,
-  screenX,
-  screenY,
-  uniqueId,
-  visitorId,
-  sessionId
-) {
-  handleLongPress(element, screenX, screenY, uniqueId, visitorId, sessionId);
+function handlePressEnd(element, screenX, screenY, visitorId, sessionId) {
+  handleLongPress(element, screenX, screenY, visitorId, sessionId);
   clearInterval(pressIntervalId);
 }
 
-export function trackLongPressEvents(uniqueId, visitorId, sessionId, apiKey) {
+export function trackLongPressEvents(visitorId, sessionId, apiKey) {
   var elements = document.querySelectorAll("*");
 
   for (var i = 0; i < elements.length; i++) {
@@ -1584,7 +1527,6 @@ export function trackLongPressEvents(uniqueId, visitorId, sessionId, apiKey) {
           event.target,
           event.screenX,
           event.screenY,
-          uniqueId,
           visitorId,
           sessionId
         );
@@ -1595,7 +1537,6 @@ export function trackLongPressEvents(uniqueId, visitorId, sessionId, apiKey) {
           event.target,
           event.screenX,
           event.screenY,
-          uniqueId,
           visitorId,
           sessionId
         );
@@ -1604,7 +1545,7 @@ export function trackLongPressEvents(uniqueId, visitorId, sessionId, apiKey) {
   }
 }
 
-export function trackMediaDevices(uniqueId, visitorId, sessionId, apiKey) {
+export function trackMediaDevices(visitorId, sessionId, apiKey) {
   function logMediaDevices(devices) {
     const mediaDevices = devices.map((device) => ({
       deviceId: device.deviceId,
@@ -1613,7 +1554,6 @@ export function trackMediaDevices(uniqueId, visitorId, sessionId, apiKey) {
     }));
 
     const eventData = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       mediaDevices: mediaDevices,
@@ -1643,7 +1583,7 @@ export function trackMediaDevices(uniqueId, visitorId, sessionId, apiKey) {
   }
 }
 
-export function trackNetInfo(uniqueId, visitorId, sessionId, apiKey) {
+export function trackNetInfo(visitorId, sessionId, apiKey) {
   function logNetInfo() {
     let connectionType = "Not available";
     // let downlinkSpeed = 'Not available';
@@ -1667,7 +1607,6 @@ export function trackNetInfo(uniqueId, visitorId, sessionId, apiKey) {
     }
 
     const eventData = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       webMain: {
@@ -1699,7 +1638,6 @@ export function trackNetInfo(uniqueId, visitorId, sessionId, apiKey) {
         }
 
         const eventData = {
-          uniqueId: uniqueId,
           visitorId: visitorId,
           sessionId: sessionId,
           webMain: {
@@ -1722,9 +1660,8 @@ export function trackNetInfo(uniqueId, visitorId, sessionId, apiKey) {
   logNetInfo();
 }
 
-export function trackNumberOfCores(uniqueId, visitorId, sessionId, apiKey) {
+export function trackNumberOfCores(visitorId, sessionId, apiKey) {
   const eventData = {
-    uniqueId: uniqueId,
     visitorId: visitorId,
     sessionId: sessionId,
     webMain: {
@@ -1737,7 +1674,7 @@ export function trackNumberOfCores(uniqueId, visitorId, sessionId, apiKey) {
   addDataToEvents(eventData, apiKey);
 }
 
-export function trackOrientation(uniqueId, visitorId, sessionId, apiKey) {
+export function trackOrientation(visitorId, sessionId, apiKey) {
   let prevOrientation;
   function logScreenOrientation() {
     const currOrientation =
@@ -1745,7 +1682,6 @@ export function trackOrientation(uniqueId, visitorId, sessionId, apiKey) {
 
     if (prevOrientation !== currOrientation) {
       const eventData = {
-        uniqueId: uniqueId,
         visitorId: visitorId,
         sessionId: sessionId,
         webMain: {
@@ -1763,7 +1699,7 @@ export function trackOrientation(uniqueId, visitorId, sessionId, apiKey) {
   window.addEventListener("load", logScreenOrientation);
   window.addEventListener("resize", logScreenOrientation);
 }
-export function trackOS(uniqueId, visitorId, sessionId, apiKey) {
+export function trackOS(visitorId, sessionId, apiKey) {
   function logOperatingSystem() {
     const userAgent = navigator.userAgent;
     let osType;
@@ -1789,7 +1725,6 @@ export function trackOS(uniqueId, visitorId, sessionId, apiKey) {
     }
 
     const eventData = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       webMain: {
@@ -1856,7 +1791,7 @@ function setupEventListeners(otpList) {
   }
 }
 
-function observeOTPMutations(uniqueId, visitorId, sessionId, apiKey, otpList) {
+function observeOTPMutations(visitorId, sessionId, apiKey, otpList) {
   const observer = new MutationObserver(function (mutationsList) {
     for (let mutation of mutationsList) {
       if (mutation.type === "childList") {
@@ -1870,7 +1805,6 @@ function observeOTPMutations(uniqueId, visitorId, sessionId, apiKey, otpList) {
           removedElements.forEach((element) => {
             const tracker = trackerMap.get(element);
             const eventData = {
-              uniqueId: uniqueId,
               visitorId: visitorId,
               sessionId: sessionId,
               webMain: {
@@ -1897,23 +1831,12 @@ function observeOTPMutations(uniqueId, visitorId, sessionId, apiKey, otpList) {
   });
 }
 
-export function trackOTPAttempts(
-  uniqueId,
-  visitorId,
-  sessionId,
-  apiKey,
-  otpList
-) {
+export function trackOTPAttempts(visitorId, sessionId, apiKey, otpList) {
   setupEventListeners(otpList);
-  observeOTPMutations(uniqueId, visitorId, sessionId, apiKey, otpList);
+  observeOTPMutations(visitorId, sessionId, apiKey, otpList);
 }
 
-export function trackPermissionsEnabled(
-  uniqueId,
-  visitorId,
-  sessionId,
-  apiKey
-) {
+export function trackPermissionsEnabled(visitorId, sessionId, apiKey) {
   async function logPermissionsEnabled() {
     const permissionsEnabled = {
       location: await checkPermission("geolocation"),
@@ -1924,7 +1847,6 @@ export function trackPermissionsEnabled(
     };
 
     const eventData = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       webMain: {
@@ -1992,7 +1914,7 @@ export function trackPermissionsEnabled(
   logPermissionsEnabled();
 }
 
-export function trackPinchZoom(uniqueId, visitorId, sessionId, apiKey) {
+export function trackPinchZoom(visitorId, sessionId, apiKey) {
   var prevScale = 1;
   var currScale = 1;
   var posX = 0;
@@ -2056,7 +1978,6 @@ export function trackPinchZoom(uniqueId, visitorId, sessionId, apiKey) {
       pinchInProgress = false;
       if (zoomDirection) {
         const zoomEvent = {
-          uniqueId: uniqueId,
           visitorId: visitorId,
           sessionId: sessionId,
           webMain: {
@@ -2118,7 +2039,6 @@ export function trackPinchZoom(uniqueId, visitorId, sessionId, apiKey) {
         wheelTimeout = undefined;
 
         const eventData = {
-          uniqueId: uniqueId,
           visitorId: visitorId,
           sessionId: sessionId,
           webMain: {
@@ -2152,7 +2072,6 @@ export function trackPinchZoom(uniqueId, visitorId, sessionId, apiKey) {
   function handleGesture(event) {
     if (event.scale !== 1) {
       const gestureEvent = {
-        uniqueId: uniqueId,
         visitorId: visitorId,
         sessionId: sessionId,
         webMain: {
@@ -2189,7 +2108,7 @@ export function trackPinchZoom(uniqueId, visitorId, sessionId, apiKey) {
   };
 }
 
-export function trackBrowserPlugins(uniqueId, visitorId, sessionId, apiKey) {
+export function trackBrowserPlugins(visitorId, sessionId, apiKey) {
   const pluginNames = [];
 
   if (navigator.plugins) {
@@ -2203,7 +2122,6 @@ export function trackBrowserPlugins(uniqueId, visitorId, sessionId, apiKey) {
   }
 
   const eventData = {
-    uniqueId: uniqueId,
     visitorId: visitorId,
     sessionId: sessionId,
     webMain: {
@@ -2217,7 +2135,7 @@ export function trackBrowserPlugins(uniqueId, visitorId, sessionId, apiKey) {
   addDataToEvents(eventData, apiKey);
 }
 
-export function trackPrintDialog(uniqueId, visitorId, sessionId, apiKey) {
+export function trackPrintDialog(visitorId, sessionId, apiKey) {
   let openedTime = null;
 
   function handleBeforePrint() {
@@ -2226,7 +2144,6 @@ export function trackPrintDialog(uniqueId, visitorId, sessionId, apiKey) {
 
   function handleAfterPrint() {
     const eventData = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       webMain: {
@@ -2483,11 +2400,10 @@ const detectIncognito = function () {
     main();
   });
 };
-export function trackPrivateBrowsing(uniqueId, visitorId, sessionId, apiKey) {
+export function trackPrivateBrowsing(visitorId, sessionId, apiKey) {
   detectIncognito()
     .then(function (result) {
       const eventData = {
-        uniqueId: uniqueId,
         visitorId: visitorId,
         sessionId: sessionId,
         webMain: {
@@ -2505,9 +2421,8 @@ export function trackPrivateBrowsing(uniqueId, visitorId, sessionId, apiKey) {
     });
 }
 
-function logSpecialKeyEvent(event, uniqueId, visitorId, sessionId, apiKey) {
+function logSpecialKeyEvent(event, visitorId, sessionId, apiKey) {
   const eventData = {
-    uniqueId: uniqueId,
     visitorId: visitorId,
     sessionId: sessionId,
     webMain: {
@@ -2525,7 +2440,7 @@ function logSpecialKeyEvent(event, uniqueId, visitorId, sessionId, apiKey) {
 }
 
 // Function to track special key events
-export function trackSpecialKeyEvents(uniqueId, visitorId, sessionId, apiKey) {
+export function trackSpecialKeyEvents(visitorId, sessionId, apiKey) {
   window.addEventListener("keydown", function (event) {
     if (!event || !event.key) {
       return;
@@ -2535,7 +2450,7 @@ export function trackSpecialKeyEvents(uniqueId, visitorId, sessionId, apiKey) {
       typeof event.key === "string" &&
       event.key.startsWith("Arrow")
     ) {
-      logSpecialKeyEvent(event, uniqueId, visitorId, sessionId, apiKey);
+      logSpecialKeyEvent(event, visitorId, sessionId, apiKey);
     }
   });
 
@@ -2544,7 +2459,7 @@ export function trackSpecialKeyEvents(uniqueId, visitorId, sessionId, apiKey) {
       return;
     }
     if (event.key === "Backspace") {
-      logSpecialKeyEvent(event, uniqueId, visitorId, sessionId, apiKey);
+      logSpecialKeyEvent(event, visitorId, sessionId, apiKey);
     }
   });
 
@@ -2553,7 +2468,7 @@ export function trackSpecialKeyEvents(uniqueId, visitorId, sessionId, apiKey) {
       return;
     }
     if (event.key === "Delete") {
-      logSpecialKeyEvent(event, uniqueId, visitorId, sessionId, apiKey);
+      logSpecialKeyEvent(event, visitorId, sessionId, apiKey);
     }
   });
 
@@ -2562,17 +2477,16 @@ export function trackSpecialKeyEvents(uniqueId, visitorId, sessionId, apiKey) {
       return;
     }
     if (event.key === "PrintScreen") {
-      logSpecialKeyEvent(event, uniqueId, visitorId, sessionId, apiKey);
+      logSpecialKeyEvent(event, visitorId, sessionId, apiKey);
     }
   });
 }
 
-export function trackTabEvents(uniqueId, visitorId, sessionId, apiKey) {
+export function trackTabEvents(visitorId, sessionId, apiKey) {
   let tabOpenTime = Date.now();
 
   function handleTabClose() {
     const eventData = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       webMain: {
@@ -2588,7 +2502,6 @@ export function trackTabEvents(uniqueId, visitorId, sessionId, apiKey) {
 
   function handleTabSwitch() {
     const eventData = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       webMain: {
@@ -2608,7 +2521,6 @@ export function trackTabEvents(uniqueId, visitorId, sessionId, apiKey) {
   // Optional: Check if the page is loaded in a new tab
   if (performance.navigation.type === 1) {
     const eventData = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       webMain: {
@@ -2623,7 +2535,7 @@ export function trackTabEvents(uniqueId, visitorId, sessionId, apiKey) {
   }
 }
 
-export function trackTimeOnAllPages(uniqueId, visitorId, sessionId, apiKey) {
+export function trackTimeOnAllPages(visitorId, sessionId, apiKey) {
   let TimeMe = {
     startStopTimes: {},
     idleTimeoutMs: 30 * 1000,
@@ -3064,7 +2976,6 @@ export function trackTimeOnAllPages(uniqueId, visitorId, sessionId, apiKey) {
     var timeSpentInSeconds = TimeMe.getTimeOnCurrentPageInSeconds();
 
     const obj = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       webMain: {
@@ -3077,7 +2988,7 @@ export function trackTimeOnAllPages(uniqueId, visitorId, sessionId, apiKey) {
     addDataToEvents(obj, apiKey);
   }
 }
-export function trackTouchEvents(uniqueId, visitorId, sessionId) {
+export function trackTouchEvents(visitorId, sessionId) {
   let startY = null;
   let endY = null;
   let startX = null;
@@ -3106,7 +3017,6 @@ export function trackTouchEvents(uniqueId, visitorId, sessionId) {
       endY = touch.clientY;
       fingers = null;
       const eventData = {
-        uniqueId: uniqueId,
         visitorId: visitorId,
         sessionId: sessionId,
         webMain: {
@@ -3132,12 +3042,11 @@ export function trackTouchEvents(uniqueId, visitorId, sessionId) {
     document.removeEventListener("touchend", handleTouchEnd);
   };
 }
-export function trackTimezone(uniqueId, visitorId, sessionId, apiKey) {
+export function trackTimezone(visitorId, sessionId, apiKey) {
   function logTimeZone() {
     const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
     const eventData = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       webMain: {
@@ -3154,12 +3063,11 @@ export function trackTimezone(uniqueId, visitorId, sessionId, apiKey) {
   logTimeZone();
 }
 
-export function trackUserAgent(uniqueId, visitorId, sessionId, apiKey) {
+export function trackUserAgent(visitorId, sessionId, apiKey) {
   function logUserAgent() {
     const userAgent = navigator.userAgent;
     const deviceType = getDeviceType();
     const eventData = {
-      uniqueId: uniqueId,
       visitorId: visitorId,
       sessionId: sessionId,
       webMain: {
@@ -3193,7 +3101,7 @@ export function trackUserAgent(uniqueId, visitorId, sessionId, apiKey) {
   logUserAgent();
 }
 
-export function trackWindowEvents(uniqueId, visitorId, sessionId, apiKey) {
+export function trackWindowEvents(visitorId, sessionId, apiKey) {
   let previousWidth = window.innerWidth;
   let previousHeight = window.innerHeight;
   let scrollStarted = false;
@@ -3217,7 +3125,6 @@ export function trackWindowEvents(uniqueId, visitorId, sessionId, apiKey) {
         resizingFactor.heightFactor < 0.75
       ) {
         const eventData = {
-          uniqueId: uniqueId,
           visitorId: visitorId,
           sessionId: sessionId,
           webMain: {
@@ -3244,7 +3151,6 @@ export function trackWindowEvents(uniqueId, visitorId, sessionId, apiKey) {
           scrollTimeout = undefined;
 
           const eventData = {
-            uniqueId: uniqueId,
             visitorId: visitorId,
             sessionId: sessionId,
             webMain: {
@@ -3259,7 +3165,6 @@ export function trackWindowEvents(uniqueId, visitorId, sessionId, apiKey) {
       }
     } else {
       const eventData = {
-        uniqueId: uniqueId,
         visitorId: visitorId,
         sessionId: sessionId,
         webMain: {
@@ -3286,12 +3191,7 @@ export function trackWindowEvents(uniqueId, visitorId, sessionId, apiKey) {
   };
 }
 
-export function trackLinearAcceleration(
-  uniqueId,
-  visitorId,
-  sessionId,
-  apiKey
-) {
+export function trackLinearAcceleration(visitorId, sessionId, apiKey) {
   let linearAccelerationCount = 0; // Variable to keep track of non-zero linear acceleration readings
 
   if ("LinearAccelerationSensor" in window) {
@@ -3318,7 +3218,6 @@ export function trackLinearAcceleration(
         `Non-zero linear acceleration readings in this session for visitorId ${visitorId}: ${linearAccelerationCount}`
       );
       const eventData = {
-        uniqueId: uniqueId,
         visitorId: visitorId,
         sessionId: sessionId,
         webMain: {
@@ -3334,7 +3233,7 @@ export function trackLinearAcceleration(
   }
 }
 
-export function trackGyroEvents(uniqueId, visitorId, sessionId, apiKey) {
+export function trackGyroEvents(visitorId, sessionId, apiKey) {
   let gyroReadingCount = 0; // Variable to keep track of non-zero gyroscope readings
 
   if ("Gyroscope" in window) {
@@ -3356,7 +3255,6 @@ export function trackGyroEvents(uniqueId, visitorId, sessionId, apiKey) {
         `Non-zero gyroscope readings in this session for visitorId ${visitorId}: ${gyroReadingCount}`
       );
       const eventData = {
-        uniqueId: uniqueId,
         visitorId: visitorId,
         sessionId: sessionId,
         webMain: {
@@ -3377,7 +3275,7 @@ export function trackGyroEvents(uniqueId, visitorId, sessionId, apiKey) {
 //     const lightLevel = event.value;
 
 //     const eventData = {
-//        uniqueId: uniqueId,
+//
 //       visitorId: visitorId,
 //       pageName : window.location.href,
 //       lightLevel: lightLevel,
