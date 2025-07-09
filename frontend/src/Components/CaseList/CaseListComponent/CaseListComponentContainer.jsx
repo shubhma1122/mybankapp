@@ -13,29 +13,52 @@ import {
   DefaultCellRenderer,
 } from "../CaseListAgTable";
 
-const Countdown = ({ createdTime, status }) => {
+const Countdown = ({ createdTime, status, createdDate }) => {
   const [timeRemaining, setTimeRemaining] = useState("");
+
   useEffect(() => {
-    if (!createdTime || status === "Closed") return;
-    const timeOnly = createdTime.split(" ")[0];
-    const [hours, minutes, seconds] = timeOnly.split(":").map(Number);
-    const now = new Date();
-    const baseTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, seconds || 0);
-    baseTime.setHours(baseTime.getHours() + 3);
+    if (!createdTime || !createdDate || status === "Closed") return;
+
+    // Combine date and time into full Date object
+    const timeOnly = createdTime.split(" ")[0]; // e.g., "16:26:40"
+    const [year, month, day] = createdDate.split("-").map(Number); // e.g., [2025, 7, 4]
+    const [hours, minutes, seconds] = timeOnly.split(":").map(Number); // e.g., [16, 26, 40]
+
+    // Construct the full base time (note: JS months are 0-indexed)
+    const baseTime = new Date(
+      year,
+      month - 1,
+      day,
+      hours,
+      minutes,
+      seconds || 0
+    );
+    baseTime.setHours(baseTime.getHours() + 3); // Add 3 hours to the base time
+
     const calculateTimeDifference = () => {
       const current = new Date();
       const diff = baseTime - current;
+
       if (diff <= 0) return "Expired";
+
       const h = Math.floor(diff / (1000 * 60 * 60));
       const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
       return `${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m`;
     };
+
     const updateCountdown = () => setTimeRemaining(calculateTimeDifference());
+
     updateCountdown();
-    const interval = setInterval(updateCountdown, 60000);
+    const interval = setInterval(updateCountdown, 60000); // update every minute
+
     return () => clearInterval(interval);
-  }, [createdTime, status]);
-  return (<i style={{ color: timeRemaining === "Expired" ? "red" : "green" }}>{status === "Closed" ? "-" : timeRemaining}</i>);
+  }, [createdTime, createdDate, status]);
+
+  return (
+    <i style={{ color: timeRemaining === "Expired" ? "red" : "green" }}>
+      {status === "Closed" ? "-" : timeRemaining}
+    </i>
+  );
 };
 
 const CaseListComponentContainer = ({
@@ -65,15 +88,38 @@ const CaseListComponentContainer = ({
   useEffect(() => {
     const searchValue = debouncedSearchTerm?.toLowerCase();
     const filtered = casesData?.filter((item) =>
-      Object.values(item).some((value) => value?.toString()?.toLowerCase().includes(searchValue))
+      Object.values(item).some((value) =>
+        value?.toString()?.toLowerCase().includes(searchValue)
+      )
     );
     setFilteredData(filtered);
   }, [debouncedSearchTerm, casesData, setFilteredData]);
-  
 
   const renderRiskCategory = (rowData) => {
-    const riskColors = { P1: "#C60000", P2: "#FE0000", P3: "#F7BA00", P4: "#91D14D", P5: "#01AE4D" };
-    return (<Button variant="contained" style={{ backgroundColor: riskColors[rowData.riskCategory], color: "#fff", fontSize: "12px", width: "80%", display: "flex", justifyContent: "center", alignItems: "center", height: "28px" ,  }}><p style={{ fontWeight: "bold" }}>{rowData.riskCategory}</p></Button>);
+    const riskColors = {
+      P1: "#C60000",
+      P2: "#FE0000",
+      P3: "#F7BA00",
+      P4: "#91D14D",
+      P5: "#01AE4D",
+    };
+    return (
+      <Button
+        variant="contained"
+        style={{
+          backgroundColor: riskColors[rowData.riskCategory],
+          color: "#fff",
+          fontSize: "12px",
+          width: "80%",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "28px",
+        }}
+      >
+        <p style={{ fontWeight: "bold" }}>{rowData.riskCategory}</p>
+      </Button>
+    );
   };
 
   const formatDateToLocal = (dateString) => {
@@ -86,21 +132,138 @@ const CaseListComponentContainer = ({
 
   const bodyActionJSX = (rowData) => {
     if (rowData.lastAction === null) return "-";
-    if (rowData.lastAction === "Pass") return (<div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "6px", background: "#6BD45B33", height: "24px", width: "100px", borderRadius: "20px", marginInline: "auto" }}><div style={{ height: "6px", width: "6px", borderRadius: "100%", background: "green", position: "relative", top: "1px" }}></div><p style={{ color: "#156E2D", fontSize: "14px", fontWeight: "bold" }}>Pass</p></div>);
-    if (rowData.lastAction === "Hold") return (<div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "6px", background: "#F7BA0040", height: "24px", width: "100px", borderRadius: "20px", marginInline: "auto" }}><div style={{ height: "6px", width: "6px", borderRadius: "100%", background: "#5F4700", position: "relative", top: "1px" }}></div><p style={{ color: "#5F4700", fontSize: "14px", fontWeight: "bold" }}>ON HOLD</p></div>);
-    return (<div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "6px", background: "#F9ECEC", height: "24px", width: "100px", borderRadius: "20px", marginInline: "auto" }}><div style={{ height: "6px", width: "6px", borderRadius: "100%", background: "#D93B50", position: "relative", top: "1px" }}></div><p style={{ color: "#D93B50", fontSize: "14px", fontWeight: "bold" }}>Freezed</p></div>);
+    if (rowData.lastAction === "Pass")
+      return (
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: "6px",
+            background: "#6BD45B33",
+            height: "24px",
+            width: "100px",
+            borderRadius: "20px",
+            marginInline: "auto",
+          }}
+        >
+          <div
+            style={{
+              height: "6px",
+              width: "6px",
+              borderRadius: "100%",
+              background: "green",
+              position: "relative",
+              top: "1px",
+            }}
+          ></div>
+          <p style={{ color: "#156E2D", fontSize: "14px", fontWeight: "bold" }}>
+            Pass
+          </p>
+        </div>
+      );
+    if (rowData.lastAction === "Hold")
+      return (
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: "6px",
+            background: "#F7BA0040",
+            height: "24px",
+            width: "100px",
+            borderRadius: "20px",
+            marginInline: "auto",
+          }}
+        >
+          <div
+            style={{
+              height: "6px",
+              width: "6px",
+              borderRadius: "100%",
+              background: "#5F4700",
+              position: "relative",
+              top: "1px",
+            }}
+          ></div>
+          <p style={{ color: "#5F4700", fontSize: "14px", fontWeight: "bold" }}>
+            ON HOLD
+          </p>
+        </div>
+      );
+    return (
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          gap: "6px",
+          background: "#F9ECEC",
+          height: "24px",
+          width: "100px",
+          borderRadius: "20px",
+          marginInline: "auto",
+        }}
+      >
+        <div
+          style={{
+            height: "6px",
+            width: "6px",
+            borderRadius: "100%",
+            background: "#D93B50",
+            position: "relative",
+            top: "1px",
+          }}
+        ></div>
+        <p style={{ color: "#D93B50", fontSize: "14px", fontWeight: "bold" }}>
+          Freezed
+        </p>
+      </div>
+    );
   };
-  
+
   // --- EVENT HANDLERS ---
-  
+
   const handleSearchChange = (e) => setSearchTerm(e.target.value);
-  const handleStatusFilterChange = (e) => { const value = e.target.value; setStatusFilter(value); setSearchParams((prev) => { let params = new URLSearchParams(prev); if (value === "") { params.delete("status"); } else { params.set("status", value); } return params; }); };
-  const handleRiskFilterChange = (e) => { const value = e.target.value; setRiskFilter(value); setSearchParams((prev) => { let params = new URLSearchParams(prev); if (value === "") { params.delete("priority"); } else { params.set("priority", value); } return params; }); };
-  const handleResetFilters = () => { setStatusFilter(""); setRiskFilter(""); setSearchTerm(""); setFilteredData(casesData); setSearchParams({}); };
-  const handleRowClick = (e) => navigate(`/caseManager/caseDetails/${e.data.id}`);
+  const handleStatusFilterChange = (e) => {
+    const value = e.target.value;
+    setStatusFilter(value);
+    setSearchParams((prev) => {
+      let params = new URLSearchParams(prev);
+      if (value === "") {
+        params.delete("status");
+      } else {
+        params.set("status", value);
+      }
+      return params;
+    });
+  };
+  const handleRiskFilterChange = (e) => {
+    const value = e.target.value;
+    setRiskFilter(value);
+    setSearchParams((prev) => {
+      let params = new URLSearchParams(prev);
+      if (value === "") {
+        params.delete("priority");
+      } else {
+        params.set("priority", value);
+      }
+      return params;
+    });
+  };
+  const handleResetFilters = () => {
+    setStatusFilter("");
+    setRiskFilter("");
+    setSearchTerm("");
+    setFilteredData(casesData);
+    setSearchParams({});
+  };
+  const handleRowClick = (e) =>
+    navigate(`/caseManager/caseDetails/${e.data.id}`);
 
   // --- AG GRID CONFIGURATIONS (EXACTLY AS IN ORIGINAL FILE) ---
-  
+
   const columnDefs = useMemo(
     () => [
       {
@@ -247,7 +410,7 @@ const CaseListComponentContainer = ({
     []
   );
 
- const defaultColDef = useMemo(
+  const defaultColDef = useMemo(
     () => ({
       sortable: true,
       filter: false,
@@ -311,7 +474,7 @@ const CaseListComponentContainer = ({
     }),
     []
   );
-  
+
   return (
     <CaseListComponentView
       // Props from parent
@@ -339,4 +502,3 @@ const CaseListComponentContainer = ({
 };
 
 export default CaseListComponentContainer;
-

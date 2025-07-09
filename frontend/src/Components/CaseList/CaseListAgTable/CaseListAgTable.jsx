@@ -1,6 +1,13 @@
 export const CaseNumberCellRenderer = (params) => {
   return (
-    <span style={{ textAlign: "center" , paddingLeft:"8px" , fontWeight: "bold"  , color:"#4A4A4A" }}>
+    <span
+      style={{
+        textAlign: "center",
+        paddingLeft: "8px",
+        fontWeight: "bold",
+        color: "#4A4A4A",
+      }}
+    >
       {params.value}
     </span>
   );
@@ -14,7 +21,7 @@ export const RiskCategoryCellRenderer = (params) => {
 export const DateCellRenderer = (params) => {
   const { formatDateToLocal } = params.context || {};
   return (
-    <span style={{fontWeight: "bold" , color:"#4A4A4A" }}>
+    <span style={{ fontWeight: "bold", color: "#4A4A4A" }}>
       {formatDateToLocal ? formatDateToLocal(params.value) : params.value}
     </span>
   );
@@ -26,22 +33,24 @@ export const CountdownCellRenderer = (params) => {
     <Countdown
       createdTime={params.data.createdTime}
       status={params.data.status}
+      createdDate={params.data.createdAt}
     />
   ) : (
-    <span style={{ fontWeight: "bold" , color:"#4A4A4A"}}>{params.value}</span>
+    <span style={{ fontWeight: "bold", color: "#4A4A4A" }}>{params.value}</span>
   );
 };
 
 export const ActionCellRenderer = (params) => {
   const { bodyActionJSX } = params.context || {};
-  return bodyActionJSX ? bodyActionJSX(params.data,+params.node.id) : params.value;
+  return bodyActionJSX
+    ? bodyActionJSX(params.data, +params.node.id)
+    : params.value;
 };
 
 export const DefaultCellRenderer = (params) => {
   return (
-    <span style={{ color:"#4A4A4A" , textAlign: "center" , fontWeight: "800" }}>
+    <span style={{ color: "#4A4A4A", textAlign: "center", fontWeight: "800" }}>
       {params.value}
     </span>
   );
 };
-

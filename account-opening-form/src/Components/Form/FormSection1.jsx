@@ -62,121 +62,25 @@ export default function FormSection1() {
 
   const states = state;
 
-  // let navigate = useNavigate();
-
-  function instanceCreation(uniqueId, isEnabled) {
+  function instanceCreation(isEnabled) {
     let apiKey = "xcfgvbjhgfhgjh";
+    let submitId = "submitBtn";
+    let emailId = "email-input";
+    let mobileId = "mobile";
+    let capchaId = "CheckBox";
+    let otpAttempts = "buttonId1";
 
-    const bargadInstance = new Bargad(apiKey, uniqueId, isEnabled);
-
-    console.log(bargadInstance);
-
-    bargadInstance.trackOTPAttempts = {
-      enabled: true,
-      args: [["buttonId1", "buttonId2", ..."buttonIdN"]],
-    };
-
-    bargadInstance.trackFormTime = {
-      enabled: true,
-      args: [
-        ["account-opening-form"],
-        ["submitBtn"],
-        ["email-input"],
-        ["mobile"]
-        // ["formId1", "formId2", ..."formIdN"],
-        // ["submitId1", "submitId2", ..."submitIdN"],s
-      ],
-    };
-
-    bargadInstance.trackBotRiskAnalysis = {
-      enabled: true,
-      // args: ["submitBtn"],
-      args: ["CheckBox"],
-    };
-
-    bargadInstance.trackAllHTMLEvents = isEnabled;
-
-    bargadInstance.customClipboardEvents = isEnabled;
-
-    bargadInstance.trackDoNotTrack = isEnabled;
-
-    bargadInstance.trackKeyEvents = isEnabled;
-
-    bargadInstance.listAllElements = isEnabled;
-
-    bargadInstance.trackMouseEvents = isEnabled;
-
-    bargadInstance.trackAudio = isEnabled;
-
-    bargadInstance.trackCanvas = isEnabled;
-
-    bargadInstance.trackCookiesEnabled = isEnabled;
-
-    bargadInstance.trackDeviceMemory = isEnabled;
-
-    bargadInstance.trackDisplaySettings = isEnabled;
-
-    bargadInstance.trackDynamicScripts = isEnabled;
-
-    bargadInstance.trackFonts = isEnabled;
-
-    bargadInstance.trackGraphicCard = isEnabled;
-
-    bargadInstance.trackIP = isEnabled;
-
-    bargadInstance.trackBrowserLanguages = isEnabled;
-
-    bargadInstance.trackLocalStorageChanges = isEnabled;
-
-    bargadInstance.trackSessionStorageChanges = isEnabled;
-
-    bargadInstance.trackLocation = isEnabled;
-
-    bargadInstance.trackLongPressEvents = isEnabled;
-
-    bargadInstance.trackMediaDevices = isEnabled;
-
-    bargadInstance.trackNetInfo = isEnabled;
-
-    bargadInstance.trackNumberOfCores = isEnabled;
-
-    bargadInstance.trackOrientation = isEnabled;
-
-    bargadInstance.trackOS = isEnabled;
-
-    bargadInstance.trackPermissionsEnabled = isEnabled;
-
-    bargadInstance.trackPinchZoom = isEnabled;
-
-    bargadInstance.trackBrowserPlugins = isEnabled;
-
-    bargadInstance.trackPrintDialog = isEnabled;
-
-    bargadInstance.trackPrivateBrowsing = isEnabled;
-
-    bargadInstance.trackSpecialKeyEvents = isEnabled;
-
-    bargadInstance.trackTabEvents = isEnabled;
-
-    bargadInstance.trackTimeOnAllPages = isEnabled;
-
-    bargadInstance.trackTouchEvents = isEnabled;
-
-    bargadInstance.trackTimezone = isEnabled;
-
-    bargadInstance.trackUserAgent = isEnabled;
-
-    bargadInstance.trackWindowEvents = isEnabled;
-
-    bargadInstance.trackGyroEvents = isEnabled;
-
-    bargadInstance.trackLinearAcceleration = isEnabled;
+    const bargadInstance = new Bargad(
+      apiKey,
+      isEnabled,
+      submitId,
+      emailId,
+      mobileId,
+      capchaId,
+      otpAttempts
+    );
 
     bargadInstance.initialize();
-    setTimeout(() => {
-      setIPAddress(bargadInstance["ipAddress"]);
-      console.log("Anmol", bargadInstance["ipAddress"]);
-    }, 2000);
   }
 
   const handleCheckboxChange = () => {
@@ -229,8 +133,8 @@ export default function FormSection1() {
         mobileNo: value,
         countryCode: prev?.countryCode,
       }));
-      // setisEnabled(true)
-      instanceCreation(uniqueId, true);
+      // setisEnabled(true);
+      // instanceCreation(true);
       return;
     }
 
@@ -242,6 +146,9 @@ export default function FormSection1() {
 
   const employmentTypes = ["Full-time", "Part-time", "Contract", "Internship"];
 
+  useEffect(() => {
+    instanceCreation(true);
+  }, []);
   const handleSubmit = async (e) => {
     let value = inputValues.mobileNo;
     let code = inputValues.countryCode;
@@ -331,32 +238,32 @@ export default function FormSection1() {
     }
   };
 
-  const handleSubmit2 = async () => {
-    await fetch("http://127.0.0.1:8003/api/v1/aggregate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        uniqueId: null,
-      }),
-    });
-    setInputValues({
-      firstName: "",
-      middleName: "",
-      lastName: "",
-      mobileNo: "",
-      email: "",
-      dob: "",
-      fatherName: "",
-      motherName: "",
-      state: "Maharashtra",
-      employmentType: "Full-time",
-      city: "",
-      pincode: "",
-      fullAddress: "",
-      countryCode: "+91",
-      termsAccepted: false,
-    });
-  };
+  // const handleSubmit2 = async () => {
+  //   await fetch("http://127.0.0.1:8003/api/v1/aggregate", {
+  //     method: "POST",
+  //     headers: { "Content-Type": "application/json" },
+  //     body: JSON.stringify({
+  //       uniqueId: null,
+  //     }),
+  //   });
+  //   setInputValues({
+  //     firstName: "",
+  //     middleName: "",
+  //     lastName: "",
+  //     mobileNo: "",
+  //     email: "",
+  //     dob: "",
+  //     fatherName: "",
+  //     motherName: "",
+  //     state: "Maharashtra",
+  //     employmentType: "Full-time",
+  //     city: "",
+  //     pincode: "",
+  //     fullAddress: "",
+  //     countryCode: "+91",
+  //     termsAccepted: false,
+  //   });
+  // };
 
   const inputStyles = (value) => ({
     "& .MuiOutlinedInput-root": {
@@ -542,7 +449,7 @@ export default function FormSection1() {
                 }}
                 containerStyle={{ width: "100%", marginTop: "5px" }}
                 inputProps={{
-                  id:"mobile",
+                  id: "mobile",
                   name: "mobileNo",
                   required: true,
                 }}
