@@ -43,19 +43,8 @@ export default function FormSection1() {
   });
 
   const [errors, setErrors] = useState({
-    firstName: "",
-    middleName: "",
-    lastName: "",
     mobileNo: "",
     email: "",
-    dob: "",
-    fatherName: "",
-    motherName: "",
-    state: "",
-    employmentType: "",
-    city: "",
-    pincode: "",
-    fullAddress: "",
     termsAccepted: "",
   });
   const [IPAddress, setIPAddress] = useState("");
@@ -124,7 +113,6 @@ export default function FormSection1() {
 
     mobileNumberOnly = mobileNumberOnly.slice(countryCodeLength);
     let result = /^[0-9]{10}$/.test(mobileNumberOnly);
-    // console.log(result);
 
     if (result) {
       let uniqueId = mobileNumberOnly;
@@ -157,11 +145,7 @@ export default function FormSection1() {
 
     code = inputValues?.countryCode?.length - 1 || 0;
 
-    let countryCode = value.slice(0, code);
-    console.log(countryCode);
-
     let IP_Address = IPAddress;
-    console.log(IPAddress);
     let Email = inputValues.email;
 
     mobileNumberOnly = mobileNumberOnly.slice(code);
@@ -172,98 +156,7 @@ export default function FormSection1() {
       ipAddress: IP_Address,
       email: Email,
     };
-    console.log(data);
-
-    if (validate({ inputValues, setErrors, termsAccepted })) {
-      // let res = await fetch("http://127.0.0.1:8003/api/v1/aggregate_by_id", {
-      //   method: "POST",
-      //   headers: { "Content-Type": "application/json" },
-      //   body: JSON.stringify(data),
-      // });
-
-      // setTimeout(async () => {
-      //   try {
-      //     let res = await fetch(
-      //       "http://127.0.0.1:8003/api/v1/aggregate_by_id",
-      //       {
-      //         method: "POST",
-      //         headers: { "Content-Type": "application/json" },
-      //         body: JSON.stringify(data),
-      //       }
-      //     );
-
-      //     let result = await res.json();
-      //     console.log("API response:", result);
-      //   } catch (error) {
-      //     console.error("API error:", error);
-      //   }
-      // }, 5000); // 5 seconds delay
-      // instanceCreation("000000000", false);
-
-      // console.log("res===>", res);
-
-      // res = await res.json();
-
-      // console.log("res<===", res.body.data?.data);
-
-      // localStorage.setItem("uniqueId", JSON.stringify(mobileNumberOnly));
-      // res.body.data.data &&
-      //   localStorage.setItem("ResultData", JSON.stringify(res.body.data));
-      // res.body.data.result &&
-      //   localStorage.setItem(
-      //     "ResultScore",
-      //     JSON.stringify(res.body.data.result)
-      //   );
-
-      // console.log(res.body.data.result);
-
-      // navigate("/result");
-      setInputValues({
-        firstName: "",
-        middleName: "",
-        lastName: "",
-        mobileNo: "",
-        email: "",
-        dob: "",
-        fatherName: "",
-        motherName: "",
-        state: "Maharashtra",
-        employmentType: "Full-time",
-        city: "",
-        pincode: "",
-        fullAddress: "",
-        countryCode: "+91",
-        termsAccepted: false,
-      });
-    }
   };
-
-  // const handleSubmit2 = async () => {
-  //   await fetch("http://127.0.0.1:8003/api/v1/aggregate", {
-  //     method: "POST",
-  //     headers: { "Content-Type": "application/json" },
-  //     body: JSON.stringify({
-  //       uniqueId: null,
-  //     }),
-  //   });
-  //   setInputValues({
-  //     firstName: "",
-  //     middleName: "",
-  //     lastName: "",
-  //     mobileNo: "",
-  //     email: "",
-  //     dob: "",
-  //     fatherName: "",
-  //     motherName: "",
-  //     state: "Maharashtra",
-  //     employmentType: "Full-time",
-  //     city: "",
-  //     pincode: "",
-  //     fullAddress: "",
-  //     countryCode: "+91",
-  //     termsAccepted: false,
-  //   });
-  // };
 
   const inputStyles = (value) => ({
     "& .MuiOutlinedInput-root": {
@@ -297,11 +190,6 @@ export default function FormSection1() {
     marginTop: "5px",
   };
 
-  useEffect(() => {
-    // localStorage.clear();
-    // console.log("clearLocalStorage")
-  }, []);
-
   return (
     <Box sx={{ display: "flex", width: "100%", marginBottom: "30px" }}>
       <Box
@@ -327,21 +215,11 @@ export default function FormSection1() {
             }}
           >
             <Box sx={{ width: "48%", textAlign: "left" }}>
-              <label style={{ ...labelStyles }}>
-                First Name
-                <span
-                  style={{
-                    color: "red",
-                  }}
-                >
-                  *
-                </span>
-              </label>
+              <label style={{ ...labelStyles }}>First Name</label>
               <TextField
                 fullWidth
                 placeholder="First Name"
                 name="firstName"
-                required
                 value={inputValues.firstName}
                 onChange={handleInputChange}
                 sx={{
@@ -354,16 +232,7 @@ export default function FormSection1() {
               />
             </Box>
             <Box sx={{ width: "48%", textAlign: "left" }}>
-              <label style={{ ...labelStyles }}>
-                Middle Name
-                <span
-                  style={{
-                    color: "red",
-                  }}
-                >
-                  *
-                </span>
-              </label>
+              <label style={{ ...labelStyles }}>Middle Name</label>
               <TextField
                 fullWidth
                 placeholder="Middle Name"
@@ -388,16 +257,7 @@ export default function FormSection1() {
             }}
           >
             <Box sx={{ width: "48%", textAlign: "left" }}>
-              <label style={{ ...labelStyles }}>
-                Last Name
-                <span
-                  style={{
-                    color: "red",
-                  }}
-                >
-                  *
-                </span>
-              </label>
+              <label style={{ ...labelStyles }}>Last Name</label>
               <TextField
                 fullWidth
                 placeholder="Last Name"
@@ -500,16 +360,7 @@ export default function FormSection1() {
               />
             </Box>
             <Box sx={{ width: "48%", textAlign: "left" }}>
-              <label style={{ ...labelStyles }}>
-                Date of Birth
-                <span
-                  style={{
-                    color: "red",
-                  }}
-                >
-                  *
-                </span>
-              </label>
+              <label style={{ ...labelStyles }}>Date of Birth</label>
               <TextField
                 fullWidth
                 placeholder="YYYY-MM-DD"
@@ -535,16 +386,7 @@ export default function FormSection1() {
             }}
           >
             <Box sx={{ width: "48%", textAlign: "left" }}>
-              <label style={{ ...labelStyles }}>
-                Father Name
-                <span
-                  style={{
-                    color: "red",
-                  }}
-                >
-                  *
-                </span>
-              </label>
+              <label style={{ ...labelStyles }}>Father Name</label>
               <TextField
                 fullWidth
                 placeholder="Father Name"
@@ -562,16 +404,7 @@ export default function FormSection1() {
               />
             </Box>
             <Box sx={{ width: "48%", textAlign: "left" }}>
-              <label style={{ ...labelStyles }}>
-                Mother Name
-                <span
-                  style={{
-                    color: "red",
-                  }}
-                >
-                  *
-                </span>
-              </label>
+              <label style={{ ...labelStyles }}>Mother Name</label>
               <TextField
                 fullWidth
                 name="motherName"
@@ -596,16 +429,7 @@ export default function FormSection1() {
             }}
           >
             <Box sx={{ width: "48%", textAlign: "left" }}>
-              <label style={{ ...labelStyles }}>
-                Select State
-                <span
-                  style={{
-                    color: "red",
-                  }}
-                >
-                  *
-                </span>
-              </label>
+              <label style={{ ...labelStyles }}>Select State</label>
               <FormControl fullWidth error={!!errors.state}>
                 <Select
                   name="state"
@@ -632,16 +456,7 @@ export default function FormSection1() {
               </FormControl>
             </Box>
             <Box sx={{ width: "48%", textAlign: "left" }}>
-              <label style={{ ...labelStyles }}>
-                Employment Type
-                <span
-                  style={{
-                    color: "red",
-                  }}
-                >
-                  *
-                </span>
-              </label>
+              <label style={{ ...labelStyles }}>Employment Type</label>
               <FormControl fullWidth error={!!errors.employmentType}>
                 <Select
                   name="employmentType"
@@ -674,16 +489,7 @@ export default function FormSection1() {
             }}
           >
             <Box sx={{ width: "48%", textAlign: "left" }}>
-              <label style={{ ...labelStyles }}>
-                City
-                <span
-                  style={{
-                    color: "red",
-                  }}
-                >
-                  *
-                </span>
-              </label>
+              <label style={{ ...labelStyles }}>City</label>
               <TextField
                 fullWidth
                 name="city"
@@ -701,16 +507,7 @@ export default function FormSection1() {
               />
             </Box>
             <Box sx={{ width: "48%", textAlign: "left" }}>
-              <label style={{ ...labelStyles }}>
-                Pincode
-                <span
-                  style={{
-                    color: "red",
-                  }}
-                >
-                  *
-                </span>
-              </label>
+              <label style={{ ...labelStyles }}>Pincode</label>
               <TextField
                 fullWidth
                 name="pincode"
@@ -850,10 +647,9 @@ export default function FormSection1() {
   );
 
   function isFormValid() {
-    const noErrors = Object.values(errors).every((error) => error === "");
-    const allFilled = Object.entries(inputValues).every(([key, value]) => {
-      return value.trim() !== "";
-    });
-    return noErrors && allFilled && termsAccepted;
+    const mustHave = ["mobileNo", "email"]; // ➊
+    const noErrors = Object.values(errors).every((e) => e === "");
+    const filled = mustHave.every((key) => inputValues[key].trim() !== "");
+    return noErrors && filled && termsAccepted; // ➋
   }
 }
