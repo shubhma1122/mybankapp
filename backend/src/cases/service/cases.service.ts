@@ -9,6 +9,7 @@ import { UpdateCaseStatusActionDto } from '../dto/updatestatusaction.dto';
 import { CaseEntity, CreateCaseEntity } from '../domain/entities/case.entity';
 import { AggregatedEntryDTO } from 'src/aggregator/dto/aggregateentry.dto';
 import { AggregatorService } from 'src/aggregator/service/aggregator.service';
+import axios from 'axios';
 
 @Injectable()
 export class CasesService {
@@ -154,6 +155,12 @@ export class CasesService {
         score: ruleObj.score,
       }));
       await this.caseRepository.createCaseRules(rulesWithCaseId);
+
+      if (risk_category === 'P5' || risk_category === 'P1') {
+        await axios.post('http://localhost:5420/data', {
+          uniqueId: uniqueId,
+        });
+      }
     } catch (error) {
       throw error;
     }
