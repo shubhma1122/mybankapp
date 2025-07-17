@@ -157,7 +157,8 @@ export class CasesService {
       await this.caseRepository.createCaseRules(rulesWithCaseId);
 
       if (risk_category === 'P5' || risk_category === 'P1') {
-        await axios.post('http://localhost:5420/data', {
+        await axios.post(process.env.CASE_URL_NOTIFICATION!, {
+          message:"Case Successfully Added",
           uniqueId: uniqueId,
         });
       }
@@ -187,6 +188,11 @@ export class CasesService {
       if (!updatedCase) {
         throw new Error('Case Not Updated');
       }
+      await axios.post(process.env.CASE_URL_NOTIFICATION!, {
+        message: 'Case Updated Successfully',
+        updatedcaseid: id,
+      });
+      // console.log('updatedCase', id);
       return updatedCase;
     } catch (error) {
       throw new Error('Case Not Updated');
