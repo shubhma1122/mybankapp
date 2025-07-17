@@ -147,7 +147,7 @@ export class CasesService {
         caseNote: '',
       };
 
-      this.setActionAndStatus(caseId!, caseSummaryData);
+      await this.setActionAndStatus(caseId!, caseSummaryData);
 
       const rulesWithCaseId = rulesResult.map(ruleObj => ({
         caseId: caseId,
@@ -158,8 +158,13 @@ export class CasesService {
 
       if (risk_category === 'P5' || risk_category === 'P1') {
         await axios.post(process.env.CASE_URL_NOTIFICATION!, {
-          message:"Case Successfully Added",
-          uniqueId: uniqueId,
+          message: 'New Case Created for risk category ' + risk_category,
+          leadId: uniqueId,
+          caseId: caseId,
+          riskCategory: risk_category,
+          overallPercentage: overallPercentage,
+          status: 'Closed',
+          lastAction: risk_category === 'P5' ? 'Pass' : 'Freezed',
         });
       }
     } catch (error) {
@@ -188,10 +193,24 @@ export class CasesService {
       if (!updatedCase) {
         throw new Error('Case Not Updated');
       }
-      await axios.post(process.env.CASE_URL_NOTIFICATION!, {
-        message: 'Case Updated Successfully',
-        updatedcaseid: id,
-      });
+
+      let caseDetails = await this.caseRepository.getCaseDetails(id);
+
+      if (
+        caseDetails.status !== 'In-Progress' &&
+        caseDetails.status !== 'New' &&
+        caseDetails.status !== 'Opened'
+      ) {
+        await axios.post(process.env.CASE_URL_NOTIFICATION!, {
+          message: 'Case Updated for risk category ' + caseDetails.riskCategory,
+          leadId: caseDetails.leadId,
+          caseId: caseDetails.id,
+          riskCategory: caseDetails.riskCategory,
+          overallPercentage: caseDetails.overAllScore,
+          status: caseDetails.status,
+          lastAction: caseDetails.lastAction,
+        });
+      }
       // console.log('updatedCase', id);
       return updatedCase;
     } catch (error) {
