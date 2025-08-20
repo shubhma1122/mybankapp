@@ -1,4 +1,4 @@
-import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 import { CaseDto } from '../dto/case.dto';
 import { CaseQueryDto } from '../dto/casequery.dto';
 import { CaseRepositoryInterface } from '../domain/interfaces/case.repository.interface';
@@ -10,6 +10,7 @@ import { CaseEntity, CreateCaseEntity } from '../domain/entities/case.entity';
 import { AggregatedEntryDTO } from 'src/aggregator/dto/aggregateentry.dto';
 import { AggregatorService } from 'src/aggregator/service/aggregator.service';
 import axios from 'axios';
+import { PinoLogger } from 'nestjs-pino';
 
 @Injectable()
 export class CasesService {
@@ -20,6 +21,7 @@ export class CasesService {
     private readonly aggregator: AggregatorService,
     @Inject(forwardRef(() => RulesService))
     private readonly ruleService: RulesService,
+    private readonly logger: PinoLogger,
   ) {}
 
   async getCases(query: CaseQueryDto): Promise<CaseDto[]> {
@@ -118,7 +120,7 @@ export class CasesService {
   async createCase(caseData: any): Promise<void> {
     try {
       const { rulesResult, uniqueId, totalScore, overallPercentage, aggregateData } = caseData;
-
+      this.logger.info('Creating case data');
       let risk_category = '';
       if (overallPercentage >= 90) {
         risk_category = 'P1';
@@ -157,17 +159,21 @@ export class CasesService {
       await this.caseRepository.createCaseRules(rulesWithCaseId);
 
       if (risk_category === 'P5' || risk_category === 'P1') {
-        await axios.post(process.env.CASE_URL_NOTIFICATION!, {
-          message: 'New Case Created for risk category ' + risk_category,
-          leadId: uniqueId,
-          caseId: caseId,
-          riskCategory: risk_category,
-          overallPercentage: overallPercentage,
-          status: 'Closed',
-          lastAction: risk_category === 'P5' ? 'Pass' : 'Freezed',
-        });
+        this.logger.info('Sending to webhook for case close:', caseId);
+        let message = 'case.auto.updated';
+
+        let lastAction = risk_category;
+        await this.sendNotification(
+          message,
+          uniqueId,
+          caseId,
+          risk_category,
+          overallPercentage,
+          lastAction,
+        );
       }
     } catch (error) {
+      this.logger.error('Error creating case:', error);
       throw error;
     }
   }
@@ -182,6 +188,7 @@ export class CasesService {
   }
 
   async updateCase(id: number, body: UpdateCaseStatusActionDto): Promise<CaseEntity | undefined> {
+    console.log('Inside updateCase method with id:', id);
     try {
       let data: CreateCaseEntity = {
         status: body.updateStatus,
@@ -195,23 +202,31 @@ export class CasesService {
       }
 
       let caseDetails = await this.caseRepository.getCaseDetails(id);
-
       if (
-        caseDetails.status !== 'In-Progress' &&
-        caseDetails.status !== 'New' &&
-        caseDetails.status !== 'Opened'
+        caseDetails.status === 'Closed' &&
+        caseDetails.riskCategory !== 'P1' &&
+        caseDetails.riskCategory !== 'P5'
       ) {
-        await axios.post(process.env.CASE_URL_NOTIFICATION!, {
-          message: 'Case Updated for risk category ' + caseDetails.riskCategory,
-          leadId: caseDetails.leadId,
-          caseId: caseDetails.id,
-          riskCategory: caseDetails.riskCategory,
-          overallPercentage: caseDetails.overAllScore,
-          status: caseDetails.status,
-          lastAction: caseDetails.lastAction,
-        });
+        const message = 'case.manual.updated';
+
+        try {
+          this.logger.info(caseDetails.id, `Sending data to webhook to update case closure:`);
+          const lastAction = body.updateAction;
+
+          await this.sendNotification(
+            message,
+            caseDetails.leadId,
+            caseDetails.id,
+            caseDetails.riskCategory,
+            caseDetails.overAllScore,
+            lastAction,
+          );
+        } catch (error) {
+          console.error('Failed to send case update notification:', error);
+          this.logger.error('Failed to send case update notification:', error);
+        }
       }
-      // console.log('updatedCase', id);
+
       return updatedCase;
     } catch (error) {
       throw new Error('Case Not Updated');
@@ -436,5 +451,53 @@ export class CasesService {
       summaryInfo.totalNewCase = summaryInfo.totalNewCase + 1;
     }
     return summaryInfo;
+  }
+
+  async sendNotification(
+    message: string,
+    uniqueId: string | null,
+    caseId: number | undefined | null,
+    risk_category: string | null,
+    overallPercentage: number | null,
+    lastAction: string | null,
+  ) {
+    const maxRetries = 3;
+    let attempt = 0;
+    let success = false;
+
+    const currentTimestamp = new Date().toISOString();
+    const payload = {
+      message: message,
+      leadId: uniqueId,
+      caseId: caseId,
+      riskCategory: risk_category,
+      overallscore: overallPercentage,
+      timestamp: currentTimestamp,
+      status: 'Closed',
+      lastAction: lastAction,
+    };
+
+    const headers = {
+      'x-api-key': process.env.External_API_KEY!,
+    };
+    while (attempt < maxRetries && success === false) {
+      try {
+        this.logger.info(`Attempt ${attempt + 1} to send notification`, payload);
+        const response = await axios.post(process.env.CASE_URL_NOTIFICATION!, payload, { headers });
+
+        if (response.status === 200 || response.status === 201) {
+          success = true;
+          this.logger.debug(payload, 'Notification sent successfully');
+          return;
+        }
+        attempt++;
+      } catch (error) {
+        attempt++;
+        if (attempt >= maxRetries && success === false) {
+          this.logger.error(`Failed to send notification after ${maxRetries} attempts:`, error);
+          throw new Error('Failed to send notification after 3 attempts');
+        }
+      }
+    }
   }
 }
