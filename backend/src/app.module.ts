@@ -13,16 +13,16 @@ import pino from 'pino';
 import multistream from 'pino-multi-stream';
 import * as path from 'path';
 
-const logDir = path.join(__dirname, '..', 'logs');
+const logDir = path.join(process.cwd(), '.', 'logs');
 const logFilePath = path.join(logDir, 'debug.log');
 
 // Ensure the directory exists
 if (!fs.existsSync(logDir)) {
   fs.mkdirSync(logDir);
 }
-// if (fs.existsSync(logFilePath)) {
-//   fs.unlinkSync(logFilePath);
-// }
+if (fs.existsSync(logFilePath)) {
+  fs.unlinkSync(logFilePath);
+}
 const streams = [
   {
     level: 'debug',

@@ -3,10 +3,11 @@ import FormSection1 from "../src/Components/Form/FormSection1";
 import { Typography } from "@mui/material";
 
 function App() {
- return (
+  return (
     <div
       style={{
         paddingRight: "10%",
+        paddingTop: "3%",
         marginTop: "40px",
       }}
     >
