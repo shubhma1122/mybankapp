@@ -160,7 +160,7 @@ export class CasesService {
 
       if (risk_category === 'P5' || risk_category === 'P1') {
         this.logger.info('Sending to webhook for case close:', caseId);
-        const message = 'case.auto.updated';
+        const message = 'case.auto.created';
 
         await this.sendNotification(
           message,
@@ -168,7 +168,7 @@ export class CasesService {
           caseId,
           risk_category,
           overallPercentage,
-          risk_category,
+          null,
           new Date().toISOString(),
         );
       }
@@ -478,6 +478,7 @@ export class CasesService {
         closedTimestamp: closedTimestamp || new Date().toISOString(),
       },
       source: 'Bargad.ai',
+      version: '1.0',
     };
     const headers = {
       'x-api-key': process.env.External_API_KEY!,

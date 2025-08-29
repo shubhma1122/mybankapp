@@ -1,0 +1,86 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "CloseCase API",
+    "version": "1.0.0",
+    "description": "API documentation for CloseCase service"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5420",
+      "description": "Local server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key",
+        "description": "Enter your API key"
+      }
+    }
+  },
+  "paths": {
+    "/data": {
+      "post": {
+        "summary": "Insert a new case",
+        "description": "Insert a case into the database",
+        "security": [{ "ApiKeyAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "event": { "type": "string" },
+                  "timestamp": { "type": "string", "format": "date-time" },
+                  "source": { "type": "string" },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "leadId": { "type": "string" },
+                      "caseId": { "type": "string" },
+                      "riskCategory": { "type": "string" },
+                      "updatedRiskCategory": { "type": "string" },
+                      "score": { "type": "number" },
+                      "closedTimestamp": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    },
+                    "required": ["leadId", "caseId"]
+                  }
+                },
+                "required": ["event", "timestamp", "data", "source"]
+              },
+              "examples": {
+                "sample": {
+                  "value": {
+                    "event": "CASE_CLOSED",
+                    "timestamp": "2025-08-29T09:30:00.000Z",
+                    "source": "Bargad.ai",
+                    "data": {
+                      "leadId": "1",
+                      "caseId": "1",
+                      "riskCategory": "P1",
+                      "updatedRiskCategory": "P1",
+                      "score": 82.5,
+                      "closedTimestamp": "2025-08-29T10:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Data inserted successfully" },
+          "400": { "description": "Missing required fields" },
+          "500": { "description": "Failed to insert data" }
+        }
+      }
+    }
+  }
+}
