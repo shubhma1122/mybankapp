@@ -23,7 +23,7 @@ async function bootstrap() {
       transform: true, // auto-transform payloads to DTO instances
     }),
   );
-  await app.register(fastifyCookie, {
+  await app.register(fastifyCookie as any, {
     secret: process.env.COOKIE_SECRET || 'change_me',
   });
 

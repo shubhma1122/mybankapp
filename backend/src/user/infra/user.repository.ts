@@ -4,8 +4,7 @@ import { users } from '../../db/schema'; // adjust to actual schema import
 import { eq, sql } from 'drizzle-orm'; // assuming you're using Drizzle ORM
 import { User } from '../../auth/domain/user.entity';
 import { UserRepositoryInterface } from '../domain/user.repository.interface';
-import { P } from 'pino';
-import {success , fail } from "../user.constants";
+import { success, fail } from '../user.constants';
 
 @Injectable()
 export class UserRepository implements UserRepositoryInterface {
@@ -16,10 +15,7 @@ export class UserRepository implements UserRepositoryInterface {
       const db = this.drizzleService.db;
       if (!db) throw new Error('Database not initialized');
 
-      const result = await db
-        .select()
-        .from(users)
-        .where(eq(users.email, email));
+      const result = await db.select().from(users).where(eq(users.email, email));
       return result[0] || null;
     } catch (e) {
       Logger.error(e, `error while login`);
@@ -27,10 +23,7 @@ export class UserRepository implements UserRepositoryInterface {
     }
   }
 
-  async findByUsernameOrEmail(
-    username: string,
-    email: string,
-  ): Promise<User | null> {
+  async findByUsernameOrEmail(username: string, email: string): Promise<User | null> {
     try {
       const db = this.drizzleService.db;
       if (!db) throw new Error('DB not initialized');
@@ -49,11 +42,7 @@ export class UserRepository implements UserRepositoryInterface {
     }
   }
 
-  async createUser(data: {
-    username: string;
-    email: string;
-    password: string;
-  }): Promise<void> {
+  async createUser(data: { username: string; email: string; password: string }): Promise<void> {
     try {
       const db = this.drizzleService.db;
       if (!db) throw new Error('DB not initialized');
@@ -75,56 +64,37 @@ export class UserRepository implements UserRepositoryInterface {
       const db = this.drizzleService.db;
       if (!db) throw new Error('Database not initialized');
 
-      await db
-        .update(users)
-        .set({ lastLogin: new Date() })
-        .where(eq(users.id, id));
+      await db.update(users).set({ lastLogin: new Date() }).where(eq(users.id, id));
     } catch (error) {
       Logger.error(error, `error while update Last Login`);
     }
   }
 
-  async findById(id:number):Promise< User | null >
-  {
-    try
-    {
-      const db=this.drizzleService.db;
-      if(!db) throw new Error("Database not initialized");
+  async findById(id: number): Promise<User | null> {
+    try {
+      const db = this.drizzleService.db;
+      if (!db) throw new Error('Database not initialized');
 
+      const userArray = await db.select().from(users).where(eq(users.id, id));
 
-      const userArray=await db
-      .select()
-      .from(users)
-      .where(eq(users.id,id));
-
-      const user=userArray[0];
+      const user = userArray[0];
 
       return user;
-    }
-    catch(error)
-    {
+    } catch (error) {
       Logger.error(error, `error in fetching user by Id`);
       return null;
     }
   }
 
-  async updatePasswordById(pwd:string,id:number):Promise<string>
-  {
-    try
-    {
+  async updatePasswordById(pwd: string, id: number): Promise<string> {
+    try {
       const db = this.drizzleService.db;
       if (!db) throw new Error('Database not initialized');
 
-      await db
-      .update(users)
-      .set({password:pwd})
-      .where(eq(users.id,id));
+      await db.update(users).set({ password: pwd }).where(eq(users.id, id));
 
       return success;
-
-    }
-    catch(error)
-    {
+    } catch (error) {
       Logger.error(error, `Error while updating user password`);
       return fail;
     }

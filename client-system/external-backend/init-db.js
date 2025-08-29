@@ -15,6 +15,7 @@ db.serialize(() => {
     updated_riskCategory TEXT NOT NULL,
     overallscore REAL,
     status TEXT,
+    source TEXT,
     createdAt DATETIME DEFAULT CURRENT_TIMESTAMP
         )
     `);

@@ -637,7 +637,7 @@ export default function FormSection1() {
             width: "30%",
             height: "100%",
             objectFit: "cover",
-            position: "fixed",
+            position: "absolute",
             top: 0,
             right: 0,
           }}

@@ -5,9 +5,7 @@ import {
 } from 'class-validator';
 
 @ValidatorConstraint({ name: 'IsStrongPassword', async: false })
-export class IsStrongPasswordConstraint
-  implements ValidatorConstraintInterface
-{
+export class IsStrongPasswordConstraint implements ValidatorConstraintInterface {
   validate(password: string, args: ValidationArguments) {
     return (
       typeof password === 'string' &&

@@ -5,51 +5,43 @@ require("dotenv").config();
 const sqlite3 = require("sqlite3").verbose();
 const db = new sqlite3.Database("./data.db");
 const cors = require("cors");
+const setupSwagger = require("./swagger.config"); // 👈 added
 
 const PORT = 5420;
 
 app.use(express.json());
-
 app.use(cors());
-
 app.use(apiKeyValidator);
 
-app.post("/data", (req, res) => {
-  const {
-    message,
-    leadId,
-    caseId,
-    riskCategory,
-    overallscore,
-    timestamp,
-    status,
-    lastAction,
-  } = req.body;
+// Swagger docs
+setupSwagger(app);
 
-  if (!leadId || !caseId) {
+// Your APIs
+app.post("/data", (req, res) => {
+  const data = req.body;
+
+  if (!data.data.leadId || !data.data.caseId) {
     return res.status(400).json({ message: "Missing required fields" });
   }
-  const updated_riskCategory = lastAction === "Pass" ? "P5" : "P1";
-
-  const closed_timestamp = new Date().toISOString();
 
   const query = `
     INSERT INTO closecase 
-    (event,leadId,caseId, org_riskCategory, updated_riskCategory, overallscore, create_timestamp, closed_timestamp, status)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    (event,leadId,caseId, org_riskCategory, updated_riskCategory, overallscore, create_timestamp, closed_timestamp, status, source)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?,?)
   `;
   db.run(
     query,
     [
-      message,
-      leadId,
-      caseId,
-      riskCategory,
-      updated_riskCategory,
-      overallscore,
-      timestamp,
-      closed_timestamp,
-      status,
+      data.event,
+      data.data.leadId,
+      data.data.caseId,
+      data.data.riskCategory,
+      data.data.updatedRiskCategory,
+      data.data.score,
+      data.timestamp,
+      data.data.closedTimestamp,
+      "Closed",
+      data.source,
     ],
     function (err) {
       if (err) {
@@ -64,7 +56,7 @@ app.post("/data", (req, res) => {
 
 app.get("/data", (req, res) => {
   db.all(
-    "SELECT event, leadId, caseId, org_riskCategory, updated_riskCategory, overallscore, status, closed_timestamp FROM closecase ORDER BY id DESC",
+    "SELECT event, leadId, caseId, org_riskCategory, updated_riskCategory, overallscore, status, create_timestamp FROM closecase ORDER BY id DESC",
     [],
     (err, rows) => {
       if (err) {
@@ -77,7 +69,7 @@ app.get("/data", (req, res) => {
       const casesWithMessages = rows.map((row) => {
         return {
           event: row.event,
-          timestamp: row.closed_timestamp,
+          timestamp: row.create_timestamp,
           data: {
             leadId: row.leadId,
             caseId: row.caseId,
@@ -99,4 +91,5 @@ app.get("/data", (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`Server is running at http://localhost:${PORT}`);
+  console.log(`Swagger docs available at http://localhost:${PORT}/api-docs`);
 });

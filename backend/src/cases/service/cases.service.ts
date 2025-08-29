@@ -160,16 +160,16 @@ export class CasesService {
 
       if (risk_category === 'P5' || risk_category === 'P1') {
         this.logger.info('Sending to webhook for case close:', caseId);
-        let message = 'case.auto.updated';
+        const message = 'case.auto.created';
 
-        let lastAction = risk_category;
         await this.sendNotification(
           message,
           uniqueId,
           caseId,
           risk_category,
           overallPercentage,
-          lastAction,
+          null,
+          new Date().toISOString(),
         );
       }
     } catch (error) {
@@ -180,7 +180,7 @@ export class CasesService {
 
   async getCaseSummaryInfo(): Promise<CaseSummaryDto | null> {
     try {
-      let caseSummInfo = this.caseRepository.getCaseSummaryInfo();
+      const caseSummInfo = this.caseRepository.getCaseSummaryInfo();
       return caseSummInfo;
     } catch (error) {
       return null;
@@ -196,12 +196,12 @@ export class CasesService {
         caseNote: body.caseNote,
       };
 
-      let updatedCase = await this.caseRepository.updateCase(id, data);
+      const updatedCase = await this.caseRepository.updateCase(id, data);
       if (!updatedCase) {
         throw new Error('Case Not Updated');
       }
 
-      let caseDetails = await this.caseRepository.getCaseDetails(id);
+      const caseDetails = await this.caseRepository.getCaseDetails(id);
       if (
         caseDetails.status === 'Closed' &&
         caseDetails.riskCategory !== 'P1' &&
@@ -210,8 +210,7 @@ export class CasesService {
         const message = 'case.manual.updated';
 
         try {
-          this.logger.info(caseDetails.id, `Sending data to webhook to update case closure:`);
-          const lastAction = body.updateAction;
+          this.logger.info(caseDetails.id, 'Sending to webhook for case update');
 
           await this.sendNotification(
             message,
@@ -219,7 +218,8 @@ export class CasesService {
             caseDetails.id,
             caseDetails.riskCategory,
             caseDetails.overAllScore,
-            lastAction,
+            caseDetails.lastAction === 'Pass' ? 'P5' : 'P1',
+            new Date().toISOString(),
           );
         } catch (error) {
           console.error('Failed to send case update notification:', error);
@@ -459,24 +459,27 @@ export class CasesService {
     caseId: number | undefined | null,
     risk_category: string | null,
     overallPercentage: number | null,
-    lastAction: string | null,
+    updatedRiskCategory: string | null,
+    closedTimestamp?: string | null,
   ) {
     const maxRetries = 3;
     let attempt = 0;
     let success = false;
 
-    const currentTimestamp = new Date().toISOString();
     const payload = {
-      message: message,
-      leadId: uniqueId,
-      caseId: caseId,
-      riskCategory: risk_category,
-      overallscore: overallPercentage,
-      timestamp: currentTimestamp,
-      status: 'Closed',
-      lastAction: lastAction,
+      event: message,
+      timestamp: new Date().toISOString(),
+      data: {
+        leadId: uniqueId,
+        caseId: caseId,
+        riskCategory: risk_category,
+        updatedRiskCategory: updatedRiskCategory,
+        score: overallPercentage,
+        closedTimestamp: closedTimestamp || new Date().toISOString(),
+      },
+      source: 'Bargad.ai',
+      version: '1.0',
     };
-
     const headers = {
       'x-api-key': process.env.External_API_KEY!,
     };
@@ -494,7 +497,7 @@ export class CasesService {
       } catch (error) {
         attempt++;
         if (attempt >= maxRetries && success === false) {
-          this.logger.error(`Failed to send notification after ${maxRetries} attempts:`, error);
+          this.logger.error('Failed to send notification after ${maxRetries} attempts:', error);
           throw new Error('Failed to send notification after 3 attempts');
         }
       }

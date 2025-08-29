@@ -15,6 +15,7 @@ import RuleEngineGreen from "../../Assests/RuleEngineGreen.svg";
 import bargadLogoTransparent from "../../Assests/bargadLogoTransparent.svg";
 import IOSSwitch from "../../SharedComponent/IOSSwitchUI/IOSSwitchUI.jsx";
 import axios from "axios";
+import Navbar from "../Navbar.jsx";
 
 const CaseCompleted = () => {
   const [caseCompleted, setCaseCompleted] = useState([]);
@@ -124,7 +125,7 @@ const CaseCompleted = () => {
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        paddingTop: "40px",
+        paddingTop: "4.5%",
         position: "relative",
       }}
     >
@@ -147,7 +148,7 @@ const CaseCompleted = () => {
           sx={{ position: "sticky", top: 0, backgroundColor: "white" }}
         >
           <Typography variant="h5" fontWeight={"bold"}>
-            Case Monitoring
+            Event Monitoring
           </Typography>
           <Box display="flex" alignItems="center" gap={2}>
             <IOSSwitch
@@ -184,14 +185,13 @@ const CaseCompleted = () => {
             <TableHead>
               <TableRow>
                 {[
+                  "Event Date & Time",
+                  "Event",
                   "Case Number",
+                  "Lead ID",
                   "Original Risk Category",
                   "Updated Risk Category",
-                  "Lead ID",
                   "Score",
-                  "Status",
-                  "Closed Date",
-                  "Closed Time",
                 ].map((heading) => (
                   <TableCell
                     key={heading}
@@ -223,16 +223,18 @@ const CaseCompleted = () => {
                       hover
                       sx={{ transition: "background 0.2s ease" }}
                     >
+                      <TableCell align="center">{item?.timestamp}</TableCell>
+                      <TableCell align="center">{item?.event}</TableCell>
                       <TableCell align="center">{item.data?.caseId}</TableCell>
+                      <TableCell align="center">{item.data?.leadId}</TableCell>
                       <TableCell align="center">
                         <span style={style}>{tag}</span>
                       </TableCell>
                       <TableCell align="center">
                         <span style={style1}>{tag1}</span>
                       </TableCell>
-                      <TableCell align="center">{item.data?.leadId}</TableCell>
                       <TableCell align="center">{item.data?.score}</TableCell>
-                      <TableCell align="center">
+                      {/* <TableCell align="center">
                         <Typography
                           variant="caption"
                           sx={{
@@ -246,13 +248,13 @@ const CaseCompleted = () => {
                         >
                           Closed
                         </Typography>
-                      </TableCell>
-                      <TableCell align="center">
+                      </TableCell> */}
+                      {/* <TableCell align="center">
                         {formatDate(item?.timestamp)}
                       </TableCell>
                       <TableCell align="center">
                         {formatTime(item?.timestamp)}
-                      </TableCell>
+                      </TableCell> */}
                     </TableRow>
                   );
                 })
