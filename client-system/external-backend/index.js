@@ -5,11 +5,11 @@ require("dotenv").config();
 const sqlite3 = require("sqlite3").verbose();
 const db = new sqlite3.Database("./data.db");
 const cors = require("cors");
+const setupSwagger = require("./swagger.config"); // 👈 added
 
 const PORT = 5420;
 
 app.use(express.json());
-
 app.use(cors());
 
 // app.use(apiKeyValidator);
@@ -23,8 +23,8 @@ app.post("/data",apiKeyValidator, (req, res) => {
 
   const query = `
     INSERT INTO closecase 
-    (event,leadId,caseId, org_riskCategory, updated_riskCategory, overallscore, create_timestamp, closed_timestamp, status)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    (event,leadId,caseId, org_riskCategory, updated_riskCategory, overallscore, create_timestamp, closed_timestamp, status, source)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?,?)
   `;
   db.run(
     query,
@@ -38,6 +38,7 @@ app.post("/data",apiKeyValidator, (req, res) => {
       data.timestamp,
       data.data.closedTimestamp,
       "Closed",
+      data.source,
     ],
     function (err) {
       if (err) {
@@ -87,4 +88,5 @@ app.get("/data",apiKeyValidator, (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`Server is running at http://localhost:${PORT}`);
+  console.log(`Swagger docs available at http://localhost:${PORT}/api-docs`);
 });

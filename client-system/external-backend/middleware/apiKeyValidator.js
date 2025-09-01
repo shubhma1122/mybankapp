@@ -3,11 +3,15 @@
 require("dotenv").config();
 
 module.exports = function apiKeyValidator(req, res, next) {
+  if (req.path.startsWith("/api-docs")) return next();
   const apiKey = req.header("x-api-key");
-    console.log("xxxxxxxxxxxxxxxxxxxx",apiKey)
+  if (!apiKey) {
+    return res
+      .status(403)
+      .json({ message: "Forbidden: Invalid or missing API key" });
+  }
 
-
-  if (!apiKey.trim() || apiKey.trim() !== process.env.API_KEY?.trim()) {
+  if (!apiKey?.trim() || apiKey !== process.env.API_KEY) {
     console.log("apiKey:", apiKey.trim());
     console.log("process.env.API_KEY:", process.env.API_KEY);
     console.log("Invalid or missing API key");
