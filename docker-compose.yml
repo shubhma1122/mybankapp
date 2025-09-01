@@ -1,127 +1,93 @@
-# version: '3.8'
-
-# services:
-#   postgres:
-#     image: postgres:latest
-#     container_name: some-postgres
-#     environment:
-#       POSTGRES_USER: postgres
-#       POSTGRES_PASSWORD: mysecretpassword
-#       POSTGRES_DB: whatsloan
-#     ports:
-#       - "5432:5432"
-#     volumes:
-#       - pgdata:/var/lib/postgresql/data
-#     networks:
-#       - backend-network
-#     healthcheck:
-#       test: ["CMD-SHELL", "pg_isready -U postgres"]
-#       interval: 5s
-#       timeout: 5s
-#       retries: 5
-#     restart: unless-stopped
-
-#   backend:
-#     build:
-#       context: ./backend
-#       dockerfile: Dockerfile
-#     container_name: backend
-#     depends_on:
-#       postgres:
-#         condition: service_healthy
-#     ports:
-#       - "8003:8003"
-#     networks:
-#       - backend-network
-#     environment:
-#       DATABASE_URL: "postgres://postgres:mysecretpassword@some-postgres:5432/whatsloan"
-#       PORT: "8003"
-#     restart: unless-stopped
-
-#   account-opening-form:
-#     build:
-#       context: ./account-opening-form
-#       dockerfile: Dockerfile
-#     container_name: account-opening-form
-#     ports:
-#       - "5000:5000"
-#     networks:
-#       - backend-network
-#     environment:
-#       BACKEND_API_URL: "http://backend:8003"
-#     restart: unless-stopped
-
-#   frontend:
-#     build:
-#       context: ./frontend
-#       dockerfile: Dockerfile
-#     container_name: frontend
-#     ports:
-#       - "3000:3000"
-#     networks:
-#       - backend-network
-#     environment:
-#       REACT_APP_API_URL: "http://backend:8003"  # ✅ Use internal container name for Docker
-#     restart: unless-stopped
-
-# volumes:
-#   pgdata:
-
-# networks:
-#   backend-network:
-#     driver: bridge
-version: '4.8'
-
 services:
-  grafana:
-    image: grafana/grafana:latest
-    container_name: grafana
-    ports:
-      - "3001:3000"
+  postgres:
+    image: postgres:15
+    container_name: postgres
     environment:
-      - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=admin
-    volumes:
-      - grafana_data:/var/lib/grafana
-    networks:
-      - brd-network
-    depends_on:
-      - prometheus
-
-  prometheus:
-    image: prom/prometheus:latest
-    container_name: prometheus
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: whatsloan
     ports:
-      - "9090:9090"
+      - "5432:5432"
     volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - pgdata:/var/lib/postgresql/data
     networks:
-      - brd-network
+      - app-network
 
-  loki:
-    image: grafana/loki:2.9.3
-    container_name: loki
+  redis:
+    image: redis:7
+    container_name: redis
     ports:
-      - "3100:3100"
-    command: -config.file=/etc/loki/local-config.yaml
+      - "6379:6379"
     networks:
-      - brd-network
+      - app-network
 
-  promtail:
-    image: grafana/promtail:2.9.3
-    container_name: promtail
-    volumes:
-      - /var/log:/var/ 
-      - ./promtail-config.yml:/etc/promtail/config.yml
-    command: -config.file=/etc/promtail/config.yml
-    networks:
-      - brd-network
+  backend:
+    image: dev-obs-back:latest
+    container_name: backend
     depends_on:
-      - loki
+      - postgres
+      - redis
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/whatsloan
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    ports:
+      - "4430:4430"
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    networks:
+      - app-network
+
+  account:
+    image: dev-obs-account:latest
+    container_name: account
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/whatsloan
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    ports:
+      - "4431:4431"
+    networks:
+      - app-network
+
+  external-backend:
+    image: dev-obs-ext-back:latest
+    container_name: external-backend
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/whatsloan
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    ports:
+     - "5420:5420"
+    build:
+      context: ./client-system/external-backend
+      dockerfile: Dockerfile
+    networks:
+      - app-network
+
+  frontend:
+    image: dev-obs-frontend:latest
+    container_name: frontend
+    depends_on:
+      - backend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "4432:4432"
+    networks:
+      - app-network
 
 volumes:
-  grafana_data:
+  pgdata:
 
 networks:
-  brd-network:
-    external: true
+  app-network:
+    driver: bridge

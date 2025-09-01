@@ -12,9 +12,9 @@ app.use(express.json());
 
 app.use(cors());
 
-app.use(apiKeyValidator);
+// app.use(apiKeyValidator);
 
-app.post("/data", (req, res) => {
+app.post("/data",apiKeyValidator, (req, res) => {
   const data = req.body;
 
   if (!data.data.leadId || !data.data.caseId) {
@@ -50,7 +50,7 @@ app.post("/data", (req, res) => {
   );
 });
 
-app.get("/data", (req, res) => {
+app.get("/data",apiKeyValidator, (req, res) => {
   db.all(
     "SELECT event, leadId, caseId, org_riskCategory, updated_riskCategory, overallscore, status, create_timestamp FROM closecase ORDER BY id DESC",
     [],
