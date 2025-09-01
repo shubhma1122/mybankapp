@@ -11,13 +11,14 @@ const PORT = 5420;
 
 app.use(express.json());
 app.use(cors());
-app.use(apiKeyValidator);
 
-// Swagger docs
-setupSwagger(app);
+// app.use(apiKeyValidator);
 
-// Your APIs
-app.post("/data", (req, res) => {
+app.get("/", (req, res) => {
+  res.send("Server Running(external backend)!");
+});
+
+app.post("/data",apiKeyValidator, (req, res) => {
   const data = req.body;
 
   if (!data.data.leadId || !data.data.caseId) {
@@ -54,7 +55,7 @@ app.post("/data", (req, res) => {
   );
 });
 
-app.get("/data", (req, res) => {
+app.get("/data",apiKeyValidator, (req, res) => {
   db.all(
     "SELECT event, leadId, caseId, org_riskCategory, updated_riskCategory, overallscore, status, create_timestamp FROM closecase ORDER BY id DESC",
     [],
