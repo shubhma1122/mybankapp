@@ -14,6 +14,10 @@ app.use(cors());
 
 // app.use(apiKeyValidator);
 
+app.get("/", (req, res) => {
+  res.send("Server Running(external backend)!");
+});
+
 app.post("/data",apiKeyValidator, (req, res) => {
   const data = req.body;
 
