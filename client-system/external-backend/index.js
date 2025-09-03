@@ -20,7 +20,7 @@ app.get("/", (req, res) => {
   res.send("Server Running(external backend)!");
 });
 
-app.post("/bargad/event", apiKeyValidator, (req, res) => {
+app.post("/bargad-event", apiKeyValidator, (req, res) => {
   const data = req.body;
 
   if (!data.data.leadId || !data.data.caseId) {
