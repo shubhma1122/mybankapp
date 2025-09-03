@@ -10,20 +10,33 @@ import {
   Paper,
   Typography,
   Button,
+  IconButton,
+  Tooltip,
+  CircularProgress,
 } from "@mui/material";
 import RuleEngineGreen from "../../Assests/RuleEngineGreen.svg";
 import bargadLogoTransparent from "../../Assests/bargadLogoTransparent.svg";
 import IOSSwitch from "../../SharedComponent/IOSSwitchUI/IOSSwitchUI.jsx";
 import axios from "axios";
+import RefreshIcon from "@mui/icons-material/Refresh";
+import { keyframes } from "@emotion/react";
 import Navbar from "../Navbar.jsx";
+
+const spin = keyframes`
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+`;
 
 const CaseCompleted = () => {
   const [caseCompleted, setCaseCompleted] = useState([]);
   const [autoRefresh, setAutoRefresh] = useState(false);
   const [timer, setTimer] = useState(60);
+  const [spinning, setSpinning] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const fetchCompletedCase = async () => {
     try {
+      setLoading(true);
       const { data } = await axios.get(
         `
         ${process.env.REACT_APP_BASE_URL}/data`,
@@ -33,10 +46,11 @@ const CaseCompleted = () => {
           },
         }
       );
-      console.log(data?.cases);
       setCaseCompleted(data?.cases || []);
     } catch (error) {
       console.error("Error fetching completed cases:", error);
+    } finally {
+      setLoading(false); // stop loading
     }
   };
 
@@ -80,8 +94,19 @@ const CaseCompleted = () => {
       hour: "2-digit",
       minute: "2-digit",
       // second: "2-digit",
-      hour12: true, // Change to true if you want 12-hour format with AM/PM
+      hour12: false, // Change to true if you want 12-hour format with AM/PM
     });
+  };
+
+  const handleRefresh = async () => {
+    setSpinning(true);
+    try {
+      await fetchCompletedCase(); // 👈 refetch cases
+    } catch (err) {
+      console.error("Error refreshing table:", err);
+    } finally {
+      setTimeout(() => setSpinning(false), 800); // stop spin after a sec
+    }
   };
 
   const riskCategoryTagStyle = (tagValue) => {
@@ -117,7 +142,6 @@ const CaseCompleted = () => {
       sx={{
         width: "100%",
         height: "92.8vh",
-        backgroundImage: `url(${RuleEngineGreen})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundAttachment: "fixed",
@@ -125,7 +149,6 @@ const CaseCompleted = () => {
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        paddingTop: "4.5%",
         position: "relative",
       }}
     >
@@ -151,15 +174,24 @@ const CaseCompleted = () => {
             Event Monitoring
           </Typography>
           <Box display="flex" alignItems="center" gap={2}>
-            <IOSSwitch
+            <Tooltip title="Refresh Table">
+              <IconButton color="primary" onClick={handleRefresh}>
+                <RefreshIcon
+                  sx={{
+                    animation: spinning ? `${spin} 1s linear infinite` : "none",
+                  }}
+                />
+              </IconButton>
+            </Tooltip>
+            {/* <IOSSwitch
               sx={{ transform: "scale(0.75)" }}
               onClick={() => setAutoRefresh((prev) => !prev)}
               checked={autoRefresh}
-            />
+            /> */}
             <Typography variant="body1" fontWeight={600}>
-              Auto Refresh
+              Refresh
             </Typography>
-            <Typography
+            {/* <Typography
               variant="body2"
               color="text.secondary"
               sx={{
@@ -168,7 +200,7 @@ const CaseCompleted = () => {
               }}
             >
               Refreshing in: {timer}s
-            </Typography>
+            </Typography> */}
           </Box>
         </Box>
 
@@ -191,7 +223,7 @@ const CaseCompleted = () => {
                   "Lead ID",
                   "Original Risk Category",
                   "Updated Risk Category",
-                  "Score",
+                  "Score (In Percentage)",
                 ].map((heading) => (
                   <TableCell
                     key={heading}
@@ -208,7 +240,16 @@ const CaseCompleted = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {caseCompleted?.length ? (
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={7} align="center" sx={{ py: 5 }}>
+                    <CircularProgress size={30} color="primary" />
+                    <Typography variant="body2" mt={1} color="text.secondary">
+                      Refreshing table...
+                    </Typography>
+                  </TableCell>
+                </TableRow>
+              ) : caseCompleted?.length ? (
                 caseCompleted.map((item, index) => {
                   const { tag, style } = riskCategoryTagStyle(
                     item.data?.org_riskCategory
@@ -221,9 +262,18 @@ const CaseCompleted = () => {
                     <TableRow
                       key={index}
                       hover
-                      sx={{ transition: "background 0.2s ease" }}
+                      sx={{
+                        transition: "background 0.2s ease",
+                        height: 30, // custom row height
+                        "& .MuiTableCell-root": {
+                          padding: "4px 8px", // reduce padding inside cells
+                        },
+                      }}
                     >
-                      <TableCell align="center">{item?.timestamp}</TableCell>
+                      <TableCell align="center">
+                        {formatTime(item?.timestamp)} -{" "}
+                        {formatDate(item?.timestamp)}
+                      </TableCell>
                       <TableCell align="center">{item?.event}</TableCell>
                       <TableCell align="center">{item.data?.caseId}</TableCell>
                       <TableCell align="center">{item.data?.leadId}</TableCell>
@@ -233,35 +283,18 @@ const CaseCompleted = () => {
                       <TableCell align="center">
                         <span style={style1}>{tag1}</span>
                       </TableCell>
-                      <TableCell align="center">{item.data?.score}</TableCell>
-                      {/* <TableCell align="center">
-                        <Typography
-                          variant="caption"
-                          sx={{
-                            backgroundColor: "#d1fae5",
-                            color: "#065f46",
-                            px: 1.5,
-                            py: 0.5,
-                            borderRadius: 2,
-                            fontWeight: 600,
-                          }}
-                        >
-                          Closed
-                        </Typography>
-                      </TableCell> */}
-                      {/* <TableCell align="center">
-                        {formatDate(item?.timestamp)}
-                      </TableCell>
                       <TableCell align="center">
-                        {formatTime(item?.timestamp)}
-                      </TableCell> */}
+                        {item.data?.score !== undefined
+                          ? Math.round(item.data.score)
+                          : "-"}
+                      </TableCell>
                     </TableRow>
                   );
                 })
               ) : (
                 <TableRow>
                   <TableCell
-                    colSpan={6}
+                    colSpan={7}
                     align="center"
                     sx={{ py: 5, width: "100%", height: "100%" }}
                   >

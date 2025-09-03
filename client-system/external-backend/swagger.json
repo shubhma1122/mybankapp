@@ -1,9 +1,9 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "CloseCase API",
+    "title": "Bargad Events API",
     "version": "1.0.0",
-    "description": "API documentation for CloseCase service"
+    "description": "API documentation for Bargad Events API"
   },
   "servers": [
     {
@@ -17,16 +17,20 @@
         "type": "apiKey",
         "in": "header",
         "name": "x-api-key",
-        "description": "Enter your API key"
+        "description": "Use API Key provided by Bargad"
       }
     }
   },
   "paths": {
-    "/data": {
+    "/bargad-event": {
       "post": {
-        "summary": "Insert a new case",
-        "description": "Insert a case into the database",
-        "security": [{ "ApiKeyAuth": [] }],
+        "summary": "Webhook for Bargad Events",
+        "description": "Bargad Events will be sent to URL registered with Bargad on this path. Example: \\<Registered URL\\>/bargad-event",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -34,20 +38,56 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "event": { "type": "string" },
-                  "timestamp": { "type": "string", "format": "date-time" },
-                  "source": { "type": "string" },
+                  "event": {
+                    "type": "string",
+                    "description": "Type of event triggered",
+                    "Possible Values": "case.auto.created,case.auto.updated, case.manual.updated, case.manual.created"
+                  },
+                  "timestamp": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Event sent timestamp in ISO 8601 format",
+                    "example": "2025-08-29T09:30:00.000Z"
+                  },
+                  "source": {
+                    "type": "string",
+                    "description": "Origin of the event",
+                    "example": "Bargad.ai"
+                  },
                   "data": {
                     "type": "object",
+                    "description": "Details of the case",
                     "properties": {
-                      "leadId": { "type": "string" },
-                      "caseId": { "type": "string" },
-                      "riskCategory": { "type": "string" },
-                      "updatedRiskCategory": { "type": "string" },
-                      "score": { "type": "number" },
+                      "leadId": {
+                        "type": "string",
+                        "description": "Unique identifier of the lead",
+                        "example": "919999999999"
+                      },
+                      "caseId": {
+                        "type": "string",
+                        "description": "Unique identifier of the case",
+                        "example": "1"
+                      },
+                      "riskCategory": {
+                        "type": "string",
+                        "description": "Original risk category of the case",
+                        "example": "P1, P2, P3, P4, P5"
+                      },
+                      "updatedRiskCategory": {
+                        "type": "string",
+                        "description": "Updated risk category after evaluation",
+                        "example": "P1, P2, P3, P4, P5"
+                      },
+                      "score": {
+                        "type": "number",
+                        "description": "Overall risk score of the case(will be in percentage)",
+                        "example": 82
+                      },
                       "closedTimestamp": {
                         "type": "string",
-                        "format": "date-time"
+                        "format": "date-time",
+                        "description": "Time when the case was closed",
+                        "example": "2025-08-29T10:00:00.000Z"
                       }
                     },
                     "required": ["leadId", "caseId"]
@@ -58,15 +98,15 @@
               "examples": {
                 "sample": {
                   "value": {
-                    "event": "CASE_CLOSED",
+                    "event": "case.auto.created",
                     "timestamp": "2025-08-29T09:30:00.000Z",
                     "source": "Bargad.ai",
                     "data": {
-                      "leadId": "1",
-                      "caseId": "1",
+                      "leadId": "919999999999",
+                      "caseId": "2",
                       "riskCategory": "P1",
-                      "updatedRiskCategory": "P1",
-                      "score": 82.5,
+                      "updatedRiskCategory": "",
+                      "score": 82,
                       "closedTimestamp": "2025-08-29T10:00:00.000Z"
                     }
                   }
@@ -76,9 +116,15 @@
           }
         },
         "responses": {
-          "201": { "description": "Data inserted successfully" },
-          "400": { "description": "Missing required fields" },
-          "500": { "description": "Failed to insert data" }
+          "201": {
+            "description": "Event received successfully"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Error processing event"
+          }
         }
       }
     }
