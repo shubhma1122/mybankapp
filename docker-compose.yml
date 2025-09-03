@@ -31,6 +31,8 @@ services:
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/whatsloan
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      JWT_SECRET: your-secret       # add this
+      EXPIRES_IN: 1h               # add this
     ports:
       - "4430:4430"
     build:
@@ -39,8 +41,9 @@ services:
     networks:
       - app-network
 
+      
   account:
-    image: dev-obs-account:latest
+    image: brd-int-obs-account-latest
     container_name: account
     depends_on:
       - postgres
@@ -49,13 +52,18 @@ services:
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/whatsloan
       REDIS_HOST: redis
       REDIS_PORT: 6379
+    env_file:
+      - ./client-system/account-opening-form/.env
     ports:
       - "4431:4431"
+    build:
+      context: ./client-system/account-opening-form
+      dockerfile: Dockerfile
     networks:
       - app-network
 
   external-backend:
-    image: dev-obs-ext-back:latest
+    image: shubham758/brd-repo:brd-int-obs-external-backend-latest 
     container_name: external-backend
     depends_on:
       - postgres
@@ -82,6 +90,8 @@ services:
       dockerfile: Dockerfile
     ports:
       - "4432:4432"
+    env_file:
+    - ./frontend/.env 
     networks:
       - app-network
 

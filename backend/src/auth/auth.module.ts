@@ -9,7 +9,9 @@ import { UserModule } from '../user/user.module';
 @Module({
   imports: [
     forwardRef(() => AuthModule),
-    ConfigModule,
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
     DatabaseModule,
     UserModule,
     JwtModule.registerAsync({

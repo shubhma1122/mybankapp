@@ -42,6 +42,6 @@ async function bootstrap() {
     maxAge: parseInt(configService.get('CORS_MAX_AGE', '86400')),
   });
 
-  await app.listen(process.env.PORT ?? 4432, '0.0.0.0');
+  await app.listen(process.env.PORT ?? 4430, '0.0.0.0');
 }
 bootstrap();

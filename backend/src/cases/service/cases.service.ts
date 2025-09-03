@@ -168,7 +168,7 @@ export class CasesService {
           caseId,
           risk_category,
           overallPercentage,
-          null,
+          risk_category,
           new Date().toISOString(),
         );
       }

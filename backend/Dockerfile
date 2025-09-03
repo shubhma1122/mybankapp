@@ -21,6 +21,8 @@ RUN mkdir -p logs
 # Copy obfuscated code
 COPY --from=builder /app/dist-obf ./
 COPY --from=builder /app/package*.json ./
+# Copy .env file
+COPY .env ./
 
 RUN npm install --omit=dev
 

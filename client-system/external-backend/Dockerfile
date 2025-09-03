@@ -16,9 +16,8 @@ COPY . .
 # Copy .env into the image
 COPY .env /app/.env
 
-
 # Expose port
 EXPOSE 5420
 
-# Start the app
-CMD ["node", "index.js"]
+# Run DB init before starting app
+CMD sh -c "node init-db.js && node index.js"
