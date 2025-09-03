@@ -25,7 +25,7 @@
     "/bargad-event": {
       "post": {
         "summary": "Webhook for Bargad Events",
-        "description": "Webhook for Bargad Events",
+        "description": "Bargad Events will be sent to URL registered with Bargad on this path. Example: \\<Registered URL\\>/bargad-event",
         "security": [
           {
             "ApiKeyAuth": []
