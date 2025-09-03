@@ -21,7 +21,6 @@ import useWindow from "../../customHooks/useWindow.js";
 // Register AG Grid modules
 ModuleRegistry.registerModules([AllCommunityModule]);
 
-
 import {
   CategoryCellRenderer,
   IdentifierCellRenderer,
@@ -1193,7 +1192,7 @@ export default function CaseManagerDetails() {
 
   if (caseData === null) {
     return <div>Loading...</div>;
-  } 
+  }
 
   const riskStyle = getRiskCategoryStyle(caseData.risk_category);
 
