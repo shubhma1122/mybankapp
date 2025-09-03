@@ -183,15 +183,15 @@ const CaseCompleted = () => {
                 />
               </IconButton>
             </Tooltip>
-            <IOSSwitch
+            {/* <IOSSwitch
               sx={{ transform: "scale(0.75)" }}
               onClick={() => setAutoRefresh((prev) => !prev)}
               checked={autoRefresh}
-            />
+            /> */}
             <Typography variant="body1" fontWeight={600}>
-              Auto Refresh
+              Refresh
             </Typography>
-            <Typography
+            {/* <Typography
               variant="body2"
               color="text.secondary"
               sx={{
@@ -200,7 +200,7 @@ const CaseCompleted = () => {
               }}
             >
               Refreshing in: {timer}s
-            </Typography>
+            </Typography> */}
           </Box>
         </Box>
 
@@ -223,7 +223,7 @@ const CaseCompleted = () => {
                   "Lead ID",
                   "Original Risk Category",
                   "Updated Risk Category",
-                  "Score",
+                  "Score (In Percentage)",
                 ].map((heading) => (
                   <TableCell
                     key={heading}
@@ -283,7 +283,11 @@ const CaseCompleted = () => {
                       <TableCell align="center">
                         <span style={style1}>{tag1}</span>
                       </TableCell>
-                      <TableCell align="center">{item.data?.score}</TableCell>
+                      <TableCell align="center">
+                        {item.data?.score !== undefined
+                          ? Math.round(item.data.score)
+                          : "-"}
+                      </TableCell>
                     </TableRow>
                   );
                 })

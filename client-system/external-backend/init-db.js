@@ -12,7 +12,7 @@ db.serialize(() => {
     leadId TEXT NOT NULL,
     caseId TEXT NOT NULL,
     org_riskCategory TEXT NOT NULL,
-    updated_riskCategory TEXT NOT NULL,
+    updated_riskCategory TEXT,
     overallscore REAL,
     status TEXT,
     source TEXT,
