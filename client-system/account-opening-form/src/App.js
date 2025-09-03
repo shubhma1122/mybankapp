@@ -1,16 +1,11 @@
 import React from "react";
 import FormSection1 from "../src/Components/Form/FormSection1";
 import { Typography } from "@mui/material";
+import NavbarTabView from "./Components/NavBarTab/NavbarTabView";
 
 function App() {
   return (
-    <div
-      style={{
-        paddingRight: "10%",
-        paddingTop: "3%",
-        marginTop: "40px",
-      }}
-    >
+    <div>
       <Typography
         variant="h4"
         sx={{

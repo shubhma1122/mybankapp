@@ -1,17 +1,30 @@
-FROM node:22.15.1
+# ---------- Stage 1: Builder ----------
+FROM node:22.15.1 AS builder
 
 WORKDIR /app
 
-# Copy dependency manifests from root directory
 COPY package*.json ./
 RUN npm install
 
-# Copy all obfuscated source code from app/ directory
-COPY app/ .
+# Copy all source code (including drizzle.config.ts)
+COPY . .
 
-# Copy the updated package.json again to overwrite
-COPY package.json ./
+# Build + obfuscate
+RUN npm run build:prod
 
-RUN npm --version && node --version
+# ---------- Stage 2: Production Runtime ----------
+FROM node:22.15.1-slim AS runner
+
+WORKDIR /app
+RUN mkdir -p logs
+
+# Copy obfuscated code
+COPY --from=builder /app/dist-obf ./
+COPY --from=builder /app/package*.json ./
+
+RUN npm install --omit=dev
+
+ENV NODE_ENV=production
+EXPOSE 4430
 
 CMD ["npm", "run", "start:prod"]
