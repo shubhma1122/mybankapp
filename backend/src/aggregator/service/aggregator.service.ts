@@ -39,7 +39,7 @@ export class AggregatorService {
         visitorId: onboardingUser.visitorId,
         sessionId: onboardingUser.sessionId,
         identities: aggregateData.Identities,
-        // socialmedia: aggregateData.socialMedia,
+        socialMedia: aggregateData.SocialMedia,
         darknet: aggregateData.Darknet,
         bargadData: aggregateData.BargadData,
         timestamp: new Date(),

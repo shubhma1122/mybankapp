@@ -45,6 +45,7 @@ export const webDataAggregation = pgTable(
     identities: jsonb('identitiesjson'),
     darknet: jsonb('darknetjson'),
     bargadData: jsonb('bargadDatajson'),
+    socialMedia: jsonb('socialmediajson'),
   },
   table => ({
     // ✅ Composite PRIMARY KEY with modern syntax
