@@ -4,4 +4,5 @@ export interface OnboardingUserDto {
   uniqueId: string;
   email: string;
   ip: string;
+  graphCaseId?:string;
 }

@@ -45,10 +45,11 @@ export const webDataAggregation = pgTable(
     identities: jsonb('identitiesjson'),
     darknet: jsonb('darknetjson'),
     bargadData: jsonb('bargadDatajson'),
+    relationshipNetwork: jsonb('relationshipnetworkjson'),
     socialMedia: jsonb('socialmediajson'),
   },
   table => ({
-    // ✅ Composite PRIMARY KEY with modern syntax
+    // ✅ Composite PRIMARY KEY with modern syntaxk
     pk: primaryKey({ columns: [table.uniqueId, table.sessionId, table.visitorId] }),
 
     // ✅ Composite INDEX
@@ -92,6 +93,7 @@ export const caseTable = pgTable('case', {
   id: serial('id').primaryKey(),
   sessionId: varchar('sessionId', { length: 100 }),
   visitorId: varchar('visitorId', { length: 100 }),
+  graphCaseId: varchar('graphCaseId', { length: 100 }),
   assignee: varchar('assignee', { length: 255 }),
   riskCategory: varchar('riskcategory', { length: 100 }),
   leadId: varchar('leadid', { length: 255 }), // change to leadID or lead No

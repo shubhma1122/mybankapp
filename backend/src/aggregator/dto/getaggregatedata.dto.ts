@@ -6,4 +6,5 @@ export interface getaggregatedataDto {
   identities: unknown;
   darknet: unknown;
   bargadData: unknown;
+  relationshipNetwork: unknown;
 }

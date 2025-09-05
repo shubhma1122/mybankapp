@@ -12,6 +12,7 @@ export class AggregatorRepository implements AggregatorRepositoryInterface {
     private readonly drizzleService: DrizzleService,
     @InjectPinoLogger(AggregatorRepository.name) private readonly logger: Logger,
   ) {}
+
   async insertAggregatedData(aggregatedData: AggregateInsertEntity): Promise<void> {
     try {
       this.logger.debug('Inserting Aggregation Data in DB');
@@ -22,6 +23,7 @@ export class AggregatorRepository implements AggregatorRepositoryInterface {
       throw new Error('Error while inserting aggregation data in db', error);
     }
   }
+
   async getAggregatedData(
     sessionId: string,
     visitorId: string,

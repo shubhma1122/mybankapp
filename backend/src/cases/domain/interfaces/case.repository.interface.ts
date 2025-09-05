@@ -1,7 +1,6 @@
 import { CaseQueryDto } from 'src/cases/dto/casequery.dto';
 import { CaseEntity, CreateCaseEntity } from '../entities/case.entity';
 import { GetCaseSummaryInfoEntity, UpdateCaseSummaryEntity } from '../entities/casesummary.entity';
-import { UpdateCaseStatusActionDto } from 'src/cases/dto/updatestatusaction.dto';
 import { CaseRulesEntity, CreateCaseRulesEntity } from '../entities/caserules.entity';
 
 export interface CaseRepositoryInterface {
@@ -13,10 +12,11 @@ export interface CaseRepositoryInterface {
   getCaseRules(caseId: number): Promise<CaseRulesEntity[]>;
   createCase(
     uniqueId: string,
-    overall_score: number,
-    risk_category: any,
     sessionId: string,
     visitorId: string,
+    graphCaseId: string,
+    overall_score: number,
+    risk_category: string,
   ): Promise<number | undefined>;
   createCaseRules(caseRules: CreateCaseRulesEntity): Promise<void>;
   getCaseSummaryInfo(): Promise<GetCaseSummaryInfoEntity>;
