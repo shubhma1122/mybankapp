@@ -71,9 +71,7 @@ export class CasesService {
       };
 
       let id = 1;
-
-      // Loop through each top-level key you want to extract
-      ['identities', 'bargadData', 'darknet'].forEach(category => {
+      ['identities', 'bargadData', 'darknet', 'socialMedia'].forEach(category => {
         if (aggregatedData![category]) {
           mappedAggregatedData.data.push({
             id: id++,
