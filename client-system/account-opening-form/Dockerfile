@@ -25,5 +25,5 @@ COPY --from=builder /app/.env .
 # Install serve to serve the frontend
 RUN npm install -g serve
 
-EXPOSE 4502
+EXPOSE 4431
 CMD ["serve", "-s", ".", "-l", "4431"]

@@ -31,8 +31,8 @@ services:
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/whatsloan
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      JWT_SECRET: your-secret       # add this
-      EXPIRES_IN: 1h               # add this
+      JWT_SECRET: your-secret       
+      EXPIRES_IN: 1h               
     ports:
       - "4430:4430"
     build:
