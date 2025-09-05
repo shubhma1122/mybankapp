@@ -9,4 +9,5 @@ export class AggregateDto {
   Identities: IdentitiesCategoryDto;
   Darknet: DarknetDto;
   BargadData: BargadSdkDto;
+  SocialMedia: SocialMediaDto;
 }
