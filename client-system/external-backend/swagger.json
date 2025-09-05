@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:5420",
+      "url": "https://69.62.83.63/ext-backend",
       "description": "Local server"
     }
   ],
