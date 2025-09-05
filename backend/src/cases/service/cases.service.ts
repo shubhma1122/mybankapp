@@ -71,15 +71,19 @@ export class CasesService {
       };
 
       let id = 1;
-      ['identities', 'bargadData', 'darknet', 'socialMedia'].forEach(category => {
-        if (aggregatedData![category]) {
-          mappedAggregatedData.data.push({
-            id: id++,
-            category: category,
-            data: aggregatedData![category],
-          });
-        }
-      });
+
+      // Loop through each top-level key you want to extract
+      ['identities', 'bargadData', 'darknet', 'relationshipNetwork', 'socialMedia'].forEach(
+        category => {
+          if (aggregatedData![category]) {
+            mappedAggregatedData.data.push({
+              id: id++,
+              category: category.charAt(0).toUpperCase() + category.slice(1),
+              data: aggregatedData![category],
+            });
+          }
+        },
+      );
 
       const caseRules = await Promise.all(
         caseRulesDetails.map(async cr => {
