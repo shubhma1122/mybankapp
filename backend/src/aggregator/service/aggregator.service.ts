@@ -43,6 +43,7 @@ export class AggregatorService {
         darknet: aggregateData.Darknet,
         bargadData: aggregateData.BargadData,
         relationshipNetwork: aggregateData.RelationshipNetwork,
+        socialMedia: aggregateData.SocialMedia,
         timestamp: new Date(),
       });
 
