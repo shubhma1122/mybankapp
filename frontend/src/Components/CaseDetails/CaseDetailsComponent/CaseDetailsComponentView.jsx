@@ -5,6 +5,7 @@ import CaseHeader from "../CaseHeader";
 import CaseAside from "../CaseAside";
 import CaseDataSection from "../CaseDataSection";
 import ConfirmationDialog from "../ConfirmationDialog";
+import CaseEFRGraph from "../CaseERFGraph";
 
 const stylesRiskCategorization = {
   P1: { backgroundColor: "#C60000", color: "#000000", label: "High Risky" },
@@ -17,13 +18,44 @@ const stylesRiskCategorization = {
 export default function CaseDetailsComponentView(props) {
   const {
     // State
-    tab, caseData, caseNote, dialogOpen, dialogMessage, searchTerm, categories, JSONRulesCategories, selectedCategory, isDataTableLoading, tableData, asideCaseDetails, xy, tabsParentComponent,
+    tab,
+    caseData,
+    caseNote,
+    dialogOpen,
+    dialogMessage,
+    searchTerm,
+    categories,
+    JSONRulesCategories,
+    selectedCategory,
+    isDataTableLoading,
+    tableData,
+    asideCaseDetails,
+    xy,
+    tabsParentComponent,
     // Setters
-    setTab, setCaseNote, setSearchTerm, setSelectedCategory, setIsDataTableLoading,
+    setTab,
+    setCaseNote,
+    setSearchTerm,
+    setSelectedCategory,
+    setIsDataTableLoading,
     // Handlers
-    navigate, openDialog, closeDialog, handleConfirm, handleHoldClick, handleFreezeClick, handlePassClick, decide,
+    navigate,
+    openDialog,
+    closeDialog,
+    handleConfirm,
+    handleHoldClick,
+    handleFreezeClick,
+    handlePassClick,
+    decide,
     // AG Grid configs
-    rulesColumnDefs, jsonRulesColumnDefs, defaultColDef, gridOptions
+    rulesColumnDefs,
+    jsonRulesColumnDefs,
+    defaultColDef,
+    gridOptions,
+    // graph
+    setToggleGraph,
+    graphState,
+    graphCaseId
   } = props;
 
   return (
@@ -40,6 +72,12 @@ export default function CaseDetailsComponentView(props) {
         position: "relative",
       }}
     >
+      <CaseEFRGraph 
+      graphState={graphState} 
+      setToggleGraph={setToggleGraph}
+      graphCaseId={graphCaseId}
+      caseData={caseData}
+      />
       <style>
         {`
     #tabsParentComponent::-webkit-scrollbar {
@@ -93,7 +131,7 @@ export default function CaseDetailsComponentView(props) {
   `}
       </style>
 
-      <CaseHeader 
+      <CaseHeader
         navigate={navigate}
         caseData={caseData}
         stylesRiskCategorization={stylesRiskCategorization}
@@ -102,7 +140,7 @@ export default function CaseDetailsComponentView(props) {
       <main
         style={{ display: "flex", gap: "12px", height: "calc( 82vh - 177px )" }}
       >
-        <CaseAside 
+        <CaseAside
           xy={xy}
           asideCaseDetails={asideCaseDetails}
           caseData={caseData}
@@ -112,9 +150,10 @@ export default function CaseDetailsComponentView(props) {
           handleHoldClick={handleHoldClick}
           caseNote={caseNote}
           setCaseNote={setCaseNote}
+          setToggleGraph={setToggleGraph}
         />
 
-        <CaseDataSection 
+        <CaseDataSection
           xy={xy}
           tab={tab}
           setTab={setTab}
@@ -145,7 +184,7 @@ export default function CaseDetailsComponentView(props) {
         }}
       />
 
-      <ConfirmationDialog 
+      <ConfirmationDialog
         dialogOpen={dialogOpen}
         closeDialog={closeDialog}
         handleConfirm={handleConfirm}

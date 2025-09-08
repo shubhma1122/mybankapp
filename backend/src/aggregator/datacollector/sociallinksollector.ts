@@ -386,7 +386,6 @@ export class SocialLinksCollector implements DataCollectorInterface {
                 Linkedin_Probability: data?.profiles?.linkedin?.[0]?.probability ?? null,
               },
             };
-            console.log('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', aggregateData);
             this.logger.log('Completed Mapping social links data');
             return;
           } else {

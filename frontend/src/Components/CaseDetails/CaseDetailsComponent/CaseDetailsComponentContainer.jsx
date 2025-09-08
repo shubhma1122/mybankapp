@@ -29,6 +29,8 @@ export default function CaseDetailsComponentContainer() {
   const tabsParentComponent = useRef(null);
   const [jsonRules, setJsonRules] = useState(null);
   const [isDataTableLoading, setIsDataTableLoading] = useState(false);
+  const [graphState,setGraphState]=useState(false);
+  const setToggleGraph=()=>setGraphState((prev)=>!prev);
   const xy = useWindow();
   const navigate = useNavigate();
 
@@ -643,7 +645,7 @@ const handleHoldClick = async () => {
     {
       label: "Total Score",
       ans: caseData.overAllScore ?? 99,
-    },
+    }
   ];
 
   const decide = (val) => {
@@ -675,8 +677,11 @@ const handleHoldClick = async () => {
       isDataTableLoading={isDataTableLoading}
       tableData={tableData}
       asideCaseDetails={asideCaseDetails}
+      graphState={graphState}
       xy={xy}
       tabsParentComponent={tabsParentComponent}
+      setToggleGraph={setToggleGraph}
+      graphCaseId={caseData?.graphCaseId ?? ""}
       
       // Setters
       setTab={setTab}

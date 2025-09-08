@@ -1,6 +1,6 @@
 import { DrizzleService } from 'src/db/drizzle.service';
-import { and, eq, inArray } from 'drizzle-orm';
-import { allRules, caseRules, caseSummaryInfo, caseTable } from 'src/db/schema';
+import { and, eq } from 'drizzle-orm';
+import { caseRules, caseSummaryInfo, caseTable } from 'src/db/schema';
 import { CaseEntity, CreateCaseEntity } from '../domain/entities/case.entity';
 import { CaseRulesEntity, CreateCaseRulesEntity } from '../domain/entities/caserules.entity';
 import {
@@ -10,12 +10,14 @@ import {
 import { Injectable } from '@nestjs/common';
 import { CaseQueryDto } from '../dto/casequery.dto';
 import { CaseRepositoryInterface } from '../domain/interfaces/case.repository.interface';
-import { Http2ServerRequest } from 'http2';
-import { CaseSummaryDto } from '../dto/casesummary.dto';
+import { ArangoService } from 'src/db/arango.service';
 
 @Injectable()
 export class CaseRepository implements CaseRepositoryInterface {
-  constructor(private readonly drizzleService: DrizzleService) {}
+  constructor(
+    private readonly drizzleService: DrizzleService,
+    private readonly arangoService: ArangoService,
+  ) {}
 
   async getAllCases(): Promise<CaseEntity[]> {
     try {
@@ -100,15 +102,18 @@ export class CaseRepository implements CaseRepositoryInterface {
 
   async createCase(
     uniqueId: any,
-    overall_score: any,
-    risk_category: any,
     sessionId: string,
     visitorId: string,
+    graphCaseId: string,
+    overall_score: any,
+    risk_category: any,
   ): Promise<number | undefined> {
     try {
+
       const caseData: CreateCaseEntity = {
         sessionId: sessionId,
         visitorId: visitorId,
+        graphCaseId,
         assignee: null,
         riskCategory: risk_category,
         leadId: uniqueId,
@@ -127,6 +132,7 @@ export class CaseRepository implements CaseRepositoryInterface {
         .insert(caseTable)
         .values(caseData)
         .returning({ id: caseTable.id });
+
       return caseId[0].id;
     } catch (error) {
       throw error;
@@ -172,4 +178,5 @@ export class CaseRepository implements CaseRepositoryInterface {
       throw new Error('Error updating case table');
     }
   }
+
 }

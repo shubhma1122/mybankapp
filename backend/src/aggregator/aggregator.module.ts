@@ -8,22 +8,29 @@ import { SocialLinksCollector } from './datacollector/sociallinksollector';
 import { EventDataCollector } from './datacollector/eventdatacollector';
 import { DataCollectorInterface } from './domain/datacollector.interface';
 import { RulesModule } from 'src/rules/rules.module';
+import { CasesModule } from 'src/cases/cases.module';
+import { EfrEnricher } from './enricher/efrenricher';
 
 //Change injection to useFactory
 @Module({
-  imports: [DatabaseModule, forwardRef(() => EventModule), RulesModule],
+  imports: [DatabaseModule, forwardRef(() => EventModule), RulesModule , forwardRef(() => CasesModule)],
   controllers: [AggregatorController],
   providers: [
     AggregatorService,
     AggregatorRepository,
     SocialLinksCollector,
     EventDataCollector,
+    EfrEnricher,
     {
       provide: 'Collectors',
       useFactory: (...collectors: DataCollectorInterface[]) => collectors,
       inject: [SocialLinksCollector, EventDataCollector],
     },
+    {
+      provide: 'AGGREGATOR_REPOSITORY',
+      useClass: AggregatorRepository,
+    },
   ],
-  exports: [AggregatorService, AggregatorRepository],
+  exports: [AggregatorService],
 })
 export class AggregatorModule {}
