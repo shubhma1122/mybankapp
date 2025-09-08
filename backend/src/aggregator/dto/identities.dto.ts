@@ -48,7 +48,7 @@ export interface IdentitiesPhoneDto {
   Phone_No_Line_Type?: string;
   // Phone_No_Fraud_Score?: number; // removed
   Phone_No_Risk_Score?: number; // added
-  Phone_No_Recent_Abuse_Activity?: boolean;
+  Phone_No_Recently_Abused_Activity?: boolean;
   Phone_No_Spam?: boolean;
   Phone_No_Internet_Based?: string | null;
   Phone_No_Prepaid?: boolean;
