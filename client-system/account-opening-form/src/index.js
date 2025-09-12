@@ -12,7 +12,7 @@ import Layout from "./Components/Layout/Layout";
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <React.StrictMode>
-    <BrowserRouter basename="/account">
+    <BrowserRouter basename="">
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<App />} />
