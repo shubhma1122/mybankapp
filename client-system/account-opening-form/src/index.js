@@ -12,14 +12,12 @@ import Layout from "./Components/Layout/Layout";
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <React.StrictMode>
-    <BrowserRouter basename="/account">
-      <Routes>
-        <Route element={<Layout />}>
-          <Route path="/" element={<App />} />
-          <Route path="/casecomplete" element={<CaseCompletedContainer />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<App />} />
+        <Route path="/casecomplete" element={<CaseCompletedContainer />} />
+      </Route>
+    </Routes>
   </React.StrictMode>
 );
 
