@@ -1,35 +1,41 @@
-# ---------- Stage 1: Build ----------
+# ---------- Stage 1: Build & Obfuscate ----------
 FROM node:18-alpine AS builder
 
 WORKDIR /app
 
-# Copy package files for better caching
+# Copy package files and install dependencies
 COPY package*.json ./
+RUN npm ci
 
-# Install dependencies with optimizations
-RUN npm ci --prefer-offline --no-audit --no-fund
-
-# Copy source and build
+# Copy all source and build
 COPY . .
 RUN npm run build
+
+# Install obfuscator + cpx (build-time only)
+RUN npm install -g javascript-obfuscator cpx
+
+# Create dist folder
+RUN mkdir -p dist
+
+# Copy everything EXCEPT JS files into dist
+RUN cpx "build/**/!(*.js)" dist
+
+# Obfuscate only JS files and put them in dist/static/js
+RUN javascript-obfuscator build/static/js --output dist/static/js
 
 # ---------- Stage 2: Runtime ----------
 FROM node:18-alpine AS runner
 
 WORKDIR /app
 
-# Install only serve globally
-RUN npm install -g serve --silent --prefer-offline
+# Install serve globally
+RUN npm install -g serve
 
-# Copy only the built files
-COPY --from=builder /app/build ./build
+# Copy obfuscated dist folder from builder
+COPY --from=builder /app/dist ./dist
 
-# Use non-root user for security
-RUN addgroup -g 1001 -S nodejs && \
-    adduser -S nextjs -u 1001
-
-USER nextjs
-
+# Expose port
 EXPOSE 4432
 
-CMD ["serve", "-s", "build", "-l", "4432"]
+# Serve obfuscated build
+CMD ["serve", "-s", "dist", "-l", "4432"]
