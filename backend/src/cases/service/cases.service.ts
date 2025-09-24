@@ -4,11 +4,14 @@ import { CaseQueryDto } from '../dto/casequery.dto';
 import { CaseRepositoryInterface } from '../domain/interfaces/case.repository.interface';
 import { RulesService } from 'src/rules/service/rules.service';
 import { CaseSummaryDto } from '../dto/casesummary.dto';
-import { AggDataDto, CaseDetailsDto } from '../dto/casedetails.dto';
+import { CaseDetailsDto } from '../dto/casedetails.dto';
 import { UpdateCaseStatusActionDto } from '../dto/updatestatusaction.dto';
 import { CaseEntity, CreateCaseEntity } from '../domain/entities/case.entity';
 import { AggregatedEntryDTO } from 'src/aggregator/dto/aggregateentry.dto';
 import { AggregatorService } from 'src/aggregator/service/aggregator.service';
+import { GraphCaseRepositoryInterface } from '../domain/interfaces/graphcase.repository.interface';
+import { UserData } from 'src/aggregator/dto/relationshipnetwork.dto';
+import { GraphResultDTO } from 'src/aggregator/dto/graphresult.dto';
 import axios from 'axios';
 import { PinoLogger } from 'nestjs-pino';
 
@@ -17,6 +20,8 @@ export class CasesService {
   constructor(
     @Inject('CaseRepositoryInterface')
     private readonly caseRepository: CaseRepositoryInterface,
+    @Inject('GraphCaseRepositoryInterface')
+    private readonly graphCaseRepository: GraphCaseRepositoryInterface,
     @Inject(forwardRef(() => AggregatorService))
     private readonly aggregator: AggregatorService,
     @Inject(forwardRef(() => RulesService))
@@ -73,15 +78,17 @@ export class CasesService {
       let id = 1;
 
       // Loop through each top-level key you want to extract
-      ['identities', 'bargadData', 'darknet'].forEach(category => {
-        if (aggregatedData![category]) {
-          mappedAggregatedData.data.push({
-            id: id++,
-            category: category,
-            data: aggregatedData![category],
-          });
-        }
-      });
+      ['identities', 'bargadData', 'darknet', 'relationshipNetwork', 'socialMedia'].forEach(
+        category => {
+          if (aggregatedData![category]) {
+            mappedAggregatedData.data.push({
+              id: id++,
+              category: category.charAt(0).toUpperCase() + category.slice(1),
+              data: aggregatedData![category],
+            });
+          }
+        },
+      );
 
       const caseRules = await Promise.all(
         caseRulesDetails.map(async cr => {
@@ -135,11 +142,20 @@ export class CasesService {
       }
       let caseId = await this.caseRepository.createCase(
         uniqueId,
-        totalScore,
-        risk_category,
         aggregateData.OnboardingUser.sessionId,
         aggregateData.OnboardingUser.visitorId,
+        aggregateData.OnboardingUser.graphCaseId,
+        totalScore,
+        risk_category,
       );
+
+      if (caseId) {
+        await this.graphCaseRepository.update_caseid_riskscore(
+          aggregateData.OnboardingUser.graphCaseId,
+          caseId,
+          risk_category,
+        );
+      }
 
       let caseSummaryData = {
         currentStatus: null,
@@ -453,6 +469,25 @@ export class CasesService {
     return summaryInfo;
   }
 
+  async getPaths(graph_case_id: string, k: number): Promise<any> {
+    try {
+      let graphJSON: any = await this.graphCaseRepository.get_subgraph(graph_case_id, k);
+
+      return graphJSON;
+    } catch (err) {
+      throw new Error('Error while fetching entity relationship graph for user from ArangoDB');
+    }
+  }
+
+  async insertUserData(userData: UserData): Promise<string | null> {
+    const graph_case_id = await this.graphCaseRepository.insertUserData(userData);
+    return graph_case_id;
+  }
+
+  async getEfrScore(graph_case_id: string): Promise<GraphResultDTO | null> {
+    const result = await this.graphCaseRepository.getEfrScore(graph_case_id);
+    return result;
+  }
   async sendNotification(
     message: string,
     uniqueId: string | null,

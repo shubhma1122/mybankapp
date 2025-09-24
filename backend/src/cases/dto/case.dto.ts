@@ -1,5 +1,6 @@
 export interface CaseDto {
   id: number | null;
+  graphCaseId:string | null;
   assignee: string | null;
   riskCategory: string | null;
   leadId: string | null;

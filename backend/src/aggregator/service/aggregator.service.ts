@@ -1,23 +1,21 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DataCollectorInterface } from '../domain/datacollector.interface';
 import { OnboardingUserDto } from '../dto/onboardinguser.dto';
-import { EventRepositoryInterface } from 'src/event/domain/events.repository.interface';
 import { AggregatorRepository } from '../infra/aggregator.repository';
 import { AggregateDto } from '../dto/aggregate.dto';
-import { RulesService } from 'src/rules/service/rules.service';
+import { RulesService } from '../../rules/service/rules.service';
 import { getaggregatedataDto } from '../dto/getaggregatedata.dto';
 import { Logger } from 'nestjs-pino';
+import { EfrEnricher } from '../enricher/efrenricher';
 
 @Injectable()
 export class AggregatorService {
   constructor(
-    @Inject('IEventsRepository')
-    private readonly eventRepository: EventRepositoryInterface,
     private readonly ruleService: RulesService,
     private readonly logger: Logger,
+    private readonly efrEnricher: EfrEnricher,
 
     @Inject('Collectors') private readonly collectors: DataCollectorInterface[],
-    //refer to interface
     private readonly aggregateRepository: AggregatorRepository,
   ) {}
   async aggregate(onboardingUser: OnboardingUserDto): Promise<void> {
@@ -26,10 +24,12 @@ export class AggregatorService {
     try {
       this.logger.debug('OnBoarding User info', onboardingUser);
       aggregateData.OnboardingUser = onboardingUser;
+
       try {
         this.logger.log('Data collection started');
         await Promise.all(this.collectors.map(collector => collector.getdata(aggregateData)));
-        this.logger.log('Data Collection Completed');
+
+        await this.efrEnricher.enrich(aggregateData);
       } catch (e) {
         this.logger.error(e, 'Error while collecting data:');
       }
@@ -42,6 +42,7 @@ export class AggregatorService {
         socialMedia: aggregateData.SocialMedia,
         darknet: aggregateData.Darknet,
         bargadData: aggregateData.BargadData,
+        relationshipNetwork: aggregateData.RelationshipNetwork,
         timestamp: new Date(),
       });
 

@@ -2,10 +2,11 @@ import { forwardRef, Module } from '@nestjs/common';
 import { CasesController } from './controllers/cases.controller';
 import { CasesService } from './service/cases.service';
 import { AuthModule } from 'src/auth/auth.module';
-import { CaseRepository } from './infra/case.repository'; // Adjust the import path as necessary
+import { CaseRepository } from './infra/case.repository'; 
 import { DatabaseModule } from 'src/db/db.module';
 import { RulesModule } from 'src/rules/rules.module';
 import { AggregatorModule } from 'src/aggregator/aggregator.module';
+import { GraphCaseRepository } from './infra/graphcase.repository';
 
 @Module({
   imports: [
@@ -19,7 +20,11 @@ import { AggregatorModule } from 'src/aggregator/aggregator.module';
     CasesService,
     {
       provide: 'CaseRepositoryInterface',
-      useClass: CaseRepository, // Replace with your actual repository class
+      useClass: CaseRepository,
+    },
+    {
+      provide: 'GraphCaseRepositoryInterface',
+      useClass: GraphCaseRepository, 
     },
   ],
   exports: [CasesService],
