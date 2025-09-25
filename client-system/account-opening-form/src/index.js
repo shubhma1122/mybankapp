@@ -15,7 +15,7 @@ root.render(
     <BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
-          <Route path="/ext-frontend" element={<App />} />
+          <Route path="" element={<App />} />
           <Route path="/casecomplete" element={<CaseCompletedContainer />} />
         </Route>
       </Routes>
