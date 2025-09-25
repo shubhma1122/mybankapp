@@ -6,9 +6,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install
 
-# Copy source code and .env file
-COPY . .
-COPY .env .    
+# Copy all source code (including .env if present)
+COPY . .    
 RUN npm run build
 
 # Stage 2: Final runtime image
@@ -19,10 +18,9 @@ WORKDIR /app
 # Copy built assets from builder stage
 COPY --from=builder /app/build ./ 
 
-# Copy the .env file to final image (if needed at runtime)
+# Copy .env if you really need it inside the runtime container
 COPY --from=builder /app/.env .  
 
-# Install serve to serve the frontend
 RUN npm install -g serve
 
 EXPOSE 4431
