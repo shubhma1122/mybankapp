@@ -532,7 +532,7 @@ export class CasesService {
       } catch (error) {
         attempt++;
         if (attempt >= maxRetries && success === false) {
-          this.logger.error('Failed to send notification after ${maxRetries} attempts:', error);
+          this.logger.error(error, 'Failed to send notification after ${maxRetries} attempts:');
           throw new Error('Failed to send notification after 3 attempts');
         }
       }

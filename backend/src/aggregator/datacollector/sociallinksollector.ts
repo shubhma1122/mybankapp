@@ -80,7 +80,6 @@ export class SocialLinksCollector implements DataCollectorInterface {
           this.logger.debug('STATUS===>', socialLinkData.status);
 
           if (socialLinkData.status === 'COMPLETE') {
-            console.log('xxxxxxxxxxxxxxxxyyyyyyyyyyyyyyyyyyy', socialLinkData.profiles.true_caller);
             const endTime = process.hrtime.bigint();
             const timeTakenMs = Number(endTime - startTime) / 1_000_000;
             this.logger.debug(`Time Taken: ${timeTakenMs.toFixed(3)} ms`);
