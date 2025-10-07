@@ -11,7 +11,7 @@ import {
 export class TenantController {
   @Get(':tenantId')
   getTenant(@Param('tenantId') tenantId: string, @Headers('x-api-key') apiKey: string) {
-    const isApiKeyValid = apiKey === process.env.EXTERNAL_API_KEY;
+    const isApiKeyValid = apiKey === process.env.External_API_KEY;
     const isTenantValid = tenantId === '1';
 
     if (!isApiKeyValid) {
