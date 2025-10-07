@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://69.62.83.63/ext-backend",
+      "url": "https://subd.bargad.ai/ext-backend",
       "description": "Local server"
     }
   ],

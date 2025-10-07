@@ -27,7 +27,7 @@ const NavbarTabView = () => {
       }}
     >
       <Button
-        onClick={() => navigate("/")}
+        onClick={() => navigate("/account")}
         sx={{
           height: "3.43vh",
           padding: "0.37vh",
