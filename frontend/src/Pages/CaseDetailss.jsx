@@ -13,8 +13,8 @@ export default function CaseDetails() {
         backgroundPosition: "center",
         backgroundAttachment: "fixed",
         height: "92.8vh",
-        paddingTop:"30px",
-        paddingBottom:"10px"
+        paddingTop: "30px",
+        paddingBottom: "10px",
       }}
     >
       <CaseManagerDetails />

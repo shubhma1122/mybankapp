@@ -48,7 +48,7 @@ export default function Result2() {
       acc.generated_score += row.generated_score || 0;
       return acc;
     },
-    { default_range: 0, custom_range: 0, actual_score: 0, generated_score: 0 }
+    { default_range: 0, custom_range: 0, actual_score: 0, generated_score: 0 },
   );
 
   return (

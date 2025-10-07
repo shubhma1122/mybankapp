@@ -5,9 +5,9 @@ import downArrow from "../Assests/downArrow.svg";
 import profileIcon from "../Assests/profileIcon.svg";
 import { useNavigate } from "react-router-dom";
 import ErrorToaster from "../Components/SharedComponents/Toast/ErrorToaster";
-import {api} from "../Utils/AxiosApi.js";
+import { api } from "../Utils/AxiosApi.js";
 
-const UserDropdown = ({handleOpenChangePasswordDailog}) => {
+const UserDropdown = ({ handleOpenChangePasswordDailog }) => {
   const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = useState(null);
   const open = Boolean(anchorEl);
@@ -28,25 +28,25 @@ const UserDropdown = ({handleOpenChangePasswordDailog}) => {
   console.log(process.env.REACT_APP_BASE_URL);
 
   const handleLogout = async () => {
-  try {
-    const { data, status } = await api.post('/auth/logout');
+    try {
+      const { data, status } = await api.post("/auth/logout");
 
-    if (status === 200 && data.message === 'Logged out') {
-      localStorage.removeItem('role');
-      navigate('/', { replace: true });
+      if (status === 200 && data.message === "Logged out") {
+        localStorage.removeItem("role");
+        navigate("/", { replace: true });
+      }
+    } catch (error) {
+      if (error.response?.status === 401) {
+        localStorage.removeItem("role");
+        ErrorToaster("Session Expired. Please login again !");
+        navigate("/", { replace: true });
+      } else {
+        console.error(error);
+      }
+    } finally {
+      setAnchorEl(null);
     }
-  } catch (error) {
-    if (error.response?.status === 401) {
-      localStorage.removeItem('role');
-      ErrorToaster('Session Expired. Please login again !');
-      navigate('/', { replace: true });
-    } else {
-      console.error(error);
-    }
-  } finally {
-    setAnchorEl(null);
-  }
-};
+  };
 
   return (
     <Box style={{ marginRight: "2.5vw" }}>
@@ -113,7 +113,10 @@ const UserDropdown = ({handleOpenChangePasswordDailog}) => {
           },
         }}
       >
-         <MenuItem onClick={handleOpenChangePasswordDailog} sx={{ fontSize: "0.875rem" }}>
+        <MenuItem
+          onClick={handleOpenChangePasswordDailog}
+          sx={{ fontSize: "0.875rem" }}
+        >
           Change Password
         </MenuItem>
         <MenuItem onClick={handleLogout} sx={{ fontSize: "0.875rem" }}>

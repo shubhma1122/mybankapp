@@ -1,7 +1,12 @@
 import React from "react";
 import { Dialog, Button } from "@mui/material";
 
-const ConfirmationDialog = ({ dialogOpen, closeDialog, handleConfirm, dialogMessage }) => {
+const ConfirmationDialog = ({
+  dialogOpen,
+  closeDialog,
+  handleConfirm,
+  dialogMessage,
+}) => {
   return (
     <Dialog
       open={dialogOpen}

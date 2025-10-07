@@ -17,7 +17,7 @@ export default function RulesManagerView({
   ruleSelectedForEditting,
   role,
   listOfCategories,
-  
+
   // Setters
   setRefresh,
   setLoading,
@@ -27,19 +27,19 @@ export default function RulesManagerView({
   setRuleSelectedForEditting,
   setRole,
   setListOfCategories,
-  
+
   // Refs
   originalData,
   allRules_LookUp,
   allCategory_LookUp,
-  
+
   // Functions
   fetchData,
   logoutHandler,
   initializeDataStructure,
   getValueForButton,
   getCookieValue,
-  
+
   // Navigation
   navigate,
 }) {
@@ -100,7 +100,7 @@ export default function RulesManagerView({
             paddingBlock: "2vh",
             height: "82vh",
             // overflow: "hidden",
-            position: "relative"
+            position: "relative",
           }}
         >
           <RuleEngineSection1 data={data} allRules_LookUp={allRules_LookUp} />
@@ -115,13 +115,20 @@ export default function RulesManagerView({
             setRuleSelectedForEditting={setRuleSelectedForEditting}
             ruleSelectedForEditting={ruleSelectedForEditting}
             fetchData={fetchData}
-
             // AG TABLE Optimizaton Props
             allRules_LookUp={allRules_LookUp}
             allCategory_LookUp={allCategory_LookUp}
             originalData={originalData}
           />
-          <img src={bargadLogoTransparent} style={{ position: "absolute", bottom: "-3%", right: '0%', height: '1.57vh' }} />
+          <img
+            src={bargadLogoTransparent}
+            style={{
+              position: "absolute",
+              bottom: "-3%",
+              right: "0%",
+              height: "1.57vh",
+            }}
+          />
         </Box>
       )}
     </Box>

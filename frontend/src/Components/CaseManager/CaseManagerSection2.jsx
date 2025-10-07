@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import CustomSearchComponent from './CustomSearchComponent';
+import CustomSearchComponent from "./CustomSearchComponent";
 import {
   InputAdornment,
   TextField,
   Button,
   MenuItem,
   Select,
-  SvgIcon 
+  SvgIcon,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import { styled } from "@mui/material/styles";
@@ -50,7 +50,7 @@ const Countdown = ({ createdTime, status }) => {
       now.getDate(),
       hours,
       minutes,
-      seconds || 0
+      seconds || 0,
     );
 
     baseTime.setHours(baseTime.getHours() + 3);
@@ -138,7 +138,7 @@ export default function CaseManagerSection2({
           height: "28px",
         }}
       >
-        <p style={{fontWeight:"bold"}}>{rowData.riskCategory}</p>
+        <p style={{ fontWeight: "bold" }}>{rowData.riskCategory}</p>
       </Button>
     );
   };
@@ -155,8 +155,8 @@ export default function CaseManagerSection2({
     const searchValue = debouncedSearchTerm?.toLowerCase();
     const filtered = casesData?.filter((item) =>
       Object.values(item).some((value) =>
-        value?.toString()?.toLowerCase().includes(searchValue)
-      )
+        value?.toString()?.toLowerCase().includes(searchValue),
+      ),
     );
     setFilteredData(filtered);
   }, [debouncedSearchTerm, casesData]);
@@ -247,7 +247,7 @@ export default function CaseManagerSection2({
             style={{
               color: "#5F4700",
               fontSize: "14px",
-              fontWeight: "bold" ,
+              fontWeight: "bold",
             }}
           >
             ON HOLD
@@ -463,7 +463,7 @@ export default function CaseManagerSection2({
         },
       },
     ],
-    []
+    [],
   );
 
   const defaultColDef = useMemo(
@@ -474,7 +474,7 @@ export default function CaseManagerSection2({
       resizable: false,
       suppressMenu: true,
     }),
-    []
+    [],
   );
 
   const gridOptions = useMemo(
@@ -516,7 +516,7 @@ export default function CaseManagerSection2({
         transition: "background-color 0.2s ease-in-out",
       }),
     }),
-    []
+    [],
   );
 
   // Context to pass functions and data to cell renderers
@@ -527,36 +527,35 @@ export default function CaseManagerSection2({
       formatDateToLocal: formatDateToLocal,
       Countdown: Countdown,
     }),
-    []
+    [],
   );
-const CustomArrowIcon = (props) => (
-  <SvgIcon 
-    {...props} 
-    viewBox="0 0 16 16"
-    sx={{ 
-      width: 16, 
-      height: 16,
-      position: 'absolute',
-      right: '8px',
-      top: '50%',
-      transform: 'translateY(-50%)',
-      pointerEvents: 'none',
-      transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-      ...props.sx 
-    }}
-  >
-    <path 
-      d="M13.5306 6.53025L8.5306 11.5302C8.46092 11.6002 8.37813 11.6556 8.28696 11.6935C8.1958 11.7314 8.09806 11.7508 7.99935 11.7508C7.90064 11.7508 7.8029 11.7314 7.71173 11.6935C7.62057 11.6556 7.53778 11.6002 7.4681 11.5302L2.4681 6.53025C2.3272 6.38935 2.24805 6.19825 2.24805 5.999C2.24805 5.79974 2.3272 5.60864 2.4681 5.46775C2.60899 5.32685 2.80009 5.2477 2.99935 5.2477C3.19861 5.2477 3.3897 5.32685 3.5306 5.46775L7.99997 9.93712L12.4693 5.46712C12.6102 5.32623 12.8013 5.24707 13.0006 5.24707C13.1999 5.24707 13.391 5.32623 13.5318 5.46712C13.6727 5.60802 13.7519 5.79911 13.7519 5.99837C13.7519 6.19763 13.6727 6.38873 13.5318 6.52962L13.5306 6.53025Z" 
-      fill="#156E2D"
-    />
-  </SvgIcon>
-);
-
+  const CustomArrowIcon = (props) => (
+    <SvgIcon
+      {...props}
+      viewBox="0 0 16 16"
+      sx={{
+        width: 16,
+        height: 16,
+        position: "absolute",
+        right: "8px",
+        top: "50%",
+        transform: "translateY(-50%)",
+        pointerEvents: "none",
+        transition: "transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+        ...props.sx,
+      }}
+    >
+      <path
+        d="M13.5306 6.53025L8.5306 11.5302C8.46092 11.6002 8.37813 11.6556 8.28696 11.6935C8.1958 11.7314 8.09806 11.7508 7.99935 11.7508C7.90064 11.7508 7.8029 11.7314 7.71173 11.6935C7.62057 11.6556 7.53778 11.6002 7.4681 11.5302L2.4681 6.53025C2.3272 6.38935 2.24805 6.19825 2.24805 5.999C2.24805 5.79974 2.3272 5.60864 2.4681 5.46775C2.60899 5.32685 2.80009 5.2477 2.99935 5.2477C3.19861 5.2477 3.3897 5.32685 3.5306 5.46775L7.99997 9.93712L12.4693 5.46712C12.6102 5.32623 12.8013 5.24707 13.0006 5.24707C13.1999 5.24707 13.391 5.32623 13.5318 5.46712C13.6727 5.60802 13.7519 5.79911 13.7519 5.99837C13.7519 6.19763 13.6727 6.38873 13.5318 6.52962L13.5306 6.53025Z"
+        fill="#156E2D"
+      />
+    </SvgIcon>
+  );
 
   return (
     <div style={{ paddingInline: "30px" }}>
-<style>
-{`
+      <style>
+        {`
   .ag-theme-alpine .ag-root-wrapper {
     border: 1px solid #DEDEDE;
     border-top: none !important;
@@ -700,9 +699,7 @@ const CustomArrowIcon = (props) => (
     transform: translateY(-50%) rotate(180deg) !important;
   }
 `}
-</style>
-
-
+      </style>
 
       <div
         style={{
@@ -741,13 +738,13 @@ const CustomArrowIcon = (props) => (
       <div
         style={{
           display: "flex",
-          flexWrap:"wrap",
+          flexWrap: "wrap",
           justifyContent: "space-between",
-          flexDirection: xy.x > 1100 ? "row" :"column",
+          flexDirection: xy.x > 1100 ? "row" : "column",
 
           alignItems: xy.x > 1100 ? "center" : "start",
           marginBlock: "15px",
-          gap: xy.x > 1100 ? "0" : "1vh"
+          gap: xy.x > 1100 ? "0" : "1vh",
         }}
       >
         <div
@@ -773,7 +770,9 @@ const CustomArrowIcon = (props) => (
             Auto Refresh
           </span>{" "}
           {autoRefresh && (
-            <span style={{ marginLeft: "6px", fontSize: "16px" , color:"#313131" }}>
+            <span
+              style={{ marginLeft: "6px", fontSize: "16px", color: "#313131" }}
+            >
               00 : {timer < 10 ? `0${timer}` : timer}
             </span>
           )}
@@ -785,14 +784,14 @@ const CustomArrowIcon = (props) => (
             gap: "10px",
             alignItems: "center",
             height: "38px",
-            width:xy.x>1100 ? "fit-content" : "100%",
+            width: xy.x > 1100 ? "fit-content" : "100%",
             // background:"red"
           }}
         >
           <Select
             value={statusFilter}
             onChange={handleActionFilterChange}
-            IconComponent={CustomArrowIcon} 
+            IconComponent={CustomArrowIcon}
             displayEmpty
             size="small"
             variant="outlined"
@@ -815,30 +814,29 @@ const CustomArrowIcon = (props) => (
             <MenuItem value="Closed">Closed</MenuItem>
           </Select>
 
-<Select
-      value={"All Assignee"}
-      IconComponent={CustomArrowIcon} 
-      size="small"
-      variant="outlined"
-      renderValue={() => "All Assignee"}
-      sx={{
-        fontSize: "16px",
-        minWidth: 150,
-        color: "#156E2D",
-        "& .MuiOutlinedInput-notchedOutline": { border: "none" },
-        "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-          border: "none",
-        },
-      }}
-    >
-      <MenuItem value="">All Assignee</MenuItem>
-    </Select>
-
+          <Select
+            value={"All Assignee"}
+            IconComponent={CustomArrowIcon}
+            size="small"
+            variant="outlined"
+            renderValue={() => "All Assignee"}
+            sx={{
+              fontSize: "16px",
+              minWidth: 150,
+              color: "#156E2D",
+              "& .MuiOutlinedInput-notchedOutline": { border: "none" },
+              "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                border: "none",
+              },
+            }}
+          >
+            <MenuItem value="">All Assignee</MenuItem>
+          </Select>
 
           <Select
             value={riskFilter}
             onChange={handleRiskFilterChange}
-            IconComponent={CustomArrowIcon} 
+            IconComponent={CustomArrowIcon}
             displayEmpty
             size="small"
             variant="outlined"
@@ -861,35 +859,35 @@ const CustomArrowIcon = (props) => (
           </Select>
 
           <Button
-  variant="text"
-  color="primary"
-  onClick={handleResetFilters}
-  sx={{
-    fontSize: "16px",
-    textTransform: "none",
-    fontWeight: "700",
-    color: "#626262",
-    border: "1px solid #E9ECEF",
-    "&:hover": {
-      backgroundColor: "#eeeeee",
-      opacity: "0.5",
-    },
-    textWrap: "nowrap",
-    width: "110px",
-    minWidth: "110px",    // Add this
-    maxWidth: "110px",    // Add this
-    flexShrink: 0,        // Add this to prevent compression
-  }}
->
-  Reset Filter
-</Button>
+            variant="text"
+            color="primary"
+            onClick={handleResetFilters}
+            sx={{
+              fontSize: "16px",
+              textTransform: "none",
+              fontWeight: "700",
+              color: "#626262",
+              border: "1px solid #E9ECEF",
+              "&:hover": {
+                backgroundColor: "#eeeeee",
+                opacity: "0.5",
+              },
+              textWrap: "nowrap",
+              width: "110px",
+              minWidth: "110px", // Add this
+              maxWidth: "110px", // Add this
+              flexShrink: 0, // Add this to prevent compression
+            }}
+          >
+            Reset Filter
+          </Button>
 
           <CustomSearchComponent
-  value={searchTerm}
-  onChange={handleSearchChange}
-  placeholder="Search..."
-  xy={xy}
-/>
+            value={searchTerm}
+            onChange={handleSearchChange}
+            placeholder="Search..."
+            xy={xy}
+          />
         </div>
       </div>
 
@@ -897,7 +895,7 @@ const CustomArrowIcon = (props) => (
         className="ag-theme-alpine"
         style={{
           // height: "55vh",
-          height: xy.x >1100 ? "calc( 72vh - 140px )" : "calc( 68vh - 140px )",
+          height: xy.x > 1100 ? "calc( 72vh - 140px )" : "calc( 68vh - 140px )",
           width: "100%",
           borderRadius: "47px 47px 0 0 ",
           overflow: "hidden",

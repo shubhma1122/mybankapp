@@ -31,7 +31,7 @@ const Countdown = ({ createdTime, status, createdDate }) => {
       day,
       hours,
       minutes,
-      seconds || 0
+      seconds || 0,
     );
     baseTime.setHours(baseTime.getHours() + 3); // Add 3 hours to the base time
 
@@ -89,8 +89,8 @@ const CaseListComponentContainer = ({
     const searchValue = debouncedSearchTerm?.toLowerCase();
     const filtered = casesData?.filter((item) =>
       Object.values(item).some((value) =>
-        value?.toString()?.toLowerCase().includes(searchValue)
-      )
+        value?.toString()?.toLowerCase().includes(searchValue),
+      ),
     );
     setFilteredData(filtered);
   }, [debouncedSearchTerm, casesData, setFilteredData]);
@@ -407,7 +407,7 @@ const CaseListComponentContainer = ({
         },
       },
     ],
-    []
+    [],
   );
 
   const defaultColDef = useMemo(
@@ -419,7 +419,7 @@ const CaseListComponentContainer = ({
       suppressMenu: true,
       suppressMovable: true,
     }),
-    []
+    [],
   );
 
   const gridOptions = useMemo(
@@ -461,7 +461,7 @@ const CaseListComponentContainer = ({
         transition: "background-color 0.2s ease-in-out",
       }),
     }),
-    []
+    [],
   );
 
   // Context to pass functions and data to cell renderers
@@ -472,7 +472,7 @@ const CaseListComponentContainer = ({
       formatDateToLocal: formatDateToLocal,
       Countdown: Countdown,
     }),
-    []
+    [],
   );
 
   return (

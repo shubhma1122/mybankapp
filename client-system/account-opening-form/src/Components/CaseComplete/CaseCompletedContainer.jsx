@@ -44,7 +44,7 @@ const CaseCompleted = () => {
           headers: {
             "x-api-key": process.env.REACT_APP_API_KEY,
           },
-        }
+        },
       );
       setCaseCompleted(data?.cases || []);
     } catch (error) {
@@ -252,10 +252,10 @@ const CaseCompleted = () => {
               ) : caseCompleted?.length ? (
                 caseCompleted.map((item, index) => {
                   const { tag, style } = riskCategoryTagStyle(
-                    item.data?.org_riskCategory
+                    item.data?.org_riskCategory,
                   );
                   const { tag: tag1, style: style1 } = riskCategoryTagStyle(
-                    item.data?.updated_riskCategory
+                    item.data?.updated_riskCategory,
                   );
 
                   return (

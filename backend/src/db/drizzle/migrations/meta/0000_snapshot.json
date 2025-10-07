@@ -735,9 +735,7 @@
       "compositePrimaryKeys": {
         "android_main_id": {
           "name": "android_main_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -809,9 +807,7 @@
       "compositePrimaryKeys": {
         "audio_devices_id": {
           "name": "audio_devices_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -897,9 +893,7 @@
       "compositePrimaryKeys": {
         "fonts_id": {
           "name": "fonts_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -978,9 +972,7 @@
       "compositePrimaryKeys": {
         "html_elements_id": {
           "name": "html_elements_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -1052,9 +1044,7 @@
       "compositePrimaryKeys": {
         "media_devices_id": {
           "name": "media_devices_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -1196,9 +1186,7 @@
       "compositePrimaryKeys": {
         "pinch_zoom_id": {
           "name": "pinch_zoom_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -1697,9 +1685,7 @@
       "compositePrimaryKeys": {
         "web_main_id": {
           "name": "web_main_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -1764,9 +1750,7 @@
       "compositePrimaryKeys": {
         "wifi_interface_id": {
           "name": "wifi_interface_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},

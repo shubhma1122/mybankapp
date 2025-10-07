@@ -3,7 +3,6 @@ import Navbar from "./Components/Navbar";
 import Allroutes from "./Routes/Allroutes";
 import { ToastContainer } from "react-toastify";
 
-
 function App() {
   return (
     <div className="App" style={{ height: "100vh" }}>

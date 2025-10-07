@@ -11,7 +11,7 @@ class Bargad {
     emailId,
     mobileId,
     capchaId,
-    otpAttempts
+    otpAttempts,
   ) {
     this.visitorId = null;
 
@@ -136,7 +136,7 @@ class Bargad {
     functionMap.set("trackLocalStorageChanges", this.trackLocalStorageChanges);
     functionMap.set(
       "trackSessionStorageChanges",
-      this.trackSessionStorageChanges
+      this.trackSessionStorageChanges,
     );
     functionMap.set("trackLocation", this.trackLocation);
     // functionMap.set("trackLongPressEvents", this.trackLongPressEvents);

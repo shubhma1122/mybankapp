@@ -1,7 +1,13 @@
 import React from "react";
 import { Button } from "@mui/material";
 
-const CaseActionButtons = ({ caseData, openDialog, handleFreezeClick, handlePassClick, handleHoldClick }) => {
+const CaseActionButtons = ({
+  caseData,
+  openDialog,
+  handleFreezeClick,
+  handlePassClick,
+  handleHoldClick,
+}) => {
   return (
     <>
       <Button

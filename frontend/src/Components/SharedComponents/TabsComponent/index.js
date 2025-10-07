@@ -1,1 +1,1 @@
-export {default} from "./TabsComponent.jsx";
+export { default } from "./TabsComponent.jsx";

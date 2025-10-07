@@ -3,9 +3,16 @@ import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import useWindow from "../../../customHooks/useWindow.js";
 import { ErrorToaster, SuccessToaster } from "../../SharedComponents/Toast";
-import { CategoryCellRenderer, IdentifierCellRenderer, SubCategoryCellRenderer, NameCellRenderer, ScoreCellRenderer, ValueCellRenderer } from "../CaseDetailsAgTable";
+import {
+  CategoryCellRenderer,
+  IdentifierCellRenderer,
+  SubCategoryCellRenderer,
+  NameCellRenderer,
+  ScoreCellRenderer,
+  ValueCellRenderer,
+} from "../CaseDetailsAgTable";
 import CaseDetailsComponentView from "./CaseDetailsComponentView";
-import {api} from "../../../Utils/AxiosApi.js";
+import { api } from "../../../Utils/AxiosApi.js";
 
 export default function CaseDetailsComponentContainer() {
   const { caseNo } = useParams();
@@ -38,136 +45,131 @@ export default function CaseDetailsComponentContainer() {
     setActiveTab(newValue);
   };
 
-
   const fetchData = useCallback(async () => {
-  
-  try {
-  
-    const { data, status } = await api.get(`/api/v1/case/${caseNo}`, {
-      headers: { "Content-Type": "application/json" },   
-    });                                                 
+    try {
+      const { data, status } = await api.get(`/api/v1/case/${caseNo}`, {
+        headers: { "Content-Type": "application/json" },
+      });
 
-  
-    if (status !== 200) {
-      if (status === 401) {
+      if (status !== 200) {
+        if (status === 401) {
+          ErrorToaster("Session Expired. Please login again ! ");
+          navigate("/", { replace: true });
+        }
+        throw new Error("Failed to Get Data");
+      }
+
+      setCaseData(data.caseData);
+      setCaseNote(data.caseData.caseNote);
+      setCaseRules(data.caseRules);
+
+      const allCategories = Array.from(
+        new Set(data.caseRules.map((ele) => ele.category.trim().split(" ")[0])),
+      );
+
+      setFilteredRules(data.caseRules);
+      setCategories(["All Rules", "Blocker", ...allCategories]);
+
+      const processedData = data.aggregatedData.data.map((elem) => {
+        const firstKey = Object.keys(elem.data)[0];
+        const hasSubCategory =
+          firstKey &&
+          typeof elem.data[firstKey] === "object" &&
+          elem.data[firstKey] !== null &&
+          !Array.isArray(elem.data[firstKey]);
+
+        return { ...elem, subCategory: hasSubCategory };
+      });
+
+      const categories = [
+        ...new Set(data.aggregatedData.data.map((ele) => ele.category)),
+      ];
+      setJSONRulesCategories(["All Data", ...categories]);
+
+      const checkIfAnObject = (val) =>
+        val && typeof val === "object" && val !== null && !Array.isArray(val);
+
+      const transformedData = processedData.flatMap((elem) => {
+        const rows = [];
+        const { category, subCategory, data: elemData } = elem;
+
+        if (subCategory) {
+          Object.entries(elemData).forEach(([parentKey, parentValue]) => {
+            if (typeof parentValue === "object" && parentValue !== null) {
+              Object.entries(parentValue).forEach(([childKey, childValue]) => {
+                if (checkIfAnObject(childValue)) {
+                  Object.entries(childValue).forEach(
+                    ([grandChildKey, grandChildValue]) => {
+                      rows.push({
+                        category,
+                        subCategory: parentKey,
+                        name: `${childKey}_${grandChildKey}`,
+                        value: grandChildValue ?? "-",
+                      });
+                    },
+                  );
+                } else {
+                  rows.push({
+                    category,
+                    subCategory: parentKey,
+                    name: childKey,
+                    value: childValue ?? "-",
+                  });
+                }
+              });
+            }
+          });
+        } else {
+          Object.entries(elemData).forEach(([parentKey, parentValue]) => {
+            if (checkIfAnObject(parentValue)) {
+              Object.entries(parentValue).forEach(
+                ([grandChildKey, grandChildValue]) => {
+                  rows.push({
+                    category,
+                    subCategory: parentKey,
+                    name: `${parentKey}_${grandChildKey}`,
+                    value: grandChildValue ?? "-",
+                  });
+
+                  rows.push({
+                    category,
+                    subCategory: "-",
+                    name: `${parentKey}_${grandChildKey}`,
+                    value: grandChildValue ?? "-",
+                  });
+                },
+              );
+            } else {
+              rows.push({
+                category,
+                subCategory: "-",
+                name: parentKey,
+                value: parentValue ?? "-",
+              });
+            }
+          });
+        }
+
+        return rows;
+      });
+
+      console.log("transformedData", transformedData);
+      setJsonRules(transformedData);
+      setIsDataTableLoading(false);
+    } catch (error) {
+      if (error.response?.status === 401) {
         ErrorToaster("Session Expired. Please login again ! ");
         navigate("/", { replace: true });
-      }
-      throw new Error("Failed to Get Data");
-    }
-
-    setCaseData(data.caseData);
-    setCaseNote(data.caseData.caseNote);
-    setCaseRules(data.caseRules);
-
-    const allCategories = Array.from(
-      new Set(data.caseRules.map((ele) => ele.category.trim().split(" ")[0]))
-    );
-
-    setFilteredRules(data.caseRules);
-    setCategories(["All Rules", "Blocker", ...allCategories]);
-
-    const processedData = data.aggregatedData.data.map((elem) => {
-      const firstKey = Object.keys(elem.data)[0];
-      const hasSubCategory =
-        firstKey &&
-        typeof elem.data[firstKey] === "object" &&
-        elem.data[firstKey] !== null &&
-        !Array.isArray(elem.data[firstKey]);
-
-      return { ...elem, subCategory: hasSubCategory };
-    });
-
-    const categories = [
-      ...new Set(data.aggregatedData.data.map((ele) => ele.category)),
-    ];
-    setJSONRulesCategories(["All Data", ...categories]);
-
-    const checkIfAnObject = (val) =>
-      val && typeof val === "object" && val !== null && !Array.isArray(val);
-
-    
-    const transformedData = processedData.flatMap((elem) => {
-      const rows = [];
-      const { category, subCategory, data: elemData } = elem;
-
-      if (subCategory) {
-        Object.entries(elemData).forEach(([parentKey, parentValue]) => {
-          if (typeof parentValue === "object" && parentValue !== null) {
-            Object.entries(parentValue).forEach(([childKey, childValue]) => {
-              if (checkIfAnObject(childValue)) {
-                Object.entries(childValue).forEach(
-                  ([grandChildKey, grandChildValue]) => {
-                    rows.push({
-                      category,
-                      subCategory: parentKey,
-                      name: `${childKey}_${grandChildKey}`,
-                      value: grandChildValue ?? "-",
-                    });
-                  }
-                );
-              } else {
-                rows.push({
-                  category,
-                  subCategory: parentKey,
-                  name: childKey,
-                  value: childValue ?? "-",
-                });
-              }
-            });
-          }
-        });
       } else {
-        Object.entries(elemData).forEach(([parentKey, parentValue]) => {
-          if (checkIfAnObject(parentValue)) {
-            Object.entries(parentValue).forEach(
-              ([grandChildKey, grandChildValue]) => {
-                rows.push({
-                  category,
-                  subCategory: parentKey,
-                  name: `${parentKey}_${grandChildKey}`,
-                  value: grandChildValue ?? "-",
-                });
-
-                rows.push({
-                  category,
-                  subCategory: "-",
-                  name: `${parentKey}_${grandChildKey}`,
-                  value: grandChildValue ?? "-",
-                });
-              }
-            );
-          } else {
-            rows.push({
-              category,
-              subCategory: "-",
-              name: parentKey,
-              value: parentValue ?? "-",
-            });
-          }
-        });
+        console.error("Error fetching data:", error);
       }
-
-      return rows;
-    });
-
-    console.log("transformedData", transformedData);
-    setJsonRules(transformedData);
-    setIsDataTableLoading(false);
-  } catch (error) {
-    if (error.response?.status === 401) {
-      ErrorToaster("Session Expired. Please login again ! ");
-      navigate("/", { replace: true });
-    } else {
-      console.error("Error fetching data:", error);
     }
-  }
-}, []);
+  }, []);
 
   const CaseStatusOpen = async () => {
     try {
       const response = await axios.get(
-        `${process.env.REACT_APP_BASE_URL}/api/caseisopened/${caseNo}`
+        `${process.env.REACT_APP_BASE_URL}/api/caseisopened/${caseNo}`,
       );
     } catch (error) {
       console.error("Error fetching case details:", error);
@@ -251,7 +253,7 @@ export default function CaseDetailsComponentContainer() {
         },
       },
     ],
-    []
+    [],
   );
 
   const jsonRulesColumnDefs = useMemo(
@@ -333,7 +335,7 @@ export default function CaseDetailsComponentContainer() {
         },
       },
     ],
-    []
+    [],
   );
 
   const defaultColDef = useMemo(
@@ -351,7 +353,7 @@ export default function CaseDetailsComponentContainer() {
       },
       suppressMovable: true,
     }),
-    []
+    [],
   );
 
   const gridOptions = useMemo(
@@ -391,7 +393,7 @@ export default function CaseDetailsComponentContainer() {
         '<span style="padding: 10px; border: 2px solid #444;">No data to display</span>',
       getRowStyle: () => ({ fontSize: "12px" }),
     }),
-    []
+    [],
   );
 
   useEffect(() => {
@@ -418,96 +420,92 @@ export default function CaseDetailsComponentContainer() {
     closeDialog();
   };
 
+  const handleHoldClick = async () => {
+    try {
+      const { data, status } = await api.patch(
+        `/api/v1/case/${caseNo}/setactionandstatus`,
+        {
+          currentStatus: caseData.status,
+          updateStatus: "In-Progress",
+          updateAction: "Hold",
+          riskCategory: caseData.riskCategory,
+          caseNote: caseNote,
+        },
+        {
+          headers: { "Content-Type": "application/json" },
+        },
+      );
 
-const handleHoldClick = async () => {
-  try {
-    const { data, status } = await api.patch(
-      `/api/v1/case/${caseNo}/setactionandstatus`,
-      {
-        currentStatus: caseData.status,
-        updateStatus:  "In-Progress",
-        updateAction:  "Hold",
-        riskCategory:  caseData.riskCategory,
-        caseNote:      caseNote,
-      },
-      {
-        headers: { "Content-Type": "application/json" },
+      if (status !== 200) {
+        throw new Error(data?.message || "Failed to update case status");
       }
-    );
 
-    if (status !== 200) {
-      throw new Error(data?.message || "Failed to update case status");
+      setCaseData((prev) => ({
+        ...prev,
+        status: "In-Progress",
+        lastAction: "Hold",
+      }));
+
+      SuccessToaster(
+        <>
+          Case has been{" "}
+          <span style={{ fontWeight: 800 }}>
+            <em>put on hold</em>
+          </span>{" "}
+          successfully
+        </>,
+      );
+    } catch (error) {
+      if (error.response?.status === 401) {
+        ErrorToaster("Session Expired. Please login again ! ");
+        navigate("/", { replace: true });
+      } else {
+        ErrorToaster("System Error : Unable to put the case on hold");
+        console.error("Error calling the API:", error);
+      }
     }
-
-    setCaseData(prev => ({
-      ...prev,
-      status:     "In-Progress",
-      lastAction: "Hold",
-    }));
-
-    
-    SuccessToaster(
-      <>
-        Case has been{" "}
-        <span style={{ fontWeight: 800 }}>
-          <em>put on hold</em>
-        </span>{" "}
-        successfully
-      </>
-    );
-  } catch (error) {
-    if (error.response?.status === 401) {
-      ErrorToaster("Session Expired. Please login again ! ");
-      navigate("/", { replace: true });
-    } else {
-      ErrorToaster("System Error : Unable to put the case on hold");
-      console.error("Error calling the API:", error);
-    }
-  }
-};
-
-
+  };
 
   const handleFreezeClick = async () => {
-  try {
-    const { data, status } = await api.patch(
-      `/api/v1/case/${caseNo}/setactionandstatus`,
-      {
-        currentStatus: caseData.status,
-        updateStatus:  "Closed",
-        updateAction:  "Freeze",
-        riskCategory:  caseData.riskCategory,
-        caseNote:      caseNote,
-      },
-      { headers: { "Content-Type": "application/json" } }
-    );
+    try {
+      const { data, status } = await api.patch(
+        `/api/v1/case/${caseNo}/setactionandstatus`,
+        {
+          currentStatus: caseData.status,
+          updateStatus: "Closed",
+          updateAction: "Freeze",
+          riskCategory: caseData.riskCategory,
+          caseNote: caseNote,
+        },
+        { headers: { "Content-Type": "application/json" } },
+      );
 
-    if (status !== 200) {
-      throw new Error("Failed to freeze the case");
+      if (status !== 200) {
+        throw new Error("Failed to freeze the case");
+      }
+
+      setCaseData((prev) => ({
+        ...prev,
+        status: "Closed",
+        lastAction: "Freeze",
+      }));
+
+      SuccessToaster(
+        <>
+          Case has been <span style={{ fontWeight: 700 }}>Freezed</span>{" "}
+          successfully
+        </>,
+      );
+    } catch (error) {
+      if (error.response?.status === 401) {
+        ErrorToaster("Session Expired. Please login again ! ");
+        navigate("/", { replace: true });
+      } else {
+        ErrorToaster("System Error : Case is not freezed");
+        console.error("Error freezing case:", error);
+      }
     }
-
-    setCaseData(prev => ({
-      ...prev,
-      status:     "Closed",
-      lastAction: "Freeze",
-    }));
-
-    SuccessToaster(
-      <>
-        Case has been <span style={{ fontWeight: 700 }}>Freezed</span>{" "}
-        successfully
-      </>
-    );
-  } catch (error) {
-    if (error.response?.status === 401) {
-      ErrorToaster("Session Expired. Please login again ! ");
-      navigate("/", { replace: true });
-    } else {
-      ErrorToaster("System Error : Case is not freezed");
-      console.error("Error freezing case:", error);
-    }
-  }
-};
+  };
 
   const tableData = useMemo(() => {
     if (tab === "RULES") {
@@ -521,7 +519,7 @@ const handleHoldClick = async () => {
           return caseRules.filter((elem) => elem.isBlocker);
         } else {
           return caseRules.filter(
-            (elem) => elem.category.trim().split(" ")[0] === selectedCategory
+            (elem) => elem.category.trim().split(" ")[0] === selectedCategory,
           );
         }
       } else {
@@ -530,21 +528,21 @@ const handleHoldClick = async () => {
           selectedCategory === "All Data"
         ) {
           return caseRules.filter((elem) =>
-            elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+            elem.name?.toLowerCase().includes(searchTerm?.toLowerCase()),
           );
         } else if (selectedCategory === "Blocker") {
           return caseRules
             .filter((elem) => elem.isBlocker)
             .filter((elem) =>
-              elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+              elem.name?.toLowerCase().includes(searchTerm?.toLowerCase()),
             );
         } else {
           return caseRules
             .filter(
-              (elem) => elem.category.trim().split(" ")[0] === selectedCategory
+              (elem) => elem.category.trim().split(" ")[0] === selectedCategory,
             )
             .filter((elem) =>
-              elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+              elem.name?.toLowerCase().includes(searchTerm?.toLowerCase()),
             );
         }
       }
@@ -566,64 +564,62 @@ const handleHoldClick = async () => {
           selectedCategory === "All Data"
         ) {
           return jsonRules.filter((elem) =>
-            elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+            elem.name?.toLowerCase().includes(searchTerm?.toLowerCase()),
           );
         } else {
           return jsonRules
             .filter((elem) => elem.category === selectedCategory)
             .filter((elem) =>
-              elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+              elem.name?.toLowerCase().includes(searchTerm?.toLowerCase()),
             );
         }
       }
     }
   }, [searchTerm, selectedCategory, caseRules, jsonRules, tab]);
 
-
   const handlePassClick = async () => {
-  try {
-    
-    const { data, status } = await api.patch(
-      `/api/v1/case/${caseNo}/setactionandstatus`,
-      {
-        currentStatus: caseData.status,
-        updateStatus:  "Closed",
-        updateAction:  "Pass",
-        riskCategory:  caseData.riskCategory,
-        caseNote:      caseNote,
-      },
-      { headers: { "Content-Type": "application/json" } }
-    );
+    try {
+      const { data, status } = await api.patch(
+        `/api/v1/case/${caseNo}/setactionandstatus`,
+        {
+          currentStatus: caseData.status,
+          updateStatus: "Closed",
+          updateAction: "Pass",
+          riskCategory: caseData.riskCategory,
+          caseNote: caseNote,
+        },
+        { headers: { "Content-Type": "application/json" } },
+      );
 
-    if (status !== 200) {
-      throw new Error("Failed to update case status");
+      if (status !== 200) {
+        throw new Error("Failed to update case status");
+      }
+
+      setCaseData((prev) => ({
+        ...prev,
+        status: "Closed",
+        lastAction: "Pass",
+      }));
+
+      SuccessToaster(
+        <>
+          Case has been{" "}
+          <span style={{ fontWeight: 800 }}>
+            <em>Passed</em>
+          </span>{" "}
+          successfully
+        </>,
+      );
+    } catch (error) {
+      if (error.response?.status === 401) {
+        ErrorToaster("Session Expired. Please login again ! ");
+        navigate("/", { replace: true });
+      } else {
+        ErrorToaster("System Error : Case did not pass");
+        console.error("Error updating case status:", error);
+      }
     }
-
-    setCaseData(prev => ({
-      ...prev,
-      status:     "Closed",
-      lastAction: "Pass",
-    }));
-
-    SuccessToaster(
-      <>
-        Case has been{" "}
-        <span style={{ fontWeight: 800 }}>
-          <em>Passed</em>
-        </span>{" "}
-        successfully
-      </>
-    );
-  } catch (error) {
-    if (error.response?.status === 401) {
-      ErrorToaster("Session Expired. Please login again ! ");
-      navigate("/", { replace: true });
-    } else {
-      ErrorToaster("System Error : Case did not pass");
-      console.error("Error updating case status:", error);
-    }
-  }
-};
+  };
 
   if (caseData === null) {
     return <div>Loading...</div>;
@@ -689,7 +685,6 @@ const handleHoldClick = async () => {
       setSearchTerm={setSearchTerm}
       setSelectedCategory={setSelectedCategory}
       setIsDataTableLoading={setIsDataTableLoading}
-      
       // Handlers
       navigate={navigate}
       openDialog={openDialog}
@@ -699,7 +694,6 @@ const handleHoldClick = async () => {
       handleFreezeClick={handleFreezeClick}
       handlePassClick={handlePassClick}
       decide={decide}
-      
       // AG Grid configs
       rulesColumnDefs={rulesColumnDefs}
       jsonRulesColumnDefs={jsonRulesColumnDefs}

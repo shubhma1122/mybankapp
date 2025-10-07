@@ -1,1 +1,1 @@
-export {default} from "./CaseDataTable.jsx";
+export { default } from "./CaseDataTable.jsx";

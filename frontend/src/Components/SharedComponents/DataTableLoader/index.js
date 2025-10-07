@@ -1,1 +1,1 @@
-export {default} from "./DataTableLoader.jsx";
+export { default } from "./DataTableLoader.jsx";

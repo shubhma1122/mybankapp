@@ -1,1 +1,1 @@
-export {default} from "./IOSSwitchUI.jsx";
+export { default } from "./IOSSwitchUI.jsx";

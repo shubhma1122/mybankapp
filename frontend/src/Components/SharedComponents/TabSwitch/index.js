@@ -1,1 +1,1 @@
-export {default} from "./TabSwitch.jsx";
+export { default } from "./TabSwitch.jsx";

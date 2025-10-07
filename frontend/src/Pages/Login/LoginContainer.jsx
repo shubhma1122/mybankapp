@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LoginView from "./LoginView";
@@ -20,30 +19,26 @@ const LoginContainer = () => {
     setData((prevData) => ({ ...prevData, [name]: value }));
   };
 
-
   const performLogin = async (formData) => {
-  try {
-   
-    localStorage.removeItem("role");
+    try {
+      localStorage.removeItem("role");
 
-    const { data, status } = await api.post(
-      "/auth/login",
-      formData,                              
-      { headers: { "Content-Type": "application/json" } }
-    );
+      const { data, status } = await api.post("/auth/login", formData, {
+        headers: { "Content-Type": "application/json" },
+      });
 
-    localStorage.setItem("role", data?.role || "user");
+      localStorage.setItem("role", data?.role || "user");
 
-    if (status === 201 && data.message === "login done") {
-      navigate("/ruleEngine",{replace:true});
+      if (status === 201 && data.message === "login done") {
+        navigate("/ruleEngine", { replace: true });
+      }
+    } catch (err) {
+      setLoginError(
+        err.response?.data?.message ||
+          "Incorrect Email or Password. Please try again.",
+      );
     }
-  } catch (err) {
-    setLoginError(
-      err.response?.data?.message ||
-      "Incorrect Email or Password. Please try again."
-    );
-  }
-};
+  };
 
   const onSubmitHandler = (e) => {
     e.preventDefault();

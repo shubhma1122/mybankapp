@@ -71,7 +71,7 @@ export class UserService {
     const saltRounds = 10;
     const newHashedPassword = await bcrypt.hash(updatePasswordInfo.newPassword, saltRounds);
 
-    const pwdUpdateResponse:string  = await this.userRepository.updatePasswordById(
+    const pwdUpdateResponse: string = await this.userRepository.updatePasswordById(
       newHashedPassword,
       userId,
     );

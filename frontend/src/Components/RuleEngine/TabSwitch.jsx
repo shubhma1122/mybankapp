@@ -6,13 +6,15 @@ import useWindow from "../../customHooks/useWindow";
 const TabNavigation = () => {
   let location = useLocation();
   const navigate = useNavigate();
-  const xy=useWindow();
+  const xy = useWindow();
 
   // Check current route
-  const isCaseManagerActive = location.pathname.toLowerCase().includes("/casemanager") || location.pathname.toLowerCase().includes("/casesummary");
+  const isCaseManagerActive =
+    location.pathname.toLowerCase().includes("/casemanager") ||
+    location.pathname.toLowerCase().includes("/casesummary");
 
-  const isRuleEngineActive = location.pathname.toLowerCase() === '/ruleengine';
-  
+  const isRuleEngineActive = location.pathname.toLowerCase() === "/ruleengine";
+
   return (
     <Box
       sx={{
@@ -23,11 +25,11 @@ const TabNavigation = () => {
         alignItems: "center",
         borderRadius: "0.74vh", // 8px converted to vh
         background: "rgba(118, 118, 128, 0.12)",
-        fontFamily:'Mulish'
+        fontFamily: "Mulish",
       }}
     >
       <Button
-        onClick={() => navigate('/casesummary')}
+        onClick={() => navigate("/casesummary")}
         sx={{
           display: "flex",
           height: "3.43vh", // 37px converted to vh
@@ -65,7 +67,7 @@ const TabNavigation = () => {
           borderRadius: "0.56vh", // 6px converted to vh
           flex: 1,
           textTransform: "none",
-           fontSize: "1.57vh", // 15px converted to vh
+          fontSize: "1.57vh", // 15px converted to vh
           fontWeight: "bold",
           "&:hover": {
             backgroundColor: isRuleEngineActive

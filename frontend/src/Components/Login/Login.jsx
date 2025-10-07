@@ -65,30 +65,27 @@ const Login = () => {
   };
 
   const performLogin = async (formData) => {
-  try {
+    try {
+      localStorage.removeItem("role");
 
-    localStorage.removeItem("role");
-    
-    const { data, status } = await api.post(
-      "/auth/login",
-      formData, 
-      { headers: { "Content-Type": "application/json" } }
-    );
+      const { data, status } = await api.post("/auth/login", formData, {
+        headers: { "Content-Type": "application/json" },
+      });
 
-    localStorage.setItem("role", data?.role || "user");
+      localStorage.setItem("role", data?.role || "user");
 
-    if (status === 201 && data.message === "login done") {
-      navigate("/ruleEngine");
+      if (status === 201 && data.message === "login done") {
+        navigate("/ruleEngine");
+      }
+    } catch (error) {
+      setLoginError("Incorrect Email or Password. Please try again.");
+      console.error("Login error:", error);
     }
-  } catch (error) {
-    setLoginError("Incorrect Email or Password. Please try again.");
-    console.error("Login error:", error);
-  }
-};
+  };
 
   const onSubmitHandler = (e) => {
     e.preventDefault();
-    
+
     // Reset error state at each login submit
     setLoginError(null);
 
@@ -151,109 +148,120 @@ const Login = () => {
           src={pattern}
           style={{ position: "absolute", top: "-200px", left: "-200px" }}
         /> */}
-        <Box sx={{height:"521px" , width:'540px' , display:'flex' , justifyContent:"center" , alignItems:"center" , bgcolor:'#FFFFFF' ,  boxShadow: "0px 0px 10px rgba(0, 0, 0, 0.1)",  borderRadius: "20px",}}>
-        <form
-          onSubmit={onSubmitHandler}
-          style={{
-            width: "365px",
-            height:'fit-content',
+        <Box
+          sx={{
+            height: "521px",
+            width: "540px",
             display: "flex",
-            flexDirection: "column",
-            alignItems: "flex-start",
             justifyContent: "center",
-
-            backgroundColor: "white",
+            alignItems: "center",
+            bgcolor: "#FFFFFF",
+            boxShadow: "0px 0px 10px rgba(0, 0, 0, 0.1)",
+            borderRadius: "20px",
           }}
         >
-          {/* <p></p> */}
-          <Typography
-            variant="h4"
-            component="h1"
-            sx={{
-              fontSize: "28px",
-              marginBottom: "30px",
-              fontWeight: "800",
-              width: "100%",
-              textAlign: "left",
+          <form
+            onSubmit={onSubmitHandler}
+            style={{
+              width: "365px",
+              height: "fit-content",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-start",
+              justifyContent: "center",
+
+              backgroundColor: "white",
             }}
           >
-            Login to your account
-          </Typography>
+            {/* <p></p> */}
+            <Typography
+              variant="h4"
+              component="h1"
+              sx={{
+                fontSize: "28px",
+                marginBottom: "30px",
+                fontWeight: "800",
+                width: "100%",
+                textAlign: "left",
+              }}
+            >
+              Login to your account
+            </Typography>
 
-          <div style={{ marginBottom: "20px", width: "100%" }}>
-            <StyledLabel htmlFor="email-input">Email</StyledLabel>
-            <StyledInput
-              id="email-input"
-              type="text"
-              name="email"
-              placeholder="JohnDoe@gmail.com"
-              onChange={onChangeHandler}
-            />
-          </div>
-
-          <div style={{ marginBottom: "30px", width: "100%" }}>
-            <StyledLabel htmlFor="password-input">Password</StyledLabel>
-            <PasswordInputWrapper>
+            <div style={{ marginBottom: "20px", width: "100%" }}>
+              <StyledLabel htmlFor="email-input">Email</StyledLabel>
               <StyledInput
-                id="password-input"
-                name="password"
-                type={showPassword ? "text" : "password"}
-                placeholder="Enter your password"
-                style={{
-                  paddingRight: "40px",
-                  border: loginError ? "1px solid red" : "1px solid #dcdcdc",
-                }}
+                id="email-input"
+                type="text"
+                name="email"
+                placeholder="JohnDoe@gmail.com"
                 onChange={onChangeHandler}
               />
-              <IconButton
-                aria-label="toggle password visibility"
-                onClick={handleClickShowPassword}
-                style={{
-                  position: "absolute",
-                  right: "8px",
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  color: "#757575",
-                }}
-              >
-                {showPassword ? <VisibilityOff /> : <Visibility />}
-              </IconButton>
-            </PasswordInputWrapper>
-            {loginError && (
-              <p
-                style={{
-                  margin: 0,
-                  marginTop: "5px",
-                  textAlign: "left",
-                  color: "red",
-                }}
-              >
-                {loginError}
-              </p>
-            )}
-          </div>
+            </div>
 
-          <Button
-            variant="contained"
-            sx={{
-              width: "100%",
-              fontSize: "16px",
-              padding: "12px",
-              color: "white",
-              backgroundColor: "#156E2D",
-              "&:hover": {
-                backgroundColor: "#009F25",
-              },
-              textTransform: "none",
-              boxShadow: "none",
-              borderRadius: "8px",
-              fontWeight:"600"
-            }}
-            type="submit"
-          >
-            Login now
-          </Button>
-        </form>
+            <div style={{ marginBottom: "30px", width: "100%" }}>
+              <StyledLabel htmlFor="password-input">Password</StyledLabel>
+              <PasswordInputWrapper>
+                <StyledInput
+                  id="password-input"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter your password"
+                  style={{
+                    paddingRight: "40px",
+                    border: loginError ? "1px solid red" : "1px solid #dcdcdc",
+                  }}
+                  onChange={onChangeHandler}
+                />
+                <IconButton
+                  aria-label="toggle password visibility"
+                  onClick={handleClickShowPassword}
+                  style={{
+                    position: "absolute",
+                    right: "8px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    color: "#757575",
+                  }}
+                >
+                  {showPassword ? <VisibilityOff /> : <Visibility />}
+                </IconButton>
+              </PasswordInputWrapper>
+              {loginError && (
+                <p
+                  style={{
+                    margin: 0,
+                    marginTop: "5px",
+                    textAlign: "left",
+                    color: "red",
+                  }}
+                >
+                  {loginError}
+                </p>
+              )}
+            </div>
+
+            <Button
+              variant="contained"
+              sx={{
+                width: "100%",
+                fontSize: "16px",
+                padding: "12px",
+                color: "white",
+                backgroundColor: "#156E2D",
+                "&:hover": {
+                  backgroundColor: "#009F25",
+                },
+                textTransform: "none",
+                boxShadow: "none",
+                borderRadius: "8px",
+                fontWeight: "600",
+              }}
+              type="submit"
+            >
+              Login now
+            </Button>
+          </form>
         </Box>
 
         <img

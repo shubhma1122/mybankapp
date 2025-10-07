@@ -3,8 +3,8 @@ import TabsComponent from "../../SharedComponents/TabsComponent";
 import SearchBox from "../../SharedComponents/SearchBox";
 import CaseDataTable from "../CaseDataTable";
 
-const CaseDataSection = ({ 
-  xy, 
+const CaseDataSection = ({
+  xy,
   tab,
   setTab,
   setSelectedCategory,
@@ -20,7 +20,7 @@ const CaseDataSection = ({
   rulesColumnDefs,
   jsonRulesColumnDefs,
   defaultColDef,
-  gridOptions
+  gridOptions,
 }) => {
   return (
     <section
@@ -74,7 +74,7 @@ const CaseDataSection = ({
         )}
       </div>
 
-      <CaseDataTable 
+      <CaseDataTable
         tab={tab}
         isDataTableLoading={isDataTableLoading}
         tableData={tableData}

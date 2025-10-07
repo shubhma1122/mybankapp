@@ -18,18 +18,18 @@
         r < 128
           ? (e[n++] = r)
           : r < 2048
-          ? ((e[n++] = (r >> 6) | 192), (e[n++] = (63 & r) | 128))
-          : 55296 == (64512 & r) &&
-            i + 1 < t.length &&
-            56320 == (64512 & t.charCodeAt(i + 1))
-          ? ((r = 65536 + ((1023 & r) << 10) + (1023 & t.charCodeAt(++i))),
-            (e[n++] = (r >> 18) | 240),
-            (e[n++] = ((r >> 12) & 63) | 128),
-            (e[n++] = ((r >> 6) & 63) | 128),
-            (e[n++] = (63 & r) | 128))
-          : ((e[n++] = (r >> 12) | 224),
-            (e[n++] = ((r >> 6) & 63) | 128),
-            (e[n++] = (63 & r) | 128));
+            ? ((e[n++] = (r >> 6) | 192), (e[n++] = (63 & r) | 128))
+            : 55296 == (64512 & r) &&
+                i + 1 < t.length &&
+                56320 == (64512 & t.charCodeAt(i + 1))
+              ? ((r = 65536 + ((1023 & r) << 10) + (1023 & t.charCodeAt(++i))),
+                (e[n++] = (r >> 18) | 240),
+                (e[n++] = ((r >> 12) & 63) | 128),
+                (e[n++] = ((r >> 6) & 63) | 128),
+                (e[n++] = (63 & r) | 128))
+              : ((e[n++] = (r >> 12) | 224),
+                (e[n++] = ((r >> 6) & 63) | 128),
+                (e[n++] = (63 & r) | 128));
       }
       return e;
     },
@@ -98,7 +98,7 @@
                   const s = t[n++],
                     o = t[n++];
                   e[i++] = String.fromCharCode(
-                    ((15 & r) << 12) | ((63 & s) << 6) | (63 & o)
+                    ((15 & r) << 12) | ((63 & s) << 6) | (63 & o),
                   );
                 }
               }
@@ -195,7 +195,7 @@
         );
       } catch (t) {
         return void console.info(
-          `Unable to get __FIREBASE_DEFAULTS__ due to: ${t}`
+          `Unable to get __FIREBASE_DEFAULTS__ due to: ${t}`,
         );
       }
     };
@@ -317,7 +317,7 @@
     getImmediate(t) {
       var e;
       const n = this.normalizeInstanceIdentifier(
-          null == t ? void 0 : t.identifier
+          null == t ? void 0 : t.identifier,
         ),
         i = null !== (e = null == t ? void 0 : t.optional) && void 0 !== e && e;
       if (!this.isInitialized(n) && !this.shouldAutoInitialize()) {
@@ -337,7 +337,7 @@
     setComponent(t) {
       if (t.name !== this.name)
         throw Error(
-          `Mismatching Component ${t.name} for Provider ${this.name}.`
+          `Mismatching Component ${t.name} for Provider ${this.name}.`,
         );
       if (this.component)
         throw Error(`Component for ${this.name} has already been provided`);
@@ -456,7 +456,7 @@
       const e = this.getProvider(t.name);
       if (e.isComponentSet())
         throw new Error(
-          `Component ${t.name} has already been registered with ${this.name}`
+          `Component ${t.name} has already been registered with ${this.name}`,
         );
       e.setComponent(t);
     }
@@ -506,7 +506,7 @@
         r = E[e];
       if (!r)
         throw new Error(
-          `Attempted to log a message with an invalid logType (value: ${e})`
+          `Attempted to log a message with an invalid logType (value: ${e})`,
         );
       console[r](`[${i}]  ${t.name}:`, ...n);
     };
@@ -535,7 +535,7 @@
     set logHandler(t) {
       if ("function" != typeof t)
         throw new TypeError(
-          "Value assigned to `logHandler` must be a function"
+          "Value assigned to `logHandler` must be a function",
         );
       this._logHandler = t;
     }
@@ -801,7 +801,7 @@
     } catch (n) {
       $.debug(
         `Component ${e.name} failed to register with FirebaseApp ${t.name}`,
-        n
+        n,
       );
     }
   }
@@ -894,12 +894,12 @@
       return (
         s &&
           t.push(
-            `library name "${r}" contains illegal characters (whitespace or "/")`
+            `library name "${r}" contains illegal characters (whitespace or "/")`,
           ),
         s && o && t.push("and"),
         o &&
           t.push(
-            `version name "${e}" contains illegal characters (whitespace or "/")`
+            `version name "${e}" contains illegal characters (whitespace or "/")`,
           ),
         void $.warn(t.join(" "))
       );
@@ -914,7 +914,7 @@
         (It = (function (
           t,
           e,
-          { blocked: n, upgrade: i, blocking: r, terminated: s } = {}
+          { blocked: n, upgrade: i, blocking: r, terminated: s } = {},
         ) {
           const o = indexedDB.open(t, e),
             a = O(o);
@@ -925,14 +925,14 @@
               }),
             n &&
               o.addEventListener("blocked", (t) =>
-                n(t.oldVersion, t.newVersion, t)
+                n(t.oldVersion, t.newVersion, t),
               ),
             a
               .then((t) => {
                 s && t.addEventListener("close", () => s()),
                   r &&
                     t.addEventListener("versionchange", (t) =>
-                      r(t.oldVersion, t.newVersion, t)
+                      r(t.oldVersion, t.newVersion, t),
                     );
               })
               .catch(() => {}),
@@ -1099,7 +1099,7 @@
                 e(
                   (null === (t = r.error) || void 0 === t
                     ? void 0
-                    : t.message) || ""
+                    : t.message) || "",
                 );
               });
           } catch (t) {
@@ -1171,12 +1171,12 @@
       "undefined" != typeof globalThis
         ? globalThis
         : "undefined" != typeof window
-        ? window
-        : "undefined" != typeof global
-        ? global
-        : "undefined" != typeof self
-        ? self
-        : {},
+          ? window
+          : "undefined" != typeof global
+            ? global
+            : "undefined" != typeof self
+              ? self
+              : {},
     Mt = {};
   (function () {
     var t;
@@ -1960,7 +1960,7 @@
       }),
       (e.prototype.v = function () {
         var t = Array(
-          (56 > this.h ? this.blockSize : 2 * this.blockSize) - this.h
+          (56 > this.h ? this.blockSize : 2 * this.blockSize) - this.h,
         );
         t[0] = 128;
         for (var e = 1; e < t.length - 8; ++e) t[e] = 0;
@@ -2198,10 +2198,10 @@
     void 0 !== Lt
       ? Lt
       : "undefined" != typeof self
-      ? self
-      : "undefined" != typeof window
-      ? window
-      : {}
+        ? self
+        : "undefined" != typeof window
+          ? window
+          : {},
   );
   var Pt,
     Vt,
@@ -2215,12 +2215,12 @@
       "undefined" != typeof globalThis
         ? globalThis
         : "undefined" != typeof window
-        ? window
-        : "undefined" != typeof global
-        ? global
-        : "undefined" != typeof self
-        ? self
-        : {},
+          ? window
+          : "undefined" != typeof global
+            ? global
+            : "undefined" != typeof self
+              ? self
+              : {},
     zt = {};
   (function () {
     var t,
@@ -2302,10 +2302,10 @@
             "object" != e
               ? e
               : t
-              ? Array.isArray(t)
-                ? "array"
-                : e
-              : "null") ||
+                ? Array.isArray(t)
+                  ? "array"
+                  : e
+                : "null") ||
         ("object" == e && "number" == typeof t.length)
       );
     }
@@ -2408,7 +2408,7 @@
     }
     const E =
       "constructor hasOwnProperty isPrototypeOf propertyIsEnumerable toLocaleString toString valueOf".split(
-        " "
+        " ",
       );
     function b(t, e) {
       let n, i;
@@ -2455,7 +2455,7 @@
       }
     })(
       () => new C(),
-      (t) => t.reset()
+      (t) => t.reset(),
     );
     class C {
       constructor() {
@@ -2739,8 +2739,8 @@
           e.removeEventListener
             ? e.removeEventListener(n, i, t.capture)
             : e.detachEvent
-            ? e.detachEvent(Y(n), i)
-            : e.addListener && e.removeListener && e.removeListener(i),
+              ? e.detachEvent(Y(n), i)
+              : e.addListener && e.removeListener && e.removeListener(i),
             (n = Z(e))
               ? ($(n, t), 0 == n.h && ((n.src = null), (e[K] = null)))
               : U(t);
@@ -2879,7 +2879,7 @@
         function (t, e) {
           this.g.hasOwnProperty(e) && W(t);
         },
-        t
+        t,
       ),
         (t.g = {});
     }
@@ -3125,8 +3125,8 @@
           isNaN(n)
             ? Gt
             : (i += 1) + n > e.length
-            ? Qt
-            : ((e = e.slice(i, i + n)), (t.C = i + n), e));
+              ? Qt
+              : ((e = e.slice(i, i + n)), (t.C = i + n), e));
     }
     function Zt(t) {
       (t.S = Date.now() + t.I), te(t, t.I);
@@ -3337,7 +3337,7 @@
                       this.i,
                       this.l,
                       n,
-                      "Initial handshake response via X-HTTP-Initial-Response"
+                      "Initial handshake response via X-HTTP-Initial-Response",
                     ),
                       (this.K = !0),
                       re(this, n);
@@ -3378,7 +3378,7 @@
                           !c.M &&
                           (c.j.info(
                             "Great, no buffering proxy detected. Bytes received: " +
-                              a.length
+                              a.length,
                           ),
                           pn(c),
                           (c.M = !0),
@@ -3542,7 +3542,7 @@
       }
     };
     var ge = RegExp(
-      "^(?:([^:/?#.]+):)?(?://(?:([^\\\\/?#]*)@)?([^\\\\/?#]*?)(?::([0-9]+))?(?=[\\\\/?#]|$))?([^?#]+)?(?:\\?([^#]*))?(?:#([\\s\\S]*))?$"
+      "^(?:([^:/?#.]+):)?(?://(?:([^\\\\/?#]*)@)?([^\\\\/?#]*?)(?::([0-9]+))?(?=[\\\\/?#]|$))?([^?#]+)?(?:\\?([^#]*))?(?:#([\\s\\S]*))?$",
     );
     function pe(t) {
       if (
@@ -3615,8 +3615,8 @@
           "zx",
           Math.floor(2147483648 * Math.random()).toString(36) +
             Math.abs(
-              Math.floor(2147483648 * Math.random()) ^ Date.now()
-            ).toString(36)
+              Math.floor(2147483648 * Math.random()) ^ Date.now(),
+            ).toString(36),
         ),
         t
       );
@@ -3652,7 +3652,10 @@
           (t.push("//"),
           (e = this.o) && t.push(Se(e, Ce, !0), "@"),
           t.push(
-            encodeURIComponent(String(n)).replace(/%25([0-9a-fA-F]{2})/g, "%$1")
+            encodeURIComponent(String(n)).replace(
+              /%25([0-9a-fA-F]{2})/g,
+              "%$1",
+            ),
           ),
           null != (n = this.s) && t.push(":", String(n))),
         (n = this.l) &&
@@ -3926,7 +3929,7 @@
             if (((this.j = t.body.getReader()), this.o)) {
               if (this.responseType)
                 throw Error(
-                  'responseType must be empty for "streamBinaryChunks" mode responses.'
+                  'responseType must be empty for "streamBinaryChunks" mode responses.',
                 );
               this.response = [];
             } else
@@ -4348,7 +4351,7 @@
                       "TestLoadImage: timeout",
                       !1,
                       e,
-                      i
+                      i,
                     )),
                     r.setTimeout(function () {
                       i.ontimeout && i.ontimeout();
@@ -4484,7 +4487,7 @@
             "[goog.net.XhrIo] Object is active with another request=" +
               this.D +
               "; newUri=" +
-              t
+              t,
           );
         (e = e ? e.toUpperCase() : "GET"),
           (this.D = t),
@@ -4509,7 +4512,7 @@
             for (const t of i.keys()) n.set(t, i.get(t));
           }
         (i = Array.from(n.keys()).find(
-          (t) => "content-type" == t.toLowerCase()
+          (t) => "content-type" == t.toLowerCase(),
         )),
           (s = r.FormData && t instanceof r.FormData),
           !(0 <= Array.prototype.indexOf.call(Xe, e, void 0)) ||
@@ -4517,7 +4520,7 @@
             s ||
             n.set(
               "Content-Type",
-              "application/x-www-form-urlencoded;charset=utf-8"
+              "application/x-www-form-urlencoded;charset=utf-8",
             );
         for (const [t, e] of n) this.g.setRequestHeader(t, e);
         this.H && (this.g.responseType = this.H),
@@ -4805,10 +4808,10 @@
     void 0 !== Kt
       ? Kt
       : "undefined" != typeof self
-      ? self
-      : "undefined" != typeof window
-      ? window
-      : {}
+        ? self
+        : "undefined" != typeof window
+          ? window
+          : {},
   );
   const qt = "@firebase/firestore";
   class Gt {
@@ -4982,13 +4985,13 @@
                 this.i !== t
                   ? (Yt(
                       "FirebaseAuthCredentialsProvider",
-                      "getToken aborted due to token change."
+                      "getToken aborted due to token change.",
                     ),
                     this.getToken())
                   : e
-                  ? (ne("string" == typeof e.accessToken),
-                    new ae(e.accessToken, this.currentUser))
-                  : null
+                    ? (ne("string" == typeof e.accessToken),
+                      new ae(e.accessToken, this.currentUser))
+                    : null,
               )
           : Promise.resolve(null)
       );
@@ -5063,14 +5066,14 @@
         null != t.error &&
           Yt(
             "FirebaseAppCheckTokenProvider",
-            `Error getting App Check token; using placeholder token instead. Error: ${t.error.message}`
+            `Error getting App Check token; using placeholder token instead. Error: ${t.error.message}`,
           );
         const n = t.token !== this.R;
         return (
           (this.R = t.token),
           Yt(
             "FirebaseAppCheckTokenProvider",
-            `Received ${n ? "new" : "existing"} token.`
+            `Received ${n ? "new" : "existing"} token.`,
           ),
           n ? e(t.token) : Promise.resolve()
         );
@@ -5091,7 +5094,7 @@
               ? i(t)
               : Yt(
                   "FirebaseAppCheckTokenProvider",
-                  "AppCheck not yet detected"
+                  "AppCheck not yet detected",
                 );
           }
         }, 0);
@@ -5108,7 +5111,7 @@
                   ? (ne("string" == typeof t.token),
                     (this.R = t.token),
                     new fe(t.token))
-                  : null
+                  : null,
               )
           : Promise.resolve(null)
       );
@@ -5132,22 +5135,22 @@
       if (((this.seconds = t), (this.nanoseconds = e), e < 0))
         throw new se(
           re.INVALID_ARGUMENT,
-          "Timestamp nanoseconds out of range: " + e
+          "Timestamp nanoseconds out of range: " + e,
         );
       if (e >= 1e9)
         throw new se(
           re.INVALID_ARGUMENT,
-          "Timestamp nanoseconds out of range: " + e
+          "Timestamp nanoseconds out of range: " + e,
         );
       if (t < -62135596800)
         throw new se(
           re.INVALID_ARGUMENT,
-          "Timestamp seconds out of range: " + t
+          "Timestamp seconds out of range: " + t,
         );
       if (t >= 253402300800)
         throw new se(
           re.INVALID_ARGUMENT,
-          "Timestamp seconds out of range: " + t
+          "Timestamp seconds out of range: " + t,
         );
     }
     static now() {
@@ -5323,7 +5326,7 @@
         if (n.indexOf("//") >= 0)
           throw new se(
             re.INVALID_ARGUMENT,
-            `Invalid segment (${n}). Paths must not contain // in them.`
+            `Invalid segment (${n}). Paths must not contain // in them.`,
           );
         e.push(...n.split("/").filter((t) => t.length > 0));
       }
@@ -5348,7 +5351,7 @@
             (t = t.replace(/\\/g, "\\\\").replace(/`/g, "\\`")),
             be.isValidIdentifier(t) || (t = "`" + t + "`"),
             t
-          )
+          ),
         )
         .join(".");
     }
@@ -5369,7 +5372,7 @@
         if (0 === n.length)
           throw new se(
             re.INVALID_ARGUMENT,
-            `Invalid field path (${t}). Paths must not be empty, begin with '.', end with '.', or contain '..'`
+            `Invalid field path (${t}). Paths must not be empty, begin with '.', end with '.', or contain '..'`,
           );
         e.push(n), (n = "");
       };
@@ -5380,21 +5383,21 @@
           if (i + 1 === t.length)
             throw new se(
               re.INVALID_ARGUMENT,
-              "Path has trailing escape character: " + t
+              "Path has trailing escape character: " + t,
             );
           const e = t[i + 1];
           if ("\\" !== e && "." !== e && "`" !== e)
             throw new se(
               re.INVALID_ARGUMENT,
-              "Path has invalid escape sequence: " + t
+              "Path has invalid escape sequence: " + t,
             );
           (n += e), (i += 2);
         } else
           "`" === e
             ? ((s = !s), i++)
             : "." !== e || s
-            ? ((n += e), i++)
-            : (r(), i++);
+              ? ((n += e), i++)
+              : (r(), i++);
       }
       if ((r(), s))
         throw new se(re.INVALID_ARGUMENT, "Unterminated ` in path: " + t);
@@ -5495,7 +5498,7 @@
             (this.isDone = !0),
               (this.error = t),
               this.catchCallback && this.catchCallback(t);
-          }
+          },
         );
     }
     catch(t) {
@@ -5559,7 +5562,7 @@
               () => {
                 ++r, s && r === i && e();
               },
-              (t) => n(t)
+              (t) => n(t),
             );
         }),
           (s = !0),
@@ -5591,7 +5594,7 @@
             (t) => {
               (s[h] = t), ++o, o === r && n(s);
             },
-            (t) => i(t)
+            (t) => i(t),
           );
         }
       });
@@ -5654,7 +5657,7 @@
         this.comparator,
         this.root
           .insert(t, e, this.comparator)
-          .copy(null, null, Pe.BLACK, null, null)
+          .copy(null, null, Pe.BLACK, null, null),
       );
     }
     remove(t) {
@@ -5662,7 +5665,7 @@
         this.comparator,
         this.root
           .remove(t, this.comparator)
-          .copy(null, null, Pe.BLACK, null, null)
+          .copy(null, null, Pe.BLACK, null, null),
       );
     }
     get(t) {
@@ -5773,7 +5776,7 @@
         null != e ? e : this.value,
         null != n ? n : this.color,
         null != i ? i : this.left,
-        null != r ? r : this.right
+        null != r ? r : this.right,
       );
     }
     isEmpty() {
@@ -5810,8 +5813,8 @@
           r < 0
             ? i.copy(null, null, null, i.left.insert(t, e, n), null)
             : 0 === r
-            ? i.copy(null, e, null, null, null)
-            : i.copy(null, null, null, null, i.right.insert(t, e, n))),
+              ? i.copy(null, e, null, null, null)
+              : i.copy(null, null, null, null, i.right.insert(t, e, n))),
         i.fixUp()
       );
     }
@@ -6215,30 +6218,30 @@
     return "nullValue" in t
       ? 0
       : "booleanValue" in t
-      ? 1
-      : "integerValue" in t || "doubleValue" in t
-      ? 2
-      : "timestampValue" in t
-      ? 3
-      : "stringValue" in t
-      ? 5
-      : "bytesValue" in t
-      ? 6
-      : "referenceValue" in t
-      ? 7
-      : "geoPointValue" in t
-      ? 8
-      : "arrayValue" in t
-      ? 9
-      : "mapValue" in t
-      ? qe(t)
-        ? 4
-        : cn(t)
-        ? 9007199254740991
-        : ln(t)
-        ? 10
-        : 11
-      : ee();
+        ? 1
+        : "integerValue" in t || "doubleValue" in t
+          ? 2
+          : "timestampValue" in t
+            ? 3
+            : "stringValue" in t
+              ? 5
+              : "bytesValue" in t
+                ? 6
+                : "referenceValue" in t
+                  ? 7
+                  : "geoPointValue" in t
+                    ? 8
+                    : "arrayValue" in t
+                      ? 9
+                      : "mapValue" in t
+                        ? qe(t)
+                          ? 4
+                          : cn(t)
+                            ? 9007199254740991
+                            : ln(t)
+                              ? 10
+                              : 11
+                        : ee();
   }
   function Je(t, e) {
     if (t === e) return !0;
@@ -6328,14 +6331,14 @@
           return n < i
             ? -1
             : n > i
-            ? 1
-            : n === i
-            ? 0
-            : isNaN(n)
-            ? isNaN(i)
-              ? 0
-              : -1
-            : 1;
+              ? 1
+              : n === i
+                ? 0
+                : isNaN(n)
+                  ? isNaN(i)
+                    ? 0
+                    : -1
+                  : 1;
         })(t, e);
       case 3:
         return en(t.timestampValue, e.timestampValue);
@@ -6379,7 +6382,7 @@
                 : r.length) || 0,
               (null === (s = null == l ? void 0 : l.values) || void 0 === s
                 ? void 0
-                : s.length) || 0
+                : s.length) || 0,
             );
           return 0 !== u ? u : nn(h, l);
         })(t.mapValue, e.mapValue);
@@ -6429,48 +6432,49 @@
     return "nullValue" in t
       ? "null"
       : "booleanValue" in t
-      ? "" + t.booleanValue
-      : "integerValue" in t
-      ? "" + t.integerValue
-      : "doubleValue" in t
-      ? "" + t.doubleValue
-      : "timestampValue" in t
-      ? (function (t) {
-          const e = He(t);
-          return `time(${e.seconds},${e.nanos})`;
-        })(t.timestampValue)
-      : "stringValue" in t
-      ? t.stringValue
-      : "bytesValue" in t
-      ? (function (t) {
-          return ze(t).toBase64();
-        })(t.bytesValue)
-      : "referenceValue" in t
-      ? (function (t) {
-          return Te.fromName(t).toString();
-        })(t.referenceValue)
-      : "geoPointValue" in t
-      ? (function (t) {
-          return `geo(${t.latitude},${t.longitude})`;
-        })(t.geoPointValue)
-      : "arrayValue" in t
-      ? (function (t) {
-          let e = "[",
-            n = !0;
-          for (const i of t.values || [])
-            n ? (n = !1) : (e += ","), (e += sn(i));
-          return e + "]";
-        })(t.arrayValue)
-      : "mapValue" in t
-      ? (function (t) {
-          const e = Object.keys(t.fields || {}).sort();
-          let n = "{",
-            i = !0;
-          for (const r of e)
-            i ? (i = !1) : (n += ","), (n += `${r}:${sn(t.fields[r])}`);
-          return n + "}";
-        })(t.mapValue)
-      : ee();
+        ? "" + t.booleanValue
+        : "integerValue" in t
+          ? "" + t.integerValue
+          : "doubleValue" in t
+            ? "" + t.doubleValue
+            : "timestampValue" in t
+              ? (function (t) {
+                  const e = He(t);
+                  return `time(${e.seconds},${e.nanos})`;
+                })(t.timestampValue)
+              : "stringValue" in t
+                ? t.stringValue
+                : "bytesValue" in t
+                  ? (function (t) {
+                      return ze(t).toBase64();
+                    })(t.bytesValue)
+                  : "referenceValue" in t
+                    ? (function (t) {
+                        return Te.fromName(t).toString();
+                      })(t.referenceValue)
+                    : "geoPointValue" in t
+                      ? (function (t) {
+                          return `geo(${t.latitude},${t.longitude})`;
+                        })(t.geoPointValue)
+                      : "arrayValue" in t
+                        ? (function (t) {
+                            let e = "[",
+                              n = !0;
+                            for (const i of t.values || [])
+                              n ? (n = !1) : (e += ","), (e += sn(i));
+                            return e + "]";
+                          })(t.arrayValue)
+                        : "mapValue" in t
+                          ? (function (t) {
+                              const e = Object.keys(t.fields || {}).sort();
+                              let n = "{",
+                                i = !0;
+                              for (const r of e)
+                                i ? (i = !1) : (n += ","),
+                                  (n += `${r}:${sn(t.fields[r])}`);
+                              return n + "}";
+                            })(t.mapValue)
+                          : ee();
   }
   function on(t) {
     return !!t && "integerValue" in t;
@@ -6678,12 +6682,12 @@
         this.readTime,
         this.createTime,
         this.data.clone(),
-        this.documentState
+        this.documentState,
       );
     }
     toString() {
       return `Document(${this.key}, ${this.version}, ${JSON.stringify(
-        this.data.value
+        this.data.value,
       )}, {createTime: ${this.createTime}}), {documentType: ${
         this.documentType
       }}), {documentState: ${this.documentState}})`;
@@ -6738,14 +6742,14 @@
           ? this.createKeyFieldInFilter(t, e, n)
           : new _n(t, e, n)
         : "array-contains" === e
-        ? new Rn(t, n)
-        : "in" === e
-        ? new On(t, n)
-        : "not-in" === e
-        ? new xn(t, n)
-        : "array-contains-any" === e
-        ? new Ln(t, n)
-        : new En(t, e, n);
+          ? new Rn(t, n)
+          : "in" === e
+            ? new On(t, n)
+            : "not-in" === e
+              ? new xn(t, n)
+              : "array-contains-any" === e
+                ? new Ln(t, n)
+                : new En(t, e, n);
     }
     static createKeyFieldInFilter(t, e, n) {
       return "in" === e ? new Dn(t, n) : new Nn(t, n);
@@ -6803,7 +6807,7 @@
         null !== this.ae ||
           (this.ae = this.filters.reduce(
             (t, e) => t.concat(e.getFlattenedFilters()),
-            []
+            [],
           )),
         this.ae
       );
@@ -6843,15 +6847,15 @@
           );
         })(t, e)
       : t instanceof bn
-      ? (function (t, e) {
-          return (
-            e instanceof bn &&
-            t.op === e.op &&
-            t.filters.length === e.filters.length &&
-            t.filters.reduce((t, n, i) => t && In(n, e.filters[i]), !0)
-          );
-        })(t, e)
-      : void ee();
+        ? (function (t, e) {
+            return (
+              e instanceof bn &&
+              t.op === e.op &&
+              t.filters.length === e.filters.length &&
+              t.filters.reduce((t, n, i) => t && In(n, e.filters[i]), !0)
+            );
+          })(t, e)
+        : void ee();
   }
   function Cn(t) {
     return t instanceof En
@@ -6859,12 +6863,12 @@
           return `${t.field.canonicalString()} ${t.op} ${rn(t.value)}`;
         })(t)
       : t instanceof bn
-      ? (function (t) {
-          return (
-            t.op.toString() + " {" + t.getFilters().map(Cn).join(" ,") + "}"
-          );
-        })(t)
-      : "Filter";
+        ? (function (t) {
+            return (
+              t.op.toString() + " {" + t.getFilters().map(Cn).join(" ,") + "}"
+            );
+          })(t)
+        : "Filter";
   }
   class _n extends En {
     constructor(t, e, n) {
@@ -6964,7 +6968,7 @@
           .map((t) =>
             (function (t) {
               return t.field.canonicalString() + t.dir;
-            })(t)
+            })(t),
           )
           .join(",")),
         ke(e.limit) || ((t += "|l:"), (t += e.limit)),
@@ -7004,7 +7008,7 @@
       r = null,
       s = "F",
       o = null,
-      a = null
+      a = null,
     ) {
       (this.path = t),
         (this.collectionGroup = e),
@@ -7075,7 +7079,7 @@
               t.filters,
               t.limit,
               t.startAt,
-              t.endAt
+              t.endAt,
             );
           {
             e = e.map((t) => {
@@ -7103,7 +7107,7 @@
       e,
       n,
       t.startAt,
-      t.endAt
+      t.endAt,
     );
   }
   function Kn(t, e) {
@@ -7126,7 +7130,7 @@
             .map((t) =>
               (function (t) {
                 return `${t.field.canonicalString()} (${t.dir})`;
-              })(t)
+              })(t),
             )
             .join(", ")}]`),
         t.startAt &&
@@ -7149,8 +7153,8 @@
         return null !== t.collectionGroup
           ? e.key.hasCollectionId(t.collectionGroup) && t.path.isPrefixOf(n)
           : Te.isDocumentKey(t.path)
-          ? t.path.isEqual(n)
-          : t.path.isImmediateParentOf(n);
+            ? t.path.isEqual(n)
+            : t.path.isImmediateParentOf(n);
       })(t, e) &&
       (function (t, e) {
         for (const n of jn(t))
@@ -7272,7 +7276,7 @@
   function ii() {
     return new Xn(
       (t) => t.toString(),
-      (t, e) => t.isEqual(e)
+      (t, e) => t.isEqual(e),
     );
   }
   new Le(Te.comparator);
@@ -7306,38 +7310,38 @@
           );
         })(n, e)
       : t instanceof ci
-      ? fi(t, e)
-      : t instanceof di
-      ? gi(t, e)
-      : (function (t, e) {
-          const n = (function (t, e) {
-              return t instanceof pi
+        ? fi(t, e)
+        : t instanceof di
+          ? gi(t, e)
+          : (function (t, e) {
+              const n = (function (t, e) {
+                  return t instanceof pi
+                    ? (function (t) {
+                        return (
+                          on(t) ||
+                          (function (t) {
+                            return !!t && "doubleValue" in t;
+                          })(t)
+                        );
+                      })(e)
+                      ? e
+                      : { integerValue: 0 }
+                    : null;
+                })(t, e),
+                i = mi(n) + mi(t.Pe);
+              return on(n) && on(t.Pe)
                 ? (function (t) {
-                    return (
-                      on(t) ||
-                      (function (t) {
-                        return !!t && "doubleValue" in t;
-                      })(t)
-                    );
-                  })(e)
-                  ? e
-                  : { integerValue: 0 }
-                : null;
-            })(t, e),
-            i = mi(n) + mi(t.Pe);
-          return on(n) && on(t.Pe)
-            ? (function (t) {
-                return { integerValue: "" + t };
-              })(i)
-            : (function (t, e) {
-                if (t.useProto3Json) {
-                  if (isNaN(e)) return { doubleValue: "NaN" };
-                  if (e === 1 / 0) return { doubleValue: "Infinity" };
-                  if (e === -1 / 0) return { doubleValue: "-Infinity" };
-                }
-                return { doubleValue: Re(e) ? "-0" : e };
-              })(t.serializer, i);
-        })(t, e);
+                    return { integerValue: "" + t };
+                  })(i)
+                : (function (t, e) {
+                    if (t.useProto3Json) {
+                      if (isNaN(e)) return { doubleValue: "NaN" };
+                      if (e === 1 / 0) return { doubleValue: "Infinity" };
+                      if (e === -1 / 0) return { doubleValue: "-Infinity" };
+                    }
+                    return { doubleValue: Re(e) ? "-0" : e };
+                  })(t.serializer, i);
+            })(t, e);
   }
   function li(t, e, n) {
     return t instanceof ci ? fi(t, e) : t instanceof di ? gi(t, e) : n;
@@ -7434,18 +7438,18 @@
             e.convertToFoundDocument(n.version, i).setHasCommittedMutations();
         })(t, e, n)
       : t instanceof Ci
-      ? (function (t, e, n) {
-          if (!wi(t.precondition, e))
-            return void e.convertToUnknownDocument(n.version);
-          const i = Di(t.fieldTransforms, e, n.transformResults),
-            r = e.data;
-          r.setAll(_i(t)),
-            r.setAll(i),
-            e.convertToFoundDocument(n.version, r).setHasCommittedMutations();
-        })(t, e, n)
-      : (function (t, e, n) {
-          e.convertToNoDocument(n.version).setHasCommittedMutations();
-        })(0, e, n);
+        ? (function (t, e, n) {
+            if (!wi(t.precondition, e))
+              return void e.convertToUnknownDocument(n.version);
+            const i = Di(t.fieldTransforms, e, n.transformResults),
+              r = e.data;
+            r.setAll(_i(t)),
+              r.setAll(i),
+              e.convertToFoundDocument(n.version, r).setHasCommittedMutations();
+          })(t, e, n)
+        : (function (t, e, n) {
+            e.convertToNoDocument(n.version).setHasCommittedMutations();
+          })(0, e, n);
   }
   function Si(t, e, n, i) {
     return t instanceof Ii
@@ -7460,26 +7464,26 @@
           );
         })(t, e, n, i)
       : t instanceof Ci
-      ? (function (t, e, n, i) {
-          if (!wi(t.precondition, e)) return n;
-          const r = Ni(t.fieldTransforms, i, e),
-            s = e.data;
-          return (
-            s.setAll(_i(t)),
-            s.setAll(r),
-            e.convertToFoundDocument(e.version, s).setHasLocalMutations(),
-            null === n
-              ? null
-              : n
-                  .unionWith(t.fieldMask.fields)
-                  .unionWith(t.fieldTransforms.map((t) => t.field))
-          );
-        })(t, e, n, i)
-      : (function (t, e, n) {
-          return wi(t.precondition, e)
-            ? (e.convertToNoDocument(e.version).setHasLocalMutations(), null)
-            : n;
-        })(t, e, n);
+        ? (function (t, e, n, i) {
+            if (!wi(t.precondition, e)) return n;
+            const r = Ni(t.fieldTransforms, i, e),
+              s = e.data;
+            return (
+              s.setAll(_i(t)),
+              s.setAll(r),
+              e.convertToFoundDocument(e.version, s).setHasLocalMutations(),
+              null === n
+                ? null
+                : n
+                    .unionWith(t.fieldMask.fields)
+                    .unionWith(t.fieldTransforms.map((t) => t.field))
+            );
+          })(t, e, n, i)
+        : (function (t, e, n) {
+            return wi(t.precondition, e)
+              ? (e.convertToNoDocument(e.version).setHasLocalMutations(), null)
+              : n;
+          })(t, e, n);
   }
   function Ai(t, e) {
     return (
@@ -7499,11 +7503,11 @@
                       (t instanceof di && e instanceof di)
                       ? pe(t.elements, e.elements, Je)
                       : t instanceof pi && e instanceof pi
-                      ? Je(t.Pe, e.Pe)
-                      : t instanceof ui && e instanceof ui;
+                        ? Je(t.Pe, e.Pe)
+                        : t instanceof ui && e instanceof ui;
                   })(t.transform, e.transform)
                 );
-              })(t, e)
+              })(t, e),
             ))
         );
       })(t.fieldTransforms, e.fieldTransforms) &&
@@ -7679,7 +7683,7 @@
         (function (t) {
           const e = He(t);
           return new me(e.seconds, e.nanos);
-        })(t)
+        })(t),
       )
     );
   }
@@ -7700,7 +7704,7 @@
               "projects" === t.get(0) &&
               "databases" === t.get(2)
             );
-          })(e)
+          })(e),
         ),
         e
       );
@@ -7743,9 +7747,9 @@
                   default:
                     return;
                 }
-              })(t.direction)
+              })(t.direction),
             );
-          })(t)
+          })(t),
         );
       })(n.orderBy));
     let a = null;
@@ -7795,55 +7799,55 @@
           }
         })(t)
       : void 0 !== t.fieldFilter
-      ? (function (t) {
-          return En.create(
-            ji(t.fieldFilter.field),
-            (function (t) {
-              switch (t) {
-                case "EQUAL":
-                  return "==";
-                case "NOT_EQUAL":
-                  return "!=";
-                case "GREATER_THAN":
-                  return ">";
-                case "GREATER_THAN_OR_EQUAL":
-                  return ">=";
-                case "LESS_THAN":
-                  return "<";
-                case "LESS_THAN_OR_EQUAL":
-                  return "<=";
-                case "ARRAY_CONTAINS":
-                  return "array-contains";
-                case "IN":
-                  return "in";
-                case "NOT_IN":
-                  return "not-in";
-                case "ARRAY_CONTAINS_ANY":
-                  return "array-contains-any";
-                default:
-                  return ee();
-              }
-            })(t.fieldFilter.op),
-            t.fieldFilter.value
-          );
-        })(t)
-      : void 0 !== t.compositeFilter
-      ? (function (t) {
-          return bn.create(
-            t.compositeFilter.filters.map((t) => Ui(t)),
-            (function (t) {
-              switch (t) {
-                case "AND":
-                  return "and";
-                case "OR":
-                  return "or";
-                default:
-                  return ee();
-              }
-            })(t.compositeFilter.op)
-          );
-        })(t)
-      : ee();
+        ? (function (t) {
+            return En.create(
+              ji(t.fieldFilter.field),
+              (function (t) {
+                switch (t) {
+                  case "EQUAL":
+                    return "==";
+                  case "NOT_EQUAL":
+                    return "!=";
+                  case "GREATER_THAN":
+                    return ">";
+                  case "GREATER_THAN_OR_EQUAL":
+                    return ">=";
+                  case "LESS_THAN":
+                    return "<";
+                  case "LESS_THAN_OR_EQUAL":
+                    return "<=";
+                  case "ARRAY_CONTAINS":
+                    return "array-contains";
+                  case "IN":
+                    return "in";
+                  case "NOT_IN":
+                    return "not-in";
+                  case "ARRAY_CONTAINS_ANY":
+                    return "array-contains-any";
+                  default:
+                    return ee();
+                }
+              })(t.fieldFilter.op),
+              t.fieldFilter.value,
+            );
+          })(t)
+        : void 0 !== t.compositeFilter
+          ? (function (t) {
+              return bn.create(
+                t.compositeFilter.filters.map((t) => Ui(t)),
+                (function (t) {
+                  switch (t) {
+                    case "AND":
+                      return "and";
+                    case "OR":
+                      return "or";
+                    default:
+                      return ee();
+                  }
+                })(t.compositeFilter.op),
+              );
+            })(t)
+          : ee();
   }
   function ji(t) {
     return be.fromServerFormat(t.fieldPath);
@@ -7888,11 +7892,11 @@
           ? cn(t)
             ? this.dt(e, Number.MAX_SAFE_INTEGER)
             : ln(t)
-            ? this.wt(t.mapValue, e)
-            : (this.St(t.mapValue, e), this.ft(e))
+              ? this.wt(t.mapValue, e)
+              : (this.St(t.mapValue, e), this.ft(e))
           : "arrayValue" in t
-          ? (this.bt(t.arrayValue, e), this.ft(e))
-          : ee();
+            ? (this.bt(t.arrayValue, e), this.ft(e))
+            : ee();
     }
     Vt(t, e) {
       this.dt(e, 25), this.Dt(t, e);
@@ -8018,7 +8022,7 @@
       return new Gi(
         t,
         Gi.DEFAULT_COLLECTION_PERCENTILE,
-        Gi.DEFAULT_MAX_SEQUENCE_NUMBERS_TO_COLLECT
+        Gi.DEFAULT_MAX_SEQUENCE_NUMBERS_TO_COLLECT,
       );
     }
   }
@@ -8027,7 +8031,7 @@
     (Gi.DEFAULT = new Gi(
       41943040,
       Gi.DEFAULT_COLLECTION_PERCENTILE,
-      Gi.DEFAULT_MAX_SEQUENCE_NUMBERS_TO_COLLECT
+      Gi.DEFAULT_MAX_SEQUENCE_NUMBERS_TO_COLLECT,
     )),
     (Gi.DISABLED = new Gi(-1, 0, 0));
   class Qi {
@@ -8048,7 +8052,7 @@
     constructor() {
       (this.changes = new Xn(
         (t) => t.toString(),
-        (t, e) => t.isEqual(e)
+        (t, e) => t.isEqual(e),
       )),
         (this.changesApplied = !1);
     }
@@ -8094,7 +8098,7 @@
         .getOverlay(t, e)
         .next((i) => ((n = i), this.remoteDocumentCache.getEntry(t, e)))
         .next(
-          (t) => (null !== n && Si(n.mutation, t, Be.empty(), me.now()), t)
+          (t) => (null !== n && Si(n.mutation, t, Be.empty(), me.now()), t),
         );
     }
     getDocuments(t, e) {
@@ -8113,13 +8117,13 @@
             }),
             e
           );
-        })
+        }),
       );
     }
     getOverlayedDocuments(t, e) {
       const n = ei();
       return this.populateOverlays(t, n, e).next(() =>
-        this.computeViews(t, e, n, si())
+        this.computeViews(t, e, n, si()),
       );
     }
     populateOverlays(t, e, n) {
@@ -8145,9 +8149,9 @@
           i.has(e.key) && (void 0 === o || o.mutation instanceof Ci)
             ? (r = r.insert(e.key, e))
             : void 0 !== o
-            ? (s.set(e.key, o.mutation.getFieldMask()),
-              Si(o.mutation, e, o.mutation.getFieldMask(), me.now()))
-            : s.set(e.key, Be.empty());
+              ? (s.set(e.key, o.mutation.getFieldMask()),
+                Si(o.mutation, e, o.mutation.getFieldMask(), me.now()))
+              : s.set(e.key, Be.empty());
         }),
         this.recalculateAndSaveOverlays(t, r).next(
           (t) => (
@@ -8156,11 +8160,11 @@
               var n;
               return o.set(
                 t,
-                new Wi(e, null !== (n = s.get(t)) && void 0 !== n ? n : null)
+                new Wi(e, null !== (n = s.get(t)) && void 0 !== n ? n : null),
               );
             }),
             o
-          )
+          ),
         )
       );
     }
@@ -8216,10 +8220,10 @@
       })(e)
         ? this.getDocumentsMatchingDocumentQuery(t, e.path)
         : (function (t) {
-            return null !== t.collectionGroup;
-          })(e)
-        ? this.getDocumentsMatchingCollectionGroupQuery(t, e, n, i)
-        : this.getDocumentsMatchingCollectionQuery(t, e, n, i);
+              return null !== t.collectionGroup;
+            })(e)
+          ? this.getDocumentsMatchingCollectionGroupQuery(t, e, n, i)
+          : this.getDocumentsMatchingCollectionQuery(t, e, n, i);
     }
     getNextDocuments(t, e, n, i) {
       return this.remoteDocumentCache
@@ -8231,7 +8235,7 @@
                   t,
                   e,
                   n.largestBatchId,
-                  i - r.size
+                  i - r.size,
                 )
               : _e.resolve(ei());
           let o = -1,
@@ -8247,11 +8251,11 @@
                     : this.remoteDocumentCache.getEntry(t, e).next((t) => {
                         a = a.insert(e, t);
                       })
-                )
+                ),
               )
               .next(() => this.populateOverlays(t, e, r))
               .next(() => this.computeViews(t, a, e, si()))
-              .next((t) => ({ batchId: o, changes: ti(t) }))
+              .next((t) => ({ batchId: o, changes: ti(t) })),
           );
         });
     }
@@ -8276,7 +8280,7 @@
                 t.limit,
                 t.limitType,
                 t.startAt,
-                t.endAt
+                t.endAt,
               );
             })(e, o.child(r));
             return this.getDocumentsMatchingCollectionQuery(t, a, n, i).next(
@@ -8284,10 +8288,10 @@
                 t.forEach((t, e) => {
                   s = s.insert(t, e);
                 });
-              }
+              },
             );
           })
-          .next(() => s)
+          .next(() => s),
       );
     }
     getDocumentsMatchingCollectionQuery(t, e, n, i) {
@@ -8298,7 +8302,7 @@
           (s) => (
             (r = s),
             this.remoteDocumentCache.getDocumentsMatchingQuery(t, e, n, r, i)
-          )
+          ),
         )
         .next((t) => {
           r.forEach((e, n) => {
@@ -8334,7 +8338,7 @@
               version: t.version,
               createTime: Pi(t.createTime),
             };
-          })(e)
+          })(e),
         ),
         _e.resolve()
       );
@@ -8352,7 +8356,7 @@
               query: Hi(t.bundledQuery),
               readTime: Pi(t.readTime),
             };
-          })(e)
+          })(e),
         ),
         _e.resolve()
       );
@@ -8371,7 +8375,7 @@
         .forEach(e, (e) =>
           this.getOverlay(t, e).next((t) => {
             null !== t && n.set(e, t);
-          })
+          }),
         )
         .next(() => n);
     }
@@ -8547,7 +8551,7 @@
         i = this.vr(n),
         r = i < 0 ? 0 : i;
       return _e.resolve(
-        this.mutationQueue.length > r ? this.mutationQueue[r] : null
+        this.mutationQueue.length > r ? this.mutationQueue[r] : null,
       );
     }
     getHighestUnacknowledgedBatchId() {
@@ -8673,7 +8677,7 @@
     getEntry(t, e) {
       const n = this.docs.get(e);
       return _e.resolve(
-        n ? n.document.mutableCopy() : dn.newInvalidDocument(e)
+        n ? n.document.mutableCopy() : dn.newInvalidDocument(e),
       );
     }
     getEntries(t, e) {
@@ -8683,7 +8687,7 @@
           const e = this.docs.get(t);
           n = n.insert(
             t,
-            e ? e.document.mutableCopy() : dn.newInvalidDocument(t)
+            e ? e.document.mutableCopy() : dn.newInvalidDocument(t),
           );
         }),
         _e.resolve(n)
@@ -8911,7 +8915,7 @@
     }
     Hr(t, e) {
       return _e.or(
-        Object.values(this.qr).map((n) => () => n.containsKey(t, e))
+        Object.values(this.qr).map((n) => () => n.containsKey(t, e)),
       );
     }
   }
@@ -9039,17 +9043,17 @@
           !navigator.userAgent.includes("Chrome")
             ? 8
             : (function (t) {
-                const e = t.match(/Android ([\d.]+)/i),
-                  n = e ? e[1].split(".").slice(0, 2).join(".") : "-1";
-                return Number(n);
-              })(
-                "undefined" != typeof navigator &&
-                  "string" == typeof navigator.userAgent
-                  ? navigator.userAgent
-                  : ""
-              ) > 0
-            ? 6
-            : 4);
+                  const e = t.match(/Android ([\d.]+)/i),
+                    n = e ? e[1].split(".").slice(0, 2).join(".") : "-1";
+                  return Number(n);
+                })(
+                  "undefined" != typeof navigator &&
+                    "string" == typeof navigator.userAgent
+                    ? navigator.userAgent
+                    : "",
+                ) > 0
+              ? 6
+              : 4);
     }
     initialize(t, e) {
       (this.Ji = t), (this.indexManager = e), (this.Gi = !0);
@@ -9085,7 +9089,7 @@
               "since it only creates cache indexes for collection contains",
               "more than or equal to",
               this.ji,
-              "documents"
+              "documents",
             ),
           _e.resolve())
         : (Wt() <= y.DEBUG &&
@@ -9097,7 +9101,7 @@
               n.documentReadCount,
               "local documents and returns",
               i,
-              "documents as results."
+              "documents as results.",
             ),
           n.documentReadCount > this.Hi * i
             ? (Wt() <= y.DEBUG &&
@@ -9105,7 +9109,7 @@
                   "QueryEngine",
                   "The SDK decides to create cache indexes for query:",
                   qn(e),
-                  "as using cache indexes may help improve performance."
+                  "as using cache indexes may help improve performance.",
                 ),
               this.indexManager.createTargetIndexes(t, $n(e)))
             : _e.resolve());
@@ -9127,9 +9131,9 @@
                   return this.ns(e, s, r, n.readTime)
                     ? this.Yi(t, Hn(e, null, "F"))
                     : this.rs(t, s, e, n);
-                })
+                }),
               );
-            }))
+            })),
       );
     }
     Zi(t, e, n, i) {
@@ -9144,7 +9148,7 @@
                     "QueryEngine",
                     "Re-using previous result from %s to execute query: %s",
                     i.toString(),
-                    qn(e)
+                    qn(e),
                   ),
                 this.rs(
                   t,
@@ -9154,10 +9158,10 @@
                     const n = t.toTimestamp().seconds,
                       i = t.toTimestamp().nanoseconds + 1,
                       r = ye.fromTimestamp(
-                        1e9 === i ? new me(n + 1, 0) : new me(n, i)
+                        1e9 === i ? new me(n + 1, 0) : new me(n, i),
                       );
                     return new Ae(r, Te.empty(), e);
-                  })(i, -1)
+                  })(i, -1),
                 ).next((t) => t));
           });
     }
@@ -9173,7 +9177,7 @@
             }
             return 0;
           };
-        })(t)
+        })(t),
       );
       return (
         e.forEach((e, i) => {
@@ -9194,7 +9198,7 @@
           Yt(
             "QueryEngine",
             "Using full collection scan to execute query:",
-            qn(e)
+            qn(e),
           ),
         this.Ji.getDocumentsMatchingQuery(t, e, Ae.min(), n)
       );
@@ -9206,7 +9210,7 @@
             t = t.insert(e.key, e);
           }),
           t
-        )
+        ),
       );
     }
   }
@@ -9228,13 +9232,13 @@
         (this.indexManager = this.persistence.getIndexManager(t)),
         (this.mutationQueue = this.persistence.getMutationQueue(
           t,
-          this.indexManager
+          this.indexManager,
         )),
         (this.localDocuments = new Yi(
           this.cs,
           this.mutationQueue,
           this.documentOverlayCache,
-          this.indexManager
+          this.indexManager,
         )),
         this.cs.setIndexManager(this.indexManager),
         this.ss.initialize(this.localDocuments, this.indexManager);
@@ -9243,7 +9247,7 @@
       return this.persistence.runTransaction(
         "Collect garbage",
         "readwrite-primary",
-        (e) => t.collect(e, this.os)
+        (e) => t.collect(e, this.os),
       );
     }
   }
@@ -9430,11 +9434,11 @@
                 "url: ",
                 o,
                 "request:",
-                n
+                n,
               ),
               e)
             );
-          }
+          },
         )
       );
     }
@@ -9475,7 +9479,7 @@
                   Yt(
                     Tr,
                     `XHR for RPC '${t}' ${r} received:`,
-                    JSON.stringify(e)
+                    JSON.stringify(e),
                   ),
                     s(e);
                   break;
@@ -9491,7 +9495,7 @@
                       `RPC '${t}' ${r} failed with status:`,
                       n,
                       "response text:",
-                      a.getResponseText()
+                      a.getResponseText(),
                     ),
                     n > 0)
                   ) {
@@ -9510,8 +9514,8 @@
                       o(
                         new se(
                           re.UNKNOWN,
-                          "Server responded with status " + a.getStatus()
-                        )
+                          "Server responded with status " + a.getStatus(),
+                        ),
                       );
                   } else o(new se(re.UNAVAILABLE, "Connection failed."));
                   break;
@@ -9560,7 +9564,7 @@
               ? Yt(
                   Tr,
                   `Not sending because RPC '${t}' stream ${i} is closed:`,
-                  e
+                  e,
                 )
               : (c ||
                   (Yt(Tr, `Opening RPC '${t}' stream ${i} transport.`),
@@ -9597,7 +9601,7 @@
             ((f = !0),
             Zt(Tr, `RPC '${t}' stream ${i} transport errored:`, e),
             d.So(
-              new se(re.UNAVAILABLE, "The operation could not be completed")
+              new se(re.UNAVAILABLE, "The operation could not be completed"),
             ));
         }),
         g(u, Vt.EventType.MESSAGE, (e) => {
@@ -9714,12 +9718,12 @@
       i > 0 &&
         Yt(
           "ExponentialBackoff",
-          `Backing off for ${i} ms (base delay: ${this.Ko} ms, delay with jitter: ${e} ms, last attempt: ${n} ms ago)`
+          `Backing off for ${i} ms (base delay: ${this.Ko} ms, delay with jitter: ${e} ms, last attempt: ${n} ms ago)`,
         ),
         (this.$o = this.ui.enqueueAfterDelay(
           this.timerId,
           i,
-          () => ((this.Uo = Date.now()), t())
+          () => ((this.Uo = Date.now()), t()),
         )),
         (this.Ko *= this.qo),
         this.Ko < this.ko && (this.Ko = this.ko),
@@ -9748,7 +9752,7 @@
       if (this.y_)
         throw new se(
           re.FAILED_PRECONDITION,
-          "The client has already been terminated."
+          "The client has already been terminated.",
         );
     }
     Mo(t, e, n, i) {
@@ -9811,7 +9815,7 @@
             this.F_("Backend didn't respond within 10 seconds."),
             this.C_("Offline"),
             Promise.resolve()
-          )
+          ),
         )));
     }
     M_(t) {
@@ -9821,7 +9825,7 @@
           this.S_ >= 1 &&
             (this.x_(),
             this.F_(
-              `Connection failed 1 times. Most recent error: ${t.toString()}`
+              `Connection failed 1 times. Most recent error: ${t.toString()}`,
             ),
             this.C_("Offline")));
     }
@@ -9855,7 +9859,7 @@
             Or(this) &&
               (Yt(
                 "RemoteStore",
-                "Restarting streams for network reachability change."
+                "Restarting streams for network reachability change.",
               ),
               await (async function (t) {
                 const e = ie(t);
@@ -9908,7 +9912,7 @@
       null !== this.timerHandle &&
         (this.clearTimeout(),
         this.deferred.reject(
-          new se(re.CANCELLED, "Operation cancelled" + (t ? ": " + t : ""))
+          new se(re.CANCELLED, "Operation cancelled" + (t ? ": " + t : "")),
         ));
     }
     handleDelayElapsed() {
@@ -9916,7 +9920,7 @@
         null !== this.timerHandle
           ? (this.clearTimeout(),
             this.op().then((t) => this.deferred.resolve(t)))
-          : Promise.resolve()
+          : Promise.resolve(),
       );
     }
     clearTimeout() {
@@ -10016,7 +10020,7 @@
               .next(
                 (r) => (
                   (i = r), n.ls(e), n.mutationQueue.getAllMutationBatches(t)
-                )
+                ),
               )
               .next((e) => {
                 const r = [],
@@ -10036,7 +10040,7 @@
                   addedBatchIds: s,
                 }));
               });
-          }
+          },
         );
       })(n.localStore, e);
       (n.currentUser = e),
@@ -10046,8 +10050,8 @@
               t.reject(
                 new se(
                   re.CANCELLED,
-                  "'waitForPendingWrites' promise is rejected due to a user change."
-                )
+                  "'waitForPendingWrites' promise is rejected due to a user change.",
+                ),
               );
             });
           }),
@@ -10056,7 +10060,7 @@
         n.sharedClientState.handleUserChange(
           e,
           t.removedBatchIds,
-          t.addedBatchIds
+          t.addedBatchIds,
         ),
         await (async function (t, e, n) {
           const i = ie(t),
@@ -10072,15 +10076,16 @@
                     const r = t
                       ? !t.fromCache
                       : null ===
-                          (e =
-                            null == n
-                              ? void 0
-                              : n.targetChanges.get(a.targetId)) || void 0 === e
-                      ? void 0
-                      : e.current;
+                            (e =
+                              null == n
+                                ? void 0
+                                : n.targetChanges.get(a.targetId)) ||
+                          void 0 === e
+                        ? void 0
+                        : e.current;
                     i.sharedClientState.updateQueryState(
                       a.targetId,
-                      r ? "current" : "not-current"
+                      r ? "current" : "not-current",
                     );
                   }
                   if (t) {
@@ -10088,7 +10093,7 @@
                     const e = ur.Wi(a.targetId, t);
                     s.push(e);
                   }
-                })
+                }),
               );
             }),
             await Promise.all(o),
@@ -10106,19 +10111,19 @@
                           n.persistence.referenceDelegate.addReference(
                             t,
                             e.targetId,
-                            i
-                          )
+                            i,
+                          ),
                         )
                         .next(() =>
                           _e.forEach(e.Ui, (i) =>
                             n.persistence.referenceDelegate.removeReference(
                               t,
                               e.targetId,
-                              i
-                            )
-                          )
-                        )
-                    )
+                              i,
+                            ),
+                          ),
+                        ),
+                    ),
                 );
               } catch (t) {
                 if (!De(t)) throw t;
@@ -10191,7 +10196,7 @@
           Br(this.syncEngine, t, 1)),
         (this.remoteStore.remoteSyncer.handleCredentialChange = Ur.bind(
           null,
-          this.syncEngine
+          this.syncEngine,
         )),
         await (async function (t, e) {
           const n = ie(t);
@@ -10220,7 +10225,7 @@
         this.datastore,
         t.asyncQueue,
         (t) => Br(this.syncEngine, t, 0),
-        yr.D() ? new yr() : new mr()
+        yr.D() ? new yr() : new mr(),
       );
     }
     createSyncEngine(t, e) {
@@ -10234,7 +10239,7 @@
         this.sharedClientState,
         t.initialUser,
         t.maxConcurrentLimboResolutions,
-        e
+        e,
       );
     }
     async terminate() {
@@ -10260,7 +10265,7 @@
         if (void 0 !== t.ssl)
           throw new se(
             re.INVALID_ARGUMENT,
-            "Can't provide ssl option if host option is not set"
+            "Can't provide ssl option if host option is not set",
           );
         (this.host = "firestore.googleapis.com"), (this.ssl = !0);
       } else
@@ -10277,7 +10282,7 @@
         if (-1 !== t.cacheSizeBytes && t.cacheSizeBytes < 1048576)
           throw new se(
             re.INVALID_ARGUMENT,
-            "cacheSizeBytes must be at least 1048576"
+            "cacheSizeBytes must be at least 1048576",
           );
         this.cacheSizeBytes = t.cacheSizeBytes;
       }
@@ -10285,21 +10290,21 @@
         if (!0 === e && !0 === i)
           throw new se(
             re.INVALID_ARGUMENT,
-            "experimentalForceLongPolling and experimentalAutoDetectLongPolling cannot be used together."
+            "experimentalForceLongPolling and experimentalAutoDetectLongPolling cannot be used together.",
           );
       })(
         0,
         t.experimentalForceLongPolling,
         0,
-        t.experimentalAutoDetectLongPolling
+        t.experimentalAutoDetectLongPolling,
       ),
         (this.experimentalForceLongPolling = !!t.experimentalForceLongPolling),
         this.experimentalForceLongPolling
           ? (this.experimentalAutoDetectLongPolling = !1)
           : void 0 === t.experimentalAutoDetectLongPolling
-          ? (this.experimentalAutoDetectLongPolling = !0)
-          : (this.experimentalAutoDetectLongPolling =
-              !!t.experimentalAutoDetectLongPolling),
+            ? (this.experimentalAutoDetectLongPolling = !0)
+            : (this.experimentalAutoDetectLongPolling =
+                !!t.experimentalAutoDetectLongPolling),
         (this.experimentalLongPollingOptions = (function (t) {
           const e = {};
           return (
@@ -10310,24 +10315,24 @@
         })(
           null !== (n = t.experimentalLongPollingOptions) && void 0 !== n
             ? n
-            : {}
+            : {},
         )),
         (function (t) {
           if (void 0 !== t.timeoutSeconds) {
             if (isNaN(t.timeoutSeconds))
               throw new se(
                 re.INVALID_ARGUMENT,
-                `invalid long polling timeout: ${t.timeoutSeconds} (must not be NaN)`
+                `invalid long polling timeout: ${t.timeoutSeconds} (must not be NaN)`,
               );
             if (t.timeoutSeconds < 5)
               throw new se(
                 re.INVALID_ARGUMENT,
-                `invalid long polling timeout: ${t.timeoutSeconds} (minimum allowed value is 5)`
+                `invalid long polling timeout: ${t.timeoutSeconds} (minimum allowed value is 5)`,
               );
             if (t.timeoutSeconds > 30)
               throw new se(
                 re.INVALID_ARGUMENT,
-                `invalid long polling timeout: ${t.timeoutSeconds} (maximum allowed value is 30)`
+                `invalid long polling timeout: ${t.timeoutSeconds} (maximum allowed value is 30)`,
               );
           }
         })(this.experimentalLongPollingOptions),
@@ -10346,7 +10351,7 @@
           return t.timeoutSeconds === e.timeoutSeconds;
         })(
           this.experimentalLongPollingOptions,
-          t.experimentalLongPollingOptions
+          t.experimentalLongPollingOptions,
         ) &&
         this.ignoreUndefinedProperties === t.ignoreUndefinedProperties &&
         this.useFetchStreams === t.useFetchStreams
@@ -10369,7 +10374,7 @@
       if (!this._app)
         throw new se(
           re.FAILED_PRECONDITION,
-          "Firestore was not initialized using the Firebase SDK. 'app' is not available"
+          "Firestore was not initialized using the Firebase SDK. 'app' is not available",
         );
       return this._app;
     }
@@ -10383,7 +10388,7 @@
       if (this._settingsFrozen)
         throw new se(
           re.FAILED_PRECONDITION,
-          "Firestore has already been started and its settings can no longer be changed. You can only modify settings before calling any other methods on a Firestore object."
+          "Firestore has already been started and its settings can no longer be changed. You can only modify settings before calling any other methods on a Firestore object.",
         );
       (this._settings = new Kr(t)),
         void 0 !== t.credentials &&
@@ -10394,14 +10399,14 @@
                 return new ce(
                   t.sessionIndex || "0",
                   t.iamToken || null,
-                  t.authTokenFactory || null
+                  t.authTokenFactory || null,
                 );
               case "provider":
                 return t.client;
               default:
                 throw new se(
                   re.INVALID_ARGUMENT,
-                  "makeAuthCredentialsProvider failed due to invalid credential type"
+                  "makeAuthCredentialsProvider failed due to invalid credential type",
                 );
             }
           })(t.credentials));
@@ -10459,7 +10464,7 @@
           t &&
             Yt(
               "AsyncQueue",
-              "Visibility state changed to " + t.visibilityState
+              "Visibility state changed to " + t.visibilityState,
             ),
             this.t_.jo();
         }),
@@ -10493,7 +10498,7 @@
       return this.gu(() =>
         this.Iu && this.Au
           ? Promise.resolve()
-          : (t().then(e.resolve, e.reject), e.promise)
+          : (t().then(e.resolve, e.reject), e.promise),
       ).then(() => e.promise);
     }
     enqueueRetryable(t) {
@@ -10530,7 +10535,7 @@
               throw (Jt("INTERNAL UNHANDLED ERROR: ", e), t);
             })
             .then((t) => ((this.du = !1), t))
-        )
+        ),
       );
       return (this.mu = e), e;
     }
@@ -10603,11 +10608,11 @@
                     )
                       throw new se(
                         re.INVALID_ARGUMENT,
-                        '"projectId" not provided in firebase.initializeApp.'
+                        '"projectId" not provided in firebase.initializeApp.',
                       );
                     return new Xe(t.options.projectId, e);
                   })(r, n),
-                  r
+                  r,
                 );
               return (
                 (i = Object.assign({ useFetchStreams: e }, i)),
@@ -10615,8 +10620,8 @@
                 s
               );
             },
-            "PUBLIC"
-          ).setMultipleInstances(!0)
+            "PUBLIC",
+          ).setMultipleInstances(!0),
         ),
         St(qt, "4.7.3", t),
         St(qt, "4.7.3", "esm2017");
@@ -10627,7 +10632,7 @@
       "object" != typeof e && (e = { name: e });
       const i = Object.assign(
           { name: "[DEFAULT]", automaticDataCollectionEnabled: !1 },
-          e
+          e,
         ),
         r = i.name;
       if ("string" != typeof r || !r)

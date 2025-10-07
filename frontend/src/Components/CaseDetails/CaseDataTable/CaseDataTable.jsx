@@ -7,14 +7,14 @@ import "ag-grid-community/styles/ag-theme-alpine.css";
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
-const CaseDataTable = ({ 
-  tab, 
-  isDataTableLoading, 
-  tableData, 
-  rulesColumnDefs, 
-  jsonRulesColumnDefs, 
-  defaultColDef, 
-  gridOptions 
+const CaseDataTable = ({
+  tab,
+  isDataTableLoading,
+  tableData,
+  rulesColumnDefs,
+  jsonRulesColumnDefs,
+  defaultColDef,
+  gridOptions,
 }) => {
   const renderDataTable = () => {
     if (tab === "JSON RULES" && isDataTableLoading) {

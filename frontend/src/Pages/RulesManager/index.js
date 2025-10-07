@@ -1,1 +1,1 @@
-export { default } from './RulesManagerContainer.jsx';
+export { default } from "./RulesManagerContainer.jsx";

@@ -349,7 +349,7 @@ const TabsToggleRules_JSONRules = React.memo(
         }
         setTab(newTab);
       },
-      [setTab, setSelectedCategory, setIsDataTableLoading, tab]
+      [setTab, setSelectedCategory, setIsDataTableLoading, tab],
     );
 
     return (
@@ -444,7 +444,7 @@ const TabsToggleRules_JSONRules = React.memo(
         </Button>
       </Box>
     );
-  }
+  },
 );
 
 // --------------------------------> AG TABLE EXP
@@ -491,7 +491,7 @@ export default function CaseManagerDetails() {
           headers: {
             "Content-Type": "application/json",
           },
-        }
+        },
       );
       const data = await response.json();
 
@@ -509,7 +509,7 @@ export default function CaseManagerDetails() {
       setCaseNote(data.caseData.caseNote);
       setCaseRules(data.caseRules);
       let allCategories = Array.from(
-        new Set(data.caseRules.map((ele) => ele.category.trim().split(" ")[0]))
+        new Set(data.caseRules.map((ele) => ele.category.trim().split(" ")[0])),
       );
       setFilteredRules(data.caseRules);
       setCategories(["All Rules", "Blocker", ...allCategories]);
@@ -554,7 +554,7 @@ export default function CaseManagerDetails() {
                         name: `${childKey}_${grandChildKey}`,
                         value: grandChildValue ?? "-",
                       });
-                    }
+                    },
                   );
                 } else {
                   rows.push({
@@ -585,7 +585,7 @@ export default function CaseManagerDetails() {
                     name: `${parentKey}_${grandChildKey}`,
                     value: grandChildValue ?? "-",
                   });
-                }
+                },
               );
             } else {
               rows.push({
@@ -612,7 +612,7 @@ export default function CaseManagerDetails() {
   const CaseStatusOpen = async () => {
     try {
       const response = await axios.get(
-        `${process.env.REACT_APP_BASE_URL}/api/caseisopened/${caseNo}`
+        `${process.env.REACT_APP_BASE_URL}/api/caseisopened/${caseNo}`,
       );
       // console.log("Case details response:", response.data);
     } catch (error) {
@@ -703,7 +703,7 @@ export default function CaseManagerDetails() {
         },
       },
     ],
-    []
+    [],
   );
 
   // Column definitions for JSON RULES tab
@@ -787,7 +787,7 @@ export default function CaseManagerDetails() {
         },
       },
     ],
-    []
+    [],
   );
 
   const defaultColDef = useMemo(
@@ -804,7 +804,7 @@ export default function CaseManagerDetails() {
         fontSize: "14px",
       },
     }),
-    []
+    [],
   );
 
   const gridOptions = useMemo(
@@ -852,7 +852,7 @@ export default function CaseManagerDetails() {
         '<span style="padding: 10px; border: 2px solid #444;">No data to display</span>',
       getRowStyle: () => ({ fontSize: "12px" }),
     }),
-    []
+    [],
   );
 
   // ------------------------------------------------------> AG TABLE EXP
@@ -902,7 +902,7 @@ export default function CaseManagerDetails() {
             caseNote: caseNote,
           }),
           credentials: "include",
-        }
+        },
       );
 
       if (!response.ok) {
@@ -981,7 +981,7 @@ export default function CaseManagerDetails() {
             caseNote: caseNote,
           }),
           credentials: "include",
-        }
+        },
       );
 
       if (!response.ok) {
@@ -1052,7 +1052,7 @@ export default function CaseManagerDetails() {
           return caseRules.filter((elem) => elem.isBlocker);
         } else {
           return caseRules.filter(
-            (elem) => elem.category.trim().split(" ")[0] === selectedCategory
+            (elem) => elem.category.trim().split(" ")[0] === selectedCategory,
           );
         }
       } else {
@@ -1061,21 +1061,21 @@ export default function CaseManagerDetails() {
           selectedCategory === "All Data"
         ) {
           return caseRules.filter((elem) =>
-            elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+            elem.name?.toLowerCase().includes(searchTerm?.toLowerCase()),
           );
         } else if (selectedCategory === "Blocker") {
           return caseRules
             .filter((elem) => elem.isBlocker)
             .filter((elem) =>
-              elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+              elem.name?.toLowerCase().includes(searchTerm?.toLowerCase()),
             );
         } else {
           return caseRules
             .filter(
-              (elem) => elem.category.trim().split(" ")[0] === selectedCategory
+              (elem) => elem.category.trim().split(" ")[0] === selectedCategory,
             )
             .filter((elem) =>
-              elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+              elem.name?.toLowerCase().includes(searchTerm?.toLowerCase()),
             );
         }
       }
@@ -1100,14 +1100,14 @@ export default function CaseManagerDetails() {
         ) {
           // Search across all JSON rules
           return jsonRules.filter((elem) =>
-            elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+            elem.name?.toLowerCase().includes(searchTerm?.toLowerCase()),
           );
         } else {
           // Filter by category first, then apply search
           return jsonRules
             .filter((elem) => elem.category === selectedCategory)
             .filter((elem) =>
-              elem.name?.toLowerCase().includes(searchTerm?.toLowerCase())
+              elem.name?.toLowerCase().includes(searchTerm?.toLowerCase()),
             );
         }
       }
@@ -1132,7 +1132,7 @@ export default function CaseManagerDetails() {
             caseNote: caseNote,
           }),
           credentials: "include",
-        }
+        },
       );
       if (!response.ok) {
         if (response.status === 401) {

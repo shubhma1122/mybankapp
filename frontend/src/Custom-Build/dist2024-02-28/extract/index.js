@@ -128,7 +128,7 @@ class Bargad {
     functionMap.set("trackLocalStorageChanges", this.trackLocalStorageChanges);
     functionMap.set(
       "trackSessionStorageChanges",
-      this.trackSessionStorageChanges
+      this.trackSessionStorageChanges,
     );
     functionMap.set("trackLocation", this.trackLocation);
     functionMap.set("trackLongPressEvents", this.trackLongPressEvents);
@@ -173,7 +173,7 @@ class Bargad {
             visitorId,
             sessionId,
             apiKey,
-            ...functionData.args
+            ...functionData.args,
           );
         }
       }

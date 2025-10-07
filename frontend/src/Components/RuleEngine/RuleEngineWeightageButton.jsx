@@ -27,7 +27,7 @@ const WeightButton = styled(Button)(
       backgroundColor: buttonColor,
       opacity: isActive ? 1 : disabled ? 0.3 : 0.3,
     },
-  })
+  }),
 );
 
 const ArrowIcon = () => (
@@ -122,7 +122,7 @@ const WeightageComponent = ({
   onChangeHandler,
   ruleObj = { Action: 0 },
 }) => {
-    // console.log(initialWt)
+  // console.log(initialWt)
   // Initialize state as an object with activeButton and value properties
   const [buttonState, setButtonState] = useState(() => {
     // If Action is 1, force button 5 (value 100)
@@ -130,10 +130,10 @@ const WeightageComponent = ({
       return { activeButton: 5, value: 100 };
     }
 
-    console.log(`${ruleObj.Id}`,{
-        activeButton: getIndexValueFromWeight(initialWt),
-        value: initialWt,
-      })
+    console.log(`${ruleObj.Id}`, {
+      activeButton: getIndexValueFromWeight(initialWt),
+      value: initialWt,
+    });
     return {
       activeButton: getIndexValueFromWeight(initialWt),
       value: initialWt,
@@ -238,7 +238,6 @@ const WeightageComponent = ({
     console.log(`New Updated Locale Storage ====> `, RuleDataLC);
 
     onChangeHandler(RuleDataLC);
-    
   };
 
   return (

@@ -1,1 +1,1 @@
-export { default } from './CaseDetailsComponentContainer.jsx';
+export { default } from "./CaseDetailsComponentContainer.jsx";

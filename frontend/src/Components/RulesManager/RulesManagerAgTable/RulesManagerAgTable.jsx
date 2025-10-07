@@ -20,20 +20,20 @@ const SmallIconButton = styled(IconButton)({
   },
 });
 
-const HoverableDiv = styled('div')({
-  padding: '5px',
-  borderRadius: '6px',
-  backgroundColor: 'transparent',
-  transition: 'all 0.2s ease',
-  cursor: 'pointer',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  
-  '&:hover': {
-    backgroundColor: '#F0F0F0',
-    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
-  }
+const HoverableDiv = styled("div")({
+  padding: "5px",
+  borderRadius: "6px",
+  backgroundColor: "transparent",
+  transition: "all 0.2s ease",
+  cursor: "pointer",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+
+  "&:hover": {
+    backgroundColor: "#F0F0F0",
+    boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
+  },
 });
 
 // OPTIMIZED: Added memo to prevent unnecessary re-renders
@@ -45,8 +45,8 @@ export const CategoryCellRenderer = memo((params) => {
         color: params.data.weightage === 0 ? "#ADA9A9" : "#666666",
         fontSize: "14px",
         margin: "0px",
-        fontFamily:'Mulish',
-        fontWeight:800
+        fontFamily: "Mulish",
+        fontWeight: 800,
       }}
     >
       {params.value}
@@ -63,8 +63,8 @@ export const IdentifierCellRenderer = memo((params) => {
         color: params.data.weightage === 0 ? "#ADA9A9" : "#666666",
         fontSize: "14px",
         margin: "0px",
-        fontFamily:'Mulish',
-        fontWeight:800
+        fontFamily: "Mulish",
+        fontWeight: 800,
       }}
     >
       {params.data.isCustom ? "Custom" : "Default"}
@@ -74,7 +74,7 @@ export const IdentifierCellRenderer = memo((params) => {
 
 // OPTIMIZED: Added memo
 export const NameCellRenderer = memo((params) => {
-  return <InfoComp rowData={params.data}  />;
+  return <InfoComp rowData={params.data} />;
 });
 
 // OPTIMIZED: Added memo and stable key
@@ -100,19 +100,17 @@ export const BlockerRuleCellRenderer = memo((params) => {
     if (handleToggleChange) {
       handleToggleChange(params.data);
     }
-
   }, [handleToggleChange, params.data]); // Only recreate if ID changes
 
   return (
-    <IOSSwitch 
+    <IOSSwitch
       checked={params.data.blocker}
       onChange={handleChange}
-      checkedColor="#E0221C" 
-      sx={{ transform: 'scale(0.7)' }}
+      checkedColor="#E0221C"
+      sx={{ transform: "scale(0.7)" }}
     />
   );
 });
-
 
 // OPTIMIZED: Added memo and useCallback for both event handlers
 export const ActionsCellRenderer = memo((params) => {
@@ -135,31 +133,36 @@ export const ActionsCellRenderer = memo((params) => {
   }, [setOpenDialog, setRuleSelectedForEditting, params.data.id]);
 
   return role === "admin" ? (
-    <div style={{ display: "flex", width:"100%" , gap:"10px" , paddingRight:"10px"}}>
-  
-      
+    <div
+      style={{
+        display: "flex",
+        width: "100%",
+        gap: "10px",
+        paddingRight: "10px",
+      }}
+    >
       <HoverableDiv onClick={handleEdit}>
-        <SmallIconButton 
+        <SmallIconButton
           aria-label="edit"
           sx={{
             padding: 0,
-            '&:hover': {
-              backgroundColor: 'transparent',
-            }
+            "&:hover": {
+              backgroundColor: "transparent",
+            },
           }}
         >
           <img src={editIcon} alt="Edit" />
         </SmallIconButton>
       </HoverableDiv>
 
-        <HoverableDiv onClick={handleDelete}>
-        <SmallIconButton 
+      <HoverableDiv onClick={handleDelete}>
+        <SmallIconButton
           aria-label="delete"
           sx={{
             padding: 0,
-            '&:hover': {
-              backgroundColor: 'transparent',
-            }
+            "&:hover": {
+              backgroundColor: "transparent",
+            },
           }}
         >
           <img src={deleteIcon} alt="Delete" />

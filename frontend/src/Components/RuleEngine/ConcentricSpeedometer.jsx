@@ -8,9 +8,16 @@ const ConcentricSpeedometer = (props) => {
   let { width, height } = props;
 
   return (
-    <div style={{ position: "relative", zIndex: 2, width: "fit-content", height: "fit-content" }}>
+    <div
+      style={{
+        position: "relative",
+        zIndex: 2,
+        width: "fit-content",
+        height: "fit-content",
+      }}
+    >
       <img src={CompleteSpeedometer} style={{ height: "17vh" }} />
-      
+
       {/* Custom SVG needle with responsive sizing */}
       <div
         style={{
@@ -34,7 +41,7 @@ const ConcentricSpeedometer = (props) => {
             transform: `rotate(${angle}deg)`,
             transformOrigin: "50% 90%",
             transition: "transform 800ms ease-out",
-            scale:"0.6"
+            scale: "0.6",
           }}
         >
           <path

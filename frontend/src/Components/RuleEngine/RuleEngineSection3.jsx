@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useMemo, useCallback , useRef} from "react";
+import React, {
+  useState,
+  useEffect,
+  useMemo,
+  useCallback,
+  useRef,
+} from "react";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import {
@@ -143,8 +149,7 @@ export default function RuleEngineSection3({
   role,
 
   allRules_LookUp,
-  allCategory_LookUp
-
+  allCategory_LookUp,
 }) {
   // console.log(toggle_Rule)
   // const [data, setData] = useState([]);
@@ -152,9 +157,9 @@ export default function RuleEngineSection3({
   // const [gridRowData, setGridRowData] = useState([]);
   const gridApiRef = useRef(null);
   const onGridReady = useCallback((params) => {
-  gridApiRef.current = params.api;
-  params.api.sizeColumnsToFit();
-}, []);
+    gridApiRef.current = params.api;
+    params.api.sizeColumnsToFit();
+  }, []);
 
   let [updatedData, setUpdatedData] = useState([]);
   const [editingRows, setEditingRows] = useState({});
@@ -202,14 +207,14 @@ export default function RuleEngineSection3({
           },
           credentials: "include", // includes cookies for auth
           body: JSON.stringify(updates),
-        }
+        },
       );
 
       if (!response.ok) {
         if (response.status === 401) {
           ErrorToaster("Session Expired. Please login again !");
-          navigate("/",{
-            replace:true
+          navigate("/", {
+            replace: true,
           });
         }
         throw new Error("Failed to update data");
@@ -236,7 +241,7 @@ export default function RuleEngineSection3({
       // fetchData();
     } catch (error) {
       console.error("Error updating data:", error);
-       toast(FailedToastSubmitChanges, {
+      toast(FailedToastSubmitChanges, {
         position: "top-right",
         autoClose: 5000,
         hideProgressBar: true,
@@ -257,74 +262,79 @@ export default function RuleEngineSection3({
     }
   };
 
-
   // ✅ REPLACE your existing handleToggleChange with this one.
-const handleToggleChange = useCallback((rowDataFromGrid) => {
-  console.log(`--- TOGGLE START for ID: ${rowDataFromGrid.id} ---`);
-  console.log(`Data from grid cell before toggle:`, rowDataFromGrid);
+  const handleToggleChange = useCallback(
+    (rowDataFromGrid) => {
+      console.log(`--- TOGGLE START for ID: ${rowDataFromGrid.id} ---`);
+      console.log(`Data from grid cell before toggle:`, rowDataFromGrid);
 
-  const updatedRowData = {
-    ...rowDataFromGrid,
-    blocker: !rowDataFromGrid.blocker,
-    weightage: 0,
-  };
-  console.log(`Calculated updatedRowData:`, updatedRowData);
+      const updatedRowData = {
+        ...rowDataFromGrid,
+        blocker: !rowDataFromGrid.blocker,
+        weightage: 0,
+      };
+      console.log(`Calculated updatedRowData:`, updatedRowData);
 
-  const { id } = rowDataFromGrid;
+      const { id } = rowDataFromGrid;
 
-  // --- Sequence of Updates ---
+      // --- Sequence of Updates ---
 
-  // 1. UPDATE GOD OBJECT (The Single Source of Truth)
-  allRules_LookUp.current[id] = updatedRowData;
-  console.log(`Step 1: God object for ID ${id} is now updated.`);
+      // 1. UPDATE GOD OBJECT (The Single Source of Truth)
+      allRules_LookUp.current[id] = updatedRowData;
+      console.log(`Step 1: God object for ID ${id} is now updated.`);
 
-  // 2. UPDATE CATEGORY LOOKUP
-  if (allCategory_LookUp.current["Blocker"]) {
-    if (updatedRowData.blocker) {
-      if (!allCategory_LookUp.current["Blocker"].includes(id)) {
-        allCategory_LookUp.current["Blocker"].push(id);
+      // 2. UPDATE CATEGORY LOOKUP
+      if (allCategory_LookUp.current["Blocker"]) {
+        if (updatedRowData.blocker) {
+          if (!allCategory_LookUp.current["Blocker"].includes(id)) {
+            allCategory_LookUp.current["Blocker"].push(id);
+          }
+        } else {
+          allCategory_LookUp.current["Blocker"] = allCategory_LookUp.current[
+            "Blocker"
+          ].filter((id_elem) => id_elem !== id);
+        }
+        console.log(`Step 2: Category lookup updated.`);
       }
-    } else {
-      allCategory_LookUp.current["Blocker"] = allCategory_LookUp.current["Blocker"]
-        .filter((id_elem) => id_elem !== id);
-    }
-    console.log(`Step 2: Category lookup updated.`);
-  }
 
-  // 3. INSTANT UI UPDATE via Transaction
-  if (gridApiRef.current) {
-    gridApiRef.current.applyTransaction({
-      update: [updatedRowData],
-    });
-    console.log(`Step 3: AG Grid transaction applied for instant UI change.`);
-  }
-
-  // 4. SYNC REACT STATE (For consistency & to enable Delta Updates)
-  setData(prevData => {
-    console.log(`Step 4: Syncing React state 'gridRowData'.`);
-    return prevData.map(row => (row.id === id ? updatedRowData : row));
-  });
-
-  // 5. FORCE ROW RE-RENDER (The Missing Key)
-  if (gridApiRef.current) {
-    // This tells AG Grid to re-run all cell renderers for this specific row,
-    // ensuring things like color changes in other cells happen immediately.
-    // We use a small timeout to ensure the transaction has been processed.
-    setTimeout(() => {
-      const rowNode = gridApiRef.current.getRowNode(id);
-      if (rowNode) {
-        console.log(`Step 5: Forcing refresh of all cells for row ID ${id}.`);
-        gridApiRef.current.refreshCells({
-          rowNodes: [rowNode],
-          force: true // `force: true` ignores change detection and just re-renders.
+      // 3. INSTANT UI UPDATE via Transaction
+      if (gridApiRef.current) {
+        gridApiRef.current.applyTransaction({
+          update: [updatedRowData],
         });
+        console.log(
+          `Step 3: AG Grid transaction applied for instant UI change.`,
+        );
       }
-    }, 0);
-  }
-  console.log(`--- TOGGLE END for ID: ${rowDataFromGrid.id} ---`);
-}, [allRules_LookUp, allCategory_LookUp]);
 
+      // 4. SYNC REACT STATE (For consistency & to enable Delta Updates)
+      setData((prevData) => {
+        console.log(`Step 4: Syncing React state 'gridRowData'.`);
+        return prevData.map((row) => (row.id === id ? updatedRowData : row));
+      });
 
+      // 5. FORCE ROW RE-RENDER (The Missing Key)
+      if (gridApiRef.current) {
+        // This tells AG Grid to re-run all cell renderers for this specific row,
+        // ensuring things like color changes in other cells happen immediately.
+        // We use a small timeout to ensure the transaction has been processed.
+        setTimeout(() => {
+          const rowNode = gridApiRef.current.getRowNode(id);
+          if (rowNode) {
+            console.log(
+              `Step 5: Forcing refresh of all cells for row ID ${id}.`,
+            );
+            gridApiRef.current.refreshCells({
+              rowNodes: [rowNode],
+              force: true, // `force: true` ignores change detection and just re-renders.
+            });
+          }
+        }, 0);
+      }
+      console.log(`--- TOGGLE END for ID: ${rowDataFromGrid.id} ---`);
+    },
+    [allRules_LookUp, allCategory_LookUp],
+  );
 
   const handleSubmit = () => {
     // Call the update API with the updated data
@@ -345,7 +355,7 @@ const handleToggleChange = useCallback((rowDataFromGrid) => {
         `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration/ruleid/${id}`,
         {
           withCredentials: true,
-        }
+        },
       );
       // console.log(deleteRuleData);
 
@@ -371,7 +381,7 @@ const handleToggleChange = useCallback((rowDataFromGrid) => {
               paddingBlock: "6px",
               paddingInline: "12px",
             },
-          }
+          },
         );
       } else if (resJSON.status >= 400 && resJSON.status <= 499) {
         toast(
@@ -393,7 +403,7 @@ const handleToggleChange = useCallback((rowDataFromGrid) => {
               paddingInline: "12px",
               fontWeight: "bold",
             },
-          }
+          },
         );
       } else {
         throw new Error(resJSON.data || "Failed to delete Rule");
@@ -418,7 +428,7 @@ const handleToggleChange = useCallback((rowDataFromGrid) => {
             paddingInline: "12px",
             fontWeight: "bold",
           },
-        }
+        },
       );
     }
   };
@@ -478,42 +488,46 @@ const handleToggleChange = useCallback((rowDataFromGrid) => {
     );
   };
 
-const onChangeHandler = useCallback((updatedRuleRow) => {
-  // This function is now designed to receive a SINGLE updated row from the slider
-  const { id } = updatedRuleRow;
+  const onChangeHandler = useCallback(
+    (updatedRuleRow) => {
+      // This function is now designed to receive a SINGLE updated row from the slider
+      const { id } = updatedRuleRow;
 
-  // 1. UPDATE GOD OBJECT
-  allRules_LookUp.current[id] = updatedRuleRow;
+      // 1. UPDATE GOD OBJECT
+      allRules_LookUp.current[id] = updatedRuleRow;
 
-  // 2. INSTANT UI UPDATE
-  if (gridApiRef.current) {
-    gridApiRef.current.applyTransaction({
-      update: [updatedRuleRow],
-    });
-  }
-
-  // 3. SYNC REACT STATE
-  setData(prevData =>
-    prevData.map(row => (row.id === id ? updatedRuleRow : row))
-  );
-
-   if (gridApiRef.current) {
-    // This tells AG Grid to re-run all cell renderers for this specific row,
-    // ensuring things like color changes in other cells happen immediately.
-    // We use a small timeout to ensure the transaction has been processed.
-    setTimeout(() => {
-      const rowNode = gridApiRef.current.getRowNode(id);
-      if (rowNode) {
-        console.log(`Step 5: Forcing refresh of all cells for row ID ${id}.`);
-        gridApiRef.current.refreshCells({
-          rowNodes: [rowNode],
-          force: true // `force: true` ignores change detection and just re-renders.
+      // 2. INSTANT UI UPDATE
+      if (gridApiRef.current) {
+        gridApiRef.current.applyTransaction({
+          update: [updatedRuleRow],
         });
       }
-    }, 0);
-  }
 
-}, [allRules_LookUp]);
+      // 3. SYNC REACT STATE
+      setData((prevData) =>
+        prevData.map((row) => (row.id === id ? updatedRuleRow : row)),
+      );
+
+      if (gridApiRef.current) {
+        // This tells AG Grid to re-run all cell renderers for this specific row,
+        // ensuring things like color changes in other cells happen immediately.
+        // We use a small timeout to ensure the transaction has been processed.
+        setTimeout(() => {
+          const rowNode = gridApiRef.current.getRowNode(id);
+          if (rowNode) {
+            console.log(
+              `Step 5: Forcing refresh of all cells for row ID ${id}.`,
+            );
+            gridApiRef.current.refreshCells({
+              rowNodes: [rowNode],
+              force: true, // `force: true` ignores change detection and just re-renders.
+            });
+          }
+        }, 0);
+      }
+    },
+    [allRules_LookUp],
+  );
 
   const actionBodyTemplate = (rowData) => (
     <Slider
@@ -571,7 +585,6 @@ const onChangeHandler = useCallback((updatedRuleRow) => {
     return <InfoComp rowData={rowData} infoIconSrc={infoIcon} />;
   };
 
-  
   // -----------------------> AG TABLE
   const columnDefs = useMemo(
     () => [
@@ -674,7 +687,7 @@ const onChangeHandler = useCallback((updatedRuleRow) => {
         },
       },
     ],
-    []
+    [],
   );
 
   const defaultColDef = useMemo(
@@ -689,7 +702,7 @@ const onChangeHandler = useCallback((updatedRuleRow) => {
         fontFamily: "Mulish",
       },
     }),
-    []
+    [],
   );
 
   const gridOptions = useMemo(
@@ -722,7 +735,7 @@ const onChangeHandler = useCallback((updatedRuleRow) => {
         '<span style="padding: 0px; border: 2px solid #444;">No data to display</span>',
       getRowStyle: () => ({ fontSize: "12px" }),
     }),
-    []
+    [],
   );
 
   // Context to pass functions to cell renderers
@@ -742,42 +755,44 @@ const onChangeHandler = useCallback((updatedRuleRow) => {
       setOpenDialog,
       setRuleSelectedForEditting,
       role,
-    ]
+    ],
   );
 
-const tableData = useMemo(() => {
-  let result;
-  console.log(`Filtering data for tab: "${selectedTab}"`);
+  const tableData = useMemo(() => {
+    let result;
+    console.log(`Filtering data for tab: "${selectedTab}"`);
 
-  // ALWAYS use the god object as the single source of truth.
-  if (selectedTab === "All Rules") {
-    result = Object.values(allRules_LookUp.current ?? {});
-  } else if (selectedTab === "Blocker") {
-    const blockerIds = allCategory_LookUp.current["Blocker"] || [];
-    result = blockerIds.map(id => allRules_LookUp.current[id]).filter(Boolean);
-  } else {
-    const categoryIds = allCategory_LookUp.current[selectedTab] || [];
-    result = categoryIds.map(id => allRules_LookUp.current[id]).filter(Boolean);
-  }
+    // ALWAYS use the god object as the single source of truth.
+    if (selectedTab === "All Rules") {
+      result = Object.values(allRules_LookUp.current ?? {});
+    } else if (selectedTab === "Blocker") {
+      const blockerIds = allCategory_LookUp.current["Blocker"] || [];
+      result = blockerIds
+        .map((id) => allRules_LookUp.current[id])
+        .filter(Boolean);
+    } else {
+      const categoryIds = allCategory_LookUp.current[selectedTab] || [];
+      result = categoryIds
+        .map((id) => allRules_LookUp.current[id])
+        .filter(Boolean);
+    }
 
-  // Then, apply the search term filter on the result.
-  if (searchTerm && searchTerm.trim() !== "") {
-    const lowerSearchTerm = searchTerm.toLowerCase();
-    result = result.filter((elem) =>
-      elem && elem.name?.toLowerCase().includes(lowerSearchTerm)
-    );
-  }
-  return result;
-}, [selectedTab, searchTerm, allRules_LookUp, allCategory_LookUp]);
+    // Then, apply the search term filter on the result.
+    if (searchTerm && searchTerm.trim() !== "") {
+      const lowerSearchTerm = searchTerm.toLowerCase();
+      result = result.filter(
+        (elem) => elem && elem.name?.toLowerCase().includes(lowerSearchTerm),
+      );
+    }
+    return result;
+  }, [selectedTab, searchTerm, allRules_LookUp, allCategory_LookUp]);
 
-
-
-//   useEffect(() => {
-//   if (data && data.length > 0) {
-//     // This populates the grid the first time or when a full refresh happens
-//     setGridRowData(data);
-//   }
-// }, [data]);
+  //   useEffect(() => {
+  //   if (data && data.length > 0) {
+  //     // This populates the grid the first time or when a full refresh happens
+  //     setGridRowData(data);
+  //   }
+  // }, [data]);
   // -----------------------> AG TABLE
 
   // useEffect(()=>
@@ -786,13 +801,14 @@ const tableData = useMemo(() => {
   // },[gridRowData]);
 
   useEffect(() => {
-  // We check if gridApi is ready to avoid setting data before initialization.
-  if (gridApiRef.current) {
-    console.log("Tab or search changed. Updating grid with new filtered data.");
-    setData(tableData);
-  }
-}, [tableData]);
-
+    // We check if gridApi is ready to avoid setting data before initialization.
+    if (gridApiRef.current) {
+      console.log(
+        "Tab or search changed. Updating grid with new filtered data.",
+      );
+      setData(tableData);
+    }
+  }, [tableData]);
 
   return (
     <Box style={{ height: "calc( 63vh - 60px )", marginTop: "10px" }}>
@@ -881,8 +897,8 @@ const tableData = useMemo(() => {
           // height:  'calc( (100% - 17vh - 40px) * 0.70 )',
           height: "calc( ( 63vh - 70px ) * 0.9 )",
           width: "100%",
-           borderRadius: "47.5px 47.5px 0 0",
-           overflow:'hidden',
+          borderRadius: "47.5px 47.5px 0 0",
+          overflow: "hidden",
           "--ag-header-height": "40px",
           "--ag-row-height": "38px",
           "--ag-font-size": "12px",
@@ -900,7 +916,7 @@ const tableData = useMemo(() => {
           gridOptions={gridOptions}
           context={gridContext}
           onGridReady={onGridReady}
-          getRowId={(params) => params.data.id} 
+          getRowId={(params) => params.data.id}
           onFirstDataRendered={(params) => {
             params.api.sizeColumnsToFit();
           }}
@@ -947,7 +963,6 @@ const tableData = useMemo(() => {
           Submit Changes
         </Button>
       </Box>
-
     </Box>
   );
 }

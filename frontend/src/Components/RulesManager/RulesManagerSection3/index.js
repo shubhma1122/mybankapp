@@ -1,1 +1,1 @@
-export {default} from "./RulesManagerSection3Container"
+export { default } from "./RulesManagerSection3Container";

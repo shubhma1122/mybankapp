@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef , memo } from "react";
+import React, { useState, useEffect, useMemo, useRef, memo } from "react";
 import Box from "@mui/material/Box";
 import Slider from "@mui/material/Slider";
 import { styled } from "@mui/material/styles";
@@ -63,10 +63,9 @@ const getIndexValueFromWeight = (weight) => {
   return idxMap[weight] ?? 1;
 };
 
-
 const SolidColorSlider = styled(Slider, {
   shouldForwardProp: (prop) => prop !== "direction",
-})(({ blocker,  value, direction }) => {
+})(({ blocker, value, direction }) => {
   const currentColor = thumbColors[value] || "#fff";
   const borderColor = darkerColor(currentColor);
   const shadowColor = hexToRgba(currentColor, 0.45); // Use thumb color with opacity for the ring
@@ -149,7 +148,8 @@ const SolidColorSlider = styled(Slider, {
     "& .MuiSlider-thumb.Mui-disabled": {
       backgroundColor: "#bdbdbd", // grey thumb
       border: "1.5px solid #bdbdbd", // grey border
-      boxShadow: "0px 0px 0px 4px rgba(189, 189, 189, 0.45), 0px 6px 8px 0px rgba(0, 0, 0, 0.25)", // Bigger grey shadow for disabled state
+      boxShadow:
+        "0px 0px 0px 4px rgba(189, 189, 189, 0.45), 0px 6px 8px 0px rgba(0, 0, 0, 0.25)", // Bigger grey shadow for disabled state
     },
     "& .MuiSlider-markActive": {
       backgroundColor: currentColor,
@@ -174,98 +174,98 @@ const SolidColorSlider = styled(Slider, {
   };
 });
 
+export default memo(
+  function CustomSolidColorSlider({
+    width = 316,
+    initialWt = 50,
+    onChangeHandler,
+    ruleObj = { blocker: true },
+  }) {
+    const computedValue = useMemo(() => {
+      if (ruleObj.blocker === true) {
+        return 1;
+      }
+      return getIndexValueFromWeight(initialWt);
+    }, [ruleObj.blocker, initialWt]);
 
-export default memo(function CustomSolidColorSlider(
-  {
-  width = 316,
-  initialWt = 50,
-  onChangeHandler,
-  ruleObj = { blocker: true },
-}) {
-  const computedValue = useMemo(() => {
-    if (ruleObj.blocker === true) {
-      return 1;
-    }
-    return getIndexValueFromWeight(initialWt);
-  }, [ruleObj.blocker, initialWt]);
+    const [sliderValue, setSliderValue] = useState(computedValue);
+    const [direction, setDirection] = useState("none");
+    const prevRef = useRef(sliderValue);
 
-  const [sliderValue, setSliderValue] = useState(computedValue);
-  const [direction, setDirection] = useState("none");
-  const prevRef = useRef(sliderValue);
+    useEffect(() => {
+      if (ruleObj.blocker === true) {
+        setSliderValue(1);
+      } else {
+        setSliderValue(getIndexValueFromWeight(initialWt));
+      }
+    }, [ruleObj.blocker, initialWt]);
 
-  useEffect(() => {
-    if (ruleObj.blocker === true) {
-      setSliderValue(1);
-    } else {
-      setSliderValue(getIndexValueFromWeight(initialWt));
-    }
-  }, [ruleObj.blocker, initialWt]);
+    const handleChange = (e, newIdx) => {
+      const dir = newIdx > prevRef.current ? "forward" : "backward";
+      setDirection(dir);
+      setSliderValue(newIdx);
+      prevRef.current = newIdx;
 
-  const handleChange = (e, newIdx) => {
-    const dir = newIdx > prevRef.current ? "forward" : "backward";
-    setDirection(dir);
-    setSliderValue(newIdx);
-    prevRef.current = newIdx;
+      const newWeight = getValueForButton(newIdx);
 
-    const newWeight = getValueForButton(newIdx);
+      const RuleDataInLC = JSON.parse(localStorage.getItem("RuleData")) || [];
+      const updatedRuleData = RuleDataInLC.map((r) =>
+        r.id === ruleObj.id ? { ...r, weightage: newWeight } : r,
+      );
+      localStorage.setItem("RuleData", JSON.stringify(updatedRuleData));
+      // onChangeHandler(updatedRuleData);
+      onChangeHandler({ ...ruleObj, weightage: newWeight });
+    };
 
-    const RuleDataInLC = JSON.parse(localStorage.getItem("RuleData")) || [];
-    const updatedRuleData = RuleDataInLC.map((r) =>
-      r.id === ruleObj.id ? { ...r, weightage: newWeight } : r
-    );
-    localStorage.setItem("RuleData", JSON.stringify(updatedRuleData));
-    // onChangeHandler(updatedRuleData);
-    onChangeHandler({ ...ruleObj, weightage: newWeight })
-  };
-
-  return (
-    <Box
-      sx={{
-        width,
-        marginBlock: "0px",
-        padding: "0 8px",
-        position: "relative",
-        // Add global styles to remove focus outlines
-        "& *:focus": {
-          outline: "none !important",
-        },
-        "& *:focus-visible": {
-          outline: "none !important",
-        },
-        paddingLeft:'10px'
-      }}
-    >
-      <SolidColorSlider
-        blocker={ruleObj.blocker}
-        value={sliderValue}
-        onChange={handleChange}
-        direction={direction}
-        step={1}
-        marks={marks}
-        min={1}
-        max={5}
-        disableSwap
-        valueLabelDisplay="off"
-        disabled={ruleObj.blocker}
+    return (
+      <Box
         sx={{
-          // Additional styles to ensure no outline
-          "& .MuiSlider-thumb": {
+          width,
+          marginBlock: "0px",
+          padding: "0 8px",
+          position: "relative",
+          // Add global styles to remove focus outlines
+          "& *:focus": {
             outline: "none !important",
           },
-          "& .MuiSlider-thumb.Mui-disabled": {
-            backgroundColor: "#808080", // Set your desired grey color here
+          "& *:focus-visible": {
+            outline: "none !important",
           },
-          transform: "translateY(-10%) translateX(-0%)",
+          paddingLeft: "10px",
         }}
-      />
-    </Box>
-  );
-},
-(prevProps, nextProps) => {
-  return (
-    prevProps.initialWt === nextProps.initialWt &&
-    prevProps.ruleObj.blocker === nextProps.ruleObj.blocker &&
-    prevProps.ruleObj.id === nextProps.ruleObj.id &&
-    prevProps.width === nextProps.width
-  );
-})
+      >
+        <SolidColorSlider
+          blocker={ruleObj.blocker}
+          value={sliderValue}
+          onChange={handleChange}
+          direction={direction}
+          step={1}
+          marks={marks}
+          min={1}
+          max={5}
+          disableSwap
+          valueLabelDisplay="off"
+          disabled={ruleObj.blocker}
+          sx={{
+            // Additional styles to ensure no outline
+            "& .MuiSlider-thumb": {
+              outline: "none !important",
+            },
+            "& .MuiSlider-thumb.Mui-disabled": {
+              backgroundColor: "#808080", // Set your desired grey color here
+            },
+            transform: "translateY(-10%) translateX(-0%)",
+          }}
+        />
+      </Box>
+    );
+  },
+  (prevProps, nextProps) => {
+    return (
+      prevProps.initialWt === nextProps.initialWt &&
+      prevProps.ruleObj.blocker === nextProps.ruleObj.blocker &&
+      prevProps.ruleObj.id === nextProps.ruleObj.id &&
+      prevProps.width === nextProps.width
+    );
+  },
+);

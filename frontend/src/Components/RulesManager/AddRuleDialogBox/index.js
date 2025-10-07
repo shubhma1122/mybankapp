@@ -1,1 +1,1 @@
-export {default} from "./AddRuleDialogBox.jsx";
+export { default } from "./AddRuleDialogBox.jsx";

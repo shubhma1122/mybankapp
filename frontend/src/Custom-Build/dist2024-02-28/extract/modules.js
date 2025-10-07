@@ -43,7 +43,7 @@ export async function trackBotRiskAnalysis(
   visitorId,
   sessionId,
   apiKey,
-  buttonId
+  buttonId,
 ) {
   var scriptElement = document.createElement("script");
   scriptElement.src = RECAPTCHA_SERVICE_URL;
@@ -114,7 +114,7 @@ export async function addTimeData(collectionName, data) {
     where("visitorId", "==", data.visitorId),
     where("pageName", "==", data.pageName),
     where("timestamp", ">=", startTime),
-    where("timestamp", "<=", currentTime)
+    where("timestamp", "<=", currentTime),
   );
   const querySnapshot = await getDocs(q);
 
@@ -138,7 +138,7 @@ export async function addTimeData(collectionName, data) {
   } else {
     const newDocRef = await addDoc(eventsCollection, { ...data });
     console.log(
-      `Data added to ${collectionName} collection with ID: ${newDocRef.id}`
+      `Data added to ${collectionName} collection with ID: ${newDocRef.id}`,
     );
   }
 }
@@ -549,7 +549,7 @@ function audioMain(uniqueId, visitorId, sessionId, apiKey) {
       const devices = await navigator.mediaDevices.enumerateDevices();
       const audioDevices = devices.filter(
         (device) =>
-          device.kind === "audioinput" || device.kind === "audiooutput"
+          device.kind === "audioinput" || device.kind === "audiooutput",
       );
 
       audioDevices.forEach((device, index) => {
@@ -617,7 +617,7 @@ export function trackAudio(uniqueId, visitorId, sessionId, apiKey) {
     audioMain(uniqueId, visitorId, sessionId, apiKey);
   } else {
     console.log(
-      "Web Audio API or mediaDevices is not supported in this browser."
+      "Web Audio API or mediaDevices is not supported in this browser.",
     );
   }
 }
@@ -778,7 +778,7 @@ export function trackFormTime(
   sessionId,
   apiKey,
   formIds,
-  submitIds
+  submitIds,
 ) {
   const formIdArray = Array.isArray(formIds) ? formIds : [formIds];
   const submitIdArray = Array.isArray(submitIds) ? submitIds : [submitIds];
@@ -803,7 +803,7 @@ export function trackFormTime(
         const submit = document.getElementById(submitId);
         if (!submit) {
           console.error(
-            `Submit id ${submitId} not found for form id ${formId}`
+            `Submit id ${submitId} not found for form id ${formId}`,
           );
           return;
         }
@@ -910,15 +910,15 @@ export function trackGraphicCard(uniqueId, visitorId, sessionId, apiKey) {
       var glContext = getWebglCanvas();
 
       var extensionDebugRendererInfo = glContext.getExtension(
-        "WEBGL_debug_renderer_info"
+        "WEBGL_debug_renderer_info",
       );
       var params =
         glContext.getParameter(
-          extensionDebugRendererInfo.UNMASKED_VENDOR_WEBGL
+          extensionDebugRendererInfo.UNMASKED_VENDOR_WEBGL,
         ) +
         "~" +
         glContext.getParameter(
-          extensionDebugRendererInfo.UNMASKED_RENDERER_WEBGL
+          extensionDebugRendererInfo.UNMASKED_RENDERER_WEBGL,
         );
       loseWebglContext(glContext);
 
@@ -1196,7 +1196,7 @@ var langCodes = {
 export function trackBrowserLanguages(uniqueId, visitorId, sessionId, apiKey) {
   const languages = navigator.languages || [navigator.language] || ["Unknown"];
   const languageNames = languages.map(
-    (language) => langCodes[language.toLowerCase()] || language
+    (language) => langCodes[language.toLowerCase()] || language,
   );
 
   const eventData = {
@@ -1241,7 +1241,7 @@ function localStorageEvents(uniqueId, visitorId, sessionId) {
                   : "Key update",
               storageKey: argumentList[0],
               storageEventOldValue: localStorageMethods.getItem(
-                argumentList[0]
+                argumentList[0],
               ),
               storageEventNewValue: argumentList[1],
               pageName: window.location.href,
@@ -1316,7 +1316,7 @@ export function trackLocalStorageChanges(
   uniqueId,
   visitorId,
   sessionId,
-  apiKey
+  apiKey,
 ) {
   localStorageEvents(uniqueId, visitorId, sessionId, apiKey);
   window.addEventListener("localstorage", function (event) {
@@ -1348,7 +1348,7 @@ function sessionStorageEvents(uniqueId, visitorId, sessionId) {
                 : "Key update",
             storageKey: argumentList[0],
             storageEventOldValue: sessionStorageMethods.getItem(
-              argumentList[0]
+              argumentList[0],
             ),
             storageEventNewValue: argumentList[1],
             pageName: window.location.href,
@@ -1423,7 +1423,7 @@ export function trackSessionStorageChanges(
   uniqueId,
   visitorId,
   sessionId,
-  apiKey
+  apiKey,
 ) {
   sessionStorageEvents(uniqueId, visitorId, sessionId);
   window.addEventListener("sessionstorage", function (event) {
@@ -1500,7 +1500,7 @@ function handleLongPress(
   uniqueId,
   visitorId,
   sessionId,
-  apiKey
+  apiKey,
 ) {
   clearInterval(pressIntervalId);
   var pressDuration = Date.now() - pressStartTime;
@@ -1533,7 +1533,7 @@ function handlePressStart(
   uniqueId,
   visitorId,
   sessionId,
-  apiKey
+  apiKey,
 ) {
   pressStartTime = Date.now();
 
@@ -1545,7 +1545,7 @@ function handlePressStart(
       uniqueId,
       visitorId,
       sessionId,
-      apiKey
+      apiKey,
     );
   }, 100);
 }
@@ -1556,7 +1556,7 @@ function handlePressEnd(
   screenY,
   uniqueId,
   visitorId,
-  sessionId
+  sessionId,
 ) {
   handleLongPress(element, screenX, screenY, uniqueId, visitorId, sessionId);
   clearInterval(pressIntervalId);
@@ -1575,7 +1575,7 @@ export function trackLongPressEvents(uniqueId, visitorId, sessionId, apiKey) {
           event.screenY,
           uniqueId,
           visitorId,
-          sessionId
+          sessionId,
         );
       });
 
@@ -1586,7 +1586,7 @@ export function trackLongPressEvents(uniqueId, visitorId, sessionId, apiKey) {
           event.screenY,
           uniqueId,
           visitorId,
-          sessionId
+          sessionId,
         );
       });
     }
@@ -1838,7 +1838,7 @@ function setupEventListeners(otpList) {
             "Attempt count for",
             element,
             ":",
-            tracker.getAttemptCount()
+            tracker.getAttemptCount(),
           );
         });
         trackedElements.add(element);
@@ -1855,7 +1855,7 @@ function observeOTPMutations(uniqueId, visitorId, sessionId, apiKey, otpList) {
 
         // Check if any tracked element was removed
         const removedElements = [...trackedElements].filter(
-          (element) => !document.getElementById(element)
+          (element) => !document.getElementById(element),
         );
         if (removedElements.length > 0) {
           removedElements.forEach((element) => {
@@ -1893,7 +1893,7 @@ export function trackOTPAttempts(
   visitorId,
   sessionId,
   apiKey,
-  otpList
+  otpList,
 ) {
   setupEventListeners(otpList);
   observeOTPMutations(uniqueId, visitorId, sessionId, apiKey, otpList);
@@ -1903,7 +1903,7 @@ export function trackPermissionsEnabled(
   uniqueId,
   visitorId,
   sessionId,
-  apiKey
+  apiKey,
 ) {
   async function logPermissionsEnabled() {
     const permissionsEnabled = {
@@ -1953,7 +1953,7 @@ export function trackPermissionsEnabled(
         (e) => {
           console.log("error", e);
           resolve(false);
-        }
+        },
       );
     });
   }
@@ -1967,7 +1967,7 @@ export function trackPermissionsEnabled(
         (e) => {
           console.log("error", e);
           resolve(false);
-        }
+        },
       );
     });
   }
@@ -2343,7 +2343,7 @@ const detectIncognito = function () {
             }
 
             const matchesExpectedError = /BlobURLs are not yet supported/.test(
-              message
+              message,
             );
 
             return __callback(matchesExpectedError);
@@ -2412,10 +2412,10 @@ const detectIncognito = function () {
           reject(
             new Error(
               "detectIncognito somehow failed to query storage quota: " +
-                e.message
-            )
+                e.message,
+            ),
           );
-        }
+        },
       );
     }
 
@@ -2870,7 +2870,7 @@ export function trackTimeOnAllPages(uniqueId, visitorId, sessionId, apiKey) {
 
     listenForVisibilityEvents: (
       trackWhenUserLeavesPage,
-      trackWhenUserGoesIdle
+      trackWhenUserGoesIdle,
     ) => {
       if (trackWhenUserLeavesPage) {
         TimeMe.listenForUserLeavesOrReturnsEvents();
@@ -2905,7 +2905,7 @@ export function trackTimeOnAllPages(uniqueId, visitorId, sessionId, apiKey) {
             TimeMe.triggerUserHasReturned();
           }
         },
-        false
+        false,
       );
 
       window.addEventListener("blur", () => {
@@ -2966,7 +2966,7 @@ export function trackTimeOnAllPages(uniqueId, visitorId, sessionId, apiKey) {
         } catch (error) {
           if (console) {
             console.error(
-              "Failed to connect to websocket host.  Error:" + error
+              "Failed to connect to websocket host.  Error:" + error,
             );
           }
         }
@@ -3023,7 +3023,7 @@ export function trackTimeOnAllPages(uniqueId, visitorId, sessionId, apiKey) {
       TimeMe.setUpWebsocket(websocketOptions);
       TimeMe.listenForVisibilityEvents(
         trackWhenUserLeavesPage,
-        trackWhenUserGoesIdle
+        trackWhenUserGoesIdle,
       );
 
       // TODO - only do this if page currently visible.
@@ -3158,7 +3158,7 @@ export function trackUserAgent(uniqueId, visitorId, sessionId, apiKey) {
   function getDeviceType() {
     const isMobile =
       /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-        navigator.userAgent
+        navigator.userAgent,
       );
     const isTablet = /Tablet|iPad/i.test(navigator.userAgent);
 
@@ -3271,7 +3271,7 @@ export function trackLinearAcceleration(
   uniqueId,
   visitorId,
   sessionId,
-  apiKey
+  apiKey,
 ) {
   let linearAccelerationCount = 0; // Variable to keep track of non-zero linear acceleration readings
 
@@ -3296,7 +3296,7 @@ export function trackLinearAcceleration(
 
     window.addEventListener("beforeunload", () => {
       console.log(
-        `Non-zero linear acceleration readings in this session for visitorId ${visitorId}: ${linearAccelerationCount}`
+        `Non-zero linear acceleration readings in this session for visitorId ${visitorId}: ${linearAccelerationCount}`,
       );
       const eventData = {
         uniqueId: uniqueId,
@@ -3334,7 +3334,7 @@ export function trackGyroEvents(uniqueId, visitorId, sessionId, apiKey) {
 
     window.addEventListener("beforeunload", () => {
       console.log(
-        `Non-zero gyroscope readings in this session for visitorId ${visitorId}: ${gyroReadingCount}`
+        `Non-zero gyroscope readings in this session for visitorId ${visitorId}: ${gyroReadingCount}`,
       );
       const eventData = {
         uniqueId: uniqueId,

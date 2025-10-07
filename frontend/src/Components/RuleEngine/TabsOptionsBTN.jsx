@@ -30,9 +30,9 @@ function DropDownMenu({ items, onSelect, selectedRule }) {
   const filtered = useMemo(
     () =>
       items.filter((t) =>
-        t?.toLowerCase().includes(query?.trim()?.toLowerCase())
+        t?.toLowerCase().includes(query?.trim()?.toLowerCase()),
       ),
-    [items, query]
+    [items, query],
   );
 
   console.log(`===========>`, items.includes(selectedRule));
@@ -144,7 +144,7 @@ const OverflowTabs = forwardRef(
       selected_toggle_Rule,
       ruleChangeHandler,
     },
-    containerRef
+    containerRef,
   ) => {
     // console.log(`items`,items)
     // console.log(`selectedRule`,selectedRule)
@@ -236,7 +236,7 @@ const OverflowTabs = forwardRef(
         )}
       </Box>
     );
-  }
+  },
 );
 
 export default OverflowTabs;

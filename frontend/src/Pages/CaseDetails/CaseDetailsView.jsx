@@ -1,5 +1,5 @@
 import CaseManagerDetails from "../../Components/CaseManager/CaseManagerDetails";
-import RuleEngineGreen from "../../Assests/RuleEngineGreen.svg"; 
+import RuleEngineGreen from "../../Assests/RuleEngineGreen.svg";
 import CaseDetailsComponent from "../../Components/CaseDetails/CaseDetailsComponent";
 
 const CaseDetailsView = () => {

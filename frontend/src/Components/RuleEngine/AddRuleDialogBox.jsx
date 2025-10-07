@@ -216,7 +216,7 @@ function AddRuleDialogBox({
       let index = ruleEditorData.length > 0 ? 0 : -1;
 
       return { name, index };
-    })()
+    })(),
   );
 
   const [subCategoryKeyState, setSubCategoryKeyState] = useState(
@@ -229,7 +229,7 @@ function AddRuleDialogBox({
           : "";
 
       return { name, index: name === "" ? -1 : 0 };
-    })()
+    })(),
   );
 
   const [categoryState, setCategoryState] = useState(
@@ -238,7 +238,7 @@ function AddRuleDialogBox({
         return acc.concat(elem?.category || "NO-DATA");
       }, []);
       return allCategories;
-    })()
+    })(),
   );
 
   const [subCategoryState, setSubCategoryState] = useState(
@@ -247,10 +247,10 @@ function AddRuleDialogBox({
         (acc, elem) => {
           return acc.concat(elem?.name || "NO-DATA");
         },
-        []
+        [],
       );
       return allSubCategories;
-    })()
+    })(),
   );
 
   const [dataPointState, setDataPointState] = useState(
@@ -260,14 +260,14 @@ function AddRuleDialogBox({
         ruleEditorData[0]?.datapoints ||
         []
       );
-    })()
+    })(),
   );
 
   // DONE
   const handleCategoryChange = (category) => {
     // index of category
     const findIndex = ruleEditorData.findIndex(
-      (elem) => elem.category === category
+      (elem) => elem.category === category,
     );
     // all subcategories for that category
     // if no subcategires then empty array
@@ -275,7 +275,7 @@ function AddRuleDialogBox({
       (acc, elem) => {
         return acc.concat(elem?.name);
       },
-      []
+      [],
     );
     // console.log(allSubCategories);
 
@@ -293,7 +293,7 @@ function AddRuleDialogBox({
     console.log(`categoryKeyState`, name, index);
     let allDataPointsCorrespondingToSubCategoies =
       ruleEditorData[index]?.subcategories?.filter(
-        (elem) => elem.name === subcategoriesValue
+        (elem) => elem.name === subcategoriesValue,
       )[0]?.datapoints || [];
     console.log(allDataPointsCorrespondingToSubCategoies);
 
@@ -329,7 +329,7 @@ function AddRuleDialogBox({
                 "Content-Type": "application/json",
                 // 'Authorization': `Bearer ${yourAuthToken}` // if needed
               },
-            }
+            },
           );
           console.log("xxxxxxxxxxxxxx", updateRule);
 
@@ -366,7 +366,7 @@ function AddRuleDialogBox({
                 "Content-Type": "application/json",
                 // 'Authorization': `Bearer ${yourAuthToken}` // if needed
               },
-            }
+            },
           );
 
           setOpenDialog((prev) => !prev);

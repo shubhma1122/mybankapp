@@ -1,1 +1,1 @@
-export {default} from "./CaseHeader.jsx"
+export { default } from "./CaseHeader.jsx";

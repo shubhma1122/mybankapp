@@ -1,7 +1,7 @@
 import { toast } from "react-toastify";
 import greenTick from "../../../Assests/greenTick.svg";
 const SuccessToasterComponent = ({ message }) => (
-   <div
+  <div
     style={{
       display: "flex",
       alignItems: "center",
@@ -38,25 +38,23 @@ const SuccessToasterComponent = ({ message }) => (
   </div>
 );
 
-const SuccessToaster=(message)=>(
-          toast(<SuccessToasterComponent message={message}/>, {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: true,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        closeButton: false,
-        theme: "light",
-        style: {
-          background: "#CFEFD3",
-          color: "#C60000",
-          paddingBlock: "6px",
-          paddingInline: "12px",
-        },
-      }));
+const SuccessToaster = (message) =>
+  toast(<SuccessToasterComponent message={message} />, {
+    position: "top-right",
+    autoClose: 5000,
+    hideProgressBar: true,
+    closeOnClick: true,
+    pauseOnHover: true,
+    draggable: true,
+    progress: undefined,
+    closeButton: false,
+    theme: "light",
+    style: {
+      background: "#CFEFD3",
+      color: "#C60000",
+      paddingBlock: "6px",
+      paddingInline: "12px",
+    },
+  });
 
-export default SuccessToaster; 
- 
- 
+export default SuccessToaster;

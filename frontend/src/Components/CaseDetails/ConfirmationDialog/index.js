@@ -1,1 +1,1 @@
-export {default} from "./ConfirmationDialog.jsx"
+export { default } from "./ConfirmationDialog.jsx";

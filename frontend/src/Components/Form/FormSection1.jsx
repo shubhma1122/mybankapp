@@ -281,7 +281,7 @@ export default function FormSection1() {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(data),
-            }
+            },
           );
 
           let result = await res.json();
@@ -843,14 +843,14 @@ export default function FormSection1() {
                   isFocused || isHovered
                     ? "lightgrey"
                     : inputValues.fullAddress
-                    ? "transparent"
-                    : "lightgrey",
+                      ? "transparent"
+                      : "lightgrey",
                 backgroundColor:
                   isFocused || isHovered
                     ? "lightgrey"
                     : inputValues.fullAddress
-                    ? "lightgrey"
-                    : "#fff",
+                      ? "lightgrey"
+                      : "#fff",
                 borderRadius: "5px",
                 padding: "2%",
                 outline: "none",

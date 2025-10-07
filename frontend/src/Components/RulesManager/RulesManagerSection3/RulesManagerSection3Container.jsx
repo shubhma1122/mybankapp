@@ -1,8 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import {
-  Switch,
-  IconButton,
-} from "@mui/material";
+import { Switch, IconButton } from "@mui/material";
 import RulesManagerSection3View from "./RulesManagerSection3View.jsx";
 import { styled } from "@mui/material/styles";
 import deleteIcon from "../../../Assests/deleteIcon.svg";
@@ -15,7 +12,7 @@ import InfoComp from "../../SharedComponents/InfoComp";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import useWindow from "../../../customHooks/useWindow";
-import {api} from "../../../Utils/AxiosApi.js";
+import { api } from "../../../Utils/AxiosApi.js";
 
 import {
   CategoryCellRenderer,
@@ -25,7 +22,7 @@ import {
   BlockerRuleCellRenderer,
   ActionsCellRenderer,
 } from "../RulesManagerAgTable";
-import {ErrorToaster,SuccessToaster} from "../../SharedComponents/Toast";
+import { ErrorToaster, SuccessToaster } from "../../SharedComponents/Toast";
 
 const SmallIconButton = styled(IconButton)({
   width: 22,
@@ -43,7 +40,6 @@ const SmallIconButton = styled(IconButton)({
   },
 });
 
-
 export default function RuleEngineSection3({
   toggle_Rule,
   functionFetch,
@@ -58,7 +54,7 @@ export default function RuleEngineSection3({
   role,
   allRules_LookUp,
   allCategory_LookUp,
-  originalData
+  originalData,
 }) {
   // console.log(toggle_Rule)
   // const [data, setData] = useState([]);
@@ -76,8 +72,6 @@ export default function RuleEngineSection3({
   const xy = useWindow();
   const navigate = useNavigate();
   console.log(xy, `refreshing`);
-
-
 
   // ✅ REPLACE your existing handleToggleChange with this one.
   const handleToggleChange = useCallback(
@@ -120,7 +114,7 @@ export default function RuleEngineSection3({
           update: [updatedRowData],
         });
         console.log(
-          `Step 3: AG Grid transaction applied for instant UI change.`
+          `Step 3: AG Grid transaction applied for instant UI change.`,
         );
       }
 
@@ -139,7 +133,7 @@ export default function RuleEngineSection3({
           const rowNode = gridApiRef.current.getRowNode(id);
           if (rowNode) {
             console.log(
-              `Step 5: Forcing refresh of all cells for row ID ${id}.`
+              `Step 5: Forcing refresh of all cells for row ID ${id}.`,
             );
             gridApiRef.current.refreshCells({
               rowNodes: [rowNode],
@@ -150,53 +144,53 @@ export default function RuleEngineSection3({
       }
       console.log(`--- TOGGLE END for ID: ${rowDataFromGrid.id} ---`);
     },
-    [allRules_LookUp, allCategory_LookUp]
+    [allRules_LookUp, allCategory_LookUp],
   );
 
   const UpdateData = async () => {
-  console.log("clicked-------->");
-  const checkData = originalData.current;   // snapshot of the table before edits
-  console.log(checkData);
+    console.log("clicked-------->");
+    const checkData = originalData.current; // snapshot of the table before edits
+    console.log(checkData);
 
-  /* 1️⃣  Identify rows that changed --------------------------------- */
-  let updates = data;                       // edited rows on the UI
-  console.log(updates);
+    /* 1️⃣  Identify rows that changed --------------------------------- */
+    let updates = data; // edited rows on the UI
+    console.log(updates);
 
-  updates = updates.filter((row, idx) =>
-    Object.keys(row).some(key => row[key] !== checkData[idx][key])
-  );
-
-  if (updates.length === 0) {
-    console.log("No changes detected. Skipping API call.");
-    return;
-  }
-
-  /* 2️⃣  Add Custom_Overall to every row ---------------------------- */
-  const max_val = JSON.parse(localStorage.getItem("max_range"));
-  updates = updates.map(row => ({ ...row, Custom_Overall: max_val }));
-
-  /* 3️⃣  Send PATCH request via Axios -------------------------------- */
-  try {
-    await api.patch(
-      "/api/v1/updaterules/rule_configuration/v2",
-      updates,
-      { headers: { "Content-Type": "application/json" } } // keeps old header
+    updates = updates.filter((row, idx) =>
+      Object.keys(row).some((key) => row[key] !== checkData[idx][key]),
     );
 
-    /* 4️⃣  Success path (unchanged) --------------------------------- */
-    functionFetch();                              // refresh parent list/grid
-    SuccessToaster("Changes are successfully made");
-  } catch (error) {
-    /* 5️⃣  Error handling (mirrors original) ------------------------ */
-    if (error.response?.status === 401) {
-      ErrorToaster("Session Expired. Please login again !");
-      navigate("/", { replace: true });
-    } else {
-      console.error("Error updating data:", error);
-      ErrorToaster("System Error : Failed to make Changes");
+    if (updates.length === 0) {
+      console.log("No changes detected. Skipping API call.");
+      return;
     }
-  }
-};
+
+    /* 2️⃣  Add Custom_Overall to every row ---------------------------- */
+    const max_val = JSON.parse(localStorage.getItem("max_range"));
+    updates = updates.map((row) => ({ ...row, Custom_Overall: max_val }));
+
+    /* 3️⃣  Send PATCH request via Axios -------------------------------- */
+    try {
+      await api.patch(
+        "/api/v1/updaterules/rule_configuration/v2",
+        updates,
+        { headers: { "Content-Type": "application/json" } }, // keeps old header
+      );
+
+      /* 4️⃣  Success path (unchanged) --------------------------------- */
+      functionFetch(); // refresh parent list/grid
+      SuccessToaster("Changes are successfully made");
+    } catch (error) {
+      /* 5️⃣  Error handling (mirrors original) ------------------------ */
+      if (error.response?.status === 401) {
+        ErrorToaster("Session Expired. Please login again !");
+        navigate("/", { replace: true });
+      } else {
+        console.error("Error updating data:", error);
+        ErrorToaster("System Error : Failed to make Changes");
+      }
+    }
+  };
 
   const handleSubmit = () => {
     // Call the update API with the updated data
@@ -217,7 +211,7 @@ export default function RuleEngineSection3({
         `${process.env.REACT_APP_BASE_URL}/api/v1/rule_configuration/ruleid/${id}`,
         {
           withCredentials: true,
-        }
+        },
       );
       // console.log(deleteRuleData);
 
@@ -225,12 +219,12 @@ export default function RuleEngineSection3({
         setTimeout(() => {
           fetchData();
         }, 1000);
-      
-      SuccessToaster("Rule has been successfully deleted");
-       
+
+        SuccessToaster("Rule has been successfully deleted");
       } else if (resJSON.status >= 400 && resJSON.status <= 499) {
-        
-       ErrorToaster("System Error : This rule cannot be deleted because it has been executed")
+        ErrorToaster(
+          "System Error : This rule cannot be deleted because it has been executed",
+        );
       } else {
         throw new Error(resJSON.data || "Failed to delete Rule");
       }
@@ -311,7 +305,7 @@ export default function RuleEngineSection3({
 
       // 3. SYNC REACT STATE
       setData((prevData) =>
-        prevData.map((row) => (row.id === id ? updatedRuleRow : row))
+        prevData.map((row) => (row.id === id ? updatedRuleRow : row)),
       );
 
       if (gridApiRef.current) {
@@ -322,7 +316,7 @@ export default function RuleEngineSection3({
           const rowNode = gridApiRef.current.getRowNode(id);
           if (rowNode) {
             console.log(
-              `Step 5: Forcing refresh of all cells for row ID ${id}.`
+              `Step 5: Forcing refresh of all cells for row ID ${id}.`,
             );
             gridApiRef.current.refreshCells({
               rowNodes: [rowNode],
@@ -332,7 +326,7 @@ export default function RuleEngineSection3({
         }, 0);
       }
     },
-    [allRules_LookUp]
+    [allRules_LookUp],
   );
 
   const actionBodyTemplate = (rowData) => (
@@ -493,7 +487,7 @@ export default function RuleEngineSection3({
         },
       },
     ],
-    []
+    [],
   );
 
   const defaultColDef = useMemo(
@@ -509,7 +503,7 @@ export default function RuleEngineSection3({
         fontFamily: "Mulish",
       },
     }),
-    []
+    [],
   );
 
   const gridOptions = useMemo(
@@ -542,7 +536,7 @@ export default function RuleEngineSection3({
         '<span style="padding: 0px; border: 2px solid #444;">No data to display</span>',
       getRowStyle: () => ({ fontSize: "12px" }),
     }),
-    []
+    [],
   );
 
   // Context to pass functions to cell renderers
@@ -562,7 +556,7 @@ export default function RuleEngineSection3({
       setOpenDialog,
       setRuleSelectedForEditting,
       role,
-    ]
+    ],
   );
 
   const tableData = useMemo(() => {
@@ -588,7 +582,7 @@ export default function RuleEngineSection3({
     if (searchTerm && searchTerm.trim() !== "") {
       const lowerSearchTerm = searchTerm.toLowerCase();
       result = result.filter(
-        (elem) => elem && elem.name?.toLowerCase().includes(lowerSearchTerm)
+        (elem) => elem && elem.name?.toLowerCase().includes(lowerSearchTerm),
       );
     }
     return result;
@@ -611,7 +605,7 @@ export default function RuleEngineSection3({
     // We check if gridApi is ready to avoid setting data before initialization.
     if (gridApiRef.current) {
       console.log(
-        "Tab or search changed. Updating grid with new filtered data."
+        "Tab or search changed. Updating grid with new filtered data.",
       );
       setData(tableData);
     }

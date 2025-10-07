@@ -2,10 +2,9 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import {ErrorToaster} from "../../Components/SharedComponents/Toast";
+import { ErrorToaster } from "../../Components/SharedComponents/Toast";
 import RuleEngineView from "./RulesManagerView.jsx";
-import {api} from "../../Utils/AxiosApi.js"
-
+import { api } from "../../Utils/AxiosApi.js";
 
 const getValueForButton = (buttonNumber) => {
   const valueMap = {
@@ -19,9 +18,9 @@ const getValueForButton = (buttonNumber) => {
 };
 
 function getCookieValue(cookieName) {
-  const cookies = document.cookie.split(';');
+  const cookies = document.cookie.split(";");
   for (let cookie of cookies) {
-    let [name, value] = cookie.trim().split('=');
+    let [name, value] = cookie.trim().split("=");
     if (name === cookieName) {
       return decodeURIComponent(value);
     }
@@ -65,46 +64,47 @@ export default function RulesManagerContainer() {
 
     allRules_LookUp.current = allRules_LookUp_Obj;
     allCategory_LookUp.current = allCategory_LookUp_Obj;
-    setListOfCategories(Array.from(new Set(["All Rules", "Blocker", ...Object.keys(allCategory_LookUp_Obj)])));
+    setListOfCategories(
+      Array.from(
+        new Set([
+          "All Rules",
+          "Blocker",
+          ...Object.keys(allCategory_LookUp_Obj),
+        ]),
+      ),
+    );
     setData(rulesData);
 
     console.log(allRules_LookUp.current);
     console.log(allCategory_LookUp.current);
   };
 
-
   const fetchData = async (val = 0) => {
-  try {
-  
-    if (val === 1 || isInitialLoad) {
-      setLoading(true);
+    try {
+      if (val === 1 || isInitialLoad) {
+        setLoading(true);
+      }
+
+      const { data } = await api.get("/api/v1/rule_configuration");
+
+      localStorage.setItem("CheckRuleData", JSON.stringify(data));
+      initializeDataStructure(data);
+
+      if (isInitialLoad) {
+        setRefresh(!refresh);
+        setIsInitialLoad(false);
+      }
+    } catch (error) {
+      if (error.response?.status === 401) {
+        ErrorToaster("Session Expired. Please login again ! ");
+        navigate("/", { replace: true });
+      } else {
+        console.error("Error fetching data:", error);
+      }
+    } finally {
+      setLoading(false);
     }
-
-    const { data } = await api.get("/api/v1/rule_configuration");
-
-    localStorage.setItem("CheckRuleData", JSON.stringify(data));
-    initializeDataStructure(data);
-
-    if (isInitialLoad) {
-      setRefresh(!refresh);
-      setIsInitialLoad(false);
-    }
-
-  } catch (error) {
-    if (error.response?.status === 401) {
-      ErrorToaster("Session Expired. Please login again ! ");
-      navigate("/", { replace: true });
-    } else {
-      console.error("Error fetching data:", error);
-    }
-  }
-  finally
-  {
-    setLoading(false);
-  }
-};
-
-
+  };
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -116,28 +116,29 @@ export default function RulesManagerContainer() {
   }, []);
 
   const logoutHandler = async () => {
-  try {
-    
-    const { data, status } = await api.post("/auth/logout");
-    if (status === 200 && data.message === "Logged out") {
-      localStorage.removeItem("role");
-      navigate("/", { replace: true });
+    try {
+      const { data, status } = await api.post("/auth/logout");
+      if (status === 200 && data.message === "Logged out") {
+        localStorage.removeItem("role");
+        navigate("/", { replace: true });
+      }
+    } catch (error) {
+      if (error.response?.status === 401) {
+        localStorage.removeItem("role");
+        ErrorToaster("Session Expired. Please login again !");
+        navigate("/", { replace: true });
+      } else {
+        console.error("Logout error:", error);
+      }
     }
-  } catch (error) {
-    if (error.response?.status === 401) {
-      localStorage.removeItem("role");
-      ErrorToaster("Session Expired. Please login again !");
-      navigate("/", { replace: true });
-    } else {
-      console.error("Logout error:", error);
-    }
-  }
-};
+  };
 
   useEffect(() => {
     const getRole = localStorage.getItem("role");
     if (!getRole) {
-      console.log(`role does not exist in localStorage , that why i have directed the page back to login and removed the refresh token`);
+      console.log(
+        `role does not exist in localStorage , that why i have directed the page back to login and removed the refresh token`,
+      );
       logoutHandler();
     }
 
@@ -155,7 +156,6 @@ export default function RulesManagerContainer() {
       ruleSelectedForEditting={ruleSelectedForEditting}
       role={role}
       listOfCategories={listOfCategories}
-      
       // Setters
       setRefresh={setRefresh}
       setLoading={setLoading}
@@ -165,19 +165,16 @@ export default function RulesManagerContainer() {
       setRuleSelectedForEditting={setRuleSelectedForEditting}
       setRole={setRole}
       setListOfCategories={setListOfCategories}
-      
       // Refs
       originalData={originalData}
       allRules_LookUp={allRules_LookUp}
       allCategory_LookUp={allCategory_LookUp}
-      
       // Functions
       fetchData={fetchData}
       logoutHandler={logoutHandler}
       initializeDataStructure={initializeDataStructure}
       getValueForButton={getValueForButton}
       getCookieValue={getCookieValue}
-      
       // Navigation
       navigate={navigate}
     />

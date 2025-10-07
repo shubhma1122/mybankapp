@@ -1,5 +1,5 @@
 export class JwtPayloadDto {
-  id:number;
+  id: number;
   username: string;
   role: string;
 }

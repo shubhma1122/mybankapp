@@ -19,7 +19,7 @@ function LoginForm() {
           email: email,
           password: password,
         },
-        { withCredentials: true }
+        { withCredentials: true },
       );
       setToken(response.data.access_token);
     } catch (err) {

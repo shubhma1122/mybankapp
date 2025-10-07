@@ -2,10 +2,8 @@ import { Button, Typography, Box, IconButton } from "@mui/material";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { styled } from "@mui/system";
 
-
 import loginPage from "../../Assests/loginPage.svg";
 import bargadLogoTransparent from "../../Assests/bargadLogoTransparent.svg";
-
 
 const StyledLabel = styled("label")({
   fontSize: "16px",
@@ -33,7 +31,6 @@ const PasswordInputWrapper = styled("div")({
   width: "100%",
 });
 
-
 const LoginView = ({
   email,
   password,
@@ -49,7 +46,10 @@ const LoginView = ({
       <Box
         sx={{
           height: "100%",
-          width: window.innerHeight > 600 || window.innerWidth > 800 ? "75%" : "100%",
+          width:
+            window.innerHeight > 600 || window.innerWidth > 800
+              ? "75%"
+              : "100%",
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
@@ -136,7 +136,14 @@ const LoginView = ({
                 </IconButton>
               </PasswordInputWrapper>
               {loginError && (
-                <p style={{ margin: 0, marginTop: "5px", textAlign: "left", color: "red" }}>
+                <p
+                  style={{
+                    margin: 0,
+                    marginTop: "5px",
+                    textAlign: "left",
+                    color: "red",
+                  }}
+                >
                   {loginError}
                 </p>
               )}

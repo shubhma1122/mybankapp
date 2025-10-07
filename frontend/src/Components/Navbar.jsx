@@ -10,19 +10,17 @@ import B_SECURE from "../Assests/B_SECURE.svg";
 import { useState } from "react";
 import ChangePasswordDialog from "../Components/SharedComponents/ChangePasswordDialogBox";
 
-
 const Navbar = () => {
   const theme = useTheme();
   const location = useLocation();
   let display =
     location.pathname == "/" || location.pathname == "/" ? false : true;
 
-    
-      const [changePasswordDialogBox,setChangePasswordDailogBox]=useState(false);
-    
-      const handleOpenChangePasswordDailog=()=>setChangePasswordDailogBox(true);
-      const handleCloseChangePasswordDailog=()=>setChangePasswordDailogBox(false);
-    
+  const [changePasswordDialogBox, setChangePasswordDailogBox] = useState(false);
+
+  const handleOpenChangePasswordDailog = () => setChangePasswordDailogBox(true);
+  const handleCloseChangePasswordDailog = () =>
+    setChangePasswordDailogBox(false);
 
   return (
     <AppBar
@@ -36,7 +34,7 @@ const Navbar = () => {
         zIndex: "1000",
         display: "flex",
         justifyContent: "center",
-        overflow:"hidden"
+        overflow: "hidden",
       }}
     >
       {/* <Toolbar
@@ -60,7 +58,7 @@ const Navbar = () => {
           src={B_SECURE}
           alt="Logo"
           // style={{ width: "150px", paddingTop: "10px", paddingLeft: "10px" }}
-          style={{height:'6vh'}}
+          style={{ height: "6vh" }}
         />
         {/* <Typography
           sx={{
@@ -72,13 +70,17 @@ const Navbar = () => {
         >
           Bargad.ai
         </Typography> */}
-        {display && <DropDown handleOpenChangePasswordDailog={handleOpenChangePasswordDailog} />}
+        {display && (
+          <DropDown
+            handleOpenChangePasswordDailog={handleOpenChangePasswordDailog}
+          />
+        )}
       </Box>
       {/* </Toolbar> */}
       <ChangePasswordDialog
-              open={changePasswordDialogBox}
-              onClose={handleCloseChangePasswordDailog}
-            />
+        open={changePasswordDialogBox}
+        onClose={handleCloseChangePasswordDailog}
+      />
     </AppBar>
   );
 };

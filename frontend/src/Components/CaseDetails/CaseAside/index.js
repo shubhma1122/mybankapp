@@ -1,1 +1,1 @@
-export {default} from "./CaseAside.jsx"
+export { default } from "./CaseAside.jsx";

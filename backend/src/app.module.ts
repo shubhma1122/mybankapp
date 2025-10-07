@@ -8,6 +8,7 @@ import { CasesModule } from './cases/cases.module';
 import { DatabaseModule } from './db/db.module';
 import { EventModule } from './event/event.module';
 import { RulesModule } from './rules/rules.module';
+import { TenantModule } from './tenant/tenant.module';
 import * as fs from 'fs';
 import pino from 'pino';
 import multistream from 'pino-multi-stream';
@@ -87,6 +88,7 @@ const logger = pino({
     AggregatorModule,
     RulesModule,
     CasesModule,
+    TenantModule,
   ],
   controllers: [AppController],
   providers: [AppService],

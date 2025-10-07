@@ -1,5 +1,5 @@
 import { toast } from "react-toastify";
-import systemError from "../../../Assests/systemError.svg"
+import systemError from "../../../Assests/systemError.svg";
 const ErrorToasterComponent = ({ message }) => (
   <div
     style={{
@@ -33,25 +33,24 @@ const ErrorToasterComponent = ({ message }) => (
   </div>
 );
 
-const ErrorToaster=(message)=>(
-    toast(<ErrorToasterComponent message={message}/>, {
-            position: "top-right",
-            autoClose: 5000,
-            hideProgressBar: true,
-            closeOnClick: false,
-            pauseOnHover: true,
-            draggable: true,
-            progress: undefined,
-            theme: "light",
-            closeButton: false,
-            style: {
-              background: "#F6D9D9",
-              color: "#C60000",
-              paddingBlock: "6px",
-              paddingInline: "12px",
-              fontWeight: "bold",
-            },
-          })
-        )
+const ErrorToaster = (message) =>
+  toast(<ErrorToasterComponent message={message} />, {
+    position: "top-right",
+    autoClose: 5000,
+    hideProgressBar: true,
+    closeOnClick: false,
+    pauseOnHover: true,
+    draggable: true,
+    progress: undefined,
+    theme: "light",
+    closeButton: false,
+    style: {
+      background: "#F6D9D9",
+      color: "#C60000",
+      paddingBlock: "6px",
+      paddingInline: "12px",
+      fontWeight: "bold",
+    },
+  });
 
 export default ErrorToaster;

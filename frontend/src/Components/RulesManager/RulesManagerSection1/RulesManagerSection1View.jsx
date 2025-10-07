@@ -5,9 +5,9 @@ import ConcentricSpeedometer from "../ConcentricSpeedometer";
 /*  View is 100 % identical to original JSX (no logic)               */
 const RulesManagerSection1View = ({
   speedometerValues,
-  isSpeedometerVisible,      /* kept for parity – currently unused */
-  isLoading,                 /* kept for parity – currently unused */
-  xy                         /* not referenced now but passed through */
+  isSpeedometerVisible /* kept for parity – currently unused */,
+  isLoading /* kept for parity – currently unused */,
+  xy /* not referenced now but passed through */,
 }) => {
   return (
     <Box

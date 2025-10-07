@@ -11,7 +11,7 @@ const TabsToggleRules_JSONRules = React.memo(
         }
         setTab(newTab);
       },
-      [setTab, setSelectedCategory, setIsDataTableLoading, tab]
+      [setTab, setSelectedCategory, setIsDataTableLoading, tab],
     );
 
     return (
@@ -105,7 +105,7 @@ const TabsToggleRules_JSONRules = React.memo(
         </Button>
       </Box>
     );
-  }
+  },
 );
 
 export default TabsToggleRules_JSONRules;

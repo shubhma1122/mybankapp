@@ -61,7 +61,6 @@ const CaseAside = ({
       >
         {renderAside()}
       </div>
-
       <Button
         sx={{
           marginTop: "10px",
@@ -94,7 +93,6 @@ const CaseAside = ({
         setCaseNote={setCaseNote}
         caseData={caseData}
       />
-
       <CaseActionButtons
         caseData={caseData}
         openDialog={openDialog}

@@ -1,1 +1,1 @@
-export {default} from "./ConcentricSpeedometer.jsx";
+export { default } from "./ConcentricSpeedometer.jsx";

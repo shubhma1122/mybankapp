@@ -1,1 +1,1 @@
-export {default} from "./CaseActionButtons.jsx"
+export { default } from "./CaseActionButtons.jsx";

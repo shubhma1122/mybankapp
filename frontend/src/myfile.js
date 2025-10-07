@@ -1,13 +1,13 @@
-const fs = require('fs');
-const path = require('path');
-const { SourceMapConsumer } = require('source-map');
+const fs = require("fs");
+const path = require("path");
+const { SourceMapConsumer } = require("source-map");
 
 // File paths for the minified file and the source map
-const minifiedFilePath = './bundle.min.js';
-const sourceMapFilePath = './bundle.min.js.map';
+const minifiedFilePath = "./bundle.min.js";
+const sourceMapFilePath = "./bundle.min.js.map";
 
 // Load the source map
-const sourceMap = JSON.parse(fs.readFileSync(sourceMapFilePath, 'utf8'));
+const sourceMap = JSON.parse(fs.readFileSync(sourceMapFilePath, "utf8"));
 
 // Function to write out original source files
 function writeOriginalSourceFiles(consumer) {
@@ -15,11 +15,11 @@ function writeOriginalSourceFiles(consumer) {
   consumer.sources.forEach((source) => {
     const originalSource = consumer.sourceContentFor(source);
     if (originalSource) {
-      const outputPath = path.resolve(__dirname, 'output', source);
+      const outputPath = path.resolve(__dirname, "output", source);
       // Ensure directory exists
       fs.mkdirSync(path.dirname(outputPath), { recursive: true });
       // Write the original source file
-      fs.writeFileSync(outputPath, originalSource, 'utf8');
+      fs.writeFileSync(outputPath, originalSource, "utf8");
       console.log(`Extracted: ${outputPath}`);
     }
   });

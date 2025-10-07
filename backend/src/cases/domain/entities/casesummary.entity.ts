@@ -1,4 +1,3 @@
-
 import { InferInsertModel, InferSelectModel } from 'drizzle-orm';
 import { caseSummaryInfo } from 'src/db/schema';
 

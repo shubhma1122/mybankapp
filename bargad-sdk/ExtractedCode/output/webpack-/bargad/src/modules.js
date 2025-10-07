@@ -132,7 +132,7 @@ export async function addTimeData(collectionName, data) {
     where("visitorId", "==", data.visitorId),
     where("pageName", "==", data.pageName),
     where("timestamp", ">=", startTime),
-    where("timestamp", "<=", currentTime)
+    where("timestamp", "<=", currentTime),
   );
   const querySnapshot = await getDocs(q);
 
@@ -155,7 +155,7 @@ export async function addTimeData(collectionName, data) {
   } else {
     const newDocRef = await addDoc(eventsCollection, { ...data });
     console.log(
-      `Data added to ${collectionName} collection with ID: ${newDocRef.id}`
+      `Data added to ${collectionName} collection with ID: ${newDocRef.id}`,
     );
   }
 }
@@ -549,7 +549,7 @@ function audioMain(visitorId, sessionId, apiKey) {
       const devices = await navigator.mediaDevices.enumerateDevices();
       const audioDevices = devices.filter(
         (device) =>
-          device.kind === "audioinput" || device.kind === "audiooutput"
+          device.kind === "audioinput" || device.kind === "audiooutput",
       );
 
       audioDevices.forEach((device, index) => {
@@ -616,7 +616,7 @@ export function trackAudio(visitorId, sessionId, apiKey) {
     audioMain(visitorId, sessionId, apiKey);
   } else {
     console.log(
-      "Web Audio API or mediaDevices is not supported in this browser."
+      "Web Audio API or mediaDevices is not supported in this browser.",
     );
   }
 }
@@ -884,15 +884,15 @@ export function trackGraphicCard(visitorId, sessionId, apiKey) {
       var glContext = getWebglCanvas();
 
       var extensionDebugRendererInfo = glContext.getExtension(
-        "WEBGL_debug_renderer_info"
+        "WEBGL_debug_renderer_info",
       );
       var params =
         glContext.getParameter(
-          extensionDebugRendererInfo.UNMASKED_VENDOR_WEBGL
+          extensionDebugRendererInfo.UNMASKED_VENDOR_WEBGL,
         ) +
         "~" +
         glContext.getParameter(
-          extensionDebugRendererInfo.UNMASKED_RENDERER_WEBGL
+          extensionDebugRendererInfo.UNMASKED_RENDERER_WEBGL,
         );
       loseWebglContext(glContext);
 
@@ -1169,7 +1169,7 @@ var langCodes = {
 export function trackBrowserLanguages(visitorId, sessionId, apiKey) {
   const languages = navigator.languages || [navigator.language] || ["Unknown"];
   const languageNames = languages.map(
-    (language) => langCodes[language.toLowerCase()] || language
+    (language) => langCodes[language.toLowerCase()] || language,
   );
 
   const eventData = {
@@ -1210,7 +1210,7 @@ function localStorageEvents(visitorId, sessionId) {
                   : "Key update",
               storageKey: argumentList[0],
               storageEventOldValue: localStorageMethods.getItem(
-                argumentList[0]
+                argumentList[0],
               ),
               storageEventNewValue: argumentList[1],
               pageName: window.location.href,
@@ -1309,7 +1309,7 @@ function sessionStorageEvents(visitorId, sessionId) {
                 : "Key update",
             storageKey: argumentList[0],
             storageEventOldValue: sessionStorageMethods.getItem(
-              argumentList[0]
+              argumentList[0],
             ),
             storageEventNewValue: argumentList[1],
             pageName: window.location.href,
@@ -1451,7 +1451,7 @@ function handleLongPress(
   screenY,
   visitorId,
   sessionId,
-  apiKey
+  apiKey,
 ) {
   clearInterval(pressIntervalId);
   var pressDuration = Date.now() - pressStartTime;
@@ -1482,7 +1482,7 @@ function handlePressStart(
   screenY,
   visitorId,
   sessionId,
-  apiKey
+  apiKey,
 ) {
   pressStartTime = Date.now();
 
@@ -1508,7 +1508,7 @@ export function trackLongPressEvents(visitorId, sessionId, apiKey) {
           event.screenX,
           event.screenY,
           visitorId,
-          sessionId
+          sessionId,
         );
       });
 
@@ -1518,7 +1518,7 @@ export function trackLongPressEvents(visitorId, sessionId, apiKey) {
           event.screenX,
           event.screenY,
           visitorId,
-          sessionId
+          sessionId,
         );
       });
     }
@@ -1768,7 +1768,7 @@ function setupEventListeners(otpList) {
             "Attempt count for",
             element,
             ":",
-            tracker.getAttemptCount()
+            tracker.getAttemptCount(),
           );
         });
 
@@ -1790,7 +1790,7 @@ function observeOTPMutations(visitorId, sessionId, apiKey, otpList) {
 
         // Check if any tracked element was removed
         const removedElements = [...trackedElements].filter(
-          (element) => !document.getElementById(element)
+          (element) => !document.getElementById(element),
         );
 
         if (removedElements.length > 0) {
@@ -1878,7 +1878,7 @@ export function trackPermissionsEnabled(visitorId, sessionId, apiKey) {
         (e) => {
           console.log("error", e);
           resolve(false);
-        }
+        },
       );
     });
   }
@@ -1892,7 +1892,7 @@ export function trackPermissionsEnabled(visitorId, sessionId, apiKey) {
         (e) => {
           console.log("error", e);
           resolve(false);
-        }
+        },
       );
     });
   }
@@ -2261,7 +2261,7 @@ const detectIncognito = function () {
             }
 
             const matchesExpectedError = /BlobURLs are not yet supported/.test(
-              message
+              message,
             );
 
             return __callback(matchesExpectedError);
@@ -2330,10 +2330,10 @@ const detectIncognito = function () {
           reject(
             new Error(
               "detectIncognito somehow failed to query storage quota: " +
-                e.message
-            )
+                e.message,
+            ),
           );
-        }
+        },
       );
     }
 
@@ -2795,7 +2795,7 @@ export function trackTimeOnAllPages(visitorId, sessionId, apiKey) {
 
     listenForVisibilityEvents: (
       trackWhenUserLeavesPage,
-      trackWhenUserGoesIdle
+      trackWhenUserGoesIdle,
     ) => {
       if (trackWhenUserLeavesPage) {
         TimeMe.listenForUserLeavesOrReturnsEvents();
@@ -2830,7 +2830,7 @@ export function trackTimeOnAllPages(visitorId, sessionId, apiKey) {
             TimeMe.triggerUserHasReturned();
           }
         },
-        false
+        false,
       );
 
       window.addEventListener("blur", () => {
@@ -2891,7 +2891,7 @@ export function trackTimeOnAllPages(visitorId, sessionId, apiKey) {
         } catch (error) {
           if (console) {
             console.error(
-              "Failed to connect to websocket host.  Error:" + error
+              "Failed to connect to websocket host.  Error:" + error,
             );
           }
         }
@@ -2948,7 +2948,7 @@ export function trackTimeOnAllPages(visitorId, sessionId, apiKey) {
       TimeMe.setUpWebsocket(websocketOptions);
       TimeMe.listenForVisibilityEvents(
         trackWhenUserLeavesPage,
-        trackWhenUserGoesIdle
+        trackWhenUserGoesIdle,
       );
 
       // TODO - only do this if page currently visible.
@@ -3079,7 +3079,7 @@ export function trackUserAgent(visitorId, sessionId, apiKey) {
   function getDeviceType() {
     const isMobile =
       /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-        navigator.userAgent
+        navigator.userAgent,
       );
     const isTablet = /Tablet|iPad/i.test(navigator.userAgent);
 
@@ -3209,7 +3209,7 @@ export function trackLinearAcceleration(visitorId, sessionId, apiKey) {
 
     window.addEventListener("beforeunload", () => {
       console.log(
-        `Non-zero linear acceleration readings in this session for visitorId ${visitorId}: ${linearAccelerationCount}`
+        `Non-zero linear acceleration readings in this session for visitorId ${visitorId}: ${linearAccelerationCount}`,
       );
       const eventData = {
         visitorId: visitorId,
@@ -3246,7 +3246,7 @@ export function trackGyroEvents(visitorId, sessionId, apiKey) {
 
     window.addEventListener("beforeunload", () => {
       console.log(
-        `Non-zero gyroscope readings in this session for visitorId ${visitorId}: ${gyroReadingCount}`
+        `Non-zero gyroscope readings in this session for visitorId ${visitorId}: ${gyroReadingCount}`,
       );
       const eventData = {
         visitorId: visitorId,

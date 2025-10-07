@@ -41,14 +41,14 @@ export default function CaseManager() {
         {
           method: "GET",
           credentials: "include",
-        }
+        },
       );
       const data = await response.json();
       if (!response.ok) {
         if (response.status === 401) {
           ErrorToaster("Session Expired. Please login again !");
-          navigate("/",{
-            replace:true
+          navigate("/", {
+            replace: true,
           });
         }
         throw new Error("Error fetching case Data");

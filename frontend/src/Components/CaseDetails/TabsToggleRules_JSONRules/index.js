@@ -1,1 +1,1 @@
-export {default} from "./TabsToggleRules_JSONRules.jsx"
+export { default } from "./TabsToggleRules_JSONRules.jsx";

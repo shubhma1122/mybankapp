@@ -1,1 +1,1 @@
-export {default} from "./InfoComp.jsx"
+export { default } from "./InfoComp.jsx";

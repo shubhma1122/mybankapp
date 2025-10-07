@@ -6,9 +6,9 @@ import React, {
   useCallback,
 } from "react";
 import { useNavigate } from "react-router-dom";
-import {ErrorToaster} from "../../../Components/SharedComponents/Toast";
+import { ErrorToaster } from "../../../Components/SharedComponents/Toast";
 import RulesManagerSection2View from "./RulesManagerSection2View";
-import {api} from "../../../Utils/AxiosApi.js";
+import { api } from "../../../Utils/AxiosApi.js";
 
 /* -------------  CONTAINER (all state / handlers) ---------------- */
 
@@ -66,101 +66,93 @@ const RulesManagerSection2Container = ({
   /* ---------------------  handlers (unaltered)  ------------------ */
 
   const handleAddRule = async () => {
+    const {
+      name,
+      category,
+      default_range,
+      base_url,
+      end_point,
+      action,
+      api_key,
+      apiRequestType,
+    } = ruleData;
 
-  const {
-    name,
-    category,
-    default_range,
-    base_url,
-    end_point,
-    action,
-    api_key,
-    apiRequestType,
-  } = ruleData;
-
- 
-  let ruleDataWithDefaults = {
-    ...ruleData,
-    category: category,
-    action: 1,
-  };
-
-  
-  if (default_range > 200) {
-    alert("Default Range can't be greater then 200");
-    return;
-  }
-
- 
-  const dataLocal = JSON.parse(localStorage.getItem("CheckRuleData"));
-  const max_range = dataLocal?.[0]?.Custom_Overall;
-  if (max_range) {
-    let ans = 200 / default_range;
-    ans = max_range / ans;
-    const Custom_Individual = ans.toFixed(2);
-    const Custom_Overall    = max_range;
-
-    ruleDataWithDefaults = {
+    let ruleDataWithDefaults = {
       ...ruleData,
-      Custom_Individual,
-      Custom_Overall,
+      category: category,
+      action: 1,
     };
-  }
 
- 
-  if (
-    name.trim() &&
-    ruleDataWithDefaults.category.trim() &&
-    default_range &&
-    base_url &&
-    end_point &&
-    api_key &&
-    apiRequestType
-  ) {
-    try {
-     
-      const { status } = await api.post(
-        "/add_rule",
-        ruleDataWithDefaults,
-        { headers: { "Content-Type": "application/json" } }
-      );
-
-      if (status < 200 || status >= 300) return;
-
-      let maxSpeedometerValue = JSON.parse(localStorage.getItem("MaxValue"));
-      let speedometerValue    = JSON.parse(localStorage.getItem("Value"));
-      speedometerValue        = speedometerValue + default_range;
-      maxSpeedometerValue     = maxSpeedometerValue + default_range;
-      localStorage.setItem("MaxValue", JSON.stringify(0));
-      localStorage.setItem("Value",    JSON.stringify(0));
-
-      setOpenSnackbar(true);
-      setRuleData({
-        name: "",
-        category: "",
-        default_range: "",
-        identifier: "",
-        base_url: "",
-        end_point: "",
-        api_key: "",
-        apiRequestType: "",
-        url: "",
-        action: 0,
-      });
-      handleClose();
-      functionFetch(1);
-    } catch (error) {
-      if (error.response?.status === 401) {
-        ErrorToaster("Session Expired. Please login again ! ");
-        navigate("/", { replace: true });
-      } else {
-        console.error("Error adding rule:", error);
-      }
+    if (default_range > 200) {
+      alert("Default Range can't be greater then 200");
+      return;
     }
-  } else {
-    alert("Please fill in all required fields");
-  }
-};
+
+    const dataLocal = JSON.parse(localStorage.getItem("CheckRuleData"));
+    const max_range = dataLocal?.[0]?.Custom_Overall;
+    if (max_range) {
+      let ans = 200 / default_range;
+      ans = max_range / ans;
+      const Custom_Individual = ans.toFixed(2);
+      const Custom_Overall = max_range;
+
+      ruleDataWithDefaults = {
+        ...ruleData,
+        Custom_Individual,
+        Custom_Overall,
+      };
+    }
+
+    if (
+      name.trim() &&
+      ruleDataWithDefaults.category.trim() &&
+      default_range &&
+      base_url &&
+      end_point &&
+      api_key &&
+      apiRequestType
+    ) {
+      try {
+        const { status } = await api.post("/add_rule", ruleDataWithDefaults, {
+          headers: { "Content-Type": "application/json" },
+        });
+
+        if (status < 200 || status >= 300) return;
+
+        let maxSpeedometerValue = JSON.parse(localStorage.getItem("MaxValue"));
+        let speedometerValue = JSON.parse(localStorage.getItem("Value"));
+        speedometerValue = speedometerValue + default_range;
+        maxSpeedometerValue = maxSpeedometerValue + default_range;
+        localStorage.setItem("MaxValue", JSON.stringify(0));
+        localStorage.setItem("Value", JSON.stringify(0));
+
+        setOpenSnackbar(true);
+        setRuleData({
+          name: "",
+          category: "",
+          default_range: "",
+          identifier: "",
+          base_url: "",
+          end_point: "",
+          api_key: "",
+          apiRequestType: "",
+          url: "",
+          action: 0,
+        });
+        handleClose();
+        functionFetch(1);
+      } catch (error) {
+        if (error.response?.status === 401) {
+          ErrorToaster("Session Expired. Please login again ! ");
+          navigate("/", { replace: true });
+        } else {
+          console.error("Error adding rule:", error);
+        }
+      }
+    } else {
+      alert("Please fill in all required fields");
+    }
+  };
 
   const handleClose = () => {
     setOpenDialog(false);
@@ -179,8 +171,6 @@ const RulesManagerSection2Container = ({
     else setMaxDisplayCount(7);
   }, []);
 
-  
-
   useEffect(() => {
     updateDisplayCount();
     window.addEventListener("resize", updateDisplayCount);
@@ -192,7 +182,6 @@ const RulesManagerSection2Container = ({
       inputRef.current.focus();
     }
   }, [openDialog]);
-
 
   return (
     <RulesManagerSection2View

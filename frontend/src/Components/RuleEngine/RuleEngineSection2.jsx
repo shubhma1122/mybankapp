@@ -43,19 +43,18 @@ export default function RuleEngineSection2({
   fetchData,
   role,
 
-  // AG TABLE Optimizaton Props 
+  // AG TABLE Optimizaton Props
   allRules_LookUp,
   allCategory_LookUp,
-  originalData
+  originalData,
 }) {
-
   const parentContainerForTabs = useRef(null);
   const [showMore, setShowMore] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const navigate=useNavigate();
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   let [toggle_Rule, selected_toggle_Rule] = useState("All rules");
-  
+
   // const rules = useMemo(() => {
   //   return Array.isArray(ListOfCategories.current)
   //     ? Array.from(
@@ -145,18 +144,16 @@ export default function RuleEngineSection2({
             "Content-Type": "application/json",
           },
           body: JSON.stringify(ruleDataWithDefaults),
-        }
+        },
       );
 
       if (!response.ok) {
-
-         if(response.status===401)
-          {
-            ErrorToaster("Session Expired. Please login again ! ");
-            navigate("/",{
-              replace:true
-            });
-          }
+        if (response.status === 401) {
+          ErrorToaster("Session Expired. Please login again ! ");
+          navigate("/", {
+            replace: true,
+          });
+        }
 
         let maxSpeedometerValue = JSON.parse(localStorage.getItem("MaxValue"));
         let speedometerValue = JSON.parse(localStorage.getItem("Value"));
@@ -386,12 +383,10 @@ export default function RuleEngineSection2({
         setRuleSelectedForEditting={setRuleSelectedForEditting}
         ruleSelectedForEditting={ruleSelectedForEditting}
         fetchData={fetchData}
-
-        // AG TABLE Optimizaton Props 
-  allRules_LookUp={allRules_LookUp}
-  allCategory_LookUp={allCategory_LookUp}
-  originalData={originalData}
-
+        // AG TABLE Optimizaton Props
+        allRules_LookUp={allRules_LookUp}
+        allCategory_LookUp={allCategory_LookUp}
+        originalData={originalData}
       />
       {openDialog && (
         <AddRuleDialogBox

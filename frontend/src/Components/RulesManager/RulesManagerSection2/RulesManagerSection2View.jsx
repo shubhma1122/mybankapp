@@ -1,8 +1,5 @@
 import React from "react";
-import {
-  Box,
-  Button,
-} from "@mui/material";
+import { Box, Button } from "@mui/material";
 import DownloadIcon from "@mui/icons-material/Download";
 import RuleEngineSection3 from "../RulesManagerSection3";
 import SearchBox from "../../SharedComponents/SearchBox";
@@ -67,10 +64,7 @@ const RulesManagerSection2View = ({
               justifyContent: "right",
             }}
           >
-            <SearchBox
-              setSearchTerm={setSearchTerm}
-              searchTerm={searchTerm}
-            />
+            <SearchBox setSearchTerm={setSearchTerm} searchTerm={searchTerm} />
             {role === "admin" && (
               <Button
                 variant="outlined"

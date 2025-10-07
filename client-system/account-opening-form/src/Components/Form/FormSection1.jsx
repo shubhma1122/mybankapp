@@ -66,7 +66,7 @@ export default function FormSection1() {
       emailId,
       mobileId,
       capchaId,
-      otpAttempts
+      otpAttempts,
     );
 
     bargadInstance.initialize();
@@ -549,14 +549,14 @@ export default function FormSection1() {
                   isFocused || isHovered
                     ? "lightgrey"
                     : inputValues.fullAddress
-                    ? "transparent"
-                    : "lightgrey",
+                      ? "transparent"
+                      : "lightgrey",
                 backgroundColor:
                   isFocused || isHovered
                     ? "lightgrey"
                     : inputValues.fullAddress
-                    ? "lightgrey"
-                    : "#fff",
+                      ? "lightgrey"
+                      : "#fff",
                 borderRadius: "5px",
                 padding: "2%",
                 outline: "none",

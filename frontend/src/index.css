@@ -7,5 +7,5 @@ body {
 
 /* in your .css/.scss file */
 .myList li::marker {
-  color: #3C4043;
+  color: #3c4043;
 }
