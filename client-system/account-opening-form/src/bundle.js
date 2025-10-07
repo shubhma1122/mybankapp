@@ -19225,7 +19225,7 @@ function hh() {
     "115157grAHwZ",
     "6Lf46bwmAAAAAEiXqR4obbJUmNtTIynuvjKOxbHP",
     "630249MCUgZu",
-    "https://whatsloanpocbe.bargad.ai/api/v1/event",
+    "https://subd.bargad.ai/backend/api/v1/event",
     "3pMPSPr",
     "dfms-81821",
     "1972188fUqdEl",
