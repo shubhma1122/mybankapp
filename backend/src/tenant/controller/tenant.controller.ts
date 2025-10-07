@@ -1,27 +1,42 @@
-import { Controller, Get, Headers, Param, UnauthorizedException } from '@nestjs/common';
-import { TenantService } from '../service/tenant.service';
+import {
+  Controller,
+  Get,
+  Headers,
+  NotFoundException,
+  Param,
+  UnauthorizedException,
+} from '@nestjs/common';
 
 @Controller('tenant')
 export class TenantController {
-  constructor(private readonly tenantService: TenantService) {}
-
   @Get(':tenantId')
-  async getTenant(@Param('tenantId') tenantId: string, @Headers('x-api-key') apiKey: string) {
-    const isValid = this.tenantService.validateApiKey(apiKey);
+  getTenant(@Param('tenantId') tenantId: string, @Headers('x-api-key') apiKey: string) {
+    const isApiKeyValid = apiKey === process.env.EXTERNAL_API_KEY;
+    const isTenantValid = tenantId === '1';
 
-    if (!isValid) {
-      throw new UnauthorizedException('Invalid API key');
+    if (!isApiKeyValid) {
+      throw new UnauthorizedException({
+        success: false,
+        message: 'Invalid API Key',
+        data: {},
+      });
+    }
+
+    if (!isTenantValid) {
+      throw new NotFoundException({
+        success: false,
+        message: 'Tenant Not Found',
+        data: {},
+      });
     }
 
     return {
       success: true,
-      message: 'Tenants fetched successfully.',
-      data: [
-        {
-          Tenant_ID: tenantId,
-          Tenant_Name: 'QuickWork',
-        },
-      ],
+      message: 'Tenant fetched successfully',
+      data: {
+        tenantId,
+        tenantName: 'QuickWork',
+      },
     };
   }
 }
