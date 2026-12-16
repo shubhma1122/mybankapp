@@ -5,6 +5,9 @@ env:
     AWS_ACCOUNT_ID: "396608786138"
     AWS_REGION: "ap-southeast-2"
     ECR_REGISTRY: "396608786138.dkr.ecr.ap-southeast-2.amazonaws.com"
+  parameter-store:
+    REACT_APP_BASE_URL: /mybank/form/base-url
+    REACT_APP_API_KEY: /mybank/form/api-key
 
 phases:
   pre_build:
@@ -21,7 +24,7 @@ phases:
       - docker build -t $ECR_REGISTRY/mybankapp-frontend:latest ./frontend
 
       - echo Building account-opening-form image...
-      - docker build -t $ECR_REGISTRY/mybankapp-account-opening-form:latest ./client-system/account-opening-form
+      - docker build --build-arg REACT_APP_BASE_URL="$REACT_APP_BASE_URL" --build-arg REACT_APP_API_KEY="$REACT_APP_API_KEY" -t $ECR_REGISTRY/mybankapp-account-opening-form:latest ./client-system/account-opening-form
 
       - echo Building external-backend image...
       - docker build -t $ECR_REGISTRY/mybankapp-external-backend:latest ./client-system/external-backend
