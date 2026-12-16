@@ -13,11 +13,8 @@ RUN npm install && npm rebuild sqlite3
 # Copy source code (excluding node_modules via .dockerignore)
 COPY . .
 
-# Copy .env into the image
-COPY .env /app/.env
-
 # Expose port
 EXPOSE 5420
 
-# Run DB init before starting app
+# .env must be injected at runtime
 CMD sh -c "node init-db.js && node index.js"

@@ -21,12 +21,11 @@ RUN mkdir -p logs
 # Copy obfuscated code
 COPY --from=builder /app/dist-obf ./
 COPY --from=builder /app/package*.json ./
-# Copy .env file
-COPY .env ./
 
 RUN npm install --omit=dev
 
 ENV NODE_ENV=production
 EXPOSE 4430
 
+# .env must be injected at runtime via docker-compose or ECS task definition
 CMD ["npm", "run", "start:prod"]

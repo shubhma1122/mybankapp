@@ -19,11 +19,9 @@ WORKDIR /app
 # Copy built assets from builder stage
 COPY --from=builder /app/build ./ 
 
-# Copy the .env file to final image (if needed at runtime)
-COPY --from=builder /app/.env .  
-
 # Install serve to serve the frontend
 RUN npm install -g serve
 
 EXPOSE 4431
+# .env must be injected at runtime
 CMD ["serve", "-s", ".", "-l", "4431"]

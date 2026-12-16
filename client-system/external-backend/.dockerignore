@@ -1,11 +1,6 @@
-node_modules/
-npm-debug.log*
-.git/
+.env
+.env.*
+node_modules
+.git
 .gitignore
-README.md
-
-.nyc_output
-coverage/
-.DS_Store
-Dockerfile
-.dockerignore
+*.md
