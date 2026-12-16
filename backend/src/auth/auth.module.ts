@@ -19,7 +19,7 @@ import { UserModule } from '../user/user.module';
       inject: [ConfigService],
       useFactory: async (configService: ConfigService) => ({
         secret: configService.get<string>('JWT_SECRET'),
-        signOptions: { expiresIn: configService.get<string>('EXPIRES_IN') },
+        signOptions: { expiresIn: configService.get<string>('EXPIRES_IN') as any },
       }),
     }),
   ],
