@@ -2,7 +2,6 @@ version: 0.2
 
 env:
   variables:
-    AWS_ACCOUNT_ID: "396608786138"
     AWS_REGION: "ap-southeast-2"
     ECR_REGISTRY: "396608786138.dkr.ecr.ap-southeast-2.amazonaws.com"
   parameter-store:
@@ -31,9 +30,12 @@ phases:
 
   post_build:
     commands:
-      - echo Pushing images to ECR...
-      - docker push $ECR_REGISTRY/mybankapp-backend:latest
-      - docker push $ECR_REGISTRY/mybankapp-frontend:latest
-      - docker push $ECR_REGISTRY/mybankapp-account-opening-form:latest
-      - docker push $ECR_REGISTRY/mybankapp-external-backend:latest
-      - echo All images pushed successfully.
+      - |
+        if [ "$CODEBUILD_BUILD_SUCCEEDING" != "1" ]; then
+          echo "Build failed, not pushing images"
+          exit 1
+        fi
+        for app in backend frontend account-opening-form external-backend; do
+          docker push $ECR_REGISTRY/mybankapp-$app:latest || exit 1
+        done
+        echo All images pushed successfully.
