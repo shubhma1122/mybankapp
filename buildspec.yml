@@ -2,42 +2,35 @@ version: 0.2
 
 env:
   variables:
-    AWS_ACCOUNT_ID: "965191245175"
+    AWS_ACCOUNT_ID: "396608786138"
     AWS_REGION: "ap-southeast-2"
-    ECR_REPO: "965191245175.dkr.ecr.ap-southeast-2.amazonaws.com/shubhma1122/mybankapp"
+    ECR_REGISTRY: "396608786138.dkr.ecr.ap-southeast-2.amazonaws.com"
 
 phases:
   pre_build:
     commands:
       - echo Logging in to Amazon ECR...
-      - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+      - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY
 
   build:
     commands:
       - echo Building backend image...
-      - docker build -t $ECR_REPO:mybankapp-backend ./backend
+      - docker build -t $ECR_REGISTRY/mybankapp-backend:latest ./backend
 
       - echo Building frontend image...
-      - docker build -t $ECR_REPO:mybankapp-frontend ./frontend
+      - docker build -t $ECR_REGISTRY/mybankapp-frontend:latest ./frontend
 
       - echo Building account-opening-form image...
-      - docker build -t $ECR_REPO:mybankapp-account-opening-form ./client-system/account-opening-form
+      - docker build -t $ECR_REGISTRY/mybankapp-account-opening-form:latest ./client-system/account-opening-form
 
       - echo Building external-backend image...
-      - docker build -t $ECR_REPO:mybankapp-external-backend ./client-system/external-backend
+      - docker build -t $ECR_REGISTRY/mybankapp-external-backend:latest ./client-system/external-backend
 
   post_build:
     commands:
-      - echo Pushing backend image...
-      - docker push $ECR_REPO:mybankapp-backend
-
-      - echo Pushing frontend image...
-      - docker push $ECR_REPO:mybankapp-frontend
-
-      - echo Pushing account-opening-form image...
-      - docker push $ECR_REPO:mybankapp-account-opening-form
-
-      - echo Pushing external-backend image...
-      - docker push $ECR_REPO:mybankapp-external-backend
-
+      - echo Pushing images to ECR...
+      - docker push $ECR_REGISTRY/mybankapp-backend:latest
+      - docker push $ECR_REGISTRY/mybankapp-frontend:latest
+      - docker push $ECR_REGISTRY/mybankapp-account-opening-form:latest
+      - docker push $ECR_REGISTRY/mybankapp-external-backend:latest
       - echo All images pushed successfully.
