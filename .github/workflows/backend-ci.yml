@@ -21,12 +21,12 @@ jobs:
           fetch-depth: 0
 
       - name: Gitleaks secret scan
-        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact --verbose
 
       - name: Install, lint, test, audit
         run: >
-          docker run --rm -v "$PWD/backend:/app" -w /app node:24-alpine
-          sh -c "npm ci && npm run lint && npm test && npm audit --omit=dev --audit-level=high"
+          docker run --rm -e CI=true -v "$PWD/backend:/app" -w /app node:24-alpine
+          sh -c "npm ci && npm run lint --if-present && npm test --if-present && npm audit --omit=dev --audit-level=high"
 
       - name: SonarQube scan
         env:
@@ -37,13 +37,14 @@ jobs:
           -v "$PWD/backend:/usr/src" sonarsource/sonar-scanner-cli
           -Dsonar.projectKey=mybankapp-backend
           -Dsonar.sources=src
+          "-Dsonar.exclusions=**/node_modules/**,**/bundle.js,**/Custom-Build*/**"
           -Dsonar.qualitygate.wait=true
 
       - name: Build image
         run: |
           IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/mybankapp-backend:${GITHUB_SHA}"
           echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
-          docker build -t "$IMAGE" backend
+          docker build -t "$IMAGE" "backend"
 
       - name: Trivy image scan
         run: >

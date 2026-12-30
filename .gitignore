@@ -3,3 +3,5 @@ certs/*.key
 certs/*.pem
 .env
 node_modules/
+
+certs/key.pem
