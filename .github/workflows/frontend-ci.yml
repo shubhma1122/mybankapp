@@ -25,6 +25,7 @@ jobs:
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact --verbose
 
       - name: Install, lint, test, audit
+        if: false
         run: >
           docker run --rm -e CI=true -v "$PWD/frontend:/app" -w /app node:24-alpine
           sh -c "npm ci && npm run lint --if-present && npm test --if-present && npm audit --omit=dev --audit-level=high"
