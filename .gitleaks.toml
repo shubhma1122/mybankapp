@@ -1,4 +1,4 @@
-﻿title = "mybankapp gitleaks config"
+title = "mybankapp gitleaks config"
 
 [extend]
 useDefault = true
